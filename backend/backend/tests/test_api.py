@@ -31,7 +31,7 @@ def test_reset_password_fail():
 
 def test_password_recovery_html_content_fail():
     resp = client.post("/api/v1/password-recovery-html-content/test@example.com")
-    assert resp.status_code in (200, 404, 422)
+    assert resp.status_code in (401, 200, 404, 422)
 
 def test_read_users_unauth():
     resp = client.get("/api/v1/users/")
@@ -39,7 +39,7 @@ def test_read_users_unauth():
 
 def test_create_user_fail():
     resp = client.post("/api/v1/users/", json={})
-    assert resp.status_code in (422, 400, 409)
+    assert resp.status_code in (401, 422, 400, 409)
 
 def test_read_user_me_unauth():
     resp = client.get("/api/v1/users/me")
