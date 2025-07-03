@@ -1,19 +1,35 @@
 // API配置和通用方法
-const API_BASE_URL = 'http://localhost:8000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
 
-// 获取存储的token
+// 获取存储的token (优先从localStorage获取，如果没有则从sessionStorage获取)
 const getToken = () => {
-  return localStorage.getItem('access_token');
+  return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
 };
 
-// 设置token
+// 设置token (暂时都存储在sessionStorage中，不再基于rememberMe)
 const setToken = (token) => {
-  localStorage.setItem('access_token', token);
+  sessionStorage.setItem('access_token', token);
+  // 清除localStorage中的token以避免冲突
+  localStorage.removeItem('access_token');
 };
 
-// 移除token
+// 移除token (从两个存储位置都移除)
 const removeToken = () => {
   localStorage.removeItem('access_token');
+  sessionStorage.removeItem('access_token');
+};
+
+// 记住邮箱功能
+const getRememberedEmail = () => {
+  return localStorage.getItem('remembered_email');
+};
+
+const setRememberedEmail = (email) => {
+  localStorage.setItem('remembered_email', email);
+};
+
+const removeRememberedEmail = () => {
+  localStorage.removeItem('remembered_email');
 };
 
 // 通用API调用方法
@@ -59,7 +75,7 @@ const apiCall = async (endpoint, options = {}) => {
   }
 };
 
-// 登录API
+// 登录API (修改为只处理token，邮箱记住功能单独处理)
 export const loginAPI = async (email, password) => {
   const formData = new FormData();
   formData.append('username', email);
@@ -78,6 +94,28 @@ export const loginAPI = async (email, password) => {
   const data = await response.json();
   setToken(data.access_token);
   return data;
+};
+
+// 注册API
+export const registerAPI = async (email, password, fullName) => {
+  const response = await fetch(`${API_BASE_URL}/users/signup`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email: email,
+      password: password,
+      full_name: fullName
+    }),
+  });
+  
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Registration failed');
+  }
+  
+  return await response.json();
 };
 
 // 上传传感器数据
@@ -120,5 +158,5 @@ export const testConnection = async () => {
   }
 };
 
-// 导出token管理方法
-export { getToken, setToken, removeToken }; 
+// 导出所有功能
+export { getToken, setToken, removeToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail }; 
