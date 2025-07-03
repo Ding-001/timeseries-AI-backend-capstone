@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "./UserContext";
 import { FiMoon, FiSun } from "react-icons/fi";
+import { loginAPI, testConnection } from "./api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -15,6 +16,8 @@ export default function Login() {
   const [enrolError, setEnrolError] = useState("");
   const [success, setSuccess] = useState("");
   const [enrolled, setEnrolled] = useState(false);
+  const [useBackendAuth, setUseBackendAuth] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // 註冊步驟2
   const [step2, setStep2] = useState(false);
@@ -31,8 +34,54 @@ export default function Login() {
     return /\S+@\S+\.\S+/.test(email);
   }
 
-  // 登入
-  const handleSignIn = (e) => {
+  // 后端登录
+  const handleBackendSignIn = async (e) => {
+    if (e) e.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      if (!email) {
+        setError("Email is required.");
+        return;
+      }
+      if (!isValidEmail(email)) {
+        setError("Invalid email format.");
+        return;
+      }
+      if (!password) {
+        setError("Password is required.");
+        return;
+      }
+
+      // 检查后端连接
+      const isConnected = await testConnection();
+      if (!isConnected) {
+        setError("Unable to connect to backend server, please check if backend is running");
+        return;
+      }
+
+      // 调用后端登录API
+      await loginAPI(email, password);
+      
+      setSuccess("Backend login successful!");
+      
+      // 登入成功後跳轉到 Upload 頁面
+      setTimeout(() => {
+        navigate("/upload");
+      }, 1000);
+      
+    } catch (err) {
+      console.error("Login error:", err);
+      setError(`Login failed: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 本地登入
+  const handleLocalSignIn = (e) => {
     if (e) e.preventDefault();
     setError("");
     setSuccess("");
@@ -46,12 +95,21 @@ export default function Login() {
     
     // 設定當前登入用戶
     login(user);
-    setSuccess("Sign in successful!");
+    setSuccess("Local login successful!");
     
     // 登入成功後跳轉到 Upload 頁面
     setTimeout(() => {
       navigate("/upload");
     }, 1000); // 延遲1秒讓用戶看到成功訊息
+  };
+
+  // 统一的登录处理
+  const handleSignIn = (e) => {
+    if (useBackendAuth) {
+      handleBackendSignIn(e);
+    } else {
+      handleLocalSignIn(e);
+    }
   };
 
   // 註冊1
@@ -389,6 +447,38 @@ export default function Login() {
               style={{ borderRadius: '0 0 15px 15px' }}
               required
             />
+            
+            {/* 认证方式选择 */}
+            <div className="w-[82%] mx-auto mb-4">
+              <div className="font-semibold mb-2 text-black dark:text-gray-100">认证方式:</div>
+              <div className="flex gap-4">
+                <label className="flex items-center cursor-pointer">
+                  <input
+                    type="radio"
+                    name="authType"
+                    checked={!useBackendAuth}
+                    onChange={() => setUseBackendAuth(false)}
+                    className="accent-indigo-500 dark:accent-blue-400"
+                  />
+                  <span className="ml-2 text-black dark:text-gray-100">本地账户</span>
+                </label>
+                <label className="flex items-center cursor-pointer">
+                  <input
+                    type="radio"
+                    name="authType"
+                    checked={useBackendAuth}
+                    onChange={() => setUseBackendAuth(true)}
+                    className="accent-indigo-500 dark:accent-blue-400"
+                  />
+                  <span className="ml-2 text-black dark:text-gray-100">后端API</span>
+                </label>
+              </div>
+              {useBackendAuth && (
+                <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                  使用后端数据库账户登录 (默认账户: admin@example.com / secret)
+                </div>
+              )}
+            </div>
             <div style={{ height: "5px" }}></div>
             <div className="w-[82%] mx-auto flex items-center text-lg text-black dark:text-gray-100 pl-[12px]">
               <input type="checkbox" id="remember" className="mr-[8px] accent-indigo-500 dark:accent-blue-400" />
@@ -398,14 +488,15 @@ export default function Login() {
             {error && <div className="text-red-500 dark:text-red-400 w-[82%] mx-auto">{error}</div>}
             <button
               onClick={handleSignIn}
-              className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[20px] text-lg"
+              disabled={loading}
+              className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[20px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ 
                 backgroundColor: isDarkMode ? '#374151' : '#aab4f8'
               }}
-              onMouseEnter={(e) => e.target.style.backgroundColor = isDarkMode ? '#4b5563' : '#90a3f8'}
-              onMouseLeave={(e) => e.target.style.backgroundColor = isDarkMode ? '#374151' : '#aab4f8'}
+              onMouseEnter={(e) => !loading && (e.target.style.backgroundColor = isDarkMode ? '#4b5563' : '#90a3f8')}
+              onMouseLeave={(e) => !loading && (e.target.style.backgroundColor = isDarkMode ? '#374151' : '#aab4f8')}
             >
-              Sign in
+              {loading ? (useBackendAuth ? "Connecting to backend..." : "Signing in...") : "Sign in"}
             </button>
             
             {/* fake登录按钮 - 直接跳转到ask页面 */}
