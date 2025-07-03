@@ -55,7 +55,7 @@ export default function Result({
           transition: 'opacity 400ms ease-out'
         }}
       >
-        使用API資料：{useApi ? "是" : "否"}
+        Using API Data: {useApi ? "Yes" : "No"}
       </div>
       <div 
         className="mb-[24px] text-gray-500 dark:text-gray-400"
@@ -64,7 +64,7 @@ export default function Result({
           transition: 'opacity 400ms ease-out'
         }}
       >
-        （這裡可以顯示AI答案或API結果）
+        (AI answer or API results will be displayed here)
       </div>
       <button
         className="px-[28px] py-[8px] bg-[#aab4f8] dark:bg-blue-600 rounded-xl border border-black dark:border-gray-400 font-bold hover:bg-[#90a3f8] dark:hover:bg-blue-500 transition text-black dark:text-gray-100"

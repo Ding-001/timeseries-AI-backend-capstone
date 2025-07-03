@@ -4,8 +4,13 @@ import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import { uploadSensorData, testConnection, getToken } from "./api";
 
-// 欄位名稱
-const REQUIRED_FIELDS = ["month"];
+// Required fields for building sensor data (supporting both naming conventions)
+const REQUIRED_FIELDS = [
+  { alternatives: ["BuildingId", "BuildingIdentifier"], name: "Building ID" },
+  { alternatives: ["SpaceId", "SpaceIdentifier"], name: "Space ID" },
+  { alternatives: ["Level"], name: "Level" },
+  { alternatives: ["Timeslot"], name: "Timeslot" }
+];
 
 export default function UploadData() {
   const fileInput = useRef(null);
@@ -53,27 +58,30 @@ export default function UploadData() {
     setLoading(true);
 
     try {
-      // 检查是否有token
+      // Check if user has token
       const token = getToken();
       if (!token) {
         setError("Please login before uploading files");
         return;
       }
 
-      // 检查是否选择了文件
+      // Check if file is selected
       if (!selectedFile) {
         setError("Please select a file to upload");
         return;
       }
 
-      // 必要欄位都要有 (本地验证)
-      const missing = REQUIRED_FIELDS.filter(f => !headers.includes(f));
+      // Validate required fields (local validation)
+      const missing = REQUIRED_FIELDS.filter(fieldGroup => {
+        return !fieldGroup.alternatives.some(alt => headers.includes(alt));
+      });
       if (missing.length > 0) {
-        setError(`Warning: Missing required fields: ${missing.join(", ")}`);
+        const missingNames = missing.map(f => f.name);
+        setError(`Warning: Missing required fields: ${missingNames.join(", ")}`);
         return;
       }
 
-      // 调用后端API上传
+      // Call backend API to upload
       const result = await uploadSensorData(selectedFile);
       
       setSuccess(`File uploaded successfully!
@@ -82,7 +90,7 @@ export default function UploadData() {
       - Columns: ${result.columns.length}
       - Column names: ${result.columns.join(", ")}`);
       
-      // 清理本地状态
+      // Clear local state
       setSelectedFile(null);
       setPreview([]);
       setHeaders([]);
@@ -113,7 +121,7 @@ export default function UploadData() {
           <span className="text-black dark:text-gray-100 font-bold tracking-widest italic text-[22px]" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
             CODE DANCE
           </span>
-          {/* 连接状态指示器 */}
+          {/* Connection status indicator */}
           <div className="absolute top-4 right-4 flex items-center">
             <div 
               className={`w-3 h-3 rounded-full mr-2 ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}
@@ -127,7 +135,7 @@ export default function UploadData() {
         <div className="max-w-3xl mx-auto p-[32px] w-full">
           <h2 className="mb-[8px] text-lg font-semibold text-black dark:text-gray-100">Upload data</h2>
           
-          {/* 认证状态提示 */}
+          {/* Authentication status notification */}
           {!getToken() && (
             <div className="mb-4 p-3 bg-yellow-100 dark:bg-yellow-900 border border-yellow-400 dark:border-yellow-600 rounded-lg">
               <p className="text-yellow-800 dark:text-yellow-200 text-sm">
@@ -221,7 +229,7 @@ export default function UploadData() {
             {loading ? "Uploading..." : "Upload"}
           </button>
           
-          {/* 状态信息 */}
+          {/* Status information */}
           <div className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
             {selectedFile && `Selected file: ${selectedFile.name}`}
           </div>
