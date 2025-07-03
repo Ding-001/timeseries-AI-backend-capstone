@@ -1,185 +1,293 @@
-# Code Dance - Conversational AI for Time-Series Forecasting
+# Building Sensor Data Analysis with Conversational AI - Create by Team Code Dance
 
 [![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=19724772&assignment_repo_type=AssignmentRepo)
 
-A web application that democratizes predictive analytics through conversational AI, allowing users to ask natural language questions about their time-series data and receive accurate, math-backed forecasting insights.
+A modern web application that democratises building sensor data analytics through conversational AI, enabling building managers to upload sensor data (CO2, temperature, humidity) and receive data-driven insights through natural language queries.
+
+
+## Quick Start
+
+
+### Prerequisites
+- [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
+- [Git](https://git-scm.com/)
+
+### One-Command Setup
+```bash
+# Clone the repository
+git clone [repository-url]
+cd capstone-project-25t2-9900-f16a-bread2
+
+# Start all services (frontend + backend + database + tools)
+docker-compose up --build
+```
+Please remember to start Docker Desktop on your computer!
+
+The application will be available at:
+
+- **Frontend**: http://localhost:5173 (Development with hot reload)
+- **Backend API**: http://localhost:8000
+- **API Documentation**: http://localhost:8000/docs
+- **Database Admin**: http://localhost:8080 (Adminer)
+- **Email Debug**: http://localhost:1080 (MailCatcher)
+
+
+### Production Environment
+```bash
+# Start optimised production build with Nginx
+docker-compose --profile prod up --build -d
+```
+- **Frontend (Prod)**: http://localhost:3000
+
+### Stop Services
+Press `Ctrl+C` or run:
+```bash
+docker-compose down
+```
+
+### Default Account for Login
+- **Account**: admin@example.com
+- **Password**: secret
+- Write in /docker-compose.yml/environment:
+
 
 ## Project Overview
 
-This project will develop a responsive web application that allows Building Managers to upload time-series data and quickly obtain business forecasting and analysis results through natural language queries. The system will integrate Data Cruiser's forecasting API and LLM model interfaces, providing intuitive data trend charts and textual explanations. The deliverable does not include self-built forecasting algorithms, does not involve fine-grained user role permission management, and focuses on simple and user-friendly experience.
+This full-stack application enables building managers to upload time-series sensor data and obtain forecasting insights through natural language queries. The system provides comprehensive data preprocessing, intelligent validation, and planned LLM integration for conversational analytics.
 
 ### Client
-- **Alicia Dudek** (CEO, DataCruiser)
-- **Co-Supervisors**: Flora Salim (CTO, UNSW Professor), Hao Xue (Chief Engineer, UNSW Lecturer)
+- **Client**: Alicia Dudek (CEO, DataCruiser)
+- **Supervisors**: Flora Salim (CTO, UNSW Professor), Hao Xue (Chief Engineer, UNSW Lecturer)
+
+### Team
+25T2-COMP9900-F16A-Bread (Code Dance)
 
 ### Team Members
-- **Jingfei Chen** (z5521668) - Team Leader, AI Developer
-- **Haotian Deng** (z5449610) - Project Owner, Backend Developer
-- **Shengyi Ding** (z5453739) - Backend Developer
-- **Zizhen Liu** (z5237506) - Frontend Developer
-- **Ciayi Chang** (z5467129) - Frontend Developer
-- **Yuchen Bian** (z5468765) - AI Developer
+- **Jingfei Chen (z5521668)** - Team Leader, AI Developer
+- **Haotian Deng (z5449610)** - Project Owner, Backend Developer
+- **Shengyi Ding (z5453739)** - Backend Developer
+- **Zizhen Liu (z5237506)** - Frontend Developer
+- **Ciayi Chang (z5467129)** - Frontend Developer
+- **Yuchen Bian (z5468765)** - AI Developer
 
 ## Features
 
-### Current Frontend Implementation
-- **User Authentication System** - Login and registration functionality
-- **Data Upload Interface** - Support for CSV/Excel file uploads with time-series data
-- **Conversational Query Interface** - Natural language question input with animated UI
-- **Results Display** - Interactive results presentation with follow-up questioning
-- **User Settings Management** - Personalized user preferences
-- **Responsive Design** - Modern UI with dark/light mode support
-- **Real-time Animations** - Smooth transitions and loading states
+### ✅ Current Implementation
+- **User Authentication** - JWT-based login/registration with role management
+- **File Upload System** - CSV/Excel support with intelligent validation
+- **Data Processing** - Multi-process parallel processing with floor/room splitting
+- **RESTful API** - FastAPI backend with comprehensive endpoints
+- **Modern UI** - React frontend with responsive design and dark/light modes
+- **Database Management** - PostgreSQL with migrations and admin interface
+- **Containerised Deployment** - Docker setup with development/production profiles
 
-### Planned Backend Integration (In Development)
-- Time-series data ingestion and normalization
-- LLM integration for natural language processing
-- Statistical forecasting algorithms
-- API integration capabilities
-- Secure data handling
+### 🚧 Planned Features
+- LLM integration for natural language querying
+- Advanced forecasting algorithms
+- Real-time data streaming
+- Enhanced visualisation and analytics
 
 ## Tech Stack
 
-### Frontend
-- **React** + **Vite** - Modern development setup
-- **Tailwind CSS** - Utility-first CSS framework
-- **React Router** - Client-side routing
-- **Papa Parse** - CSV file parsing
-- **React Context** - State management
-
-### Backend
-- **Python** Flask - Backend services
-- **LLM APIs** OpenAI - Natural language processing
-- **Time-series Analysis Libraries** - Forecasting capabilities
-- **Database** - Data storage and management
-
-## Getting Started
-
-### Prerequisites
-- Node.js (v14 or higher)
-- npm or yarn package manager
-
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone [repository-url]
-   cd capstone-project-25t2-9900-f16a-bread2
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Open your browser and navigate to `http://localhost:5173`
+**Frontend**: React, Vite, Tailwind CSS, React Router  
+**Backend**: FastAPI, SQLAlchemy, PostgreSQL, Pandas  
+**DevOps**: Docker, Docker Compose, Nginx, Traefik  
+**Tools**: Adminer, MailCatcher, Pytest, Ruff
 
 ## Project Structure
 
 ```
-src/
-├── App.jsx              # Main application component
-├── Login.jsx            # Authentication interface
-├── UploadData.jsx       # Data upload functionality
-├── AskQuestion.jsx      # Conversational query interface
-├── Result.jsx           # Results display and visualization
-├── UserSetting.jsx     # User preferences management
-├── Sidebar.jsx          # Navigation sidebar
-├── UserContext.jsx     # Global state management
-└── assets/              # Static assets
+capstone-project-25t2-9900-f16a-bread2/
+├── Frontend/                    # React application
+│   ├── src/
+│   │   ├── App.jsx             # Main component
+│   │   ├── Login.jsx           # Authentication
+│   │   ├── UploadData.jsx      # File upload
+│   │   ├── AskQuestion.jsx     # Query interface
+│   │   ├── Result.jsx          # Results display
+│   │   └── ...
+│   └── package.json
+├── Backend/                     # FastAPI backend
+│   ├── backend/
+│   │   ├── app/
+│   │   │   ├── api/routes/     # API endpoints
+│   │   │   ├── core/           # Configuration
+│   │   │   ├── models.py       # Database models
+│   │   │   └── ...
+│   │   ├── preprocess/         # Data processing
+│   │   └── pyproject.toml
+│   └── docker-compose.yml
+└── docker-compose.yml          # Main orchestration
 ```
 
-## Core Functionality
+## Docker Services
 
-### 1. Data Ingestion
-- Upload structured time-series datasets (CSV/Excel)
-- Automatic detection and normalization of temporal variables
-- Data validation and preprocessing
+### Frontend
+- **Development**: Vite dev server with hot reload (port 5173)
+- **Production**: Nginx with gzip compression and caching (port 3000)
 
-### 2. Natural Language Querying
-- Ask questions about trends, seasonality, and future projections
-- Examples:
-  - "What are the sales trends over the past 3 months?"
-  - "Will inventory run low next week?"
-  - "Show me seasonal patterns in customer bookings"
+### Backend
+- **FastAPI** application with automatic API documentation
+- **Health checks** at `/api/v1/utils/health-check/`
+- **File upload** and processing endpoints
 
-### 3. Intelligent Responses
-- Clear, plain-English responses using LLM outputs
-- Statistical confidence intervals
-- Visual data representations
+### Database
+- **PostgreSQL 17** with persistent data volumes
+- **Adminer** web interface for database management
 
-### 4. API Integration (Optional)
-- Weather data integration
-- Calendar events
-- External data sources for enriched forecasts
+### Development Tools
+- **MailCatcher** for email debugging during development
+
+## Environment Configuration
+
+Create a `.env` file with:
+
+```bash
+# Database
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=changethis
+POSTGRES_DB=app
+
+# Backend
+DOMAIN=localhost
+SECRET_KEY=changethis-secret-key-for-jwt
+PROJECT_NAME=Code Dance
+
+# Admin Account
+FIRST_SUPERUSER=admin@example.com
+FIRST_SUPERUSER_PASSWORD=secret
+
+# CORS
+BACKEND_CORS_ORIGINS=["http://localhost:3000","http://localhost:5173"]
+
+# Frontend API
+VITE_API_URL=http://localhost:8000/api/v1
+```
+
+## Common Commands
+
+### Development
+```bash
+# View service status
+docker-compose ps
+
+# View logs
+docker-compose logs -f backend
+docker-compose logs -f frontend
+
+# Access containers
+docker-compose exec backend bash
+docker-compose exec db psql -U postgres -d app
+
+# Rebuild services
+docker-compose build
+```
+
+### Database Operations
+```bash
+# Backup database
+docker-compose exec db pg_dump -U postgres app > backup.sql
+
+# Restore database
+docker-compose exec -T db psql -U postgres app < backup.sql
+```
+
+### Cleanup
+```bash
+# Stop and remove containers
+docker-compose down
+
+# Remove volumes (deletes data)
+docker-compose down -v
+
+# Clean up images and system
+docker system prune -a
+```
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/login/access-token` - User login
+- `POST /api/v1/signup` - User registration
+
+### Data Management
+- `POST /api/v1/data/upload/sensor-data` - Upload CSV/Excel files
+- `GET /api/v1/data/` - Retrieve processed data
+
+### User Management
+- `GET /api/v1/users/me` - Current user info
+- `PUT /api/v1/users/me` - Update profile
+
+Full API documentation available at http://localhost:8000/docs
+
+## Manual Development Setup
+
+If you prefer not to use Docker:
+
+### Frontend Setup
+```bash
+cd Frontend
+npm install
+npm run dev
+```
+
+### Backend Setup
+```bash
+cd Backend/backend
+pip install -e .
+alembic upgrade head
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+## Troubleshooting
+
+### Port Conflicts
+Modify port mappings in `docker-compose.yml`:
+```yaml
+ports:
+  - "3001:80"  # Change to available port
+```
+
+### Database Issues
+1. Check service health: `docker-compose ps`
+2. View logs: `docker-compose logs db backend`
+3. Verify environment variables
+
+### API Connection Issues
+1. Ensure backend is running: `docker-compose logs backend`
+2. Check `VITE_API_URL` configuration
+3. Verify CORS settings
 
 ## Development Status
 
 ### ✅ Completed
-- Frontend UI/UX implementation
-- User authentication flow
-- Data upload interface
-- Conversational query interface
-- Results display system
-- Responsive design with animations
+- Full-stack architecture with React frontend and FastAPI backend
+- User authentication with JWT security
+- File upload system with CSV/Excel support
+- Advanced data preprocessing with parallel processing
+- Docker containerisation with development/production environments
+- Database design with PostgreSQL and migrations
+- API documentation and testing framework
 
 ### 🚧 In Progress
-- Backend API development
-- LLM integration
-- Time-series analysis algorithms
-- Database design and implementation
+- LLM integration for natural language processing
+- Advanced time-series analysis algorithms
+- Frontend-backend integration optimisation
 
 ### 📋 Planned
-- Backend-frontend integration
-- Advanced forecasting models
-- API data enrichment
-- Production deployment
-- User testing and validation
+- Real-time sensor data streaming
+- Building performance forecasting models
+- Production deployment optimisation
+- Comprehensive analytics dashboard
 
-## Collaboration
+## Contributing
 
-This project is developed in collaboration with:
-- **DataCruiser engineers** - Technical guidance and domain expertise
-- **Real SME stakeholders** - Validation and feedback
-- **UNSW supervisors** - Academic oversight and support
-
-## Expected Deliverables
-
-- ✅ User Experience storyboards and documentation
-- ✅ Technical design diagrams
-- 🚧 Full-stack functional web app prototype (UI + backend)
-- 🚧 LLM integration with forecasting outputs
-- 📋 Technical documentation
-- 📋 Deployment and user instructions
-- 📋 Final presentation/demo with SME feedback
-
-## Contributing (Git commands)
-
-### Initial setup
-1. Clone the project (`git clone git@…/<your-org>/<project>.git`)
-2. Create a feature branch if you dont have (`git checkout -b frontend/backend`)
-3. Add changed file(s) (`git add <file>` or `git add .` for all files changed)
-4. Commit your changes (`git commit -m 'Add some feature...'`)
-5. Push to the branch (`git push origin frontend/backend`)
-6. Open a Pull Request
-
-### After main branch changed
-1. Switch to the main branch and pull the latest (`git checkout main` and `git pull origin develop`)
-2. Switch back to your branch (`git checkout frontend/backend`)
-3. Merge updates from the main branch into your branch (`git merge main`)
-4. Add changed file(s) (`git add <file>` or `git add .` for all files changed)
-5. Commit your changes (`git commit -m 'Add some feature...'`)
-6. Push to the branch (`git push origin frontend/backend`)
-7. Open a Pull Request
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test with `docker-compose up --build`
+5. Submit a pull request
 
 ## License
 
-This project is developed as part of COMP9900 capstone project in collaboration with DataCruiser.
-
----
-
-**Note**: This is an active development project. 
+This project is developed as part of a capstone project at UNSW Sydney.

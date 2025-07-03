@@ -61,6 +61,8 @@ backend/.env.local
 backend/.env.development
 backend/.env.production
 
+.env.example
+
 # Coverage directory used by tools like istanbul
 coverage
 *.lcov
