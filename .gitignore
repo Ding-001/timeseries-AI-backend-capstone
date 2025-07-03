@@ -51,18 +51,15 @@ node_modules
 .env.development.local
 .env.test.local
 .env.production.local
-.env.example
 frontend/.env
 frontend/.env.local
 frontend/.env.development.local
 frontend/.env.test.local
 frontend/.env.production.local
-frontend/.env.example
 backend/.env
 backend/.env.local
 backend/.env.development
 backend/.env.production
-backend/.env.example
 
 # Coverage directory used by tools like istanbul
 coverage
