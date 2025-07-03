@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "./UserContext";
 import { FiMoon, FiSun } from "react-icons/fi";
 import { loginAPI, testConnection } from "./api";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { accounts, login, addAccount, findAccount, isDarkMode, toggleTheme } = useUser();
   
   // 登入狀態
@@ -16,7 +17,7 @@ export default function Login() {
   const [enrolError, setEnrolError] = useState("");
   const [success, setSuccess] = useState("");
   const [enrolled, setEnrolled] = useState(false);
-  const [useBackendAuth, setUseBackendAuth] = useState(false);
+  const [useBackendAuth, setUseBackendAuth] = useState(true);
   const [loading, setLoading] = useState(false);
 
   // 註冊步驟2
@@ -28,6 +29,13 @@ export default function Login() {
   const [step2Error, setStep2Error] = useState("");
   // 儲存註冊資料顯示
   const [enrolInfo, setEnrolInfo] = useState(null);
+
+  // 检查是否因为未授权访问而被重定向
+  useEffect(() => {
+    if (location.state?.from?.pathname && location.state.from.pathname !== '/') {
+      setError(`Please login to access ${location.state.from.pathname}`);
+    }
+  }, [location.state]);
 
   // Email 檢查
   function isValidEmail(email) {
@@ -54,6 +62,8 @@ export default function Login() {
         setError("Password is required.");
         return;
       }
+
+
 
       // 检查后端连接
       const isConnected = await testConnection();
@@ -93,6 +103,8 @@ export default function Login() {
     if (!user) return setError("This account does not exist.");
     if (user.password !== password) return setError("Wrong password.");
     
+
+    
     // 設定當前登入用戶
     login(user);
     setSuccess("Local login successful!");
@@ -105,11 +117,7 @@ export default function Login() {
 
   // 统一的登录处理
   const handleSignIn = (e) => {
-    if (useBackendAuth) {
-      handleBackendSignIn(e);
-    } else {
-      handleLocalSignIn(e);
-    }
+    handleBackendSignIn(e);
   };
 
   // 註冊1
@@ -448,36 +456,11 @@ export default function Login() {
               required
             />
             
-            {/* 认证方式选择 */}
+            {/* 后端登录提示 */}
             <div className="w-[82%] mx-auto mb-4">
-              <div className="font-semibold mb-2 text-black dark:text-gray-100">认证方式:</div>
-              <div className="flex gap-4">
-                <label className="flex items-center cursor-pointer">
-                  <input
-                    type="radio"
-                    name="authType"
-                    checked={!useBackendAuth}
-                    onChange={() => setUseBackendAuth(false)}
-                    className="accent-indigo-500 dark:accent-blue-400"
-                  />
-                  <span className="ml-2 text-black dark:text-gray-100">本地账户</span>
-                </label>
-                <label className="flex items-center cursor-pointer">
-                  <input
-                    type="radio"
-                    name="authType"
-                    checked={useBackendAuth}
-                    onChange={() => setUseBackendAuth(true)}
-                    className="accent-indigo-500 dark:accent-blue-400"
-                  />
-                  <span className="ml-2 text-black dark:text-gray-100">后端API</span>
-                </label>
+              <div className="mt-2 text-sm text-gray-600 dark:text-gray-400 text-center">
+                Use Backend Database Account to Login (Default Account: admin@example.com / secret)
               </div>
-              {useBackendAuth && (
-                <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                  使用后端数据库账户登录 (默认账户: admin@example.com / secret)
-                </div>
-              )}
             </div>
             <div style={{ height: "5px" }}></div>
             <div className="w-[82%] mx-auto flex items-center text-lg text-black dark:text-gray-100 pl-[12px]">
@@ -489,22 +472,14 @@ export default function Login() {
             <button
               onClick={handleSignIn}
               disabled={loading}
-              className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[20px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[40px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ 
                 backgroundColor: isDarkMode ? '#374151' : '#aab4f8'
               }}
               onMouseEnter={(e) => !loading && (e.target.style.backgroundColor = isDarkMode ? '#4b5563' : '#90a3f8')}
               onMouseLeave={(e) => !loading && (e.target.style.backgroundColor = isDarkMode ? '#374151' : '#aab4f8')}
             >
-              {loading ? (useBackendAuth ? "Connecting to backend..." : "Signing in...") : "Sign in"}
-            </button>
-            
-            {/* fake登录按钮 - 直接跳转到ask页面 */}
-            <button
-              onClick={() => navigate("/ask")}
-              className="w-[85%] mx-auto text-white font-bold py-[12px] rounded-xl border-2 border-green-500 dark:border-green-400 transition block mb-[40px] text-lg bg-green-500 dark:bg-green-600 hover:bg-green-600 dark:hover:bg-green-700"
-            >
-              Fake Login (Demo)
+              {loading ? "Connecting to backend..." : "Sign in"}
             </button>
           </div>
 
@@ -524,7 +499,7 @@ export default function Login() {
             {enrolError && <div className="text-red-500 dark:text-red-400 w-[82%] mx-auto">{enrolError}</div>}
             <button
               onClick={handleEnrol}
-              className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[20px] text-lg"
+              className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[40px] text-lg"
               style={{ 
                 backgroundColor: isDarkMode ? '#374151' : '#aab4f8'
               }}
@@ -532,20 +507,6 @@ export default function Login() {
               onMouseLeave={(e) => e.target.style.backgroundColor = isDarkMode ? '#374151' : '#aab4f8'}
             >
               Enrol
-            </button>
-            
-            {/* fake注册按钮 - 直接跳转到注册页面 */}
-            <button
-              onClick={() => {
-                setEnrolEmail("demo@example.com");
-                setEnrolled(true);
-                setStep2(true);
-                setEnrolError("");
-                setSuccess("");
-              }}
-              className="w-[85%] mx-auto text-white font-bold py-[12px] rounded-xl border-2 border-blue-500 dark:border-blue-400 transition block mb-[40px] text-lg bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700"
-            >
-              Fake Register (Demo)
             </button>
           </div>
           {success && <div className="text-green-600 dark:text-green-400 font-bold text-center mt-[24px]">{success}</div>}

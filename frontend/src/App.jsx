@@ -5,6 +5,7 @@ import UploadData from "./UploadData";
 import Login from "./Login";
 import AskQuestion from "./AskQuestion";
 import Result from "./Result";
+import ProtectedRoute from "./ProtectedRoute";
 import "./index.css";
 
 export default function App() {
@@ -13,10 +14,26 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Login />} />
-          <Route path="/ask" element={<AskQuestion />} />
-          <Route path="/result" element={<Result />} />
-          <Route path="/user" element={<UserSetting />} />
-          <Route path="/upload" element={<UploadData />} />
+          <Route path="/ask" element={
+            <ProtectedRoute>
+              <AskQuestion />
+            </ProtectedRoute>
+          } />
+          <Route path="/result" element={
+            <ProtectedRoute>
+              <Result />
+            </ProtectedRoute>
+          } />
+          <Route path="/user" element={
+            <ProtectedRoute>
+              <UserSetting />
+            </ProtectedRoute>
+          } />
+          <Route path="/upload" element={
+            <ProtectedRoute>
+              <UploadData />
+            </ProtectedRoute>
+          } />
         </Routes>
       </BrowserRouter>
     </UserProvider>
