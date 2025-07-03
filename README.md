@@ -4,7 +4,9 @@
 
 A modern web application that democratises building sensor data analytics through conversational AI, enabling building managers to upload sensor data (CO2, temperature, humidity) and receive data-driven insights through natural language queries.
 
-## 🚀 Quick Start
+
+## Quick Start
+
 
 ### Prerequisites
 - [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
@@ -21,13 +23,14 @@ docker-compose up --build
 ```
 Please remember to start Docker Desktop on your computer!
 
-That's it! 🎉 The application will be available at:
+The application will be available at:
 
-- **🎨 Frontend**: http://localhost:5173 (Development with hot reload)
-- **🔧 Backend API**: http://localhost:8000
-- **📚 API Documentation**: http://localhost:8000/docs
-- **🗄️ Database Admin**: http://localhost:8080 (Adminer)
-- **📧 Email Debug**: http://localhost:1080 (MailCatcher)
+- **Frontend**: http://localhost:5173 (Development with hot reload)
+- **Backend API**: http://localhost:8000
+- **API Documentation**: http://localhost:8000/docs
+- **Database Admin**: http://localhost:8080 (Adminer)
+- **Email Debug**: http://localhost:1080 (MailCatcher)
+
 
 ### Production Environment
 ```bash
@@ -45,7 +48,7 @@ docker-compose down
 ### Default Account for Login
 - **Account**: admin@example.com
 - **Password**: secret
-Write in /docker-compose.yml/environment:
+- Write in /docker-compose.yml/environment:
 
 
 ## Project Overview
