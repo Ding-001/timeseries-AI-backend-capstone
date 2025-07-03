@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "./UserContext";
 import { FiMoon, FiSun } from "react-icons/fi";
-import { loginAPI, testConnection } from "./api";
+import { loginAPI, registerAPI, testConnection, getToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail } from "./api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -12,6 +12,7 @@ export default function Login() {
   // 登入狀態
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [enrolEmail, setEnrolEmail] = useState("");
   const [error, setError] = useState("");
   const [enrolError, setEnrolError] = useState("");
@@ -36,6 +37,24 @@ export default function Login() {
       setError(`Please login to access ${location.state.from.pathname}`);
     }
   }, [location.state]);
+
+  // 检查是否已有保存的登录token
+  useEffect(() => {
+    const token = getToken();
+    if (token) {
+      // 如果有保存的token，直接跳转到upload页面
+      navigate("/upload");
+    }
+  }, [navigate]);
+
+  // 加载记住的邮箱
+  useEffect(() => {
+    const rememberedEmail = getRememberedEmail();
+    if (rememberedEmail) {
+      setEmail(rememberedEmail);
+      setRememberMe(true); // 如果有记住的邮箱，则勾选记住我
+    }
+  }, []);
 
   // Email 檢查
   function isValidEmail(email) {
@@ -63,8 +82,6 @@ export default function Login() {
         return;
       }
 
-
-
       // 检查后端连接
       const isConnected = await testConnection();
       if (!isConnected) {
@@ -74,6 +91,13 @@ export default function Login() {
 
       // 调用后端登录API
       await loginAPI(email, password);
+      
+      // 处理记住邮箱功能
+      if (rememberMe) {
+        setRememberedEmail(email); // 记住邮箱
+      } else {
+        removeRememberedEmail(); // 不记住时清除之前保存的邮箱
+      }
       
       setSuccess("Backend login successful!");
       
@@ -88,31 +112,6 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
-  };
-
-  // 本地登入
-  const handleLocalSignIn = (e) => {
-    if (e) e.preventDefault();
-    setError("");
-    setSuccess("");
-    if (!email) return setError("Email is required.");
-    if (!isValidEmail(email)) return setError("Invalid email format.");
-    if (!password) return setError("Password is required.");
-    if (password.length < 6) return setError("Password must be at least 6 characters.");
-    const user = findAccount(email);
-    if (!user) return setError("This account does not exist.");
-    if (user.password !== password) return setError("Wrong password.");
-    
-
-    
-    // 設定當前登入用戶
-    login(user);
-    setSuccess("Local login successful!");
-    
-    // 登入成功後跳轉到 Upload 頁面
-    setTimeout(() => {
-      navigate("/upload");
-    }, 1000); // 延遲1秒讓用戶看到成功訊息
   };
 
   // 统一的登录处理
@@ -133,22 +132,54 @@ export default function Login() {
     setStep2(true);
   };
 
-  // 註冊2
-  const handleCreateAccount = (e) => {
+  // 註冊2 - 连接后端API
+  const handleCreateAccount = async (e) => {
     if (e) e.preventDefault();
     setStep2Error("");
-    if (!name.trim()) return setStep2Error("Name is required.");
-    if (!role) return setStep2Error("Please select your role.");
-    if (!newPassword || newPassword.length < 6)
-      return setStep2Error("Password must be at least 6 characters.");
-    if (newPassword !== confirm)
-      return setStep2Error("Passwords do not match.");
-    // 存帳號
-    const newAccount = { email: enrolEmail, password: newPassword, name, role };
-    addAccount(newAccount);
-    setEnrolInfo({ name, role, email: enrolEmail }); // 存到enrolInfo
-    setStep2(false);
-    setName(""); setRole(""); setNewPassword(""); setConfirm("");
+    setLoading(true);
+    
+    try {
+      if (!name.trim()) {
+        setStep2Error("Name is required.");
+        return;
+      }
+      if (!role) {
+        setStep2Error("Please select your role.");
+        return;
+      }
+      if (!newPassword || newPassword.length < 8) {
+        setStep2Error("Password must be at least 8 characters.");
+        return;
+      }
+      if (newPassword !== confirm) {
+        setStep2Error("Passwords do not match.");
+        return;
+      }
+
+      // 检查后端连接
+      const isConnected = await testConnection();
+      if (!isConnected) {
+        setStep2Error("Unable to connect to backend server, please check if backend is running");
+        return;
+      }
+
+      // 调用后端注册API
+      await registerAPI(enrolEmail, newPassword, name);
+      
+      // 同时保存到本地（用于本地登录功能）
+      const newAccount = { email: enrolEmail, password: newPassword, name, role };
+      addAccount(newAccount);
+      
+      setEnrolInfo({ name, role, email: enrolEmail }); // 存到enrolInfo
+      setStep2(false);
+      setName(""); setRole(""); setNewPassword(""); setConfirm("");
+      
+    } catch (err) {
+      console.error("Registration error:", err);
+      setStep2Error(`Registration failed: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // 註冊完成畫面（顯示正確資料，版型同上）
@@ -352,13 +383,14 @@ export default function Login() {
               {step2Error && <div className="text-red-500 dark:text-red-400 w-[82%] mx-auto">{step2Error}</div>}
               <button
                 type="submit"
-                className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[20px] text-lg"
+                disabled={loading}
+                className="w-[85%] mx-auto text-black dark:text-gray-100 font-bold py-[12px] rounded-xl border border-black dark:border-gray-400 transition block mb-[20px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ 
                   backgroundColor: isDarkMode ? '#374151' : '#aab4f8',
                   '&:hover': { backgroundColor: isDarkMode ? '#4b5563' : '#90a3f8' }
                 }}
               >
-                CREATE ACCOUNT
+                {loading ? "Creating account..." : "CREATE ACCOUNT"}
               </button>
               
               {/* 返回登录界面按钮 */}
@@ -442,7 +474,16 @@ export default function Login() {
               placeholder="Email"
               className="w-[82%] mx-auto px-[16px] py-[12px] border border-black dark:border-gray-400 text-lg block bg-white dark:bg-gray-700 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={e => {
+                setEmail(e.target.value);
+                // 如果用户修改了邮箱，检查是否与记住的邮箱一致
+                const rememberedEmail = getRememberedEmail();
+                if (rememberedEmail && e.target.value === rememberedEmail) {
+                  setRememberMe(true);
+                } else if (rememberedEmail && e.target.value !== rememberedEmail) {
+                  setRememberMe(false);
+                }
+              }}
               style={{ borderRadius: '15px 15px 0 0' }}
               required
             />
@@ -463,9 +504,17 @@ export default function Login() {
               </div>
             </div>
             <div style={{ height: "5px" }}></div>
-            <div className="w-[82%] mx-auto flex items-center text-lg text-black dark:text-gray-100 pl-[12px]">
-              <input type="checkbox" id="remember" className="mr-[8px] accent-indigo-500 dark:accent-blue-400" />
+            <div className="w-[82%] mx-auto pl-[12px]">
+              <div className="flex items-center text-lg text-black dark:text-gray-100">
+                <input 
+                  type="checkbox" 
+                  id="remember" 
+                  className="mr-[8px] accent-indigo-500 dark:accent-blue-400" 
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
               <label htmlFor="remember">Remember me</label>
+              </div>
             </div>
             <div style={{ height: "5px" }}></div>
             {error && <div className="text-red-500 dark:text-red-400 w-[82%] mx-auto">{error}</div>}
