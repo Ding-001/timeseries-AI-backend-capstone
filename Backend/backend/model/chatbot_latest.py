@@ -4,7 +4,7 @@ from typing import List, Dict
 from openai import OpenAI
 
 # — Configuration — 
-API_KEY      = "abcdefghijklmn"
+API_KEY      = os.getenv("OPENAI_API_KEY")
 MODEL_NAME   = "gpt-3.5-turbo"   # Model to use for completions  
 PERSONA      = (                # System prompt / persona  
     "You are an intelligent analyst with 10 years of building environmental engineering experience "

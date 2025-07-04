@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import Result from "./Result";
+import { askQuestionAPI } from "./api";
 
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
@@ -15,10 +16,12 @@ export default function AskQuestion() {
   const [newUseApi, setNewUseApi] = useState(false);
   const [showBottomInput, setShowBottomInput] = useState(false);
   const [isResultAnimating, setIsResultAnimating] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
-  const { isDarkMode } = useUser();
+  const { isDarkMode, fileId } = useUser(); // 从全局状态获取fileId
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e?.preventDefault();
     if (!question.trim()) return;
     if (isAnimating) return; // 防止重复点击
@@ -28,9 +31,28 @@ export default function AskQuestion() {
     // 保存提交的问题
     setSubmittedQuestion(question);
     setSubmittedUseApi(useApi);
+    setError(""); // 清除之前的错误
     
     // 开始动画
     setIsAnimating(true);
+    
+    try {
+      // 如果有文件ID，调用API获取答案
+      if (fileId && useApi) {
+        console.log('Calling API with question:', question, 'fileId:', fileId);
+        const response = await askQuestionAPI(question, fileId);
+        setAnswer(response.answer);
+        console.log('API response:', response);
+      } else {
+        // 模拟API调用延迟
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        setAnswer("这是一个模拟的回答。要获得真实的AI回答，请先上传数据文件并勾选'Using API data'选项。");
+      }
+    } catch (error) {
+      console.error('API call failed:', error);
+      setError(error.message);
+      setAnswer("抱歉，获取答案时出现错误。请检查网络连接或稍后重试。");
+    }
     
     // 动画结束后显示结果
     setTimeout(() => {
@@ -45,7 +67,7 @@ export default function AskQuestion() {
     }, 1200);
   };
 
-  const handleBottomSubmit = (e) => {
+  const handleBottomSubmit = async (e) => {
     e?.preventDefault();
     if (!newQuestion.trim()) return;
     if (isAnimating || isResultAnimating) return;
@@ -56,11 +78,30 @@ export default function AskQuestion() {
     setShowBottomInput(false);
     setIsResultAnimating(true);
     setIsAnimating(true);
+    setError(""); // 清除之前的错误
     
     // 延迟更新问题内容，让动画先开始
-    setTimeout(() => {
+    setTimeout(async () => {
       setSubmittedQuestion(newQuestion);
       setSubmittedUseApi(newUseApi);
+      
+      try {
+        // 如果有文件ID，调用API获取答案
+        if (fileId && newUseApi) {
+          console.log('Calling API with new question:', newQuestion, 'fileId:', fileId);
+          const response = await askQuestionAPI(newQuestion, fileId);
+          setAnswer(response.answer);
+          console.log('API response:', response);
+        } else {
+          // 模拟API调用延迟
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          setAnswer("这是一个模拟的回答。要获得真实的AI回答，请先上传数据文件并勾选'Using API data'选项。");
+        }
+      } catch (error) {
+        console.error('API call failed:', error);
+        setError(error.message);
+        setAnswer("抱歉，获取答案时出现错误。请检查网络连接或稍后重试。");
+      }
       
       // 清空底部输入框
       setNewQuestion("");
@@ -89,6 +130,8 @@ export default function AskQuestion() {
     setNewUseApi(false);
     setSubmittedQuestion("");
     setSubmittedUseApi(false);
+    setAnswer("");
+    setError("");
   };
 
   return (
@@ -242,6 +285,8 @@ export default function AskQuestion() {
               useApi={submittedUseApi}
               onAskAnother={handleAskAnother}
               isAnimating={isResultAnimating}
+              answer={answer}
+              error={error}
             />
           </div>
 
