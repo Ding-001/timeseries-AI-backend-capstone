@@ -23,8 +23,12 @@ dependencies = [
     "pyjwt<3.0.0,>=2.8.0",
     "setuptools>=69.0.0",  # 添加这行
     "wheel>=0.40.0",  # 也添加 wheel
-    "pandas>=2.0.0",  # 用于处理CSV和Excel文件
-    "openpyxl>=3.0.0",  # 用于读取Excel文件
+    "pandas>=2.3.0",
+    "numpy>=1.21.0",
+    "openpyxl",
+    "xlsx2csv",
+    "pyarrow",
+    "openai"
 ]
 
 [tool.uv]
