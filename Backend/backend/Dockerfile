@@ -29,9 +29,8 @@ ENV PYTHONPATH=/app
 
 COPY ./pyproject.toml ./uv.lock ./alembic.ini /app/
 COPY ./app /app/app
+COPY ./model /app/model
 COPY ./preprocess /app/preprocess
-COPY ./tests /app/tests
-
 # Sync the project
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync
@@ -41,4 +40,4 @@ RUN /app/.venv/bin/python -m pip install --upgrade pip setuptools wheel || \
     /app/.venv/bin/python -m ensurepip --upgrade && \
     /app/.venv/bin/python -m pip install --upgrade pip setuptools wheel
     
-CMD ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["fastapi", "run", "--workers", "4", "app/main.py"]
