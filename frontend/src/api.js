@@ -158,5 +158,90 @@ export const testConnection = async () => {
   }
 };
 
+// 提问API
+export const askQuestionAPI = async (question, fileId) => {
+  const token = getToken();
+  if (!token) {
+    throw new Error('Please login first');
+  }
+  
+  const response = await fetch(`${API_BASE_URL}/question/ask`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      question: question,
+      file_id: fileId
+    }),
+  });
+  
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      removeToken();
+      throw new Error('Authentication failed, please login again');
+    }
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Question failed');
+  }
+  
+  return await response.json();
+};
+
+// 獲取當前用戶資訊API
+export const getCurrentUserAPI = async () => {
+  const token = getToken();
+  if (!token) {
+    throw new Error('Please login first');
+  }
+  
+  const response = await fetch(`${API_BASE_URL}/users/me`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+  });
+  
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      removeToken();
+      throw new Error('Authentication failed, please login again');
+    }
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Failed to get user info');
+  }
+  
+  return await response.json();
+};
+
+// 刪除帳戶API
+export const deleteAccountAPI = async () => {
+  const token = getToken();
+  if (!token) {
+    throw new Error('Please login first');
+  }
+  
+  const response = await fetch(`${API_BASE_URL}/users/me`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+  });
+  
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      removeToken();
+      throw new Error('Authentication failed, please login again');
+    }
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Delete account failed');
+  }
+  
+  // 刪除成功後移除token
+  removeToken();
+  return await response.json();
+};
+
 // 导出所有功能
 export { getToken, setToken, removeToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail }; 

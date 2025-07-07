@@ -162,3 +162,4 @@ build/
 dist/
 frontend/build/
 backend/build/
+data/data_preprocessing/data_set/*.csv
