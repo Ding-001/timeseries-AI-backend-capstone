@@ -14,7 +14,7 @@ import { useUser } from "./UserContext";
 
 export default function Sidebar() {
   const navigate = useNavigate();
-  const { isDarkMode, toggleTheme, sidebarOpen, toggleSidebar } = useUser();
+  const { isDarkMode, toggleTheme, sidebarOpen, toggleSidebar, logout } = useUser();
   const menuIconRef = useRef(null);
 
   // 菜單內容
@@ -135,7 +135,9 @@ export default function Sidebar() {
       <div className="mb-[20px] px-[16px]">
         <div
           className="flex items-center gap-[12px] cursor-pointer text-black dark:text-gray-100 hover:text-red-500 dark:hover:text-red-400 py-[12px] transition-all duration-300 hover:scale-105"
-          onClick={() => navigate("/")}
+          onClick={() => {
+            logout(); // 清除用户状态和token，并自动跳转到登录页面
+          }}
           tabIndex={0}
         >
           <div className="min-w-[24px] flex justify-center">

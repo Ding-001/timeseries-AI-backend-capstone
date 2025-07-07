@@ -4,7 +4,9 @@ export default function Result({
   question, 
   useApi, 
   onAskAnother, 
-  isAnimating = false 
+  isAnimating = false,
+  answer = "",
+  error = ""
 }) {
   const { isDarkMode } = useUser();
 
@@ -55,17 +57,46 @@ export default function Result({
           transition: 'opacity 400ms ease-out'
         }}
       >
-        使用API資料：{useApi ? "是" : "否"}
+        Using API Data: {useApi ? "Yes" : "No"}
       </div>
+      
+      {/* 显示错误信息 */}
+      {error && (
+        <div 
+          className="mb-[24px] p-[16px] bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-lg border border-red-300 dark:border-red-700"
+          style={{
+            opacity: isAnimating ? 0 : 1,
+            transition: 'opacity 400ms ease-out'
+          }}
+        >
+          <strong>Error:</strong> {error}
+        </div>
+      )}
+      
+      {/* 显示答案 */}
       <div 
-        className="mb-[24px] text-gray-500 dark:text-gray-400"
+        className="mb-[24px] text-left"
         style={{
           opacity: isAnimating ? 0 : 1,
           transition: 'opacity 400ms ease-out'
         }}
       >
-        （這裡可以顯示AI答案或API結果）
+        <div className="text-lg font-semibold text-black dark:text-gray-100 mb-[12px]">
+          Answer:
+        </div>
+        <div 
+          className="p-[16px] bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 whitespace-pre-wrap"
+          style={{ 
+            fontFamily: "'Comic Sans MS', cursive",
+            lineHeight: '1.6',
+            maxHeight: '300px',
+            overflowY: 'auto'
+          }}
+        >
+          {answer || "正在处理您的问题..."}
+        </div>
       </div>
+      
       <button
         className="px-[28px] py-[8px] bg-[#aab4f8] dark:bg-blue-600 rounded-xl border border-black dark:border-gray-400 font-bold hover:bg-[#90a3f8] dark:hover:bg-blue-500 transition text-black dark:text-gray-100"
         onClick={onAskAnother}
