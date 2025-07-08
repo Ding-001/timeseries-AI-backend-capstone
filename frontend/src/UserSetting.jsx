@@ -1,12 +1,19 @@
 import React, { useState } from "react";
 import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
+import { deleteAccountAPI } from "./api";
+import { useNavigate } from "react-router-dom";
 
 export default function UserSetting() {
-  const { currentUser, isDarkMode } = useUser();
+  const { currentUser, isDarkMode, logout } = useUser();
+  const navigate = useNavigate();
   
   // 如果沒有登入用戶，顯示預設資料
-  const userInfo = currentUser || {
+  const userInfo = currentUser ? {
+    name: currentUser.full_name || "No name",
+    email: currentUser.email || "No email",
+    role: currentUser.is_superuser ? "Admin" : "User"
+  } : {
     name: "Not logged in",
     email: "No email",
     role: "No role"
@@ -15,6 +22,10 @@ export default function UserSetting() {
   // 搜尋狀態
   const [uploadSearch, setUploadSearch] = useState("");
   const [resultSearch, setResultSearch] = useState("");
+  
+  // 刪除帳戶相關狀態
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   // 模擬上傳歷史資料
   const [uploadHistory, setUploadHistory] = useState([
@@ -63,6 +74,29 @@ export default function UserSetting() {
 
   const deleteSelectedResults = () => {
     setResultHistory(prev => prev.filter(item => !item.selected));
+  };
+
+  // 處理刪除帳戶
+  const handleDeleteAccount = async () => {
+    if (!currentUser) {
+      alert("Please login first");
+      return;
+    }
+
+    setDeleteLoading(true);
+    try {
+      await deleteAccountAPI();
+      // 成功刪除帳戶
+      logout(); // 登出用戶
+      navigate("/login"); // 重定向到登入頁面
+      alert("delete account success");
+    } catch (error) {
+      console.error("delete account failed:", error);
+      alert("delete account failed: " + error.message);
+    } finally {
+      setDeleteLoading(false);
+      setShowDeleteConfirm(false);
+    }
   };
 
   return (
@@ -220,9 +254,62 @@ export default function UserSetting() {
                 </button>
               </div>
             </div>
+            
+            {/* 刪除帳戶區塊 */}
+            <div className="mt-[48px] pt-[32px] border-t border-gray-300 dark:border-gray-600">
+              <h2 className="text-[18px] font-semibold mb-[16px] text-red-600 dark:text-red-400" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
+                Dangerous area
+              </h2>
+              <p className="text-[14px] text-gray-600 dark:text-gray-300 mb-[16px]">
+                Once you delete your account, all data will be permanently lost and cannot be recovered.
+              </p>
+              <button 
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={!currentUser || currentUser.name === "Not logged in"}
+                className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition"
+              >
+                Delete my account
+              </button>
+            </div>
           </div>
         </div>
       </div>
+      
+      {/* 刪除確認對話框 */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 p-[32px] rounded-lg max-w-[400px] w-[90%] mx-[16px]">
+            <h3 className="text-[20px] font-bold mb-[16px] text-red-600 dark:text-red-400" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
+              Confirm delete account
+            </h3>
+            <p className="text-[14px] text-gray-700 dark:text-gray-300 mb-[24px] leading-relaxed">
+              Are you sure you want to delete your account? This operation is <strong>irreversible</strong>, and all related data will be permanently lost.
+            </p>
+            <p className="text-[14px] text-gray-600 dark:text-gray-400 mb-[24px]">
+              This includes:
+              <br />Personal detail
+              <br />Upload history
+              <br />Result history
+            </p>
+            <div className="flex gap-[12px] justify-end">
+              <button
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={deleteLoading}
+                className="px-[20px] py-[8px] border border-gray-300 dark:border-gray-600 rounded-lg text-[14px] hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50 text-gray-700 dark:text-gray-300"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleDeleteAccount}
+                disabled={deleteLoading}
+                className="px-[20px] py-[8px] bg-red-500 hover:bg-red-600 rounded-lg text-[14px] text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {deleteLoading ? "Deleting..." : "Confirm delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

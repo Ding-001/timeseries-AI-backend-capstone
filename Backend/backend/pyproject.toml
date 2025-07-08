@@ -28,7 +28,8 @@ dependencies = [
     "openpyxl",
     "xlsx2csv",
     "pyarrow",
-    "openai"
+    "openai",
+    "qdrant-client>=1.7.0",
 ]
 
 [tool.uv]
