@@ -16,17 +16,25 @@ from app.vectorstore.get_final_answer import get_final_answer
 
 router = APIRouter()
 
+# 全局表结构常量
+IAQ_FACT_SCHEMA = '''
+表名: iaq_fact
+字段:
+- ts: TIMESTAMPTZ
+- space: TEXT
+- metric: TEXT
+- value: NUMERIC
+主键: (ts, space, metric)
+'''
 
 class QuestionRequest(BaseModel):
     question: str = Field(..., description="用户要提问的问题")
     # 可以根据需要添加更多字段，如room、时间等
 
-
 class QuestionResponse(BaseModel):
     answer: str
     question: str
     timestamp: str
-
 
 @router.post("/ask", response_model=QuestionResponse)
 async def ask_question(
@@ -53,12 +61,21 @@ async def ask_question(
         # 2.2 问题embedding & 3. rag检索（Qdrant向量数据库）
         rag_results = rag_retrieve(request.question)
 
-        # 4. sql查询分析数据（如需要）
+        # 4. 结构化分析/预测/普通聊天分支
         sql_result = None
+        predict_result = None
+
+        # sql查询分析数据（如需要）
         if intent == "sql":
-            schema = ""  # TODO: 传入表结构信息
+            schema = IAQ_FACT_SCHEMA
             sql = generate_sql(request.question, schema)
             sql_result = execute_sql(db, sql)
+        elif intent == "predict":
+            # 预测分支，在这里调用自己的模型
+            # 例如：predict_result = my_predict_model.predict(相关数据)
+            pass
+        else:  # chat分支，什么都不用做，直接走RAG+GPT
+            pass
 
         # 5. prompt拼装给OpenAI llm
         # 如需数据上下文，可在此查数据库补充

@@ -11,14 +11,14 @@ def classify_intent(question: str) -> str:
     """
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     prompt = f"""
-    你是一个意图分类器。请根据用户的问题，判断其意图类型，只返回以下三类之一：
-    - sql：如果问题需要查数据库或涉及数据分析
-    - predict：如果问题需要做预测或趋势分析
-    - chat：如果只是普通对话或咨询
+你是一个意图分类器。请根据用户的问题，判断其意图类型，只返回以下三类之一：
+- sql：如果问题需要查数据库或涉及数据分析
+- predict：如果问题需要做预测或趋势分析
+- chat：如果只是普通对话或咨询
 
-    用户问题：{question}
-    请只返回intent类型，不要多余内容。
-    """
+用户问题：{question}
+请只返回intent类型，不要多余内容。
+"""
     response = openai_client.chat.completions.create(
         model="gpt-3.5-turbo",
         messages=[{"role": "user", "content": prompt}],
