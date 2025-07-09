@@ -9,7 +9,7 @@ def get_qdrant_client(host="qdrant", port=6333):
     return QdrantClient(host=host, port=port)
 
 
-def create_collection(client, collection_name="iaq_data", vector_size=384):
+def create_collection(client, collection_name="iaq_data", vector_size=1536):
     """
     创建Qdrant的collection（向量库）。
     """

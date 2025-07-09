@@ -1,24 +1,32 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel, Field
 from app.api.deps import get_current_user, get_db
 from app.models import User
-from model.chatbot_latest import get_answer
+
+# 导入各功能模块（假设已在vectorstore目录下实现）
+from app.vectorstore.rag_retrieve import rag_retrieve
+from app.vectorstore.classify_intent import classify_intent
+from app.vectorstore.generate_sql import generate_sql
+from app.vectorstore.execute_sql import execute_sql
+from app.vectorstore.build_prompt import build_prompt
+from app.vectorstore.get_final_answer import get_final_answer
 
 router = APIRouter()
 
+
 class QuestionRequest(BaseModel):
     question: str = Field(..., description="用户要提问的问题")
-    file_id: str = Field(..., description="上传数据后返回的唯一文件ID")
-    
+    # 可以根据需要添加更多字段，如room、时间等
+
 
 class QuestionResponse(BaseModel):
     answer: str
     question: str
     timestamp: str
+
 
 @router.post("/ask", response_model=QuestionResponse)
 async def ask_question(
@@ -26,15 +34,42 @@ async def ask_question(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """
+    智能问答主流程：
+    1. 用户提问，前端ask
+    2. 后端ask处理
+        - 2.1 意图分类，识别问题类型（查询/分析/预测）
+        - 2.2 问题embedding
+    3. rag检索（Qdrant向量数据库）
+    4. sql查询分析数据（如需要）
+    5. prompt拼装给OpenAI llm
+    6. 调用chat completion接口生成自然语言回答
+    7. 返回前端
+    """
     try:
-        file_path = f"temp_data/{request.file_id}.txt"
-        try:
-            with open(file_path, "r", encoding="utf-8") as f:
-                data_context = f.read()
-        except FileNotFoundError:
-            raise HTTPException(status_code=404, detail="file_id 不存在或数据已被清理")
+        # 1. 意图分类，识别问题类型（查询/分析/预测）
+        intent = classify_intent(request.question)
 
-        answer = get_answer(request.question, data_context)
+        # 2.2 问题embedding & 3. rag检索（Qdrant向量数据库）
+        rag_results = rag_retrieve(request.question)
+
+        # 4. sql查询分析数据（如需要）
+        sql_result = None
+        if intent == "sql":
+            schema = ""  # TODO: 传入表结构信息
+            sql = generate_sql(request.question, schema)
+            sql_result = execute_sql(db, sql)
+
+        # 5. prompt拼装给OpenAI llm
+        # 如需数据上下文，可在此查数据库补充
+        data_context = ""  # 可选：get_data_context_from_db(request.question, db)
+        prompt = build_prompt(request.question, rag_results,
+                              sql_result, data_context)
+
+        # 6. 调用chat completion接口生成自然语言回答
+        answer = get_final_answer(prompt)
+
+        # 7. 返回前端
         return QuestionResponse(
             answer=answer,
             question=request.question,

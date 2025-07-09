@@ -1,11 +1,8 @@
-from qdrant_utils import get_qdrant_client, create_collection
-from qdrant_client.http import models
-from openai import OpenAI  # 新版用法
 import pandas as pd
-import sys
 import os
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
+from openai import OpenAI  # 新版用法
+from qdrant_client.http import models
+from app.vectorstore.qdrant_utils import get_qdrant_client, create_collection
 
 try:
     # 1. 读取数据（CSV 文件必须包含 text, room, ts 三列）
