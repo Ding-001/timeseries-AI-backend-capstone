@@ -10,7 +10,7 @@ from app.models import User
 from app.vectorstore.rag_retrieve import rag_retrieve
 from app.vectorstore.classify_intent import classify_intent
 from app.vectorstore.generate_sql import generate_sql
-from app.vectorstore.execute_sql import execute_sql
+from app.vectorstore.execute_sql import execute_sql_async  # 修改为异步版本
 from app.vectorstore.build_prompt import build_prompt
 from app.vectorstore.get_final_answer import get_final_answer
 
@@ -69,7 +69,7 @@ async def ask_question(
         if intent == "sql":
             schema = IAQ_FACT_SCHEMA
             sql = generate_sql(request.question, schema)
-            sql_result = execute_sql(db, sql)
+            sql_result = await execute_sql_async(sql)  # 异步调用
         elif intent == "predict":
             # 预测分支，在这里调用自己的模型
             # 例如：predict_result = my_predict_model.predict(相关数据)

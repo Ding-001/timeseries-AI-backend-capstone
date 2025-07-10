@@ -6,6 +6,7 @@
 # - 返回与问题相关的上下文资料
 
 import os
+from typing import Optional
 from openai import OpenAI
 from qdrant_client.http.models import Filter, FieldCondition, MatchValue
 from qdrant_client import QdrantClient
@@ -24,7 +25,7 @@ def get_question_embedding(question: str, model: str = "text-embedding-3-small")
     return response.data[0].embedding
 
 
-def rag_retrieve(question: str, metadata: dict = None, top_k: int = 5) -> list:
+def rag_retrieve(question: str, metadata: Optional[dict] = None, top_k: int = 5) -> list:
     """
     输入：用户问题、可选metadata（如room、ts）、返回条数
     输出：Qdrant检索到的最相关片段列表
