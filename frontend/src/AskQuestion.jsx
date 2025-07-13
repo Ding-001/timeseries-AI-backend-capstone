@@ -1,94 +1,156 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import Result from "./Result";
+import { askQuestionAPI } from "./api";
 
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
   const [useApi, setUseApi] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showResult, setShowResult] = useState(false);
-  const [submittedQuestion, setSubmittedQuestion] = useState("");
-  const [submittedUseApi, setSubmittedUseApi] = useState(false);
-  const [newQuestion, setNewQuestion] = useState("");
-  const [newUseApi, setNewUseApi] = useState(false);
-  const [showBottomInput, setShowBottomInput] = useState(false);
-  const [isResultAnimating, setIsResultAnimating] = useState(false);
+  
+  // 對話歷史狀態
+  const [conversations, setConversations] = useState([]);
+  const [currentQuestion, setCurrentQuestion] = useState("");
+  const [currentUseApi, setCurrentUseApi] = useState(false);
   const navigate = useNavigate();
-  const { isDarkMode } = useUser();
+  const { isDarkMode, fileId } = useUser(); // 從全局狀態獲取fileId
+  const conversationEndRef = useRef(null);
+
+  // 滾動引用（主要由Result組件處理滾動）
+  const scrollToBottom = () => {
+    // 延遲滾動，讓Result組件的滾動先執行
+    setTimeout(() => {
+      conversationEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 300);
+  };
+
+  // 當conversations變化時觸發滾動（與Result組件配合）
+  useEffect(() => {
+    if (conversations.length > 0) {
+      scrollToBottom();
+    }
+  }, [conversations]);
+
+  const addNewConversation = async (question, useApi) => {
+    // 添加新的對話到歷史中，先顯示載入狀態
+    const newConversation = {
+      question,
+      useApi,
+      isLoading: true,
+      answer: "",
+      error: ""
+    };
+    
+    setConversations(prev => [...prev, newConversation]);
+    
+    try {
+      let answer = "";
+      
+      if (fileId && useApi) {
+        console.log('Calling API with question:', question, 'fileId:', fileId);
+        const response = await askQuestionAPI(question, fileId);
+        answer = response.answer;
+      } else {
+        // 模擬API調用延遲
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        answer = "This is a simulated response. To get real AI answers, please upload a data file and check 'Using API data' option.";
+      }
+      
+      // 更新對話的回答
+      setConversations(prev => 
+        prev.map((conv, index) => 
+          index === prev.length - 1 
+            ? { ...conv, isLoading: false, answer }
+            : conv
+        )
+      );
+      
+    } catch (error) {
+      console.error('API call failed:', error);
+      
+      // 更新對話的錯誤信息
+      setConversations(prev => 
+        prev.map((conv, index) => 
+          index === prev.length - 1 
+            ? { 
+                ...conv, 
+                isLoading: false, 
+                error: error.message,
+                answer: "Sorry, an error occurred while getting the answer. Please check your network connection or try again later."
+              }
+            : conv
+        )
+      );
+    }
+  };
 
   const handleSubmit = (e) => {
     e?.preventDefault();
-    if (!question.trim()) return;
-    if (isAnimating) return; // 防止重复点击
+    if (!question.trim()) {
+      return;
+    }
+    if (isAnimating) {
+      return;
+    }
     
-    console.log('Starting animation...'); // 调试信息
+    // 保存當前問題
+    const submittedQuestion = question;
+    const submittedUseApi = useApi;
     
-    // 保存提交的问题
-    setSubmittedQuestion(question);
-    setSubmittedUseApi(useApi);
-    
-    // 开始动画
-    setIsAnimating(true);
-    
-    // 动画结束后显示结果
-    setTimeout(() => {
-      console.log('Showing result...'); // 调试信息
-      setShowResult(true);
-      setIsAnimating(false);
-      
-      // 延迟显示底部输入框，创建出现动画
-      setTimeout(() => {
-        setShowBottomInput(true);
-      }, 300);
-    }, 1200);
-  };
-
-  const handleBottomSubmit = (e) => {
-    e?.preventDefault();
-    if (!newQuestion.trim()) return;
-    if (isAnimating || isResultAnimating) return;
-    
-    console.log('Starting result animation...'); // 调试信息
-    
-    // 隐藏底部输入框，开始 Result 动画
-    setShowBottomInput(false);
-    setIsResultAnimating(true);
-    setIsAnimating(true);
-    
-    // 延迟更新问题内容，让动画先开始
-    setTimeout(() => {
-      setSubmittedQuestion(newQuestion);
-      setSubmittedUseApi(newUseApi);
-      
-      // 清空底部输入框
-      setNewQuestion("");
-      setNewUseApi(false);
-    }, 600); // 在动画中期更新内容
-    
-    // 动画结束后恢复状态
-    setTimeout(() => {
-      setIsResultAnimating(false);
-      setIsAnimating(false);
-      
-      // 重新显示底部输入框
-      setTimeout(() => {
-        setShowBottomInput(true);
-      }, 300);
-    }, 1200);
-  };
-
-  const handleAskAnother = () => {
-    setShowResult(false);
-    setShowBottomInput(false);
-    setIsResultAnimating(false);
+    // 立即清空輸入框
     setQuestion("");
     setUseApi(false);
-    setNewQuestion("");
-    setNewUseApi(false);
-    setSubmittedQuestion("");
-    setSubmittedUseApi(false);
+    
+    // 開始動畫
+    setIsAnimating(true);
+    
+    // 動畫結束後顯示結果並添加對話
+    setTimeout(() => {
+      setShowResult(true);
+      setIsAnimating(false);
+      addNewConversation(submittedQuestion, submittedUseApi);
+    }, 1200);
+  };
+
+  const handleContinueConversation = (e) => {
+    e?.preventDefault();
+    if (!currentQuestion.trim()) {
+      return;
+    }
+    
+    const question = currentQuestion;
+    const useApi = currentUseApi;
+    
+    // 清空輸入框
+    setCurrentQuestion("");
+    setCurrentUseApi(false);
+    
+    // 添加新對話
+    addNewConversation(question, useApi);
+  };
+
+  const handleStartNewConversation = () => {
+    setShowResult(false);
+    setConversations([]);
+    setQuestion("");
+    setUseApi(false);
+    setCurrentQuestion("");
+    setCurrentUseApi(false);
+    setIsAnimating(false);
+  };
+
+  // 緊急重置功能 - 如果狀態卡住了
+  const handleEmergencyReset = () => {
+    setShowResult(false);
+    setConversations([]);
+    setQuestion("");
+    setUseApi(false);
+    setCurrentQuestion("");
+    setCurrentUseApi(false);
+    setIsAnimating(false);
   };
 
   return (
@@ -103,7 +165,7 @@ export default function AskQuestion() {
       >
         {/* 上方Title欄 */}
         <div 
-          className="w-full text-center py-[20px] border-b border-[#888] dark:border-gray-600 shadow-sm"
+          className="w-full text-center py-[20px] border-b border-[#888] dark:border-gray-600 shadow-sm relative"
           style={{ backgroundColor: isDarkMode ? '#1f2937' : '#aab4f8' }}
         >
           <span
@@ -164,7 +226,10 @@ export default function AskQuestion() {
                 "Will inventory run low next week?"
               </div>
               {/* 問題輸入框 */}
-              <div className="flex items-center justify-center mb-[32px]">
+              <form 
+                onSubmit={handleSubmit}
+                className="flex items-center justify-center mb-[32px]"
+              >
                 <div 
                   className="flex w-[500px] max-w-[95vw]"
                   style={{
@@ -179,7 +244,6 @@ export default function AskQuestion() {
                     placeholder="Type your question here"
                     value={question}
                     onChange={e => setQuestion(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && handleSubmit(e)}
                     disabled={isAnimating}
                     style={{ 
                       fontFamily: "'Comic Sans MS', cursive",
@@ -187,16 +251,15 @@ export default function AskQuestion() {
                     }}
                   />
                   <button
-                    type="button"
-                    className="flex items-center justify-center bg-[#aab4f8] dark:bg-gray-700 border border-black dark:border-gray-400 border-l-0 px-[20px] py-[0px] hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition"
-                    onClick={handleSubmit}
-                    disabled={isAnimating}
-                    tabIndex={-1}
+                    type="submit"
+                    className="flex items-center justify-center bg-[#aab4f8] dark:bg-gray-700 border border-black dark:border-gray-400 border-l-0 px-[20px] py-[12px] hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition cursor-pointer"
+                    disabled={isAnimating || !question.trim()}
                     style={{ 
-                      lineHeight: 0,
                       borderRadius: '0 20px 20px 0',
                       transform: isAnimating ? 'rotate(45deg)' : 'rotate(0deg)',
-                      transition: 'transform 600ms cubic-bezier(0.4, 0, 0.2, 1)'
+                      transition: 'all 300ms ease',
+                      minHeight: '48px',
+                      opacity: (isAnimating || !question.trim()) ? 0.5 : 1
                     }}
                   >
                     <svg width="26" height="26" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="dark:text-gray-100">
@@ -205,7 +268,7 @@ export default function AskQuestion() {
                     </svg>
                   </button>
                 </div>
-              </div>
+              </form>
               {/* checkbox */}
               <div 
                 className="flex items-center justify-center gap-[12px] mt-[8px]" 
@@ -226,10 +289,28 @@ export default function AskQuestion() {
                 />
                 <label htmlFor="useapi" className="text-xl text-black dark:text-gray-100">Using API data</label>
               </div>
+              
+              {/* Reset 按鈕 */}
+              <div 
+                className="flex justify-center mt-[16px]"
+                style={{ 
+                  opacity: isAnimating ? 0 : 1,
+                  transition: 'opacity 400ms ease-out'
+                }}
+              >
+                <button
+                  onClick={handleEmergencyReset}
+                  className="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white text-sm rounded transition"
+                  title="Reset if interface gets stuck"
+                  style={{ fontFamily: "'Comic Sans MS', cursive" }}
+                >
+                  Reset Interface
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Result 内容 - 使用导入的 Result 组件 */}
+          {/* Result 内容 - 使用導入的 Result 組件 */}
           <div 
             className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${
               showResult 
@@ -238,14 +319,19 @@ export default function AskQuestion() {
             }`}
           >
             <Result
-              question={submittedQuestion}
-              useApi={submittedUseApi}
-              onAskAnother={handleAskAnother}
-              isAnimating={isResultAnimating}
+              conversations={conversations}
+              onStartNewConversation={handleStartNewConversation}
+              isAnimating={isAnimating}
+              currentQuestion={currentQuestion}
+              setCurrentQuestion={setCurrentQuestion}
+              currentUseApi={currentUseApi}
+              setCurrentUseApi={setCurrentUseApi}
+              onContinueConversation={handleContinueConversation}
             />
+            <div ref={conversationEndRef} />
           </div>
 
-          {/* 加载动画覆盖层 */}
+          {/* 加載動畫覆蓋層 */}
           {isAnimating && (
             <div 
               className="absolute inset-0 z-50 flex items-center justify-center"
@@ -269,59 +355,29 @@ export default function AskQuestion() {
           )}
         </div>
 
-        {/* 底部输入框 - 只在显示结果时出现 */}
+        {/* 底部輸入框 - 只在顯示結果時出現 */}
         {showResult && (
           <div 
-            className={`w-full border-t border-[#888] dark:border-gray-600 transition-all duration-700 ease-out ${
-              showBottomInput 
-                ? 'transform translate-y-0 opacity-100' 
-                : 'transform translate-y-full opacity-0'
-            }`}
+            className="w-full border-t border-[#888] dark:border-gray-600 transition-all duration-300 ease-out"
             style={{ 
               paddingTop: '16px',
               paddingBottom: '16px'
             }}
           >
             <div className="flex items-center justify-center px-4">
-              <div className="flex w-[500px] max-w-[95vw] items-center gap-3">
-                <input
-                  type="text"
-                  className="flex-1 py-[10px] pl-[20px] pr-[16px] text-lg border border-black dark:border-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 bg-white dark:bg-gray-800 text-black dark:text-gray-100"
-                  placeholder="Ask another question..."
-                  value={newQuestion}
-                  onChange={e => setNewQuestion(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && handleBottomSubmit(e)}
-                  disabled={isAnimating || isResultAnimating}
-                  style={{ 
-                    fontFamily: "'Comic Sans MS', cursive",
-                    borderRadius: '16px 0 0 16px'
-                  }}
-                />
+              <div className="flex justify-center">
                 <button
-                  type="button"
-                  className="flex items-center justify-center bg-[#90a3f8] dark:bg-gray-700 border border-black dark:border-gray-400 border-l-0 px-[16px] py-[10px] hover:bg-[#7a91f8] dark:hover:bg-gray-600 transition"
-                  onClick={handleBottomSubmit}
-                  disabled={isAnimating || isResultAnimating}
-                  style={{ 
-                    borderRadius: '0 16px 16px 0'
+                  className="px-[32px] py-[10px] bg-[#aab4f8] dark:bg-blue-600 rounded-xl border border-black dark:border-gray-400 font-bold hover:bg-[#90a3f8] dark:hover:bg-blue-500 transition text-black dark:text-gray-100"
+                  onClick={handleStartNewConversation}
+                  disabled={isAnimating}
+                  style={{
+                    fontFamily: "'Comic Sans MS', cursive",
+                    opacity: isAnimating ? 0.5 : 1,
+                    transition: 'opacity 400ms ease-out'
                   }}
                 >
-                  <svg width="20" height="20" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="dark:text-gray-100">
-                    <path d="M22 2L11 13"></path>
-                    <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
-                  </svg>
+                  Start New Conversation
                 </button>
-                <div className="flex items-center gap-[8px]" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
-                  <input
-                    type="checkbox"
-                    id="newuseapi"
-                    className="w-[20px] h-[20px] accent-black dark:accent-blue-400 border-[6px] border-black dark:border-gray-400 rounded"
-                    checked={newUseApi}
-                    onChange={e => setNewUseApi(e.target.checked)}
-                    disabled={isAnimating || isResultAnimating}
-                  />
-                  <label htmlFor="newuseapi" className="text-sm text-black dark:text-gray-100">API</label>
-                </div>
               </div>
             </div>
           </div>

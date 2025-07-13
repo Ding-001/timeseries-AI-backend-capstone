@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "./UserContext";
 import { FiMoon, FiSun } from "react-icons/fi";
-import { loginAPI, registerAPI, testConnection, getToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail } from "./api";
+import { loginAPI, registerAPI, testConnection, getToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail, getCurrentUserAPI } from "./api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -42,10 +42,20 @@ export default function Login() {
   useEffect(() => {
     const token = getToken();
     if (token) {
-      // 如果有保存的token，直接跳转到upload页面
-      navigate("/upload");
+      // 如果有保存的token，获取用户信息并跳转
+      const checkExistingLogin = async () => {
+        try {
+          const userInfo = await getCurrentUserAPI();
+          login(userInfo);
+          navigate("/upload");
+        } catch (error) {
+          console.error("Failed to get user info with existing token:", error);
+          // Token可能已失效，停留在登录页面
+        }
+      };
+      checkExistingLogin();
     }
-  }, [navigate]);
+  }, [navigate, login]);
 
   // 加载记住的邮箱
   useEffect(() => {
@@ -91,6 +101,12 @@ export default function Login() {
 
       // 调用后端登录API
       await loginAPI(email, password);
+      
+      // 获取当前用户信息
+      const userInfo = await getCurrentUserAPI();
+      
+      // 设置用户信息到 UserContext
+      login(userInfo);
       
       // 处理记住邮箱功能
       if (rememberMe) {
@@ -163,10 +179,13 @@ export default function Login() {
         return;
       }
 
-      // 调用后端注册API
-      await registerAPI(enrolEmail, newPassword, name);
+      // 映射角色到後端權限系統
+      const isSuperuser = role === "BUILDING MANAGER"; // 只有建築管理員是超級用戶
       
-      // 同时保存到本地（用于本地登录功能）
+      // 調用後端註冊API，傳送映射後的權限
+      await registerAPI(enrolEmail, newPassword, name, isSuperuser);
+      
+      // 同時保存到本地（用於本地登錄功能）
       const newAccount = { email: enrolEmail, password: newPassword, name, role };
       addAccount(newAccount);
       

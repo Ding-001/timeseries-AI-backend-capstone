@@ -1,0 +1,14 @@
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic: "iaq_stream"
+  
+simulation:
+  data_path: "./data/data_preprocessing/data_set/ C27_2025_IAQ_data_long.xlsx"
+  acceleration_factor: 5
+  loop_forever: false
+  batch_size: 1
+  
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  stats_interval: 10  # seconds

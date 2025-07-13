@@ -24,6 +24,9 @@ export const UserProvider = ({ children }) => {
   // Sidebar状态管理
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // 文件ID状态管理
+  const [fileId, setFileId] = useState("");
+
   // 简单的深浅色切换
   const toggleTheme = () => {
     setIsDarkMode(prev => !prev);
@@ -82,7 +85,9 @@ export const UserProvider = ({ children }) => {
       isDarkMode,
       toggleTheme,
       sidebarOpen,
-      toggleSidebar
+      toggleSidebar,
+      fileId,
+      setFileId
     }}>
       {children}
     </UserContext.Provider>
