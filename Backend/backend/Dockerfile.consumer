@@ -1,0 +1,40 @@
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install UV package manager
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Copy dependency files
+COPY pyproject.toml ./
+
+# Install dependencies using UV
+RUN uv sync --no-dev
+
+# 安装依赖后补充一行
+RUN pip install --no-cache-dir kafka-python
+RUN pip install --no-cache-dir sqlmodel
+RUN pip install --no-cache-dir pyjwt
+
+# Copy application code
+COPY . .
+
+# Create logs directory
+RUN mkdir -p /app/logs
+
+# Set environment variables
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "print('Consumer health check')" || exit 1
+
+# Default command
+CMD ["uv", "run", "python", "consumer_manager.py"]

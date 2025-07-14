@@ -179,10 +179,13 @@ export default function Login() {
         return;
       }
 
-      // 调用后端注册API
-      await registerAPI(enrolEmail, newPassword, name);
+      // 映射角色到後端權限系統
+      const isSuperuser = role === "BUILDING MANAGER"; // 只有建築管理員是超級用戶
       
-      // 同时保存到本地（用于本地登录功能）
+      // 調用後端註冊API，傳送映射後的權限
+      await registerAPI(enrolEmail, newPassword, name, isSuperuser);
+      
+      // 同時保存到本地（用於本地登錄功能）
       const newAccount = { email: enrolEmail, password: newPassword, name, role };
       addAccount(newAccount);
       

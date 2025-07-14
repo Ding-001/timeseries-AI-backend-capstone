@@ -18,6 +18,12 @@ A modern web application that democratises building sensor data analytics throug
 git clone [repository-url]
 cd capstone-project-25t2-9900-f16a-bread2
 
+# Start all services (includes Kafka, PostgreSQL, Backend, Frontend)
+docker-compose up -d
+
+# Check integrated setup guide
+cat sensor_sim/INTEGRATED_SETUP.md
+
 # Start all services (frontend + backend + database + tools)
 docker-compose up --build
 ```

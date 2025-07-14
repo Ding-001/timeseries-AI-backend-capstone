@@ -12,7 +12,7 @@ export default function UserSetting() {
   const userInfo = currentUser ? {
     name: currentUser.full_name || "No name",
     email: currentUser.email || "No email",
-    role: currentUser.is_superuser ? "Admin" : "User"
+    role: currentUser.is_superuser ? "Building Manager (Admin)" : "Staff/Student (User)"
   } : {
     name: "Not logged in",
     email: "No email",
@@ -155,6 +155,9 @@ export default function UserSetting() {
                   className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] bg-gray-100 dark:bg-gray-700 text-black dark:text-gray-100"
                   style={{ borderRadius: '12px' }}
                 />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-[4px] ml-[4px]">
+                  * Building Manager has admin privileges, Staff and Student have user privileges
+                </p>
               </div>
             </div>
             
