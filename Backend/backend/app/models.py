@@ -1,4 +1,6 @@
 import uuid
+from datetime import datetime
+from decimal import Decimal
 
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
@@ -112,3 +114,32 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=40)
+
+
+# IAQ Fact table for ODS long format storage
+class IAQFactBase(SQLModel):
+    ts: datetime = Field(description="Timestamp of the measurement")
+    building: str | None = Field(default=None, description="Building identifier")
+    space: str | None = Field(default=None, description="Space identifier")
+    level: str | None = Field(default=None, description="Level identifier")
+    metric: str | None = Field(default=None, description="Metric type (CO2, Humidity, etc.)")
+    value: Decimal | None = Field(default=None, description="Measurement value")
+    kafka_offset: int | None = Field(default=None, description="Kafka message offset")
+    created_at: datetime = Field(default_factory=datetime.utcnow, nullable=False, description="数据入库时间")
+
+
+class IAQFactCreate(IAQFactBase):
+    pass
+
+
+class IAQFact(IAQFactBase, table=True):
+    __tablename__ = "iaq_fact"
+    
+    id: int | None = Field(default=None, primary_key=True)
+    
+    class Config:
+        from_attributes = True
+
+
+class IAQFactPublic(IAQFactBase):
+    id: int

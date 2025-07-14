@@ -6,8 +6,8 @@ from datetime import datetime, timedelta
 import threading
 from pathlib import Path
 
-from .data_loader import DataLoader
-from .kafka_producer import IAQKafkaProducer
+from data_loader import DataLoader
+from kafka_producer import IAQKafkaProducer
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,11 @@ class SensorSimulator:
         self.current_loop = 0
         
         # 初始化组件
-        self.data_loader = DataLoader(config['simulation']['data_path'])
+        worksheets = config['simulation'].get('worksheets', [])
+        self.data_loader = DataLoader(
+            data_path=config['simulation']['data_path'],
+            worksheets=worksheets
+        )
         self.kafka_producer = IAQKafkaProducer(
             bootstrap_servers=config['kafka']['bootstrap_servers'],
             topic=config['kafka']['topic']

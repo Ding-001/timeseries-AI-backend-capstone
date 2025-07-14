@@ -9,11 +9,12 @@ logger = logging.getLogger(__name__)
 
 class DataLoader:
     """
-    数据加载器，支持CSV和XLSX格式的IAQ数据
+    数据加载器，支持CSV和XLSX格式的IAQ数据，支持多工作表
     """
     
-    def __init__(self, data_path: str):
+    def __init__(self, data_path: str, worksheets: Optional[list] = None):
         self.data_path = Path(data_path)
+        self.worksheets = worksheets or []
         self.df: Optional[pd.DataFrame] = None
         self._validate_file()
     
@@ -26,14 +27,20 @@ class DataLoader:
             raise ValueError(f"Unsupported file format: {self.data_path.suffix}")
     
     def load_data(self) -> pd.DataFrame:
-        """加载数据文件"""
+        """加载数据文件，支持多工作表"""
         try:
             if self.data_path.suffix.lower() == '.csv':
+                # CSV文件直接读取
                 self.df = pd.read_csv(self.data_path)
-            else:  # .xlsx
-                self.df = pd.read_excel(self.data_path, engine='openpyxl')
-            
-            logger.info(f"Loaded {len(self.df)} rows from {self.data_path}")
+                logger.info(f"Loaded {len(self.df)} rows from CSV file")
+            else:
+                # XLSX文件，支持多工作表
+                if self.worksheets:
+                    self.df = self._load_multiple_worksheets()
+                else:
+                    # 兼容旧方式，读取第一个工作表
+                    self.df = pd.read_excel(self.data_path, engine='openpyxl')
+                    logger.info(f"Loaded {len(self.df)} rows from first worksheet")
             
             # 数据预处理
             self._preprocess_data()
@@ -43,6 +50,53 @@ class DataLoader:
         except Exception as e:
             logger.error(f"Error loading data from {self.data_path}: {e}")
             raise
+    
+    def _load_multiple_worksheets(self) -> pd.DataFrame:
+        """加载多个工作表并合并"""
+        all_dataframes = []
+        total_rows = 0
+        
+        logger.info(f"Loading multiple worksheets from {self.data_path}")
+        
+        for worksheet_config in self.worksheets:
+            if not worksheet_config.get('enabled', True):
+                logger.info(f"Skipping disabled worksheet: {worksheet_config['name']}")
+                continue
+            
+            sheet_name = worksheet_config['name']
+            metric_name = worksheet_config['metric']
+            value_column = worksheet_config.get('value_column', 'PropertyValue')
+            
+            try:
+                # 读取工作表
+                df = pd.read_excel(self.data_path, sheet_name=sheet_name, engine='openpyxl')
+                
+                # 标准化列名
+                if value_column != 'PropertyValue' and value_column in df.columns:
+                    df['PropertyValue'] = df[value_column]
+                    df = df.drop(columns=[value_column])
+                
+                # 添加指标类型
+                df['Metric'] = metric_name
+                
+                all_dataframes.append(df)
+                total_rows += len(df)
+                
+                logger.info(f"Loaded {len(df)} rows from worksheet '{sheet_name}' as metric '{metric_name}'")
+                
+            except Exception as e:
+                logger.error(f"Error loading worksheet '{sheet_name}': {e}")
+                # 继续处理其他工作表
+                continue
+        
+        if not all_dataframes:
+            raise ValueError("No worksheets were successfully loaded")
+        
+        # 合并所有数据
+        combined_df = pd.concat(all_dataframes, ignore_index=True)
+        logger.info(f"Combined {len(all_dataframes)} worksheets, total {total_rows} rows")
+        
+        return combined_df
     
     def _preprocess_data(self) -> None:
         """数据预处理"""
@@ -62,7 +116,7 @@ class DataLoader:
             self.df['Value'] = self.df['PropertyValue']
             logger.info("Renamed 'PropertyValue' to 'Value'")
             
-        # 如果没有Metric列，设置默认值
+        # 如果没有Metric列，设置默认值（兼容旧方式）
         if 'Metric' not in self.df.columns:
             self.df['Metric'] = 'IAQ'  # 默认指标名称
             logger.info("Added default 'Metric' column with value 'IAQ'")

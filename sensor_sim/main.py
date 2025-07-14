@@ -9,7 +9,7 @@ import argparse
 from pathlib import Path
 import yaml
 
-from .simulator import SensorSimulator
+from simulator import SensorSimulator
 
 
 def setup_logging(config: dict) -> None:
@@ -42,8 +42,8 @@ def main():
     parser = argparse.ArgumentParser(description='IAQ Sensor Data Simulator')
     parser.add_argument(
         '--config', '-c',
-        default='sensor_sim/config.yaml',
-        help='Configuration file path (default: sensor_sim/config.yaml)'
+        default='config.yaml',
+        help='Configuration file path (default: config.yaml)'
     )
     parser.add_argument(
         '--data-path', '-d',
