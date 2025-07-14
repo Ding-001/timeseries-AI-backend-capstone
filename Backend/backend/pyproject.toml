@@ -28,7 +28,8 @@ dependencies = [
     "openpyxl",
     "xlsx2csv",
     "pyarrow",
-    "openai"
+    "openai",
+    "kafka-python>=2.0.2"
 ]
 
 [tool.uv]

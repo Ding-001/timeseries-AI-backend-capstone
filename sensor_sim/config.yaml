@@ -1,0 +1,32 @@
+kafka:
+  bootstrap_servers: "kafka:29092"
+  topic: "iaq_stream"
+  
+simulation:
+  data_path: "./data/data_preprocessing/data_set/ C27_2025_IAQ_data_long.xlsx"
+  # 支持多个工作表的传感器数据
+  worksheets:
+    - name: "CO2"
+      metric: "CO2"
+      enabled: true
+    - name: "Humidity" 
+      metric: "Humidity"
+      enabled: true
+    - name: "Temp1"
+      metric: "Temperature1"
+      enabled: true
+    - name: "Temp2"
+      metric: "Temperature2"
+      enabled: true
+    - name: "Occupancy"
+      metric: "Occupancy"
+      enabled: true
+      value_column: "Percentage Full"  # 特殊列名
+  acceleration_factor: 5
+  loop_forever: false
+  batch_size: 1
+  
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  stats_interval: 10  # seconds

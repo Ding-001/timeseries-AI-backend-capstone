@@ -1,0 +1,56 @@
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies including cron
+RUN apt-get update && apt-get install -y \
+    curl \
+    cron \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install UV package manager
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Copy dependency files
+COPY pyproject.toml ./
+
+# Install dependencies using UV
+RUN uv sync --no-dev
+
+# Copy application code
+COPY . .
+
+# Create logs directory
+RUN mkdir -p /app/logs
+
+# Create crontab file for ETL scheduling
+RUN echo "# ETL crontab - runs every 5 minutes" > /app/etl_crontab && \
+    echo "*/5 * * * * cd /app && /usr/local/bin/uv run python app/etl_wide.py --mode incremental >> /app/logs/etl_cron.log 2>&1" >> /app/etl_crontab && \
+    echo "# Full sync daily at 2 AM" >> /app/etl_crontab && \
+    echo "0 2 * * * cd /app && /usr/local/bin/uv run python app/etl_wide.py --mode full >> /app/logs/etl_cron.log 2>&1" >> /app/etl_crontab
+
+# Create startup script for cron + ETL
+RUN echo '#!/bin/bash' > /app/start_etl_with_cron.sh && \
+    echo 'echo "Starting ETL service with cron..."' >> /app/start_etl_with_cron.sh && \
+    echo '# Install crontab' >> /app/start_etl_with_cron.sh && \
+    echo 'crontab /app/etl_crontab' >> /app/start_etl_with_cron.sh && \
+    echo '# Start cron daemon' >> /app/start_etl_with_cron.sh && \
+    echo 'cron' >> /app/start_etl_with_cron.sh && \
+    echo '# Run initial ETL' >> /app/start_etl_with_cron.sh && \
+    echo 'cd /app && /usr/local/bin/uv run python app/etl_wide.py --mode incremental' >> /app/start_etl_with_cron.sh && \
+    echo '# Keep container running and show logs' >> /app/start_etl_with_cron.sh && \
+    echo 'echo "ETL cron service started. Tailing logs..."' >> /app/start_etl_with_cron.sh && \
+    echo 'tail -f /app/logs/etl_cron.log /var/log/cron.log' >> /app/start_etl_with_cron.sh && \
+    chmod +x /app/start_etl_with_cron.sh
+
+# Set environment variables
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "print('ETL health check')" || exit 1
+
+# Default command - start cron service
+CMD ["/app/start_etl_with_cron.sh"]
