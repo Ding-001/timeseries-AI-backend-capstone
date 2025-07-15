@@ -9,12 +9,14 @@ from openai import OpenAI
 def generate_sql(question: str, schema: str) -> str:
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     prompt = f"""
-你是一个SQL生成器。请根据用户问题和以下表结构，生成一条PostgreSQL的SELECT语句，只返回SQL，不要多余内容。
+You are an SQL generator. Based on the user's question and the following table schema, generate a single PostgreSQL SELECT statement.  
+When the user asks about a specific metric, you must use WHERE metric = 'xxx' to filter. 
+Only return the SQL statement, and nothing else.
 
-表结构:
+Table schema:
 {schema}
 
-用户问题: {question}
+User question: {question}
 """
     try:
         response = openai_client.chat.completions.create(
@@ -28,7 +30,7 @@ def generate_sql(question: str, schema: str) -> str:
         return sql
     except Exception as e:
         # 返回空字符串或自定义错误信息，防止主流程崩溃
-        return f"-- SQL生成失败: {e}"
+        return f"-- SQL generation failed: {e}"
 
 # 示例用法
 if __name__ == "__main__":

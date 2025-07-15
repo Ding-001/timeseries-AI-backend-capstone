@@ -20,74 +20,74 @@ def build_prompt(question: str, rag_results: list, sql_result: Optional[list] = 
 
     # 1. 构建基础prompt
     prompt_parts = [
-        "你是一个智能助手，主要专注于IAQ（室内空气质量）数据分析，但也可以进行一般性对话。请根据以下信息回答用户问题：",
+        "You are an intelligent assistant, mainly focused on IAQ (Indoor Air Quality) data analysis, but you can also engage in general conversation. Please answer the user's question based on the following information:",
         "",
-        f"用户问题：{question}",
+        f"User question: {question}",
         ""
     ]
     # 2. 添加RAG检索结果（背景知识）
     if rag_results:
-        prompt_parts.append("相关背景知识：")
+        prompt_parts.append("Relevant background knowledge:")
         for i, result in enumerate(rag_results[:3], 1):  # 只取前3个最相关的结果
             payload = result.get('payload', {})
             content = payload.get('content', '')
             score = result.get('score', 0)
-            prompt_parts.append(f"{i}. {content} (相关度: {score:.3f})")
+            prompt_parts.append(f"{i}. {content} (relevance: {score:.3f})")
         prompt_parts.append("")
     
     # 3. 添加SQL查询结果（结构化数据）
     if sql_result:
-        prompt_parts.append("查询到的数据：")
+        prompt_parts.append("Queried data:")
         if len(sql_result) <= 5:  # 如果数据不多，全部显示
             for row in sql_result:
                 prompt_parts.append(f"- {row}")
         else:  # 数据太多，只显示前5条和统计信息
             for row in sql_result[:5]:
                 prompt_parts.append(f"- {row}")
-            prompt_parts.append(f"- ... 还有 {len(sql_result) - 5} 条数据")
+            prompt_parts.append(f"- ... {len(sql_result) - 5} more rows")
         prompt_parts.append("")
     
     # 4. 添加预测结果
     if predict_result:
         if "error" in predict_result:
-            prompt_parts.append(f"预测结果：{predict_result['error']}")
+            prompt_parts.append(f"Prediction result: {predict_result['error']}")
         else:
-            prompt_parts.append("预测结果：")
+            prompt_parts.append("Prediction result:")
             if "trend" in predict_result:
                 # 趋势预测结果
                 trend_info = predict_result
-                prompt_parts.append(f"- 空间：{trend_info.get('space', '未知')}")
-                prompt_parts.append(f"- 指标：{trend_info.get('metric', '未知')}")
-                prompt_parts.append(f"- 趋势：{trend_info.get('trend', '未知')}")
-                prompt_parts.append(f"- 变化幅度：{trend_info.get('change_percent', 0)}%")
-                prompt_parts.append(f"- 当前值：{trend_info.get('current_value', 0)}")
-                prompt_parts.append(f"- 预测值：{trend_info.get('predicted_value', 0)}")
-                prompt_parts.append(f"- 预测时长：{trend_info.get('prediction_hours', 24)}小时")
+                prompt_parts.append(f"- Space: {trend_info.get('space', 'Unknown')}")
+                prompt_parts.append(f"- Metric: {trend_info.get('metric', 'Unknown')}")
+                prompt_parts.append(f"- Trend: {trend_info.get('trend', 'Unknown')}")
+                prompt_parts.append(f"- Change percent: {trend_info.get('change_percent', 0)}%")
+                prompt_parts.append(f"- Current value: {trend_info.get('current_value', 0)}")
+                prompt_parts.append(f"- Predicted value: {trend_info.get('predicted_value', 0)}")
+                prompt_parts.append(f"- Prediction duration: {trend_info.get('prediction_hours', 24)} hours")
             else:
                 # 完整IAQ预测结果
                 predictions = predict_result.get("predictions", {})
                 for metric, data in predictions.items():
-                    prompt_parts.append(f"- {metric}预测：")
+                    prompt_parts.append(f"- {metric} prediction:")
                     values = data.get("values", [])
                     if values:
-                        prompt_parts.append(f"  当前值：{values[0]:.2f}")
-                        prompt_parts.append(f"  预测值：{values[-1]:.2f}")
-                        prompt_parts.append(f"  变化：{((values[-1] - values[0]) / values[0] * 100):.1f}%" if values[0] != 0 else "  变化：无法计算")
+                        prompt_parts.append(f"  Current value: {values[0]:.2f}")
+                        prompt_parts.append(f"  Predicted value: {values[-1]:.2f}")
+                        prompt_parts.append(f"  Change: {((values[-1] - values[0]) / values[0] * 100):.1f}%" if values[0] != 0 else "  Change: N/A")
         prompt_parts.append("")
     
     # 5. 添加其他数据上下文
     if data_context:
-        prompt_parts.append(f"其他上下文：{data_context}")
+        prompt_parts.append(f"Other context: {data_context}")
         prompt_parts.append("")
     
-    # 6. 添加回答要求
+    # 6. 添加回答要求（英文）
     prompt_parts.extend([
-        "请根据以上信息，用中文回答用户问题。要求：",
-        "1. 回答要准确、专业",
-        "2. 如果有数据，请引用具体数值",
-        "3. 如果有背景知识，请结合说明",
-        "4. 如果信息不足，请说明需要更多信息",
-        "5. 回答要简洁明了"
+        "Please answer the user's question in English based on the above information. Requirements:",
+        "1. The answer should be accurate and professional.",
+        "2. If there is data, please cite specific values.",
+        "3. If there is background knowledge, please combine and explain it.",
+        "4. If the information is insufficient, please state what more is needed.",
+        "5. The answer should be concise and clear."
     ])
     
     return "\n".join(prompt_parts)

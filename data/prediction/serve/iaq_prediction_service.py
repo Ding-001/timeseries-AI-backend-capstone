@@ -189,8 +189,15 @@ class IAQPredictionService:
         """
         print("加载模型并执行预测...")
         
-        # 加载模型
+        # ===== 默认：自动模式（Windows下推荐，支持GPU/CPU自动切换） =====
         model = TemporalFusionTransformer.load_from_checkpoint(str(self.model_path))
+        # =========================================================
+        # ===== Docker/Linux下如需强制用CPU，取消下方注释 =====
+        # import os
+        # os.environ["CUDA_VISIBLE_DEVICES"] = ""
+        # model = TemporalFusionTransformer.load_from_checkpoint(str(self.model_path), map_location='cpu')
+        # model.to('cpu')
+        # =========================================================
         model.eval()
         
         # 执行预测

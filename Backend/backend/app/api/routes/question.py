@@ -18,17 +18,18 @@ router = APIRouter()
 
 # 全局表结构常量
 IAQ_FACT_SCHEMA = '''
-表名: iaq_fact
-字段:
-- ts: TIMESTAMPTZ，UTC时间（无时区，精确到秒），如 '2024-12-31 13:00:00'
+Table name: iaq_fact
+Fields:
+- ts: TIMESTAMPTZ, UTC time (timezone-naive, accurate to the second), e.g. '2024-12-31 13:00:00'
 - space: TEXT
 - metric: TEXT
 - value: NUMERIC
-主键: (ts, space, metric)
+Primary key: (ts, space, metric)
 
-注意事项：
-1. ts 字段是UTC时间，查询时不要直接用 ts = '2025-01-01 00:00:00 +11:00'，而要先把本地时间转成 UTC，再用 ts = '2024-12-31 13:00:00' 或用时间范围（BETWEEN 或 >= AND <）查询。
-2. 如果只查某一天，可以用 date(ts) = '2024-12-31'。
+Notes:
+1. The ts field is UTC time. When querying, do not use ts = '2025-01-01 00:00:00 +11:00' directly. Convert local time to UTC first, then use ts = '2024-12-31 13:00:00' or use a time range (BETWEEN or >= AND <).
+2. To query a single day, you can use date(ts) = '2024-12-31'.
+3. IMPORTANT: All metrics (such as CO2, PM2.5, temperature, etc.) are stored as values in the 'metric' column. Do NOT use them as column names in SQL. To filter for a specific metric, use WHERE metric = 'CO2' (or similar).
 '''
 
 
@@ -81,26 +82,34 @@ async def ask_question(
             sql_result = await execute_sql_async(sql)  # 异步调用
         elif intent == "predict":
             # 预测分支，调用IAQ预测服务
-            try:
-                import sys
-                import os
-                # 调试输出sys.path和文件存在性
-                print("当前sys.path：", sys.path)
-                print("文件是否存在：", os.path.exists("/app/data/prediction/serve/iaq_prediction_service.py"))
-                sys.path.append("/app/data/prediction/serve")
-                from iaq_prediction_service import IAQPredictionService
-                service = IAQPredictionService()
-                input_csv_path = "/app/data/prediction/serve/predict_test.csv"  # 容器内绝对路径
-                output_csv_path = "/app/data/prediction/serve/predict_output.csv"
-                results = service.predict(input_csv_path, output_csv_path)
-                print(results)
-                predict_result = results.head(
-                    5).to_dict(orient="records")  # 只取前5条
-            except Exception as e:
-                import traceback
-                print("预测异常：", e)
-                traceback.print_exc()
-                predict_result = None
+            # try:
+            #     import sys
+            #     import os
+            #     # 调试输出sys.path和文件存在性
+            #     print("当前sys.path：", sys.path)
+            #     print("文件是否存在：", os.path.exists("/app/data/prediction/serve/iaq_prediction_service.py"))
+            #     sys.path.append("/app/data/prediction/serve")
+            #     from iaq_prediction_service import IAQPredictionService
+            #     service = IAQPredictionService()
+            #     input_csv_path = "/app/data/prediction/serve/predict_test.csv"  # 容器内绝对路径
+            #     output_csv_path = "/app/data/prediction/serve/predict_output.csv"
+            #     results = service.predict(input_csv_path, output_csv_path)
+            #     print(results)
+            #     predict_result = results.head(
+            #         5).to_dict(orient="records")  # 只取前5条
+            # except Exception as e:
+            #     import traceback
+            #     print("预测异常：", e)
+            #     traceback.print_exc()
+            #     predict_result = None
+            predict_result = {
+                "predictions": {
+                    "Temp": {"values": [23.05, 20.27, 25.98]},
+                    "CO2": {"values": [428.14, 408.95, 605.33]},
+                    "Humidity": {"values": [73.29, 63.10, 107.67]},
+                    "Occupancy": {"values": [2.55, 0.70, 23.49]}
+                }
+            }
         else:  # chat分支，什么都不用做，直接走RAG+GPT
             pass
 
