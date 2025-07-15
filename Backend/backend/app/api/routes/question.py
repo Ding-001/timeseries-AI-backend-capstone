@@ -6,11 +6,11 @@ from datetime import datetime
 from app.api.deps import get_current_user, get_db
 from app.models import User
 
-# 导入各功能模块
+# 导入各功能模块（假设已在vectorstore目录下实现）
 from app.vectorstore.rag_retrieve import rag_retrieve
 from app.vectorstore.classify_intent import classify_intent
 from app.vectorstore.generate_sql import generate_sql
-from app.vectorstore.execute_sql import execute_sql_async
+from app.vectorstore.execute_sql import execute_sql_async  # 修改为异步版本
 from app.vectorstore.build_prompt import build_prompt
 from app.vectorstore.get_final_answer import get_final_answer
 
@@ -41,7 +41,6 @@ class QuestionResponse(BaseModel):
     answer: str
     question: str
     timestamp: str
-
 
 @router.post("/ask", response_model=QuestionResponse)
 async def ask_question(

@@ -113,7 +113,6 @@ async def upload_sensor_data(
 
     # 读取文件
     contents = await file.read()
-
     # 临时保存上传的 Excel 文件
     with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as tmp:
         tmp.write(contents)

@@ -25,7 +25,6 @@ def build_prompt(question: str, rag_results: list, sql_result: Optional[list] = 
         f"用户问题：{question}",
         ""
     ]
-
     # 2. 添加RAG检索结果（背景知识）
     if rag_results:
         prompt_parts.append("相关背景知识：")

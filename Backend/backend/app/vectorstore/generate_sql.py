@@ -6,7 +6,6 @@
 import os
 from openai import OpenAI
 
-
 def generate_sql(question: str, schema: str) -> str:
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     prompt = f"""
@@ -30,7 +29,6 @@ def generate_sql(question: str, schema: str) -> str:
     except Exception as e:
         # 返回空字符串或自定义错误信息，防止主流程崩溃
         return f"-- SQL生成失败: {e}"
-
 
 # 示例用法
 if __name__ == "__main__":
