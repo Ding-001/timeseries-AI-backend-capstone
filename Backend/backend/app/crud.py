@@ -1,15 +1,17 @@
 import uuid
-from typing import Any
+from typing import Any, List
+from decimal import Decimal
 
 from sqlmodel import Session, select
 
 from app.core.security import get_password_hash, verify_password
-from app.models import Item, ItemCreate, User, UserCreate, UserUpdate
+from app.models import Item, ItemCreate, User, UserCreate, UserUpdate, IAQFact, IAQFactCreate
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
     db_obj = User.model_validate(
-        user_create, update={"hashed_password": get_password_hash(user_create.password)}
+        user_create, update={
+            "hashed_password": get_password_hash(user_create.password)}
     )
     session.add(db_obj)
     session.commit()
@@ -52,3 +54,59 @@ def create_item(*, session: Session, item_in: ItemCreate, owner_id: uuid.UUID) -
     session.commit()
     session.refresh(db_item)
     return db_item
+
+
+def create_iaq_fact(*, session: Session, iaq_fact_in: IAQFactCreate) -> IAQFact:
+    """创建单个IAQFact记录"""
+    db_iaq_fact = IAQFact.model_validate(iaq_fact_in)
+    session.add(db_iaq_fact)
+    session.commit()
+    session.refresh(db_iaq_fact)
+    return db_iaq_fact
+
+
+def create_iaq_facts_batch(*, session: Session, iaq_facts: List[IAQFactCreate]) -> dict:
+    """批量创建IAQFact记录"""
+    inserted_count = 0
+    error_count = 0
+
+    try:
+        # 转换为数据库模型对象
+        db_objects = [IAQFact.model_validate(fact) for fact in iaq_facts]
+
+        # 批量插入
+        session.add_all(db_objects)
+        session.commit()
+
+        inserted_count = len(db_objects)
+
+    except Exception as e:
+        session.rollback()
+        error_count = len(iaq_facts)
+        print(f"批量插入IAQFact失败: {e}")
+
+    return {
+        "inserted": inserted_count,
+        "errors": error_count
+    }
+
+
+def get_iaq_facts_by_space(*, session: Session, space: str, limit: int = 100) -> List[IAQFact]:
+    """根据空间获取IAQFact记录"""
+    statement = select(IAQFact).where(IAQFact.space == space).limit(limit)
+    return session.exec(statement).all()
+
+
+def get_iaq_facts_by_metric(*, session: Session, metric: str, limit: int = 100) -> List[IAQFact]:
+    """根据指标类型获取IAQFact记录"""
+    statement = select(IAQFact).where(IAQFact.metric == metric).limit(limit)
+    return session.exec(statement).all()
+
+
+def get_iaq_facts_by_time_range(*, session: Session, start_time: str, end_time: str, limit: int = 100) -> List[IAQFact]:
+    """根据时间范围获取IAQFact记录"""
+    statement = select(IAQFact).where(
+        IAQFact.ts >= start_time,
+        IAQFact.ts <= end_time
+    ).limit(limit)
+    return session.exec(statement).all()
