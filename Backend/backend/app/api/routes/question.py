@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Any
 from datetime import datetime
 from app.api.deps import get_current_user, get_db
 from app.models import User
@@ -42,6 +42,7 @@ class QuestionResponse(BaseModel):
     question: str
     timestamp: str
 
+
 @router.post("/ask", response_model=QuestionResponse)
 async def ask_question(
     request: QuestionRequest,
@@ -63,22 +64,43 @@ async def ask_question(
     try:
         # 1. 意图分类，识别问题类型（查询/分析/预测）
         intent = classify_intent(request.question)
+        print(intent)
 
         # 2.2 问题embedding & 3. rag检索（Qdrant向量数据库）
         rag_results = rag_retrieve(request.question)
 
         # 4. 结构化分析/预测/普通聊天分支
         sql_result = None
-        predict_result = None
+        predict_result = None  # type: Any
 
         # sql查询分析数据（如需要）
         if intent == "sql":
+            print("sql begin...")
             schema = IAQ_FACT_SCHEMA
             sql = generate_sql(request.question, schema)
             sql_result = await execute_sql_async(sql)  # 异步调用
         elif intent == "predict":
-            # 预测分支，调用predict_service.py里的封装函数
-            pass
+            # 预测分支，调用IAQ预测服务
+            try:
+                import sys
+                import os
+                # 调试输出sys.path和文件存在性
+                print("当前sys.path：", sys.path)
+                print("文件是否存在：", os.path.exists("/app/data/prediction/serve/iaq_prediction_service.py"))
+                sys.path.append("/app/data/prediction/serve")
+                from iaq_prediction_service import IAQPredictionService
+                service = IAQPredictionService()
+                input_csv_path = "/app/data/prediction/serve/predict_test.csv"  # 容器内绝对路径
+                output_csv_path = "/app/data/prediction/serve/predict_output.csv"
+                results = service.predict(input_csv_path, output_csv_path)
+                print(results)
+                predict_result = results.head(
+                    5).to_dict(orient="records")  # 只取前5条
+            except Exception as e:
+                import traceback
+                print("预测异常：", e)
+                traceback.print_exc()
+                predict_result = None
         else:  # chat分支，什么都不用做，直接走RAG+GPT
             pass
 
