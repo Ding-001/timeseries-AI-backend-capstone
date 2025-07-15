@@ -29,7 +29,12 @@ dependencies = [
     "xlsx2csv",
     "pyarrow",
     "openai",
-    "kafka-python>=2.0.2"
+    "kafka-python>=2.0.2",
+    "qdrant-client>=1.7.0",
+    "asyncpg>=0.27.0",
+    "torch>=1.13.0",
+    "pytorch-forecasting>=0.10.0",
+    "pytorch-lightning>=1.9.0",
 ]
 
 [tool.uv]

@@ -28,7 +28,8 @@ class UserRegister(SQLModel):
 
 # Properties to receive via API on update, all are optional
 class UserUpdate(UserBase):
-    email: EmailStr | None = Field(default=None, max_length=255)  # type: ignore
+    email: EmailStr | None = Field(
+        default=None, max_length=255)  # type: ignore
     password: str | None = Field(default=None, min_length=8, max_length=40)
 
 
@@ -46,7 +47,8 @@ class UpdatePassword(SQLModel):
 class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
-    items: list["Item"] = Relationship(back_populates="owner", cascade_delete=True)
+    items: list["Item"] = Relationship(
+        back_populates="owner", cascade_delete=True)
 
 
 # Properties to return via API, id is always required
@@ -72,7 +74,8 @@ class ItemCreate(ItemBase):
 
 # Properties to receive on item update
 class ItemUpdate(ItemBase):
-    title: str | None = Field(default=None, min_length=1, max_length=255)  # type: ignore
+    title: str | None = Field(
+        default=None, min_length=1, max_length=255)  # type: ignore
 
 
 # Database model, database table inferred from class name
@@ -119,13 +122,9 @@ class NewPassword(SQLModel):
 # IAQ Fact table for ODS long format storage
 class IAQFactBase(SQLModel):
     ts: datetime = Field(description="Timestamp of the measurement")
-    building: str | None = Field(default=None, description="Building identifier")
-    space: str | None = Field(default=None, description="Space identifier")
-    level: str | None = Field(default=None, description="Level identifier")
-    metric: str | None = Field(default=None, description="Metric type (CO2, Humidity, etc.)")
-    value: Decimal | None = Field(default=None, description="Measurement value")
-    kafka_offset: int | None = Field(default=None, description="Kafka message offset")
-    created_at: datetime = Field(default_factory=datetime.utcnow, nullable=False, description="数据入库时间")
+    space: str = Field(description="Space identifier")
+    metric: str = Field(description="Metric type (CO2, Humidity, etc.)")
+    value: Decimal = Field(description="Measurement value")
 
 
 class IAQFactCreate(IAQFactBase):
@@ -134,12 +133,14 @@ class IAQFactCreate(IAQFactBase):
 
 class IAQFact(IAQFactBase, table=True):
     __tablename__ = "iaq_fact"
-    
-    id: int | None = Field(default=None, primary_key=True)
-    
+    ts: datetime = Field(description="Timestamp of the measurement", primary_key=True)
+    space: str = Field(description="Space identifier", primary_key=True)
+    metric: str = Field(description="Metric type (CO2, Humidity, etc.)", primary_key=True)
+    value: Decimal = Field(description="Measurement value")
+
     class Config:
         from_attributes = True
 
 
 class IAQFactPublic(IAQFactBase):
-    id: int
+    pass
