@@ -114,8 +114,8 @@ if __name__ == "__main__":
     
     # 模拟SQL结果
     sql_result = [
-        {"ts": "2024-01-01T10:00:00", "space": "A101", "metric": "CO2", "value": 450.5},
-        {"ts": "2024-01-01T11:00:00", "space": "A101", "metric": "CO2", "value": 460.2}
+        {"id": 1, "ts": "2024-01-01T10:00:00", "building": "Building1", "space": "A101", "level": "L1", "metric": "CO2", "value": 450.5, "kafka_offset": 100, "created_at": "2024-01-01T10:01:00"},
+        {"id": 2, "ts": "2024-01-01T11:00:00", "building": "Building1", "space": "A101", "level": "L1", "metric": "CO2", "value": 460.2, "kafka_offset": 101, "created_at": "2024-01-01T11:01:00"}
     ]
     
     prompt = build_prompt(question, rag_results, sql_result)

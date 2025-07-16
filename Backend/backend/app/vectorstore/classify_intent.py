@@ -13,11 +13,18 @@ def classify_intent(question: str) -> str:
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     prompt = f"""
-Classify the user's intent. Return only one word:
+Classify the user's intent for an IAQ (Indoor Air Quality) system. Return only one word:
 
-- sql: querying/analyzing existing data
-- predict: forecasting future outcomes  
-- chat: general conversation
+- sql: Asking for CURRENT or HISTORICAL data values/statistics/analysis
+  Examples: "What is the CO2 level?", "Show me humidity data", "Average temperature last week"
+  
+- predict: Asking for FUTURE predictions, trends, or forecasts
+  Examples: "Predict tomorrow's CO2", "Will temperature increase?", "Future trend analysis"
+  
+- chat: General conversation, explanations, or non-data questions
+  Examples: "What is IAQ?", "How does CO2 affect health?", "Hello"
+
+Key distinction: If asking for existing data values (current/past), use 'sql'. Only use 'predict' for explicit future/forecasting requests.
 
 Current time: {now}
 

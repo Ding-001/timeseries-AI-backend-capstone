@@ -6,9 +6,19 @@ from openai import OpenAI
 
 def normalize_metrics_with_llm(question: str) -> str:
     prompt = f"""
-Standardize these metric names only: CO2, Humidity, Temp, Occupancy
-Keep all other words unchanged (especially floor numbers).
-Fix only spelling/case errors in metric names.
+Standardize these metric names in the question:
+- CO2 (carbon dioxide)
+- Humidity (moisture)
+- Temperature, Temp1, Temp2 (temperature sensors)
+- Occupancy (people count)
+
+Keep all other words unchanged (especially room numbers, floor numbers, dates).
+Only fix spelling/case errors in metric names.
+
+Examples:
+- "co2 level" → "CO2 level"
+- "temperature data" → "temperature data" 
+- "temp in room 101" → "temperature in room 101"
 
 Input: {question}
 Output:"""

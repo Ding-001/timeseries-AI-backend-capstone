@@ -25,7 +25,7 @@ from sqlmodel import Session, select
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from app.core.config import settings
-from app.models import IAQFact
+from app.models import IAQFact, IAQWide
 
 # 配置日志
 logging.basicConfig(

@@ -21,12 +21,19 @@ router = APIRouter()
 IAQ_FACT_SCHEMA = '''
 Table name: iaq_fact
 Fields:
-- ts: TIMESTAMPTZ, UTC time (timezone-naive, accurate to the second), e.g. '2024-12-31 13:00:00'
-- space: TEXT
-- metric: TEXT
-- value: NUMERIC
+- id: INTEGER (primary key, auto-increment)
+- ts: TIMESTAMPTZ, UTC time (timezone-naive, accurate to the second), e.g. '2024-12-31 13:00:00' (indexed)
+- building: TEXT (building identifier, can be NULL)
+- space: TEXT (space identifier like 'K-C27-101', 'K-C27-G01', indexed)
+- level: TEXT (level identifier: LG=lower ground, G=ground, L1=1st floor, L2=2nd floor, etc.) 
+- metric: TEXT (exact values: 'CO2', 'Humidity', 'Temp1', 'Temp2', 'Occupancy', indexed)
+- value: NUMERIC (measurement value)
+- kafka_offset: INTEGER (kafka message offset, can be NULL)
+- created_at: TIMESTAMPTZ (data insertion time)
 
-Primary key: (ts, space, metric)
+Primary key: id
+Indexes: ts, space, metric
+Common room pattern: K-C27-XXX (where XXX is room number)
 '''
 
 

@@ -3,6 +3,7 @@ from typing import Any, List
 from decimal import Decimal
 
 from sqlmodel import Session, select
+from sqlalchemy import text
 
 from app.core.security import get_password_hash, verify_password
 from app.models import Item, ItemCreate, User, UserCreate, UserUpdate, IAQFact, IAQFactCreate
@@ -66,24 +67,42 @@ def create_iaq_fact(*, session: Session, iaq_fact_in: IAQFactCreate) -> IAQFact:
 
 
 def create_iaq_facts_batch(*, session: Session, iaq_facts: List[IAQFactCreate]) -> dict:
-    """批量创建IAQFact记录"""
+    """批量创建IAQFact记录，简单批量插入，遇到冲突就跳过整个批次"""
     inserted_count = 0
     error_count = 0
 
     try:
         # 转换为数据库模型对象
-        db_objects = [IAQFact.model_validate(fact) for fact in iaq_facts]
+        db_objects = []
+        for fact in iaq_facts:
+            try:
+                fact_dict = fact.model_dump()
+                fact_dict['id'] = None  # 让数据库自动生成ID
+                db_obj = IAQFact(**fact_dict)
+                db_objects.append(db_obj)
+            except Exception as e:
+                print(f"转换单个记录失败")
+                error_count += 1
+                continue
 
-        # 批量插入
-        session.add_all(db_objects)
-        session.commit()
-
-        inserted_count = len(db_objects)
+        if db_objects:
+            # 批量插入
+            session.add_all(db_objects)
+            session.commit()
+            inserted_count = len(db_objects)
+            print(f"批量插入成功: {inserted_count} 条记录")
 
     except Exception as e:
         session.rollback()
-        error_count = len(iaq_facts)
-        print(f"批量插入IAQFact失败: {e}")
+        # 检查是否是唯一约束冲突
+        if "unique constraint" in str(e).lower() or "duplicate key" in str(e).lower():
+            print("检测到重复数据，跳过整个批次")
+            inserted_count = 0
+            error_count = len(iaq_facts)
+        else:
+            print(f"批量插入失败...")
+            inserted_count = 0
+            error_count = len(iaq_facts)
 
     return {
         "inserted": inserted_count,
