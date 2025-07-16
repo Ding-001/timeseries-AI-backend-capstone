@@ -9,63 +9,71 @@ import pandas as pd
 
 from .timeslot import process_time
 from .clean import clean_sheet
-from .split import split_by_level
+# from .split import split_by_level
 
 warnings.filterwarnings("ignore")
 
 
-def preprocess_excel(file_path: str) -> bool:
+def preprocess_excel(file_path: str) -> pd.DataFrame:
     """
-    preprocess the excel file with optimized parallel processing
+    只做excel→csv→清洗→时间标准化→合并为长表DataFrame
     args: file_path, the path of the excel file
-    returns: True if successful, False otherwise
+    returns: 清洗好的长表DataFrame，若失败返回None
     """
     try:
         real_sheets = pd.ExcelFile(file_path).sheet_names
         print("📄 实际 Sheet 列表:", real_sheets)
     except Exception as e:
         print("❌ 打开 Excel 文件失败:", e)
-        return False
-    # convert excel to csv, it can improve the speed of reading data
+        return None
     sheet_names = ["CO2", "Humidity", "Occupancy", "Temp1", "Temp2"]
 
-    # if this is first time to run, we need to convert excel to csv
-    # 如果是第一次运行，先将 Excel 转换为 CSV
     if not os.path.exists("temp_csv"):
         success = convert_excel_to_csv_parallel(file_path, sheet_names)
         print(f"🔍 Excel 转换结果：{success}")
         if not success:
-            return False  # 转换失败则直接返回 False，终止后续流程
+            return None
 
     processed_data = {}
-
-    # parallel process sheets using with statement
     with ThreadPoolExecutor(max_workers=3) as executor:
-        # store the map between each future and sheet name
         future_to_sheet = {}
-
         for name in sheet_names:
-            # execute function in parallel
             future = executor.submit(process_sheet_parallel, name)
-            # record the future and sheet name
             future_to_sheet[future] = name
-
-        # wait for all futures to complete
         for future in as_completed(future_to_sheet):
             try:
-                # get result from future
                 result = future.result()
                 sheet_name = result[0]
                 df = result[1]
                 processed_data[sheet_name] = df
             except Exception as e:
                 print(f"🔍 处理 sheet 失败: {e}")
-                return False
+                return None
 
-    # split data by level and write to parquet files
-    split_by_level(processed_data)
+    # 合并所有sheet为长表
+    long_df = []
+    for sheet_name, df in processed_data.items():
+        if sheet_name == "Occupancy":
+            value_col = "Percentage Full"
+        else:
+            value_col = "PropertyValue"
 
-    return True
+        # 检查是否有Level列，如果没有则添加
+        if "Level" not in df.columns:
+            from .split import extract_level
+            df["Level"] = extract_level(df["SpaceIdentifier"])
+
+        temp = df[["Timeslot", "SpaceIdentifier", "Level", value_col]].copy()
+        temp = temp.rename(columns={value_col: "Value"})
+        temp["Metric"] = sheet_name
+        long_df.append(temp)
+    merged_long = pd.concat(long_df, ignore_index=True)
+    # 统一时间格式
+    merged_long = merged_long.dropna(
+        subset=["Timeslot", "SpaceIdentifier"]).reset_index(drop=True)
+    merged_long = merged_long.sort_values(
+        ["Timeslot", "SpaceIdentifier", "Metric"]).reset_index(drop=True)
+    return merged_long
 
 
 def convert_excel_to_csv_parallel(file_path: str, sheet_names: list[str]) -> bool:
@@ -134,7 +142,7 @@ def process_sheet_parallel(sheet_name: str) -> tuple:
     # read data from csv
     df = pd.read_csv(f"temp_csv/{sheet_name}.csv", delimiter='\t')
     if "BuildingIdentifier" in df.columns:
-    # drop unnecessary column C27
+        # drop unnecessary column C27
         df = df.drop(columns=["BuildingIdentifier"])
     else:
         # 打印一次方便调试，也可以用 logging

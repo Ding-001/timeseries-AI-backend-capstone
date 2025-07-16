@@ -46,6 +46,8 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changethis}
       - PROJECT_NAME=${PROJECT_NAME:-Code Dance}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - ./data:/app/data  # 挂载数据目录，包含模型文件
     ports:
       - "8000:8000"
     healthcheck:
@@ -239,11 +241,22 @@ services:
       - etl  # 只有使用 --profile etl 时才启动
     # 自动启动cron定时任务
 
+  # Qdrant 向量数据库服务
+  qdrant:
+    image: qdrant/qdrant
+    container_name: qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
 volumes:
   postgres_data:
   kafka_data:
   zookeeper_data:
   zookeeper_logs:
+  qdrant_data:
 
 networks:
   default:

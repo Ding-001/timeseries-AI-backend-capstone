@@ -1,0 +1,48 @@
+{
+  "target_columns": [
+    "Temp",
+    "CO2",
+    "Humidity",
+    "Occupancy"
+  ],
+  "time_features": [
+    "hour",
+    "weekday",
+    "is_public_holiday"
+  ],
+  "categorical_features": [
+    "unsw_term"
+  ],
+  "static_features": [
+    "SpaceIdentifier"
+  ],
+  "data_shape": {
+    "train": [
+      15723,
+      16
+    ],
+    "val": [
+      3375,
+      16
+    ],
+    "test": [
+      3375,
+      16
+    ]
+  },
+  "time_range": {
+    "min_time_idx": 0,
+    "max_time_idx": 2496
+  },
+  "rooms": [
+    "K-C27-106",
+    "K-C27-107",
+    "K-C27-108",
+    "K-C27-109",
+    "K-C27-110",
+    "K-C27-G02",
+    "K-C27-G03",
+    "K-C27-G07",
+    "K-C27-G18"
+  ]
+}
