@@ -251,7 +251,7 @@ export default function UploadData() {
   };
 
   return (
-    <div className="flex min-h-screen w-full relative overflow-hidden">
+    <div className="flex min-h-screen w-full relative overflow-hidden app-background">
       {/* 科技感背景覆蓋層 - 無模糊 */}
       <div className="absolute inset-0 upload-bg-no-blur w-full h-full"></div>
       

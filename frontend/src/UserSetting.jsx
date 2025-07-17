@@ -100,7 +100,7 @@ export default function UserSetting() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen relative">
+    <div className="flex min-h-screen w-screen relative app-background">
       {/* 科技感背景覆蓋層 */}
       <div className="absolute inset-0 tech-bg-blur"></div>
       
