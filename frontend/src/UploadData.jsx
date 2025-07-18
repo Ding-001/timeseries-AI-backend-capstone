@@ -276,112 +276,112 @@ export default function UploadData() {
         <div className="flex-1 p-[32px] w-full flex items-center justify-center">
           <div className="w-full max-w-5xl upload-glass-card tech-border rounded-3xl p-8 shadow-tech-card px-[20px]">
             <h2 className="mb-[8px] text-lg font-semibold text-tech-cyan-400 tech-title" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>Upload data</h2>
-            
-            {/* Authentication status notification */}
-            {!getToken() && (
+          
+          {/* Authentication status notification */}
+          {!getToken() && (
               <div className="mb-4 p-3 bg-yellow-500/20 border border-yellow-400/30 rounded-lg upload-glass-card">
                 <p className="text-yellow-300 text-sm">
-                  ⚠️ Please login before uploading files
-                </p>
-              </div>
-            )}
+                ⚠️ Please login before uploading files
+              </p>
+            </div>
+          )}
 
-            <div className="flex gap-[20px] mb-[16px]">
-              <button 
+          <div className="flex gap-[20px] mb-[16px]">
+            <button 
                 className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse" 
-                onClick={() => handleFileSelect('csv')}
-                disabled={loading || !isConnected}
-                style={{ borderRadius: '12px' }}
-              >
-                CSV
-              </button>
-              <button 
-                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse" 
-                onClick={() => handleFileSelect('excel')}
-                disabled={loading || !isConnected}
-                style={{ borderRadius: '12px' }}
-              >
-                Excel
-              </button>
-              <button 
-                className="tech-button px-[32px] py-[8px] font-bold opacity-50 cursor-not-allowed"
-                style={{ borderRadius: '12px' }}
-                title="API integration coming soon"
-              >
-                Api
-              </button>
-            </div>
-            
-            {/* 隱藏的 file input */}
-            <input
-              type="file"
-              ref={fileInput}
-              style={{ display: "none" }}
-              accept=".csv"
-              onChange={handleFileChange}
-            />
-            
-            <div className="mb-[12px] font-medium text-tech-cyan-400">Preview</div>
-            
-            {/* 解析状态提示 */}
-            {parsingStatus && (
-                              <div className="text-tech-cyan-400 mb-[12px] p-3 upload-glass-card rounded-lg border border-tech-cyan-400/30 flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-tech-cyan-400 mr-2"></div>
-                {parsingStatus}
-              </div>
-            )}
-            <div 
-                              className="border border-tech-cyan-400/30 upload-glass-card mb-[12px] overflow-x-auto" 
-              style={{ minHeight: 400, maxHeight: 600, borderRadius: '12px' }}
-            >
-              {preview.length > 0 ? (
-                <table className="min-w-full text-sm">
-                  <thead className="upload-glass-card">
-                    <tr>
-                      {headers.map((h) => <th key={h} className="border border-tech-cyan-400/30 px-[12px] py-[8px] text-left font-semibold text-tech-cyan-400">{h}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {preview.map((row, i) => (
-                      <tr key={i} className="hover:bg-tech-cyan-400/10">
-                        {headers.map((h) => (
-                          <td key={h} className="border border-tech-cyan-400/30 px-[12px] py-[8px] text-white/90">{row[h]}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <div className="text-white/60 p-[32px] text-center text-lg">
-                  {loading ? "Uploading..." : "Please upload CSV file"}
-                </div>
-              )}
-            </div>
-            
-            {/* 錯誤警告 */}
-            {error && (
-                              <div className="text-red-400 mb-[12px] p-3 bg-red-500/20 rounded-lg border border-red-400/30 upload-glass-card">
-                {error}
-              </div>
-            )}
-            {success && (
-                              <div className="text-green-400 mb-[12px] p-3 bg-green-500/20 rounded-lg border border-green-400/30 upload-glass-card whitespace-pre-line">
-                {success}
-              </div>
-            )}
-            
-            <button
-              className="tech-button px-[80px] py-[12px] font-bold mx-auto block transition disabled:opacity-50 tech-glow mb-[20px]"
-              onClick={handleUpload}
-              disabled={!selectedFile || loading || !isConnected || !getToken() || parsingStatus}
+              onClick={() => handleFileSelect('csv')}
+              disabled={loading || !isConnected}
               style={{ borderRadius: '12px' }}
             >
-              {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
+              CSV
             </button>
-            
-            {/* Status information */}
+            <button 
+                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse" 
+              onClick={() => handleFileSelect('excel')}
+              disabled={loading || !isConnected}
+              style={{ borderRadius: '12px' }}
+            >
+              Excel
+            </button>
+            <button 
+                className="tech-button px-[32px] py-[8px] font-bold opacity-50 cursor-not-allowed"
+              style={{ borderRadius: '12px' }}
+              title="API integration coming soon"
+            >
+              Api
+            </button>
+          </div>
+          
+          {/* 隱藏的 file input */}
+          <input
+            type="file"
+            ref={fileInput}
+            style={{ display: "none" }}
+            accept=".csv"
+            onChange={handleFileChange}
+          />
+          
+            <div className="mb-[12px] font-medium text-tech-cyan-400">Preview</div>
+          
+          {/* 解析状态提示 */}
+          {parsingStatus && (
+                              <div className="text-tech-cyan-400 mb-[12px] p-3 upload-glass-card rounded-lg border border-tech-cyan-400/30 flex items-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-tech-cyan-400 mr-2"></div>
+              {parsingStatus}
+            </div>
+          )}
+          <div 
+                              className="border border-tech-cyan-400/30 upload-glass-card mb-[12px] overflow-x-auto" 
+            style={{ minHeight: 400, maxHeight: 600, borderRadius: '12px' }}
+          >
+            {preview.length > 0 ? (
+              <table className="min-w-full text-sm">
+                  <thead className="upload-glass-card">
+                  <tr>
+                      {headers.map((h) => <th key={h} className="border border-tech-cyan-400/30 px-[12px] py-[8px] text-left font-semibold text-tech-cyan-400">{h}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.map((row, i) => (
+                      <tr key={i} className="hover:bg-tech-cyan-400/10">
+                      {headers.map((h) => (
+                          <td key={h} className="border border-tech-cyan-400/30 px-[12px] py-[8px] text-white/90">{row[h]}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+                <div className="text-white/60 p-[32px] text-center text-lg">
+                {loading ? "Uploading..." : "Please upload CSV file"}
+              </div>
+            )}
+          </div>
+          
+          {/* 錯誤警告 */}
+          {error && (
+                              <div className="text-red-400 mb-[12px] p-3 bg-red-500/20 rounded-lg border border-red-400/30 upload-glass-card">
+              {error}
+            </div>
+          )}
+          {success && (
+                              <div className="text-green-400 mb-[12px] p-3 bg-green-500/20 rounded-lg border border-green-400/30 upload-glass-card whitespace-pre-line">
+              {success}
+            </div>
+          )}
+          
+          <button
+              className="tech-button px-[80px] py-[12px] font-bold mx-auto block transition disabled:opacity-50 tech-glow mb-[20px]"
+            onClick={handleUpload}
+            disabled={!selectedFile || loading || !isConnected || !getToken() || parsingStatus}
+            style={{ borderRadius: '12px' }}
+          >
+            {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
+          </button>
+          
+          {/* Status information */}
             <div className="mt-4 text-center text-sm text-white/60">
-              {selectedFile && `Selected file: ${selectedFile.name}`}
+            {selectedFile && `Selected file: ${selectedFile.name}`}
             </div>
           </div>
         </div>

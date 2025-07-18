@@ -777,20 +777,20 @@ export default function Login() {
       <div className="relative z-10 w-full flex flex-col items-center">
         {/* 科技感標題欄 - 從上方滑入 */}
         <div className="w-full py-[20px] border-b border-tech-cyan-400/30 shadow-lg relative tech-glass-card login-slide-down">
-          {/* 主题切换按钮 */}
-          <button
-            onClick={toggleTheme}
+            {/* 主题切换按钮 */}
+            <button
+              onClick={toggleTheme}
             className="absolute left-4 top-1/2 transform -translate-y-1/2 p-2 rounded-full hover:bg-tech-cyan-400/20 transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 tech-glow"
-            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
-          </button>
-          <div className="text-center">
+              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
+            </button>
+            <div className="text-center">
             <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
-              CODE DANCE
-            </span>
+                CODE DANCE
+              </span>
+            </div>
           </div>
-        </div>
         
         <div style={{ height: "80px" }}></div>
         
@@ -799,7 +799,7 @@ export default function Login() {
            <span className="text-[20px] sm:text-lg text-tech-cyan-400 font-semibold tech-pulse" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
              Welcome to CODE DANCE
            </span>
-         </div>
+        </div>
         
         {/* 登入卡片 - 從下方滑入 */}
         <div className="w-full max-w-[900px] mx-auto px-16 pt-16 pb-24 sm:max-w-full sm:px-4 sm:pt-10 sm:pb-12 tech-glass-card tech-border rounded-3xl shadow-tech-card login-slide-up">

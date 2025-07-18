@@ -2,13 +2,16 @@ import { useUser } from "./UserContext";
 import { useEffect, useRef } from "react";
 
 export default function Result({ 
-  conversations = [], // 對話歷史陣列 [{question, answer, error, useApi, isLoading}]
+  conversations = [], // 對話歷史陣列 [{question, answer, error, useApi, model, isLoading}]
   onStartNewConversation, // 開新對話的回調
   isAnimating = false,
   currentQuestion,
   setCurrentQuestion,
   currentUseApi,
   setCurrentUseApi,
+  currentSelectedModel,
+  setCurrentSelectedModel,
+  availableModels,
   onContinueConversation: handleContinueConversation,
 }) {
   const { isDarkMode } = useUser();
@@ -86,11 +89,14 @@ export default function Result({
                   <div className="text-sm">
                     {conv.question}
                   </div>
-                  {conv.useApi && (
-                    <div className="text-xs opacity-75 mt-[4px]">
-                      📊 Using API data
-                    </div>
-                  )}
+                  <div className="text-xs opacity-75 mt-[4px] flex flex-wrap gap-[8px]">
+                    {conv.useApi && (
+                      <span>📊 Using API data</span>
+                    )}
+                    {conv.model && (
+                      <span>🤖 {conv.model}</span>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -172,6 +178,27 @@ export default function Result({
             <label htmlFor="resultCurrentUseApi" className="text-sm text-tech-cyan-400">API</label>
           </div>
         </form>
+        
+        {/* 模型選擇 */}
+        <div className="mt-[12px] flex items-center justify-center gap-[12px]" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+          <label htmlFor="result-model-select" className="text-sm text-tech-cyan-400">
+            Model:
+          </label>
+          <select
+            id="result-model-select"
+            className="px-[12px] py-[6px] bg-slate-800/80 border border-tech-cyan-400/50 rounded-lg text-tech-cyan-400 tech-glow focus:outline-none focus:ring-2 focus:ring-tech-cyan-400 backdrop-blur-sm text-sm"
+            value={currentSelectedModel}
+            onChange={e => setCurrentSelectedModel(e.target.value)}
+            disabled={isAnimating}
+            style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
+          >
+            {availableModels?.map(model => (
+              <option key={model.value} value={model.value} className="bg-slate-800 text-tech-cyan-400">
+                {model.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import {
   FiMenu,
   FiMoon,
   FiSun,
+  FiCalendar,
 } from "react-icons/fi";
 import { useUser } from "./UserContext";
 
@@ -26,6 +27,7 @@ export default function Sidebar() {
       icon: <FiHelpCircle />,
       onClick: () => navigate("/ask"),
     },
+    { label: "Room Booking", icon: <FiCalendar />, onClick: () => navigate("/booking") },
     { label: "History", icon: <FiClock />, onClick: () => {} },
   ];
 

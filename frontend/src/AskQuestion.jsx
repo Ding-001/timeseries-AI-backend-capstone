@@ -8,6 +8,7 @@ import { askQuestionAPI } from "./api";
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
   const [useApi, setUseApi] = useState(false);
+  const [selectedModel, setSelectedModel] = useState("gpt-3.5-turbo");
   const [isAnimating, setIsAnimating] = useState(false);
   const [showResult, setShowResult] = useState(false);
   
@@ -15,9 +16,19 @@ export default function AskQuestion() {
   const [conversations, setConversations] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState("");
   const [currentUseApi, setCurrentUseApi] = useState(false);
+  const [currentSelectedModel, setCurrentSelectedModel] = useState("gpt-3.5-turbo");
   const navigate = useNavigate();
   const { isDarkMode, fileId } = useUser(); // 從全局狀態獲取fileId
   const conversationEndRef = useRef(null);
+
+  // 可用模型列表
+  const availableModels = [
+    { value: "gpt-3.5-turbo", label: "GPT-3.5 Turbo" },
+    { value: "gpt-4", label: "GPT-4" },
+    { value: "gpt-4-turbo", label: "GPT-4 Turbo" },
+    { value: "gpt-4o", label: "GPT-4o" },
+    { value: "gpt-4o-mini", label: "GPT-4o Mini" }
+  ];
 
   // 滾動引用（主要由Result組件處理滾動）
   const scrollToBottom = () => {
@@ -34,11 +45,12 @@ export default function AskQuestion() {
     }
   }, [conversations]);
 
-  const addNewConversation = async (question, useApi) => {
+  const addNewConversation = async (question, useApi, model) => {
     // 添加新的對話到歷史中，先顯示載入狀態
     const newConversation = {
       question,
       useApi,
+      model,
       isLoading: true,
       answer: "",
       error: ""
@@ -50,8 +62,8 @@ export default function AskQuestion() {
       let answer = "";
       
       if (fileId && useApi) {
-        console.log('Calling API with question:', question, 'fileId:', fileId);
-        const response = await askQuestionAPI(question, fileId);
+        console.log('Calling API with question:', question, 'fileId:', fileId, 'model:', model);
+        const response = await askQuestionAPI(question, fileId, model);
         answer = response.answer;
       } else {
         // 模擬API調用延遲
@@ -99,10 +111,12 @@ export default function AskQuestion() {
     // 保存當前問題
     const submittedQuestion = question;
     const submittedUseApi = useApi;
+    const submittedModel = selectedModel;
     
     // 立即清空輸入框
     setQuestion("");
     setUseApi(false);
+    setSelectedModel("gpt-3.5-turbo");
     
     // 開始動畫
     setIsAnimating(true);
@@ -111,7 +125,7 @@ export default function AskQuestion() {
     setTimeout(() => {
       setShowResult(true);
       setIsAnimating(false);
-      addNewConversation(submittedQuestion, submittedUseApi);
+      addNewConversation(submittedQuestion, submittedUseApi, submittedModel);
     }, 1200);
   };
 
@@ -123,13 +137,15 @@ export default function AskQuestion() {
     
     const question = currentQuestion;
     const useApi = currentUseApi;
+    const model = currentSelectedModel;
     
     // 清空輸入框
     setCurrentQuestion("");
     setCurrentUseApi(false);
+    setCurrentSelectedModel("gpt-3.5-turbo");
     
     // 添加新對話
-    addNewConversation(question, useApi);
+    addNewConversation(question, useApi, model);
   };
 
   const handleStartNewConversation = () => {
@@ -137,8 +153,10 @@ export default function AskQuestion() {
     setConversations([]);
     setQuestion("");
     setUseApi(false);
+    setSelectedModel("gpt-3.5-turbo");
     setCurrentQuestion("");
     setCurrentUseApi(false);
+    setCurrentSelectedModel("gpt-3.5-turbo");
     setIsAnimating(false);
   };
 
@@ -148,8 +166,10 @@ export default function AskQuestion() {
     setConversations([]);
     setQuestion("");
     setUseApi(false);
+    setSelectedModel("gpt-3.5-turbo");
     setCurrentQuestion("");
     setCurrentUseApi(false);
+    setCurrentSelectedModel("gpt-3.5-turbo");
     setIsAnimating(false);
   };
 
@@ -265,27 +285,50 @@ export default function AskQuestion() {
                 </div>
               </form>
               
-              {/* 科技感 checkbox */}
+              {/* 科技感 checkbox 和 model 選擇 */}
               <div 
-                className="flex items-center justify-center gap-[12px] mt-[8px]" 
+                className="flex flex-col items-center justify-center gap-[12px] mt-[8px]" 
                 style={{ 
                   fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
                   transition: 'opacity 400ms ease-out'
                 }}
               >
-                <input
-                  type="checkbox"
-                  id="useapi"
-                  className="w-[24px] h-[24px] accent-tech-cyan-400 border-2 border-tech-cyan-400 rounded-lg tech-glow"
-                  checked={useApi}
-                  onChange={e => setUseApi(e.target.checked)}
-                  disabled={isAnimating}
-                  style={{ verticalAlign: "middle" }}
-                />
-                <label htmlFor="useapi" className="text-xl text-white/90 hover:text-tech-cyan-400 transition-colors cursor-pointer">
-                  Using API data
-                </label>
+                <div className="flex items-center gap-[12px]">
+                  <input
+                    type="checkbox"
+                    id="useapi"
+                    className="w-[24px] h-[24px] accent-tech-cyan-400 border-2 border-tech-cyan-400 rounded-lg tech-glow"
+                    checked={useApi}
+                    onChange={e => setUseApi(e.target.checked)}
+                    disabled={isAnimating}
+                    style={{ verticalAlign: "middle" }}
+                  />
+                  <label htmlFor="useapi" className="text-xl text-white/90 hover:text-tech-cyan-400 transition-colors cursor-pointer">
+                    Using API data
+                  </label>
+                </div>
+                
+                {/* 模型選擇下拉選單 */}
+                <div className="flex items-center gap-[12px]">
+                  <label htmlFor="model-select" className="text-lg text-white/90 hover:text-tech-cyan-400 transition-colors">
+                    Model:
+                  </label>
+                  <select
+                    id="model-select"
+                    className="px-[12px] py-[6px] bg-slate-800/80 border border-tech-cyan-400/50 rounded-lg text-tech-cyan-400 tech-glow focus:outline-none focus:ring-2 focus:ring-tech-cyan-400 backdrop-blur-sm"
+                    value={selectedModel}
+                    onChange={e => setSelectedModel(e.target.value)}
+                    disabled={isAnimating}
+                    style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
+                  >
+                    {availableModels.map(model => (
+                      <option key={model.value} value={model.value} className="bg-slate-800 text-tech-cyan-400">
+                        {model.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               
               {/* 科技感 Reset 按鈕 */}
@@ -324,6 +367,9 @@ export default function AskQuestion() {
               setCurrentQuestion={setCurrentQuestion}
               currentUseApi={currentUseApi}
               setCurrentUseApi={setCurrentUseApi}
+              currentSelectedModel={currentSelectedModel}
+              setCurrentSelectedModel={setCurrentSelectedModel}
+              availableModels={availableModels}
               onContinueConversation={handleContinueConversation}
             />
             <div ref={conversationEndRef} />
