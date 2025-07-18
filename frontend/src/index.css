@@ -7,10 +7,646 @@ html, body, #root {
   min-height: 100vh;
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
+  /* 預設使用純黑色背景避免停頓 */
+  background-color: #000;
+  background-image: none;
+}
+
+/* 在啟動畫面結束後才顯示背景 */
+.app-background {
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(6,182,212,0.2) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(12,74,110,0.3) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(22,78,99,0.25) 0%, transparent 50%),
+    url('/IMAGE.png');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-blend-mode: overlay;
+}
+
+/* 啟動畫面 - 新隧道效果 */
+.splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  overflow: hidden;
+  animation: splashFadeOut 0.5s ease-in-out forwards;
+  animation-delay: 3s;
+}
+
+/* 星空背景 */
+.splash-stars {
+  position: absolute;
+  inset: 0;
+}
+
+.splash-star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: white;
+  border-radius: 50%;
+  animation: starPulse 3s ease-in-out infinite;
+  will-change: opacity;
+  transform: translateZ(0);
+}
+
+/* 隧道圓環 */
+.splash-tunnel-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-tunnel-ring {
+  position: absolute;
+  border: 2px solid;
+  border-radius: 50%;
+  animation: tunnelZoom 2s ease-in-out infinite;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* 光線效果 */
+.splash-light-ray {
+  position: absolute;
+  width: 4px;
+  height: 200vh;
+  background: linear-gradient(to bottom, transparent, rgba(6, 182, 212, 0.8), transparent);
+  transform-origin: center;
+  animation: lightRay 3s ease-in-out infinite;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* 中心發光點 */
+.splash-center-glow {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #06b6d4;
+  border-radius: 50%;
+  box-shadow: 0 0 50px rgba(6, 182, 212, 0.8), 0 0 100px rgba(6, 182, 212, 0.4);
+  animation: centerGlow 1s ease-in-out 0.5s forwards, pulse 2s ease-in-out infinite 1.5s;
+  transform: scale(0);
+  will-change: transform;
+  transform: translateZ(0) scale(0);
+}
+
+/* CODE DANCE 文字 */
+.splash-text-container {
+  position: absolute;
+  text-align: center;
+  z-index: 10;
+}
+
+.splash-text-code {
+  font-size: 5rem;
+  font-weight: bold;
+  background: linear-gradient(to right, #06b6d4, #3b82f6, #8b5cf6);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.2em;
+  margin-bottom: 1rem;
+  opacity: 0;
+  transform: scale(0.5);
+  animation: textAppear 1s ease-out 2s forwards;
+}
+
+.splash-text-dance {
+  font-size: 5rem;
+  font-weight: bold;
+  background: linear-gradient(to right, #8b5cf6, #ec4899, #06b6d4);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.2em;
+  opacity: 0;
+  transform: translateY(32px);
+  animation: textSlideIn 0.5s ease-out 4s forwards;
+}
+
+.splash-text-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.splash-text-glow .splash-text-code {
+  color: #06b6d4;
+  filter: blur(16px);
+  opacity: 0.3;
+  -webkit-text-fill-color: #06b6d4;
+  background: none;
+}
+
+.splash-text-glow .splash-text-dance {
+  color: #8b5cf6;
+  filter: blur(16px);
+  opacity: 0.3;
+  -webkit-text-fill-color: #8b5cf6;
+  background: none;
+}
+
+/* 粒子效果 */
+.splash-particles {
+  position: absolute;
+  inset: 0;
+}
+
+.splash-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #06b6d4;
+  border-radius: 50%;
+  animation: particleFloat 3s ease-in-out infinite;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* 進度指示器 */
+.splash-progress {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 256px;
+}
+
+.splash-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #1e293b;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.splash-progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #06b6d4, #3b82f6);
+  transition: width 0.3s ease-out;
+}
+
+.splash-progress-text {
+  color: #06b6d4;
+  font-size: 0.875rem;
+  text-align: center;
+  margin-top: 0.5rem;
+  opacity: 0.6;
+}
+
+/* 啟動畫面動畫 */
+@keyframes starPulse {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes tunnelZoom {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(0.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.05);
+    opacity: 0;
+  }
+}
+
+@keyframes lightRay {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes centerGlow {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.5);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.5);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1.8);
+  }
+}
+
+@keyframes textAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes textSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes particleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: translate3d(0, -20px, 0) rotate(180deg);
+    opacity: 1;
+  }
+}
+
+@keyframes splashFadeOut {
+  0% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* light mode 使用 IMAGE2.jpeg - 僅在啟動畫面後顯示 */
+:root:not(.dark) .app-background {
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(6,182,212,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(14,165,233,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(34,211,238,0.1) 0%, transparent 50%),
+    url('/IMAGE2.jpeg');
+}
+
+/* 深色模式的科技感背景 - 使用 IMAGE.png - 僅在啟動畫面後顯示 */
+.dark .app-background {
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(6,182,212,0.2) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(12,74,110,0.3) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(22,78,99,0.25) 0%, transparent 50%),
+    url('/IMAGE.png');
+}
+
+/* 模糊背景覆蓋層 */
+.tech-bg-blur {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(6, 182, 212, 0.2);
+}
+
+/* Light mode 下的模糊背景覆蓋層 - 無邊框 */
+:root:not(.dark) .tech-bg-blur {
+  background: rgba(255, 255, 255, 0.8);
+  border: none;
+}
+
+.dark .tech-bg-blur {
+  background: rgba(15, 23, 42, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Upload 介面無模糊背景 */
+.upload-bg-no-blur {
+  background: rgba(255, 255, 255, 0.6);
+  border: none;
+}
+
+.dark .upload-bg-no-blur {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Upload 介面無模糊卡片 */
+.upload-glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(229, 231, 235, 0.6);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+.dark .upload-glass-card {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* 玻璃質感卡片 */
+.tech-glass-card {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  box-shadow: 0 8px 32px rgba(6, 182, 212, 0.2);
+}
+
+/* Light mode 下的玻璃質感卡片 */
+:root:not(.dark) .tech-glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(229, 231, 235, 0.8);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.dark .tech-glass-card {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* 科技感按鈕 */
+.tech-button {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+}
+
+.tech-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.6s;
+}
+
+.tech-button:hover::before {
+  left: 100%;
+}
+
+.tech-button:hover {
+  box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+  transform: translateY(-2px);
+}
+
+/* Light mode 下的按鈕 */
+:root:not(.dark) .tech-button {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  color: white;
+}
+
+:root:not(.dark) .tech-button:hover {
+  box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+  transform: translateY(-2px);
+}
+
+.dark .tech-button {
+  background: linear-gradient(135deg, rgba(12, 74, 110, 0.9), rgba(22, 78, 99, 0.9));
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+/* 科技感輸入框 */
+.tech-input {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  transition: all 0.3s ease;
+  color: rgba(34, 211, 238, 0.9);
+}
+
+.tech-input:focus {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(6, 182, 212, 0.8);
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+  outline: none;
+}
+
+.tech-input::placeholder {
+  color: rgba(34, 211, 238, 0.6);
+}
+
+/* Light mode 下的輸入框 */
+:root:not(.dark) .tech-input {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  color: rgba(51, 65, 85, 0.9);
+}
+
+:root:not(.dark) .tech-input:focus {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(6, 182, 212, 0.8);
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+}
+
+:root:not(.dark) .tech-input::placeholder {
+  color: rgba(51, 65, 85, 0.6);
+}
+
+.dark .tech-input {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  color: rgba(255, 255, 255, 0.87);
+}
+
+.dark .tech-input:focus {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(6, 182, 212, 0.6);
+}
+
+.dark .tech-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 科技感標題 */
+.tech-title {
+  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+  font-weight: 700;
+  color: #06b6d4; /* fallback color */
+}
+
+.dark .tech-title {
+  background: linear-gradient(135deg, #22d3ee, #67e8f9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 30px rgba(6, 182, 212, 0.5);
+}
+
+/* 科技感邊框效果 */
+.tech-border {
+  position: relative;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+/* Light mode 下的邊框 */
+:root:not(.dark) .tech-border {
+  border: 1px solid rgba(229, 231, 235, 0.8);
+}
+
+/* Result 介面模糊底板 */
+.result-backdrop {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  box-shadow: 0 16px 48px rgba(6, 182, 212, 0.3), 0 0 40px rgba(6, 182, 212, 0.1);
+}
+
+/* Light mode 下的底板 */
+:root:not(.dark) .result-backdrop {
+  background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  box-shadow: 0 16px 48px rgba(6, 182, 212, 0.2), 0 0 40px rgba(6, 182, 212, 0.1);
+}
+
+.dark .result-backdrop {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  box-shadow: 0 16px 48px rgba(6, 182, 212, 0.3), 0 0 40px rgba(6, 182, 212, 0.1);
+}
+
+/* Result 對話框樣式 */
+.result-message-user {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.95), rgba(14, 165, 233, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.7);
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.4), 0 0 20px rgba(6, 182, 212, 0.3);
+  transition: all 0.3s ease;
+}
+
+.result-message-user:hover {
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5), 0 0 30px rgba(6, 182, 212, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Light mode 下的用戶對話框 */
+:root:not(.dark) .result-message-user {
+  background: linear-gradient(135deg, rgba(93, 35, 120, 0.95), rgba(79, 70, 229, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.7);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4), 0 0 20px rgba(99, 102, 241, 0.3);
+  transition: all 0.3s ease;
+  color: white;
+}
+
+:root:not(.dark) .result-message-user:hover {
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5), 0 0 30px rgba(99, 102, 241, 0.4);
+  transform: translateY(-2px);
+}
+
+.result-message-ai {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  color: rgba(34, 211, 238, 0.95);
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+  transition: all 0.3s ease;
+}
+
+.result-message-ai:hover {
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
+  transform: translateY(-1px);
+}
+
+/* Light mode 下的AI對話框 */
+:root:not(.dark) .result-message-ai {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  color: rgba(37, 99, 235, 0.9);
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.15);
+}
+
+.dark .result-message-ai {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  color: rgba(34, 211, 238, 0.95);
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+}
+
+/* Light mode 文字底板 - 簡化版本 */
+.light-text-backdrop {
+  background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.95));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 40px;
+  margin: 32px;
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  box-shadow: 0 12px 40px rgba(6, 182, 212, 0.3);
+}
+
+.dark .light-text-backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
 }
 
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -23,36 +659,37 @@ html, body, #root {
 /* 浅色模式样式 */
 :root {
   color-scheme: light;
-  color: #213547;
-  background-color: #ffffff;
+  color: rgba(34, 211, 238, 0.9);
+  background-color: transparent;
 }
 
 /* 深色模式样式 */
 .dark {
   color-scheme: dark;
   color: rgba(255, 255, 255, 0.87);
-  background-color: #111827 !important;
+  background-color: transparent !important;
 }
 
 /* 确保深色模式下body也有正确的背景色 */
 .dark body {
-  background-color: #111827 !important;
+  background-color: transparent !important;
 }
 
 a {
   font-weight: 500;
-  color: #646cff;
+  color: rgba(34, 211, 238, 0.9);
   text-decoration: inherit;
+  transition: color 0.3s ease;
 }
 a:hover {
-  color: #535bf2;
+  color: rgba(6, 182, 212, 0.9);
 }
 
 .dark a {
-  color: #747bff;
+  color: #22d3ee;
 }
 .dark a:hover {
-  color: #646cff;
+  color: #67e8f9;
 }
 
 body {
@@ -73,20 +710,8 @@ button {
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: #f9f9f9;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-.dark button {
-  background-color: #1a1a1a;
+  transition: all 0.3s ease;
 }
 
 /* 确保 spin 动画正常工作 */
@@ -101,4 +726,133 @@ button:focus-visible {
 
 .animate-spin {
   animation: spin 1s linear infinite;
+}
+
+/* 科技感脈衝動畫 - 改為一次性 */
+@keyframes techPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.8);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(6, 182, 212, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(6, 182, 212, 0);
+  }
+}
+
+.tech-pulse {
+  animation: techPulse 2s ease-out forwards;
+}
+
+/* 科技感懸浮效果 - 改為一次性 */
+.tech-float {
+  animation: float 3s ease-in-out forwards;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+/* 科技感發光效果 */
+.tech-glow {
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+  transition: box-shadow 0.3s ease;
+}
+
+.tech-glow:hover {
+  box-shadow: 0 0 30px rgba(6, 182, 212, 0.7);
+}
+
+/* Login 頁面入場動畫 */
+@keyframes loginFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loginSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loginSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loginZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes loginGlowPulse {
+  0% {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(6, 182, 212, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+  }
+}
+
+/* 入場動畫類別 - 加速延遲時間 */
+.login-fade-in {
+  animation: loginFadeIn 0.8s ease-out forwards;
+  animation-delay: 3s;
+  opacity: 0;
+}
+
+.login-slide-down {
+  animation: loginSlideDown 0.6s ease-out forwards;
+  animation-delay: 3.1s;
+  opacity: 0;
+}
+
+.login-slide-up {
+  animation: loginSlideUp 0.6s ease-out forwards;
+  animation-delay: 3.3s;
+  opacity: 0;
+}
+
+.login-zoom-in {
+  animation: loginZoomIn 0.5s ease-out forwards;
+  animation-delay: 3.5s;
+  opacity: 0;
+}
+
+.login-glow-pulse {
+  animation: loginGlowPulse 2s ease-in-out infinite;
+  animation-delay: 3.7s;
 }

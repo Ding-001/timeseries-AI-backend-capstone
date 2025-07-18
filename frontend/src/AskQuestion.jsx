@@ -154,23 +154,17 @@ export default function AskQuestion() {
   };
 
   return (
-    <div 
-      className="flex min-h-screen w-screen"
-      style={{ backgroundColor: isDarkMode ? '#111827' : '#f0f0ff' }}
-    >
+    <div className="flex min-h-screen w-screen relative app-background">
+      {/* 科技感背景覆蓋層 */}
+      <div className="absolute inset-0 tech-bg-blur"></div>
+      
       <Sidebar />
-      <div 
-        className="min-h-screen flex-1 flex flex-col"
-        style={{ backgroundColor: isDarkMode ? '#111827' : '#f0f0ff' }}
-      >
-        {/* 上方Title欄 */}
-        <div 
-          className="w-full text-center py-[20px] border-b border-[#888] dark:border-gray-600 shadow-sm relative"
-          style={{ backgroundColor: isDarkMode ? '#1f2937' : '#aab4f8' }}
-        >
+      <div className="min-h-screen flex-1 flex flex-col relative z-10">
+        {/* 科技感標題欄 */}
+        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg relative tech-glass-card">
           <span
-            className="text-black dark:text-gray-100 font-bold tracking-widest italic text-[22px]"
-            style={{ fontFamily: "'Comic Sans MS', cursive", letterSpacing: "0.12em" }}
+            className="tech-title font-bold tracking-widest text-[22px] tech-float"
+            style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", letterSpacing: "0.12em" }}
           >
             CODE DANCE
           </span>
@@ -187,7 +181,7 @@ export default function AskQuestion() {
             }`}
           >
             <div 
-              className="text-center"
+              className="text-center light-text-backdrop"
               style={{
                 transform: isAnimating ? 'translateY(-150px)' : 'translateY(0)',
                 opacity: isAnimating ? 0.3 : 1,
@@ -195,9 +189,9 @@ export default function AskQuestion() {
               }}
             >
               <h2
-                className="text-4xl font-normal mb-[12px] text-black dark:text-gray-100"
+                className="text-4xl font-normal mb-[12px] text-tech-cyan-400 tech-title tech-float"
                 style={{ 
-                  fontFamily: "'Comic Sans MS', cursive",
+                  fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
                   transition: 'opacity 400ms ease-out'
                 }}
@@ -205,9 +199,9 @@ export default function AskQuestion() {
                 Ask&nbsp; me&nbsp; a&nbsp; Question
               </h2>
               <div 
-                className="text-gray-500 dark:text-gray-400 mb-[8px] text-lg" 
+                className="text-tech-cyan-300/80 mb-[8px] text-lg tech-pulse" 
                 style={{ 
-                  fontFamily: "'Comic Sans MS', cursive",
+                  fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
                   transition: 'opacity 400ms ease-out'
                 }}
@@ -215,9 +209,9 @@ export default function AskQuestion() {
                 example:
               </div>
               <div 
-                className="text-gray-500 dark:text-gray-400 mb-[28px]" 
+                className="text-white/70 mb-[28px]" 
                 style={{ 
-                  fontFamily: "'Comic Sans MS', cursive",
+                  fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
                   transition: 'opacity 400ms ease-out'
                 }}
@@ -225,13 +219,14 @@ export default function AskQuestion() {
                 "What are the sales trends over the past 3 months?"<br />
                 "Will inventory run low next week?"
               </div>
-              {/* 問題輸入框 */}
+              
+              {/* 科技感問題輸入框 */}
               <form 
                 onSubmit={handleSubmit}
                 className="flex items-center justify-center mb-[32px]"
               >
                 <div 
-                  className="flex w-[500px] max-w-[95vw]"
+                  className="flex w-[500px] max-w-[95vw] tech-glass-card rounded-3xl overflow-hidden tech-border"
                   style={{
                     transform: isAnimating ? 'scale(0.9)' : 'scale(1)',
                     filter: isAnimating ? 'blur(1px)' : 'blur(0px)',
@@ -240,40 +235,41 @@ export default function AskQuestion() {
                 >
                   <input
                     type="text"
-                    className="flex-1 py-[12px] pl-[24px] pr-[16px] text-xl border border-black dark:border-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 bg-white dark:bg-gray-800 text-black dark:text-gray-100"
+                    className="flex-1 py-[12px] pl-[24px] pr-[16px] text-xl tech-input focus:outline-none focus:ring-2 focus:ring-tech-cyan-400 bg-transparent"
                     placeholder="Type your question here"
                     value={question}
                     onChange={e => setQuestion(e.target.value)}
                     disabled={isAnimating}
                     style={{ 
-                      fontFamily: "'Comic Sans MS', cursive",
-                      borderRadius: '20px 0 0 20px'
+                      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+                      border: 'none',
+                      borderRadius: '24px 0 0 24px'
                     }}
                   />
                   <button
                     type="submit"
-                    className="flex items-center justify-center bg-[#aab4f8] dark:bg-gray-700 border border-black dark:border-gray-400 border-l-0 px-[20px] py-[12px] hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition cursor-pointer"
+                    className="flex items-center justify-center tech-button px-[20px] py-[12px] transition-all duration-300 tech-glow"
                     disabled={isAnimating || !question.trim()}
                     style={{ 
-                      borderRadius: '0 20px 20px 0',
+                      borderRadius: '0 24px 24px 0',
                       transform: isAnimating ? 'rotate(45deg)' : 'rotate(0deg)',
-                      transition: 'all 300ms ease',
                       minHeight: '48px',
                       opacity: (isAnimating || !question.trim()) ? 0.5 : 1
                     }}
                   >
-                    <svg width="26" height="26" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="dark:text-gray-100">
+                    <svg width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
                       <path d="M22 2L11 13"></path>
                       <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
                     </svg>
                   </button>
                 </div>
               </form>
-              {/* checkbox */}
+              
+              {/* 科技感 checkbox */}
               <div 
                 className="flex items-center justify-center gap-[12px] mt-[8px]" 
                 style={{ 
-                  fontFamily: "'Comic Sans MS', cursive",
+                  fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
                   transition: 'opacity 400ms ease-out'
                 }}
@@ -281,16 +277,18 @@ export default function AskQuestion() {
                 <input
                   type="checkbox"
                   id="useapi"
-                  className="w-[24px] h-[24px] accent-black dark:accent-blue-400 border-[8px] border-black dark:border-gray-400 rounded-lg"
+                  className="w-[24px] h-[24px] accent-tech-cyan-400 border-2 border-tech-cyan-400 rounded-lg tech-glow"
                   checked={useApi}
                   onChange={e => setUseApi(e.target.checked)}
                   disabled={isAnimating}
                   style={{ verticalAlign: "middle" }}
                 />
-                <label htmlFor="useapi" className="text-xl text-black dark:text-gray-100">Using API data</label>
+                <label htmlFor="useapi" className="text-xl text-white/90 hover:text-tech-cyan-400 transition-colors cursor-pointer">
+                  Using API data
+                </label>
               </div>
               
-              {/* Reset 按鈕 */}
+              {/* 科技感 Reset 按鈕 */}
               <div 
                 className="flex justify-center mt-[16px]"
                 style={{ 
@@ -300,9 +298,9 @@ export default function AskQuestion() {
               >
                 <button
                   onClick={handleEmergencyReset}
-                  className="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white text-sm rounded transition"
+                  className="px-4 py-2 tech-glass-card hover:bg-tech-cyan-400/20 text-tech-cyan-400 hover:text-tech-cyan-300 text-sm rounded-xl transition-all duration-300 tech-glow border border-tech-cyan-400/30"
                   title="Reset if interface gets stuck"
-                  style={{ fontFamily: "'Comic Sans MS', cursive" }}
+                  style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
                 >
                   Reset Interface
                 </button>
@@ -331,22 +329,26 @@ export default function AskQuestion() {
             <div ref={conversationEndRef} />
           </div>
 
-          {/* 加載動畫覆蓋層 */}
+          {/* 科技感加載動畫覆蓋層 */}
           {isAnimating && (
             <div 
-              className="absolute inset-0 z-50 flex items-center justify-center"
+              className="absolute inset-0 z-50 flex items-center justify-center tech-bg-blur"
               style={{
-                backgroundColor: isDarkMode ? 'rgba(17, 24, 39, 0.8)' : 'rgba(240, 240, 255, 0.8)',
-                backdropFilter: 'blur(2px)'
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)'
               }}
             >
               <div className="flex flex-col items-center">
+                <div className="relative">
+                  {/* 外圈科技感旋轉 */}
+                  <div className="w-20 h-20 border-4 border-tech-cyan-400/30 rounded-full"></div>
+                  <div className="absolute inset-0 w-20 h-20 border-4 border-tech-cyan-400 border-t-transparent rounded-full animate-spin tech-glow"></div>
+                  {/* 內圈脈衝 */}
+                  <div className="absolute inset-2 w-16 h-16 border-2 border-tech-cyan-300/50 rounded-full tech-pulse"></div>
+                </div>
                 <div 
-                  className="w-20 h-20 border-8 border-blue-500 border-t-transparent rounded-full animate-spin mb-6"
-                ></div>
-                <div 
-                  className="text-lg font-medium text-black dark:text-gray-100"
-                  style={{ fontFamily: "'Comic Sans MS', cursive" }}
+                                  className="mt-6 text-lg font-medium text-tech-cyan-400 tech-title"
+                style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
                 >
                   Processing your question...
                 </div>
@@ -355,23 +357,17 @@ export default function AskQuestion() {
           )}
         </div>
 
-        {/* 底部輸入框 - 只在顯示結果時出現 */}
+        {/* 底部科技感輸入框 - 只在顯示結果時出現 */}
         {showResult && (
-          <div 
-            className="w-full border-t border-[#888] dark:border-gray-600 transition-all duration-300 ease-out"
-            style={{ 
-              paddingTop: '16px',
-              paddingBottom: '16px'
-            }}
-          >
-            <div className="flex items-center justify-center px-4">
+          <div className="w-full border-t border-tech-cyan-400/30 transition-all duration-300 ease-out tech-glass-card">
+            <div className="flex items-center justify-center px-4 py-4 my-[10px]">
               <div className="flex justify-center">
                 <button
-                  className="px-[32px] py-[10px] bg-[#aab4f8] dark:bg-blue-600 rounded-xl border border-black dark:border-gray-400 font-bold hover:bg-[#90a3f8] dark:hover:bg-blue-500 transition text-black dark:text-gray-100"
+                  className="px-[32px] py-[10px] tech-button rounded-xl font-bold hover:scale-105 transition-all duration-300 tech-glow"
                   onClick={handleStartNewConversation}
                   disabled={isAnimating}
                   style={{
-                    fontFamily: "'Comic Sans MS', cursive",
+                    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                     opacity: isAnimating ? 0.5 : 1,
                     transition: 'opacity 400ms ease-out'
                   }}

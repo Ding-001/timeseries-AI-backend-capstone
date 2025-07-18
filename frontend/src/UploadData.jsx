@@ -251,18 +251,15 @@ export default function UploadData() {
   };
 
   return (
-    <div 
-      className="flex min-h-screen w-screen"
-      style={{ backgroundColor: isDarkMode ? '#111827' : '#f0f0ff' }}
-    >
+    <div className="flex min-h-screen w-full relative overflow-hidden app-background">
+      {/* 科技感背景覆蓋層 - 無模糊 */}
+      <div className="absolute inset-0 upload-bg-no-blur w-full h-full"></div>
+      
       <Sidebar />
-      <div className="flex-1 flex flex-col">
-        {/* 標題列 */}
-        <div 
-          className="w-full text-center py-[20px] border-b border-[#888] dark:border-gray-600 shadow-sm"
-          style={{ backgroundColor: isDarkMode ? '#1f2937' : '#aab4f8' }}
-        >
-          <span className="text-black dark:text-gray-100 font-bold tracking-widest italic text-[22px]" style={{ fontFamily: "'Comic Sans MS', cursive", letterSpacing: "0.12em" }}>
+      <div className="flex-1 flex flex-col relative z-10 min-h-screen">
+        {/* 科技感標題欄 */}
+        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg upload-glass-card relative">
+          <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", letterSpacing: "0.12em" }}>
             CODE DANCE
           </span>
           {/* Connection status indicator */}
@@ -270,120 +267,122 @@ export default function UploadData() {
             <div 
               className={`w-3 h-3 rounded-full mr-2 ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}
             ></div>
-            <span className="text-sm text-black dark:text-gray-100">
+            <span className="text-sm text-tech-cyan-400">
               {isConnected ? 'Backend Connected' : 'Backend Disconnected'}
             </span>
           </div>
         </div>
 
-        <div className="max-w-3xl mx-auto p-[32px] w-full">
-          <h2 className="mb-[8px] text-lg font-semibold text-black dark:text-gray-100">Upload data</h2>
-          
-          {/* Authentication status notification */}
-          {!getToken() && (
-            <div className="mb-4 p-3 bg-yellow-100 dark:bg-yellow-900 border border-yellow-400 dark:border-yellow-600 rounded-lg">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">
-                ⚠️ Please login before uploading files
-              </p>
-            </div>
-          )}
-
-          <div className="flex gap-[20px] mb-[16px]">
-            <button 
-              className="bg-[#aab4f8] dark:bg-gray-700 px-[32px] py-[4px] font-bold text-black dark:text-gray-100 hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition disabled:opacity-50" 
-              onClick={() => handleFileSelect('csv')}
-              disabled={loading || !isConnected}
-              style={{ borderRadius: '12px' }}
-            >
-              CSV
-            </button>
-            <button 
-              className="bg-[#aab4f8] dark:bg-gray-700 px-[32px] py-[4px] font-bold text-black dark:text-gray-100 hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition disabled:opacity-50" 
-              onClick={() => handleFileSelect('excel')}
-              disabled={loading || !isConnected}
-              style={{ borderRadius: '12px' }}
-            >
-              Excel
-            </button>
-            <button 
-              className="bg-[#aab4f8] dark:bg-gray-700 px-[32px] py-[4px] font-bold opacity-50 cursor-not-allowed text-black dark:text-gray-100"
-              style={{ borderRadius: '12px' }}
-              title="API integration coming soon"
-            >
-              Api
-            </button>
-          </div>
-          
-          {/* 隱藏的 file input */}
-          <input
-            type="file"
-            ref={fileInput}
-            style={{ display: "none" }}
-            accept=".csv"
-            onChange={handleFileChange}
-          />
-          
-          <div className="mb-[12px] font-medium text-black dark:text-gray-100">Preview</div>
-          
-          {/* 解析状态提示 */}
-          {parsingStatus && (
-            <div className="text-blue-600 dark:text-blue-400 mb-[12px] p-3 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200 dark:border-blue-700 flex items-center">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 dark:border-blue-400 mr-2"></div>
-              {parsingStatus}
-            </div>
-          )}
-          <div 
-            className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 mb-[12px] overflow-x-auto" 
-            style={{ minHeight: 400, maxHeight: 600, borderRadius: '12px' }}
-          >
-            {preview.length > 0 ? (
-              <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-gray-700">
-                  <tr>
-                    {headers.map((h) => <th key={h} className="border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-left font-semibold text-black dark:text-gray-100">{h}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {preview.map((row, i) => (
-                    <tr key={i} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                      {headers.map((h) => (
-                        <td key={h} className="border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-black dark:text-gray-100">{row[h]}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <div className="text-gray-400 dark:text-gray-500 p-[32px] text-center text-lg">
-                {loading ? "Uploading..." : "Please upload CSV file"}
+        <div className="flex-1 p-[32px] w-full flex items-center justify-center">
+          <div className="w-full max-w-5xl upload-glass-card tech-border rounded-3xl p-8 shadow-tech-card px-[20px]">
+            <h2 className="mb-[8px] text-lg font-semibold text-tech-cyan-400 tech-title" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>Upload data</h2>
+            
+            {/* Authentication status notification */}
+            {!getToken() && (
+              <div className="mb-4 p-3 bg-yellow-500/20 border border-yellow-400/30 rounded-lg upload-glass-card">
+                <p className="text-yellow-300 text-sm">
+                  ⚠️ Please login before uploading files
+                </p>
               </div>
             )}
-          </div>
-          
-          {/* 錯誤警告 */}
-          {error && (
-            <div className="text-red-500 dark:text-red-400 mb-[12px] p-3 bg-red-50 dark:bg-red-900 rounded-lg border border-red-200 dark:border-red-700">
-              {error}
+
+            <div className="flex gap-[20px] mb-[16px]">
+              <button 
+                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse" 
+                onClick={() => handleFileSelect('csv')}
+                disabled={loading || !isConnected}
+                style={{ borderRadius: '12px' }}
+              >
+                CSV
+              </button>
+              <button 
+                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse" 
+                onClick={() => handleFileSelect('excel')}
+                disabled={loading || !isConnected}
+                style={{ borderRadius: '12px' }}
+              >
+                Excel
+              </button>
+              <button 
+                className="tech-button px-[32px] py-[8px] font-bold opacity-50 cursor-not-allowed"
+                style={{ borderRadius: '12px' }}
+                title="API integration coming soon"
+              >
+                Api
+              </button>
             </div>
-          )}
-          {success && (
-            <div className="text-green-600 dark:text-green-400 mb-[12px] p-3 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700 whitespace-pre-line">
-              {success}
+            
+            {/* 隱藏的 file input */}
+            <input
+              type="file"
+              ref={fileInput}
+              style={{ display: "none" }}
+              accept=".csv"
+              onChange={handleFileChange}
+            />
+            
+            <div className="mb-[12px] font-medium text-tech-cyan-400">Preview</div>
+            
+            {/* 解析状态提示 */}
+            {parsingStatus && (
+                              <div className="text-tech-cyan-400 mb-[12px] p-3 upload-glass-card rounded-lg border border-tech-cyan-400/30 flex items-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-tech-cyan-400 mr-2"></div>
+                {parsingStatus}
+              </div>
+            )}
+            <div 
+                              className="border border-tech-cyan-400/30 upload-glass-card mb-[12px] overflow-x-auto" 
+              style={{ minHeight: 400, maxHeight: 600, borderRadius: '12px' }}
+            >
+              {preview.length > 0 ? (
+                <table className="min-w-full text-sm">
+                  <thead className="upload-glass-card">
+                    <tr>
+                      {headers.map((h) => <th key={h} className="border border-tech-cyan-400/30 px-[12px] py-[8px] text-left font-semibold text-tech-cyan-400">{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {preview.map((row, i) => (
+                      <tr key={i} className="hover:bg-tech-cyan-400/10">
+                        {headers.map((h) => (
+                          <td key={h} className="border border-tech-cyan-400/30 px-[12px] py-[8px] text-white/90">{row[h]}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <div className="text-white/60 p-[32px] text-center text-lg">
+                  {loading ? "Uploading..." : "Please upload CSV file"}
+                </div>
+              )}
             </div>
-          )}
-          
-          <button
-            className="bg-[#aab4f8] dark:bg-gray-700 px-[80px] py-[8px] font-bold mx-auto block text-black dark:text-gray-100 hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition disabled:opacity-50"
-            onClick={handleUpload}
-            disabled={!selectedFile || loading || !isConnected || !getToken() || parsingStatus}
-            style={{ borderRadius: '12px' }}
-          >
-            {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
-          </button>
-          
-          {/* Status information */}
-          <div className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
-            {selectedFile && `Selected file: ${selectedFile.name}`}
+            
+            {/* 錯誤警告 */}
+            {error && (
+                              <div className="text-red-400 mb-[12px] p-3 bg-red-500/20 rounded-lg border border-red-400/30 upload-glass-card">
+                {error}
+              </div>
+            )}
+            {success && (
+                              <div className="text-green-400 mb-[12px] p-3 bg-green-500/20 rounded-lg border border-green-400/30 upload-glass-card whitespace-pre-line">
+                {success}
+              </div>
+            )}
+            
+            <button
+              className="tech-button px-[80px] py-[12px] font-bold mx-auto block transition disabled:opacity-50 tech-glow mb-[20px]"
+              onClick={handleUpload}
+              disabled={!selectedFile || loading || !isConnected || !getToken() || parsingStatus}
+              style={{ borderRadius: '12px' }}
+            >
+              {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
+            </button>
+            
+            {/* Status information */}
+            <div className="mt-4 text-center text-sm text-white/60">
+              {selectedFile && `Selected file: ${selectedFile.name}`}
+            </div>
           </div>
         </div>
       </div>
