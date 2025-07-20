@@ -43,14 +43,7 @@ export default function Result({
 
   return (
     <div 
-      className="result-backdrop w-full max-w-[1100px] max-h-[700px] shadow-md flex flex-col"
-      style={{ 
-        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-        borderRadius: '12px',
-        transform: isAnimating ? 'translateY(-50px) scale(0.98)' : 'translateY(0) scale(1)',
-        opacity: isAnimating ? 0.6 : 1,
-        transition: 'all 800ms cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-      }}
+      className={`result-backdrop w-full max-w-[1100px] max-h-[700px] shadow-md flex flex-col rounded-tech transition-all-800 ${isAnimating ? 'opacity-60 -translate-y-12 scale-98' : 'opacity-100 translate-y-0 scale-100'}`}
     >
       {/* 標題區域 */}
       <div className="p-[20px] border-b border-tech-cyan-400/50">
@@ -62,13 +55,7 @@ export default function Result({
       {/* 對話歷史區域 */}
       <div 
         ref={chatContainerRef}
-        className="flex-1 p-[20px] overflow-y-auto space-y-[16px]"
-        style={{ 
-          maxHeight: '600px',
-          scrollbarWidth: 'thin',
-          scrollbarColor: '#06b6d4 #374151',
-          scrollBehavior: 'smooth' // 平滑滾動效果
-        }}
+        className="flex-1 p-[20px] overflow-y-auto space-y-[16px] chat-container max-h-[600px]"
       >
         {conversations.length === 0 ? (
           <div className="text-center text-tech-cyan-400/70 py-[40px]">
@@ -80,8 +67,7 @@ export default function Result({
               {/* 用戶問題 */}
               <div className="flex justify-end">
                 <div 
-                  className="max-w-[85%] result-message-user text-white p-[12px] rounded-lg"
-                  style={{ borderRadius: '18px 18px 4px 18px' }}
+                  className="max-w-[85%] result-message-user text-white p-[12px] rounded-lg message-bubble-right"
                 >
                   <div className="text-sm">
                     {conv.question}
@@ -97,14 +83,13 @@ export default function Result({
               {/* AI 回答 */}
               <div className="flex justify-start">
                 <div 
-                  className="max-w-[85%] result-message-ai p-[12px] rounded-lg"
-                  style={{ borderRadius: '18px 18px 18px 4px' }}
+                  className="max-w-[85%] result-message-ai p-[12px] rounded-lg message-bubble-left"
                 >
                   {conv.isLoading ? (
                     <div className="flex items-center space-x-[8px]">
                       <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                      <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce animation-delay-100"></div>
+                      <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce animation-delay-200"></div>
                       <span className="text-sm text-tech-cyan-400 ml-[8px]">AI is thinking...</span>
                     </div>
                   ) : conv.error ? (
@@ -113,8 +98,8 @@ export default function Result({
                     </div>
                   ) : (
                     <div 
-                      className="text-sm whitespace-pre-wrap"
-                      style={{ lineHeight: '1.5' }}
+                      className="text-sm whitespace-pre-wrap leading-[1.5]"
+                      className="leading-[1.5]"
                     >
                       {conv.answer}
                     </div>
@@ -139,28 +124,19 @@ export default function Result({
             value={currentQuestion}
             onChange={e => setCurrentQuestion(e.target.value)}
             disabled={isAnimating}
-            style={{ 
-              fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-              borderRadius: '16px 0 0 16px'
-            }}
+            className="rounded-l-[16px]"
           />
           <button
             type="submit"
-            className="flex items-center justify-center bg-tech-cyan-400/20 border border-tech-cyan-400/50 border-l-0 px-[16px] py-[10px] hover:bg-tech-cyan-400/30 transition cursor-pointer active:scale-95 backdrop-blur-sm"
+            className={`flex items-center justify-center bg-tech-cyan-400/20 border border-tech-cyan-400/50 border-l-0 px-[16px] py-[10px] hover:bg-tech-cyan-400/30 transition cursor-pointer active:scale-95 backdrop-blur-sm rounded-r-[16px] min-h-[40px] transition-all-300 ${(isAnimating || !currentQuestion.trim()) ? 'opacity-50' : 'opacity-100'}`}
             disabled={isAnimating || !currentQuestion.trim()}
-            style={{ 
-              borderRadius: '0 16px 16px 0',
-              minHeight: '40px',
-              opacity: (isAnimating || !currentQuestion.trim()) ? 0.5 : 1,
-              transition: 'all 300ms ease'
-            }}
           >
             <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="text-tech-cyan-400">
               <path d="M22 2L11 13"></path>
               <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
             </svg>
           </button>
-          <div className="flex items-center gap-[8px]" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+          <div className="flex items-center gap-[8px]">
             <input
               type="checkbox"
               id="resultCurrentUseApi"

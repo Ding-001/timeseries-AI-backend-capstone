@@ -18,16 +18,16 @@ A modern web application that democratises building sensor data analytics throug
 git clone [repository-url]
 cd capstone-project-25t2-9900-f16a-bread2
 
-# Start all services (includes Kafka, PostgreSQL, Backend, Frontend)
+# First time setup - build and start all services
+docker-compose up --build -d
+
+# For subsequent runs - just start existing services (for already build)
 docker-compose up -d
 
-# Check integrated setup guide
+# Check integrated setup guide (optional)
 cat sensor_sim/INTEGRATED_SETUP.md
-
-# Start all services (frontend + backend + database + tools)
-docker-compose up --build
 ```
-Please remember to start Docker Desktop on your computer!
+**Note**: Please ensure Docker Desktop is running on your computer!
 
 The application will be available at:
 
@@ -45,10 +45,19 @@ docker-compose --profile prod up --build -d
 ```
 - **Frontend (Prod)**: http://localhost:3000
 
-### Stop Services
-Press `Ctrl+C` or run:
+### Managing Services
 ```bash
+# Stop all services (preserves database data)
 docker-compose down
+
+# Stop services and remove volumes (WARNING: deletes all data)
+docker-compose down -v
+
+# View logs for a specific service
+docker-compose logs -f [service-name]
+
+# View all service statuses
+docker-compose ps
 ```
 
 ### Default Account for Login
@@ -180,13 +189,26 @@ docker-compose ps
 # View logs
 docker-compose logs -f backend
 docker-compose logs -f frontend
+docker-compose logs -f kafka
+
+# View all logs
+docker-compose logs -f
+
+# Restart a specific service
+docker-compose restart backend
+
+# Rebuild a specific service
+docker-compose build backend
+
+# Rebuild and restart a service
+docker-compose up -d --build backend
 
 # Access containers
 docker-compose exec backend bash
 docker-compose exec db psql -U postgres -d app
 
-# Rebuild services
-docker-compose build
+# Check service health
+docker-compose ps --format "table {{.Service}}\t{{.Status}}"
 ```
 
 ### Database Operations

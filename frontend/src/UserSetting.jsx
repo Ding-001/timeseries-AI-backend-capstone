@@ -108,7 +108,7 @@ export default function UserSetting() {
       <div className="flex-1 flex flex-col relative z-10">
         {/* 科技感標題欄 */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card">
-          <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", letterSpacing: "0.12em" }}>
+          <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             CODE DANCE
           </span>
         </div>
@@ -117,7 +117,7 @@ export default function UserSetting() {
           <div className="max-w-[1300px] w-full tech-glass-card tech-border rounded-3xl p-12 shadow-tech-card">
             {/* Account detail section */}
             <div className="mb-[32px] px-[20px]">
-              <h2 className="text-[18px] font-semibold mb-[16px] text-tech-cyan-400" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+              <h2 className="text-[18px] font-semibold mb-[16px] text-tech-cyan-400" >
                 Account detail
               </h2>
               
@@ -127,9 +127,8 @@ export default function UserSetting() {
                   type="text" 
                   value={userInfo.name}
                   readOnly
-                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                                  />
               </div>
 
               <div className="mb-[16px]">
@@ -138,9 +137,8 @@ export default function UserSetting() {
                   type="email" 
                   value={userInfo.email}
                   readOnly
-                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                                  />
               </div>
 
               <div className="mb-[16px]">
@@ -149,9 +147,8 @@ export default function UserSetting() {
                   type="text" 
                   value={userInfo.role}
                   readOnly
-                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                                  />
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-[4px] ml-[4px]">
                   * Building Manager has admin privileges, Staff and Student have user privileges
                 </p>
@@ -169,11 +166,10 @@ export default function UserSetting() {
                   placeholder="Search uploaded files..."
                   value={uploadSearch}
                   onChange={(e) => setUploadSearch(e.target.value)}
-                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 rounded-tech"
+                                  />
                 
-                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px]" style={{ borderRadius: '12px' }}>
+                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px] rounded-tech">
                   <div className="space-y-[8px]">
                     {filteredUploadHistory.map((item) => (
                       <label key={item.id} className="flex items-center gap-[8px] hover:bg-gray-50 dark:hover:bg-gray-700 p-[4px] rounded-lg">
@@ -217,11 +213,10 @@ export default function UserSetting() {
                   placeholder="Search questions or data..."
                   value={resultSearch}
                   onChange={(e) => setResultSearch(e.target.value)}
-                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 rounded-tech"
+                                  />
                 
-                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px]" style={{ borderRadius: '12px' }}>
+                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px] rounded-tech">
                   <div className="space-y-[8px]">
                     {filteredResultHistory.map((item) => (
                       <label key={item.id} className="flex items-center gap-[8px] hover:bg-gray-50 dark:hover:bg-gray-700 p-[4px] rounded-lg">
@@ -257,7 +252,7 @@ export default function UserSetting() {
             
             {/* 刪除帳戶區塊 */}
             <div className="mt-[48px] pt-[32px] border-t border-tech-cyan-400/30 px-[20px] pb-[20px]">
-              <h2 className="text-[18px] font-semibold mb-[16px] text-red-400" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+              <h2 className="text-[18px] font-semibold mb-[16px] text-red-400" >
                 Dangerous area
               </h2>
               <p className="text-[14px] text-white/70 mb-[16px]">
@@ -279,7 +274,7 @@ export default function UserSetting() {
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="tech-glass-card tech-border p-[40px] rounded-xl max-w-[500px] w-[90%] mx-[16px] shadow-tech-card">
-            <h3 className="text-[20px] font-bold mb-[16px] text-red-400" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+            <h3 className="text-[20px] font-bold mb-[16px] text-red-400" >
               Confirm delete account
             </h3>
             <p className="text-[14px] text-white/90 mb-[24px] leading-relaxed">

@@ -259,7 +259,7 @@ export default function UploadData() {
       <div className="flex-1 flex flex-col relative z-10 min-h-screen">
         {/* 科技感標題欄 */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg upload-glass-card relative">
-          <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", letterSpacing: "0.12em" }}>
+          <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             CODE DANCE
           </span>
           {/* Connection status indicator */}
@@ -275,7 +275,7 @@ export default function UploadData() {
 
         <div className="flex-1 p-[32px] w-full flex items-center justify-center">
           <div className="w-full max-w-5xl upload-glass-card tech-border rounded-3xl p-8 shadow-tech-card px-[20px]">
-            <h2 className="mb-[8px] text-lg font-semibold text-tech-cyan-400 tech-title" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>Upload data</h2>
+            <h2 className="mb-[8px] text-lg font-semibold text-tech-cyan-400 tech-title" >Upload data</h2>
             
             {/* Authentication status notification */}
             {!getToken() && (
@@ -288,24 +288,21 @@ export default function UploadData() {
 
             <div className="flex gap-[20px] mb-[16px]">
               <button 
-                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse" 
+                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse rounded-tech" 
                 onClick={() => handleFileSelect('csv')}
                 disabled={loading || !isConnected}
-                style={{ borderRadius: '12px' }}
               >
                 CSV
               </button>
               <button 
-                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse" 
+                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse rounded-tech" 
                 onClick={() => handleFileSelect('excel')}
                 disabled={loading || !isConnected}
-                style={{ borderRadius: '12px' }}
               >
                 Excel
               </button>
               <button 
-                className="tech-button px-[32px] py-[8px] font-bold opacity-50 cursor-not-allowed"
-                style={{ borderRadius: '12px' }}
+                className="tech-button px-[32px] py-[8px] font-bold opacity-50 cursor-not-allowed rounded-tech"
                 title="API integration coming soon"
               >
                 Api
@@ -331,8 +328,7 @@ export default function UploadData() {
               </div>
             )}
             <div 
-                              className="border border-tech-cyan-400/30 upload-glass-card mb-[12px] overflow-x-auto" 
-              style={{ minHeight: 400, maxHeight: 600, borderRadius: '12px' }}
+                              className="border border-tech-cyan-400/30 upload-glass-card mb-[12px] overflow-x-auto min-h-[400px] max-h-[600px] rounded-tech" 
             >
               {preview.length > 0 ? (
                 <table className="min-w-full text-sm">
@@ -371,7 +367,7 @@ export default function UploadData() {
             )}
             
             <button
-              className="tech-button px-[80px] py-[12px] font-bold mx-auto block transition disabled:opacity-50 tech-glow mb-[20px]"
+              className="tech-button px-[80px] py-[12px] font-bold mx-auto block transition disabled:opacity-50 tech-glow mb-[20px] rounded-tech"
               onClick={handleUpload}
               disabled={!selectedFile || loading || !isConnected || !getToken() || parsingStatus}
               style={{ borderRadius: '12px' }}

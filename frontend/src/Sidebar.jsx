@@ -32,12 +32,7 @@ export default function Sidebar() {
   return (
     <div
       className="transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden tech-glass-card relative"
-      style={{
-        width: sidebarOpen ? '200px' : '56px',
-        borderRight: '1px solid rgba(6, 182, 212, 0.3)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-      }}
+      className={`sidebar-bg ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'}`}
     >
       {/* 科技感邊框動畫 */}
       <div className="absolute inset-0 tech-border rounded-none pointer-events-none"></div>
@@ -62,10 +57,7 @@ export default function Sidebar() {
           <FiMenu 
             ref={menuIconRef}
             size={22} 
-            style={{
-              transformOrigin: 'center',
-              transition: 'transform 500ms ease-in-out'
-            }}
+            className="icon-rotate"
           />
         </button>
       </div>
@@ -77,9 +69,7 @@ export default function Sidebar() {
             className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group`}
             onClick={item.onClick}
             tabIndex={0}
-            style={{
-              animationDelay: `${index * 0.1}s`,
-            }}
+            className={`animation-delay-${Math.min(index + 1, 5)}00`}
           >
             {/* 懸浮效果背景 */}
             <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
@@ -93,8 +83,7 @@ export default function Sidebar() {
                   ? 'opacity-100 translate-x-0' 
                   : 'opacity-0 -translate-x-4 pointer-events-none'
               }`}
-              style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
-            >
+                          >
               {item.label}
             </span>
           </div>
@@ -118,8 +107,7 @@ export default function Sidebar() {
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 -translate-x-4 pointer-events-none'
             }`}
-            style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
-          >
+                      >
             {isDarkMode ? "Light Mode" : "Dark Mode"}
           </span>
         </div>
@@ -145,8 +133,7 @@ export default function Sidebar() {
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 -translate-x-4 pointer-events-none'
             }`}
-            style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
-          >
+                      >
             Log out
           </span>
         </div>
