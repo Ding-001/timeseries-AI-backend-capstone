@@ -353,15 +353,21 @@ html, body, #root {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Upload 介面無模糊背景 */
+/* Upload 介面背景 */
 .upload-bg-no-blur {
-  background: rgba(255, 255, 255, 0.6);
-  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
 .dark .upload-bg-no-blur {
   background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 /* Upload 介面無模糊卡片 */
@@ -384,6 +390,7 @@ html, body, #root {
   background: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(6, 182, 212, 0.3);
   box-shadow: 0 8px 32px rgba(6, 182, 212, 0.2);
+  border-radius: inherit;
 }
 
 /* Light mode 下的玻璃質感卡片 */
@@ -401,7 +408,7 @@ html, body, #root {
 
 /* 科技感按鈕 */
 .tech-button {
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(14, 165, 233));
   border: 1px solid rgba(6, 182, 212, 0.5);
   color: white;
   font-weight: 600;
@@ -450,7 +457,7 @@ html, body, #root {
 
 /* Light mode 下的按鈕 */
 :root:not(.dark) .tech-button {
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(14, 165, 233));
   border: 1px solid rgba(6, 182, 212, 0.5);
   color: white;
 }
@@ -475,7 +482,7 @@ html, body, #root {
 }
 
 .dark .tech-button {
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(14, 165, 233));
   border: 1px solid rgba(6, 182, 212, 0.5);
   color: white;
 }
@@ -515,6 +522,33 @@ html, body, #root {
   100% {
     box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
   }
+}
+
+/* 加强版脉冲发光效果 */
+@keyframes pulse-glow-strong {
+  0% {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.8),
+                0 0 30px rgba(6, 182, 212, 0.6),
+                0 0 40px rgba(6, 182, 212, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(6, 182, 212, 1),
+                0 0 35px rgba(6, 182, 212, 0.8),
+                0 0 45px rgba(6, 182, 212, 0.6),
+                0 0 55px rgba(6, 182, 212, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.8),
+                0 0 30px rgba(6, 182, 212, 0.6),
+                0 0 40px rgba(6, 182, 212, 0.4);
+  }
+}
+
+/* tech-button 的 active-glow 效果 */
+.tech-button.active-glow {
+  animation: pulse-glow-strong 1.5s infinite ease-in-out;
+  border-color: rgba(6, 182, 212, 0.8);
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(14, 165, 233));
 }
 
 /* 问题输入框容器 */
@@ -617,7 +651,7 @@ html, body, #root {
 
 /* 输入框容器内的发送按钮特殊样式 */
 .question-send-button {
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(14, 165, 233));
   border: none;
   box-shadow: none;
   transition: all 0.3s ease;
@@ -640,7 +674,7 @@ html, body, #root {
 
 /* 发送按钮悬停效果 */
 .question-send-button:hover:not(:disabled) {
-  background: linear-gradient(135deg, rgba(6, 182, 212, 1), rgba(14, 165, 233, 1));
+  background: linear-gradient(135deg, rgb(8, 200, 230), rgb(16, 180, 255));
   transform: scale(1.05);
   box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
 }
@@ -1439,6 +1473,228 @@ button {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(6, 182, 212, 0.5);
+}
+
+/* Excel样式表格的滚动条 */
+.excel-table-container::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.excel-table-container::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 6px;
+}
+
+.excel-table-container::-webkit-scrollbar-thumb {
+  background: rgba(6, 182, 212, 0.5);
+  border-radius: 6px;
+  border: 2px solid rgba(15, 23, 42, 0.5);
+}
+
+.excel-table-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.7);
+}
+
+.excel-table-container::-webkit-scrollbar-corner {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+/* React Data Grid 自定义样式 */
+.data-grid-container {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.data-grid-container > .rdg {
+  height: 100%;
+  width: 100% !important;
+  min-width: 100%;
+  overflow: auto;
+}
+
+.rdg-tech-theme {
+  border: none;
+  font-family: inherit;
+  height: 100%;
+  width: 100% !important;
+  min-width: 100%;
+}
+
+/* 确保表格内容填充满容器 */
+.rdg-tech-theme .rdg-viewport {
+  width: 100% !important;
+  min-width: 100%;
+}
+
+/* 自动填充列宽 */
+.rdg-tech-theme.fill {
+  block-size: 100%;
+}
+
+/* 让列自动分配宽度 */
+.rdg-tech-theme .rdg-cell,
+.rdg-tech-theme .rdg-header-cell {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 单元格样式 */
+.rdg-tech-theme .rdg-cell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdg-tech-theme .rdg-header-row {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+  color: #06b6d4;
+}
+
+.rdg-tech-theme .rdg-cell,
+.rdg-tech-theme .rdg-header-cell {
+  border-right: 1px solid rgba(6, 182, 212, 0.2);
+  border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+  padding: 8px 16px;
+}
+
+.rdg-tech-theme .rdg-header-cell {
+  border-bottom: 2px solid rgba(6, 182, 212, 0.5);
+}
+
+.rdg-tech-theme .rdg-row:hover {
+  background-color: rgba(6, 182, 212, 0.05);
+}
+
+.rdg-tech-theme .rdg-row[aria-selected="true"] {
+  background-color: rgba(6, 182, 212, 0.1);
+}
+
+/* 冻结列样式 */
+.rdg-tech-theme .rdg-cell-frozen {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  backdrop-filter: blur(8px);
+  border-right: 2px solid rgba(6, 182, 212, 0.5) !important;
+  z-index: 10;
+}
+
+.rdg-tech-theme .rdg-header-cell-frozen {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  backdrop-filter: blur(8px);
+  border-right: 2px solid rgba(6, 182, 212, 0.5) !important;
+  z-index: 20;
+}
+
+/* 滚动条样式 */
+.rdg-tech-theme::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.rdg-tech-theme::-webkit-scrollbar-track {
+  background: rgba(30, 41, 59, 0.5);
+  border-radius: 5px;
+}
+
+.rdg-tech-theme::-webkit-scrollbar-thumb {
+  background: rgba(6, 182, 212, 0.5);
+  border-radius: 5px;
+}
+
+.rdg-tech-theme::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.7);
+}
+
+.rdg-tech-theme::-webkit-scrollbar-corner {
+  background: rgba(30, 41, 59, 0.5);
+}
+
+/* 确保行占满宽度 */
+.rdg-tech-theme .rdg-row {
+  width: 100% !important;
+}
+
+.rdg-tech-theme .rdg-header-row {
+  width: 100% !important;
+}
+
+/* 限制调整列宽的手柄范围 */
+.rdg-tech-theme .rdg-header-cell-resizer {
+  cursor: col-resize;
+}
+
+/* 确保tech-glass-card的圆角显示 */
+.tech-glass-card.rounded-3xl {
+  border-radius: 1rem !important;
+  overflow: hidden;
+}
+
+/* Upload 成功发光效果 */
+.upload-success-glow {
+  animation: upload-success-pulse 0.6s ease-out;
+}
+
+@keyframes upload-success-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(6, 182, 212, 0.8),
+                0 0 60px rgba(6, 182, 212, 0.6),
+                0 0 80px rgba(6, 182, 212, 0.4);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+  }
+}
+
+/* 预览框展开动画 */
+.preview-expand {
+  animation: expandPreview 0.8s ease-out forwards;
+}
+
+@keyframes expandPreview {
+  0% {
+    opacity: 0.8;
+    transform: scaleY(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* 数据加载动画 */
+.data-loading-animation {
+  position: relative;
+  overflow: hidden;
+}
+
+.data-loading-animation::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.2), transparent);
+  animation: dataLoading 1.5s linear;
+}
+
+@keyframes dataLoading {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
 }
 
 /* 过渡效果 */
