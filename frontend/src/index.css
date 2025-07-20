@@ -409,6 +409,8 @@ html, body, #root {
   position: relative;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+  cursor: pointer;
+  z-index: 1;
 }
 
 .tech-button::before {
@@ -420,15 +422,30 @@ html, body, #root {
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
   transition: left 0.6s;
+  pointer-events: none;
 }
 
 .tech-button:hover::before {
   left: 100%;
 }
 
-.tech-button:hover {
+.tech-button:hover:not(:disabled) {
   box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
   transform: translateY(-2px);
+}
+
+/* 禁用状态的科技按钮 */
+.tech-button:disabled {
+  background: linear-gradient(135deg, rgba(107, 114, 128, 0.5), rgba(75, 85, 99, 0.5));
+  border: 1px solid rgba(107, 114, 128, 0.3);
+  cursor: not-allowed;
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+.tech-button:disabled:hover {
+  transform: none;
+  box-shadow: none;
 }
 
 /* Light mode 下的按鈕 */
@@ -438,14 +455,234 @@ html, body, #root {
   color: white;
 }
 
-:root:not(.dark) .tech-button:hover {
+:root:not(.dark) .tech-button:hover:not(:disabled) {
   box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
   transform: translateY(-2px);
 }
 
+/* 禁用状态的科技按钮 */
+.tech-button:disabled {
+  background: linear-gradient(135deg, rgba(107, 114, 128, 0.5), rgba(75, 85, 99, 0.5));
+  border: 1px solid rgba(107, 114, 128, 0.3);
+  cursor: not-allowed;
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+.tech-button:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 .dark .tech-button {
-  background: linear-gradient(135deg, rgba(12, 74, 110, 0.9), rgba(22, 78, 99, 0.9));
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  color: white;
+}
+
+.dark .tech-button:hover:not(:disabled) {
+  box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+  transform: translateY(-2px);
+}
+
+/* 禁用状态的科技按钮 */
+.tech-button:disabled {
+  background: linear-gradient(135deg, rgba(107, 114, 128, 0.5), rgba(75, 85, 99, 0.5));
+  border: 1px solid rgba(107, 114, 128, 0.3);
+  cursor: not-allowed;
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+.tech-button:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* 科技感按钮发光动画 */
+.tech-button-glow {
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(6, 182, 212, 0.8),
+                0 0 40px rgba(6, 182, 212, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+  }
+}
+
+/* 问题输入框容器 */
+.question-input-container {
+  transform: scale(1);
+  transition: all 800ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(6, 182, 212, 0.3);
+  box-shadow: 0 8px 32px rgba(6, 182, 212, 0.2), 
+              inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  padding: 6px;
+  gap: 8px;
+}
+
+.question-input-container:hover {
+  border-color: rgba(6, 182, 212, 0.5);
+  box-shadow: 0 8px 32px rgba(6, 182, 212, 0.3), 
+              inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+.question-input-container:focus-within {
+  border-color: rgba(6, 182, 212, 0.7);
+  box-shadow: 0 0 30px rgba(6, 182, 212, 0.4), 
+              inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+.question-input-container.animating {
+  transform: scale(0.9);
+}
+
+/* 浅色模式下的问题输入框容器 */
+:root:not(.dark) .question-input-container {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08),
+              inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+:root:not(.dark) .question-input-container:hover {
+  border-color: rgba(6, 182, 212, 0.5);
+  box-shadow: 0 8px 32px rgba(6, 182, 212, 0.15),
+              inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+:root:not(.dark) .question-input-container:focus-within {
+  border-color: rgba(6, 182, 212, 0.7);
+  box-shadow: 0 0 30px rgba(6, 182, 212, 0.25),
+              inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+/* 覆盖tech-glass-card和tech-border的样式 */
+.question-input-container.tech-glass-card {
+  /* 使用上面定义的样式，不需要额外的背景 */
+}
+
+.question-input-container.tech-border {
+  /* 使用上面定义的边框样式 */
+}
+
+.question-input-container.tech-border::before,
+.question-input-container.tech-border::after {
+  display: none;
+}
+
+/* 问题输入框 */
+.question-input {
+  flex: 1;
+  background-color: transparent;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.125rem;
+  outline: none;
+  position: relative;
+  z-index: 10;
+  border: none;
+}
+
+.question-input::placeholder {
+  color: rgba(156, 163, 175, 1);
+}
+
+.question-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 浅色模式下的问题输入框样式 */
+:root:not(.dark) .question-input {
+  color: rgba(51, 65, 85, 0.9);
+  background-color: transparent;
+}
+
+:root:not(.dark) .question-input::placeholder {
+  color: rgba(51, 65, 85, 0.6);
+}
+
+/* 输入框容器内的发送按钮特殊样式 */
+.question-send-button {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  border: none;
+  box-shadow: none;
+  transition: all 0.3s ease;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 22px; /* 圆形按钮 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  position: relative;
+  z-index: 20;
+  margin-right: 4px;
+  cursor: pointer;
+  color: white;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+/* 发送按钮悬停效果 */
+.question-send-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 1), rgba(14, 165, 233, 1));
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+}
+
+/* 发送按钮禁用状态 */
+.question-send-button:disabled {
+  background: rgba(107, 114, 128, 0.3);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 发送按钮发光效果 */
+.question-send-button.active-glow {
+  animation: pulse-glow 2s infinite;
+}
+
+/* 发送按钮图标 */
+.question-send-button svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 0.3s ease;
+}
+
+.question-send-button:hover:not(:disabled) svg {
+  transform: translateX(2px);
+}
+
+/* 发送按钮扫光效果 */
+.question-send-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.6s;
+  pointer-events: none;
+}
+
+.question-send-button:hover::before {
+  left: 100%;
 }
 
 /* 科技感輸入框 */
@@ -524,6 +761,13 @@ html, body, #root {
 .tech-border {
   position: relative;
   border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+/* 确保tech-border的伪元素不会覆盖内容 */
+.tech-border::before,
+.tech-border::after {
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* Light mode 下的邊框 */
@@ -1235,6 +1479,29 @@ button {
 .card-hover-tech:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 40px rgba(6, 182, 212, 0.4);
+}
+
+/* 发送按钮专用样式 */
+.send-button {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(14, 165, 233, 0.9));
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  color: white;
+  font-weight: 600;
+  cursor: pointer !important;
+  position: relative;
+  z-index: 100 !important;
+  min-height: 48px;
+  transition: all 0.3s ease;
+}
+
+.send-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 1), rgba(14, 165, 233, 1));
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.6);
+}
+
+.send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed !important;
 }
 
 /* 自定义圆角 */

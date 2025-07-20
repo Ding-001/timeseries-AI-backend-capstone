@@ -31,8 +31,7 @@ export default function Sidebar() {
 
   return (
     <div
-      className="transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden tech-glass-card relative"
-      className={`sidebar-bg ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'}`}
+      className={`transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden tech-glass-card relative sidebar-bg ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'}`}
     >
       {/* 科技感邊框動畫 */}
       <div className="absolute inset-0 tech-border rounded-none pointer-events-none"></div>
@@ -66,10 +65,9 @@ export default function Sidebar() {
         {menu.map((item, index) => (
           <div
             key={item.label}
-            className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group`}
+            className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group animation-delay-${Math.min(index + 1, 5)}00`}
             onClick={item.onClick}
             tabIndex={0}
-            className={`animation-delay-${Math.min(index + 1, 5)}00`}
           >
             {/* 懸浮效果背景 */}
             <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>

@@ -97,10 +97,7 @@ export default function Result({
                       <strong>Error:</strong> {conv.error}
                     </div>
                   ) : (
-                    <div 
-                      className="text-sm whitespace-pre-wrap leading-[1.5]"
-                      className="leading-[1.5]"
-                    >
+                    <div className="text-sm whitespace-pre-wrap leading-[1.5]">
                       {conv.answer}
                     </div>
                   )}
@@ -115,37 +112,38 @@ export default function Result({
       <div className="p-[20px] border-t border-tech-cyan-400/50">
         <form 
           onSubmit={handleContinueConversation}
-          className="flex w-full items-center gap-3"
+          className="flex w-full items-center justify-center gap-3"
         >
-          <input
-            type="text"
-            className="flex-1 py-[10px] pl-[20px] pr-[16px] text-lg border border-tech-cyan-400/50 shadow-sm focus:outline-none focus:ring-2 focus:ring-tech-cyan-400 bg-slate-800/80 text-tech-cyan-400 placeholder-tech-cyan-400/50 backdrop-blur-sm"
-            placeholder="Continue the conversation..."
-            value={currentQuestion}
-            onChange={e => setCurrentQuestion(e.target.value)}
-            disabled={isAnimating}
-            className="rounded-l-[16px]"
-          />
-          <button
-            type="submit"
-            className={`flex items-center justify-center bg-tech-cyan-400/20 border border-tech-cyan-400/50 border-l-0 px-[16px] py-[10px] hover:bg-tech-cyan-400/30 transition cursor-pointer active:scale-95 backdrop-blur-sm rounded-r-[16px] min-h-[40px] transition-all-300 ${(isAnimating || !currentQuestion.trim()) ? 'opacity-50' : 'opacity-100'}`}
-            disabled={isAnimating || !currentQuestion.trim()}
-          >
-            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="text-tech-cyan-400">
-              <path d="M22 2L11 13"></path>
-              <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
-            </svg>
-          </button>
+          <div className={`relative flex items-center w-full max-w-[500px] tech-glass-card tech-border rounded-3xl p-1 question-input-container ${isAnimating ? 'animating' : ''}`}>
+            <input
+              type="text"
+              className="question-input"
+              placeholder="Continue the conversation..."
+              value={currentQuestion}
+              onChange={e => setCurrentQuestion(e.target.value)}
+              disabled={isAnimating}
+            />
+            <button
+              type="submit"
+              className={`question-send-button ${currentQuestion.trim() && !isAnimating ? 'active-glow' : ''}`}
+              disabled={isAnimating || !currentQuestion.trim()}
+            >
+              <svg className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+            </button>
+          </div>
           <div className="flex items-center gap-[8px]">
             <input
               type="checkbox"
               id="resultCurrentUseApi"
-              className="w-[20px] h-[20px] accent-tech-cyan-400 border-[6px] border-tech-cyan-400/50 rounded"
+              className="w-[24px] h-[24px] accent-tech-cyan-400 border-2 border-tech-cyan-400 rounded-lg tech-glow"
               checked={currentUseApi}
               onChange={e => setCurrentUseApi(e.target.checked)}
               disabled={isAnimating}
+              style={{ verticalAlign: "middle" }}
             />
-            <label htmlFor="resultCurrentUseApi" className="text-sm text-tech-cyan-400">API</label>
+            <label htmlFor="resultCurrentUseApi" className="text-sm text-tech-cyan-400 hover:text-tech-cyan-300 transition-colors cursor-pointer">API</label>
           </div>
         </form>
       </div>

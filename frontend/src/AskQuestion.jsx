@@ -88,13 +88,18 @@ export default function AskQuestion() {
   };
 
   const handleSubmit = (e) => {
+    console.log('handleSubmit called!', e);
     e?.preventDefault();
     if (!question.trim()) {
+      console.log('No question entered');
       return;
     }
     if (isAnimating) {
+      console.log('Animation in progress');
       return;
     }
+    
+    console.log('Processing question:', question);
     
     // 保存當前問題
     const submittedQuestion = question;
@@ -223,43 +228,26 @@ export default function AskQuestion() {
               {/* 科技感問題輸入框 */}
               <form 
                 onSubmit={handleSubmit}
-                className="flex items-center justify-center mb-[32px]"
+                className="w-full max-w-[500px] mx-auto mb-[32px]"
               >
                 <div 
-                  className="flex w-[500px] max-w-[95vw] tech-glass-card rounded-3xl overflow-hidden tech-border"
-                  style={{
-                    transform: isAnimating ? 'scale(0.9)' : 'scale(1)',
-                    filter: isAnimating ? 'blur(1px)' : 'blur(0px)',
-                    transition: 'all 800ms cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-                  }}
+                  className={`relative flex items-center w-full tech-glass-card tech-border rounded-3xl p-1 question-input-container ${isAnimating ? 'animating' : ''}`}
                 >
                   <input
                     type="text"
-                    className="flex-1 py-[12px] pl-[24px] pr-[16px] text-xl tech-input focus:outline-none focus:ring-2 focus:ring-tech-cyan-400 bg-transparent"
+                    className="question-input"
                     placeholder="Type your question here"
                     value={question}
                     onChange={e => setQuestion(e.target.value)}
                     disabled={isAnimating}
-                    style={{ 
-                      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-                      border: 'none',
-                      borderRadius: '24px 0 0 24px'
-                    }}
                   />
                   <button
                     type="submit"
-                    className="flex items-center justify-center tech-button px-[20px] py-[12px] transition-all duration-300 tech-glow"
+                    className={`question-send-button ${question.trim() && !isAnimating ? 'active-glow' : ''}`}
                     disabled={isAnimating || !question.trim()}
-                    style={{ 
-                      borderRadius: '0 24px 24px 0',
-                      transform: isAnimating ? 'rotate(45deg)' : 'rotate(0deg)',
-                      minHeight: '48px',
-                      opacity: (isAnimating || !question.trim()) ? 0.5 : 1
-                    }}
                   >
-                    <svg width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                      <path d="M22 2L11 13"></path>
-                      <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                    <svg className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
                     </svg>
                   </button>
                 </div>
