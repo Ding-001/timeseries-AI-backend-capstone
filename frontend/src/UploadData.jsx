@@ -16,6 +16,8 @@ const REQUIRED_FIELDS = [
 
 export default function UploadData() {
   const fileInput = useRef(null);
+  const workerRef = useRef(null); // 保存worker引用
+  const currentFileRef = useRef(null); // 保存当前处理的文件引用
   const [preview, setPreview] = useState([]);
   const [headers, setHeaders] = useState([]);
   const [error, setError] = useState("");
@@ -25,28 +27,80 @@ export default function UploadData() {
   const [parsingStatus, setParsingStatus] = useState("");
   const [uploadSuccess, setUploadSuccess] = useState(false); // 添加上传成功状态
   const [showLoadingAnimation, setShowLoadingAnimation] = useState(false); // 加载动画状态
-  const { isDarkMode, setFileId } = useUser(); // 获取setFileId
+  const [sheetNames, setSheetNames] = useState([]); // 工作表名称列表
+  const [selectedSheetIndex, setSelectedSheetIndex] = useState(0); // 当前选中的工作表
+  const [isExcelFile, setIsExcelFile] = useState(false); // 是否是Excel文件
+  const { isDarkMode, setFileId, sidebarOpen } = useUser(); // 获取setFileId和sidebar状态
+
+  // 清理之前的worker
+  const cleanupWorker = () => {
+    if (workerRef.current) {
+      workerRef.current.terminate();
+      workerRef.current = null;
+      console.log('Previous worker terminated');
+    }
+  };
+
+  // 组件卸载时清理
+  useEffect(() => {
+    return () => {
+      cleanupWorker();
+    };
+  }, []);
+
+  // 获取Excel文件的工作表列表
+  const getExcelSheets = (file) => {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker('/excel-worker.js');
+      
+      worker.onmessage = (e) => {
+        worker.terminate();
+        if (e.data.error) {
+          reject(new Error(e.data.error));
+        } else {
+          resolve(e.data.sheetNames);
+        }
+      };
+      
+      worker.onerror = (error) => {
+        worker.terminate();
+        reject(error);
+      };
+      
+      worker.postMessage({ file, type: 'excel', sheetIndex: -1 });
+    });
+  };
 
   // 解析文件（支持 CSV 和 Excel）- 使用 Web Worker
-  const parseFile = (file) => {
+  const parseFile = (file, sheetIndex = 0) => {
     return new Promise((resolve, reject) => {
       console.log('Start parsing file:', file.name, 'size:', file.size);
+      
+      // 清理之前的worker
+      cleanupWorker();
       
       // 尝试使用 Web Worker
       try {
         const worker = new Worker('/excel-worker.js');
+        workerRef.current = worker; // 保存worker引用
         
         // 设置超时
         const timeout = setTimeout(() => {
           console.log('File parsing timeout');
-          worker.terminate();
+          if (workerRef.current === worker) {
+            worker.terminate();
+            workerRef.current = null;
+          }
           reject(new Error('File parsing timeout, please check file format'));
         }, 120000); // 增加到2分钟超时
         
         worker.onmessage = (e) => {
           console.log('Worker returned message:', e.data);
           clearTimeout(timeout);
-          worker.terminate();
+          if (workerRef.current === worker) {
+            worker.terminate();
+            workerRef.current = null;
+          }
           
           if (e.data.error) {
             reject(new Error(e.data.error));
@@ -61,14 +115,17 @@ export default function UploadData() {
         worker.onerror = (error) => {
           console.error('Worker error:', error);
           clearTimeout(timeout);
-          worker.terminate();
+          if (workerRef.current === worker) {
+            worker.terminate();
+            workerRef.current = null;
+          }
           reject(new Error(`Worker error: ${error.message}`));
         };
         
         // 发送文件到 Worker
         const fileType = file.name.endsWith('.csv') ? 'csv' : 'excel';
-        console.log('Sending file to Worker, type:', fileType);
-        worker.postMessage({ file, type: fileType });
+        console.log('Sending file to Worker, type:', fileType, 'sheetIndex:', sheetIndex);
+        worker.postMessage({ file, type: fileType, sheetIndex });
         
       } catch (error) {
         console.log('Worker creation failed, falling back to main thread parsing');
@@ -149,29 +206,74 @@ export default function UploadData() {
 
   // 選擇檔案就即刻解析前五行
   const handleFileChange = async (e) => {
+    // 清理之前的worker，防止旧文件处理覆盖新文件
+    cleanupWorker();
+    
     setError("");
     setSuccess("");
     setParsingStatus("");
+    setPreview([]); // 清空预览数据
+    setHeaders([]); // 清空表头
     const file = e.target.files[0];
     if (!file) return;
     
     setSelectedFile(file);
+    currentFileRef.current = file; // 保存当前文件引用
+    
+    // 检查是否是Excel文件
+    const isExcel = file.name.endsWith('.xlsx') || file.name.endsWith('.xls');
+    setIsExcelFile(isExcel);
     
     // 显示解析状态
     if (file.name.endsWith('.csv')) {
       setParsingStatus("Parsing CSV file in background...");
-    } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-      setParsingStatus("Parsing Excel file in background, please wait...");
+    } else if (isExcel) {
+      setParsingStatus("Loading Excel sheets...");
     }
     
     try {
       // 显示加载动画
       setShowLoadingAnimation(true);
       
-      const result = await parseFile(file);
-      setHeaders(result.headers);
-      setPreview(result.data.slice(0, 100));
-      setParsingStatus("File parsing completed!");
+      if (isExcel) {
+        // 获取Excel工作表列表
+        const sheets = await getExcelSheets(file);
+        
+        // 验证是否仍是当前文件
+        if (currentFileRef.current !== file) {
+          console.log('File changed, ignoring results');
+          return;
+        }
+        
+        setSheetNames(sheets);
+        setSelectedSheetIndex(0); // 默认选择第一个工作表
+        
+        // 默认解析第一个工作表
+        const result = await parseFile(file, 0);
+        
+        // 再次验证是否仍是当前文件
+        if (currentFileRef.current !== file) {
+          console.log('File changed, ignoring parse results');
+          return;
+        }
+        
+        setHeaders(result.headers);
+        setPreview(result.data.slice(0, 100));
+        setParsingStatus("File parsing completed!");
+      } else {
+        // CSV文件直接解析
+        const result = await parseFile(file);
+        
+        // 验证是否仍是当前文件
+        if (currentFileRef.current !== file) {
+          console.log('File changed, ignoring parse results');
+          return;
+        }
+        
+        setHeaders(result.headers);
+        setPreview(result.data.slice(0, 100));
+        setParsingStatus("File parsing completed!");
+      }
       
       // 清除加载动画，稍后清除解析状态
       setTimeout(() => {
@@ -181,6 +283,42 @@ export default function UploadData() {
     } catch (error) {
       setError(`File parsing failed: ${error.message}`);
       setSelectedFile(null);
+      setParsingStatus("");
+      setShowLoadingAnimation(false);
+      setSheetNames([]);
+      setIsExcelFile(false);
+    }
+  };
+
+  // 处理工作表选择
+  const handleSheetSelect = async (sheetIndex) => {
+    setError("");
+    setParsingStatus("Parsing selected sheet...");
+    setSelectedSheetIndex(sheetIndex);
+    
+    const currentFile = selectedFile;
+    
+    try {
+      setShowLoadingAnimation(true);
+      
+      const result = await parseFile(selectedFile, sheetIndex);
+      
+      // 验证文件是否已更改
+      if (currentFileRef.current !== currentFile) {
+        console.log('File changed during sheet selection, ignoring results');
+        return;
+      }
+      
+      setHeaders(result.headers);
+      setPreview(result.data.slice(0, 100));
+      setParsingStatus("Sheet parsing completed!");
+      
+      setTimeout(() => {
+        setShowLoadingAnimation(false);
+        setParsingStatus("");
+      }, 1500);
+    } catch (error) {
+      setError(`Sheet parsing failed: ${error.message}`);
       setParsingStatus("");
       setShowLoadingAnimation(false);
     }
@@ -243,6 +381,9 @@ export default function UploadData() {
         setSelectedFile(null);
         setPreview([]);
         setHeaders([]);
+        setSheetNames([]);
+        setSelectedSheetIndex(0);
+        setIsExcelFile(false);
         if (fileInput.current) {
           fileInput.current.value = "";
         }
@@ -270,8 +411,14 @@ export default function UploadData() {
           </span>
         </div>
 
-        <div className="flex-1 flex items-center justify-center p-[32px]">
-          <div className="max-w-[1300px] w-full tech-glass-card tech-border rounded-3xl p-12 shadow-tech-card">
+        <div className="flex-1 flex items-center justify-center p-[20px] overflow-auto" style={{minHeight: 'calc(100vh - 80px)'}}>
+          <div className={`w-full tech-glass-card tech-border rounded-3xl p-8 shadow-tech-card my-auto ${headers.length > 8 ? '' : 'max-w-[1300px]'}`} 
+               style={{
+                 minHeight: '600px',
+                 maxWidth: headers.length > 8 ? `min(${800 + headers.length * 150}px, calc(100vw - ${sidebarOpen ? '240px' : '96px'}))` : '',
+                 margin: '0 auto',
+                 transition: 'max-width 0.7s ease-in-out'
+               }}>
             <h2 className="mb-[8px] text-lg font-semibold text-tech-cyan-400 tech-title" style={{marginLeft: '32px', marginRight: '32px'}}>Upload data</h2>
             
             {/* Authentication status notification */}
@@ -315,23 +462,65 @@ export default function UploadData() {
               onChange={handleFileChange}
             />
             
-            <div className="mb-[12px] font-medium text-tech-cyan-400" style={{marginLeft: '32px', marginRight: '32px'}}>Preview (Max 100 rows)</div>
+            {/* Excel工作表选择器 */}
+            <div className={`transition-all duration-700 ease-in-out ${
+              isExcelFile && sheetNames.length > 1 ? 'opacity-100 max-h-[200px] mb-[16px]' : 'opacity-0 max-h-0 mb-0'
+            }`} style={{marginLeft: '32px', marginRight: '32px', overflow: 'visible'}}>
+              <div className="mb-[8px] font-medium text-tech-cyan-400 animate-fade-in">Select Excel Sheet:</div>
+              <div className="flex gap-[12px] flex-wrap" style={{paddingBottom: '8px'}}>
+                {sheetNames.map((sheetName, index) => (
+                  <button
+                    key={index}
+                    className={`px-[20px] py-[8px] text-sm font-medium transition-all duration-200 rounded-tech border-2 animate-slide-in-up ${
+                      selectedSheetIndex === index 
+                        ? 'bg-tech-cyan-400 text-slate-900 border-tech-cyan-400 shadow-tech-cyan' 
+                        : 'bg-transparent text-tech-cyan-400/60 border-tech-cyan-400/30 hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 hover:bg-tech-cyan-400/10'
+                    }`}
+                    onClick={() => handleSheetSelect(index)}
+                    disabled={loading || showLoadingAnimation}
+                    style={{
+                      boxShadow: selectedSheetIndex === index 
+                        ? '0 0 20px rgba(6, 182, 212, 0.5)' 
+                        : 'none',
+                      animationDelay: `${index * 50}ms`
+                    }}
+                  >
+                    {sheetName}
+                  </button>
+                ))}
+              </div>
+            </div>
+            
+            <div className={`font-medium text-tech-cyan-400 flex items-center justify-between ${isExcelFile && sheetNames.length > 1 ? 'mt-[16px] mb-[12px]' : 'mt-[8px] mb-[12px]'}`} style={{marginLeft: '32px', marginRight: '32px'}}>
+              <span>Preview (Max 100 rows)</span>
+              {selectedFile && <span className="text-sm text-tech-cyan-400/60 font-normal">Selected: {selectedFile.name}</span>}
+            </div>
             
             {/* 解析状态提示 */}
-            {parsingStatus && (
-                              <div className="text-tech-cyan-400 mb-[12px] mx-8 p-3 tech-glass-card rounded-lg border border-tech-cyan-400/30 flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-tech-cyan-400 mr-2"></div>
-                {parsingStatus}
-              </div>
-            )}
+            <div className={`text-tech-cyan-400 flex items-center justify-center overflow-hidden transition-all duration-700 ease-in-out ${
+              parsingStatus ? 'opacity-100 max-h-[40px] mb-[12px]' : 'opacity-0 max-h-0 mb-0'
+            }`} style={{marginLeft: '32px', marginRight: '32px'}}>
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-tech-cyan-400 mr-3"></div>
+              <span className="animate-pulse">{parsingStatus || ''}</span>
+            </div>
+            
+            {/* 错误提示 */}
+            <div className={`text-red-400 flex items-center justify-center overflow-hidden transition-all duration-700 ease-in-out ${
+              error && !parsingStatus ? 'opacity-100 max-h-[40px] mb-[12px]' : 'opacity-0 max-h-0 mb-0'
+            }`} style={{marginLeft: '32px', marginRight: '32px'}}>
+              <span>{error || ''}</span>
+            </div>
             <div 
-              className={`border border-tech-cyan-400/30 tech-glass-card mb-[12px] rounded-xl relative transition-all duration-700 ease-in-out ${showLoadingAnimation ? 'data-loading-animation' : ''} ${preview.length > 0 ? 'preview-expand' : ''}`}
+              className={`border border-tech-cyan-400/30 tech-glass-card mb-[12px] rounded-xl relative ${showLoadingAnimation ? 'data-loading-animation' : ''} ${preview.length > 0 ? 'preview-expand' : ''}`}
               style={{
-                marginLeft: '32px', 
-                marginRight: '32px',
+                marginLeft: headers.length > 10 ? '16px' : '32px', 
+                marginRight: headers.length > 10 ? '16px' : '32px',
+                transition: 'height 0.7s ease-in-out, margin 0.7s ease-in-out',
                 height: preview.length > 0 ? 
-                        (preview.length <= 16 ? '600px' : 
-                        `min(${Math.min(800 + (preview.length - 16) * 10, 900)}px, calc(100vh - 350px))`) : '400px'
+                        (preview.length < 16 
+                          ? '400px' 
+                          : `min(${100 + preview.length * 35}px, calc(100vh - ${isExcelFile && sheetNames.length > 1 ? '420px' : '380px'}))`)
+                        : '400px'
               }} 
             >
               {loading ? (
@@ -339,16 +528,11 @@ export default function UploadData() {
                   <div className="text-white/60 text-lg">Uploading...</div>
                 </div>
               ) : (
-                <DataPreviewTable headers={headers} data={preview} />
+                <DataPreviewTable headers={headers} data={preview} hasFileSelected={!!selectedFile} />
               )}
             </div>
             
-            {/* 錯誤警告 */}
-            {error && (
-                              <div className="text-red-400 mb-[12px] mx-8 p-3 bg-red-500/20 rounded-lg border border-red-400/30 tech-glass-card">
-                {error}
-              </div>
-            )}
+            {/* 成功提示 */}
             {success && (
                               <div className="text-green-400 mb-[12px] mx-8 p-3 bg-green-500/20 rounded-lg border border-green-400/30 tech-glass-card whitespace-pre-line">
                 {success}
@@ -363,11 +547,6 @@ export default function UploadData() {
             >
               {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
             </button>
-            
-            {/* Status information */}
-            <div className="mt-4 text-center text-sm text-white/60">
-              {selectedFile && `Selected file: ${selectedFile.name}`}
-            </div>
           </div>
         </div>
       </div>

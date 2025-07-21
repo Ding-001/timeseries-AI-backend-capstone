@@ -1,13 +1,34 @@
 import React, { useMemo } from 'react';
 import { DataGrid } from 'react-data-grid';
 import 'react-data-grid/lib/styles.css';
+import { useUser } from '../UserContext';
 
-export default function DataPreviewTable({ headers, data }) {
-  // 如果没有数据，显示空状态
+export default function DataPreviewTable({ headers, data, hasFileSelected }) {
+  const { isDarkMode } = useUser();
+  
+  // 如果没有数据
   if (!headers || headers.length === 0 || !data || data.length === 0) {
+    // 如果已经选择了文件但还没有数据，显示扫描动画（正在解析）
+    if (hasFileSelected) {
+      return (
+        <div className="flex items-center justify-center h-full min-h-[400px] relative overflow-hidden tech-glass-card">
+          {/* 扫描光动画容器 */}
+          <div className="absolute inset-0 file-processing-scanner">
+            <div className="tech-scan-beam"></div>
+            <div className="tech-scan-beam" style={{animationDelay: '0.7s'}}></div>
+            <div className="tech-scan-beam" style={{animationDelay: '1.4s'}}></div>
+          </div>
+          {/* 加载提示 */}
+          <div className="relative z-10 text-tech-cyan-400 animate-pulse">
+            Processing file...
+          </div>
+        </div>
+      );
+    }
+    // 如果没有选择文件，显示提示
     return (
       <div className="flex items-center justify-center h-full min-h-[400px]">
-        <div className="text-white/60 text-lg">
+        <div className={`text-lg ${isDarkMode ? 'text-white/60' : 'text-gray-600'}`}>
           Please upload CSV or Excel file to preview
         </div>
       </div>
@@ -23,7 +44,7 @@ export default function DataPreviewTable({ headers, data }) {
         width: 60,
         frozen: true,
         formatter: ({ row, rowIdx }) => (
-          <div className="text-center font-medium text-tech-cyan-400/80">
+          <div className={`text-center font-medium ${isDarkMode ? 'text-tech-cyan-400/80' : 'text-tech-cyan-600'}`}>
             {rowIdx + 1}
           </div>
         ),
@@ -42,7 +63,7 @@ export default function DataPreviewTable({ headers, data }) {
         cellClass: 'rdg-cell-custom',
       })),
     ],
-    [headers]
+    [headers, isDarkMode]
   );
 
   // 准备行数据
@@ -58,29 +79,23 @@ export default function DataPreviewTable({ headers, data }) {
   return (
     <div className="relative h-full data-grid-container">
       <DataGrid
+        key={`${headers.length}-${headers.join(',')}`} // 添加key来强制重新渲染
         rows={rows}
         columns={columns}
         className="rdg-tech-theme fill"
         rowKeyGetter={(row) => row.id}
         style={{
-          '--rdg-color-text': 'rgba(255, 255, 255, 0.9)',
-          '--rdg-color-text-selected': '#06b6d4',
-          '--rdg-background-color': 'transparent',
-          '--rdg-header-background-color': 'rgba(30, 41, 59, 0.9)',
-          '--rdg-row-hover-background-color': 'rgba(6, 182, 212, 0.05)',
-          '--rdg-row-selected-background-color': 'rgba(6, 182, 212, 0.1)',
-          '--rdg-checkbox-color': '#06b6d4',
-          '--rdg-checkbox-color-checked': '#06b6d4',
-          '--rdg-checkbox-color-indeterminate': '#06b6d4',
-          '--rdg-border-color': 'rgba(6, 182, 212, 0.2)',
-          '--rdg-header-border-color': 'rgba(6, 182, 212, 0.5)',
           '--rdg-selection-color': '#06b6d4',
           '--rdg-font-size': '14px',
         }}
       />
 
       {/* 右下角单元格计数 */}
-      <div className="absolute bottom-2 right-2 z-30 bg-slate-900/90 backdrop-blur-sm px-3 py-1 rounded-lg border border-tech-cyan-400/30 text-xs text-tech-cyan-400/80 pointer-events-none">
+      <div className={`absolute bottom-2 right-2 z-30 backdrop-blur-sm px-3 py-1 rounded-lg border text-xs pointer-events-none ${
+        isDarkMode 
+          ? 'bg-slate-900/90 border-tech-cyan-400/30 text-tech-cyan-400/80' 
+          : 'bg-white/90 border-tech-cyan-600/30 text-tech-cyan-600'
+      }`}>
         {data.length} rows × {headers.length} columns
       </div>
     </div>
