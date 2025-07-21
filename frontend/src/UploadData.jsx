@@ -398,20 +398,22 @@ export default function UploadData() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen relative app-background">
+    <div className="flex h-screen w-screen relative app-background overflow-hidden">
       {/* 科技感背景覆蓋層 */}
       <div className="absolute inset-0 tech-bg-blur"></div>
       
       <Sidebar />
       <div className="flex-1 flex flex-col relative z-10">
-        {/* 科技感標題欄 */}
-        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card">
+        {/* 科技感標題欄 - 固定在顶部 */}
+        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             CODE DANCE
           </span>
         </div>
 
-        <div className="flex-1 flex items-center justify-center p-[20px] overflow-auto" style={{minHeight: 'calc(100vh - 80px)'}}>
+        {/* 可滚动的内容区域 */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="flex items-center justify-center p-[20px] min-h-full">
           <div className={`w-full tech-glass-card tech-border rounded-3xl p-8 shadow-tech-card my-auto ${headers.length > 8 ? '' : 'max-w-[1300px]'}`} 
                style={{
                  minHeight: '600px',
@@ -548,6 +550,7 @@ export default function UploadData() {
               {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>

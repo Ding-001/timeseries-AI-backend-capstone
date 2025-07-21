@@ -100,24 +100,26 @@ export default function UserSetting() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen relative app-background">
+    <div className="flex h-screen w-screen relative app-background overflow-hidden">
       {/* 科技感背景覆蓋層 */}
       <div className="absolute inset-0 tech-bg-blur"></div>
       
       <Sidebar />
       <div className="flex-1 flex flex-col relative z-10">
-        {/* 科技感標題欄 */}
-        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card">
+        {/* 科技感標題欄 - 固定在顶部 */}
+        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             CODE DANCE
           </span>
         </div>
         
-        <div className="flex-1 flex items-center justify-center p-[32px]">
-          <div className="max-w-[1300px] w-full tech-glass-card tech-border rounded-3xl p-12 shadow-tech-card">
+        {/* 可滚动的内容区域 */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="flex items-center justify-center p-[32px] min-h-full">
+            <div className="max-w-[1300px] w-full tech-glass-card tech-border rounded-3xl p-12 shadow-tech-card">
             {/* Account detail section */}
             <div className="mb-[32px] px-[20px]">
-              <h2 className="text-[18px] font-semibold mb-[16px] text-tech-cyan-400" >
+              <h2 className="text-[18px] font-semibold mb-[16px] text-tech-cyan-400 tech-title">
                 Account detail
               </h2>
               
@@ -252,7 +254,7 @@ export default function UserSetting() {
             
             {/* 刪除帳戶區塊 */}
             <div className="mt-[48px] pt-[32px] border-t border-tech-cyan-400/30 px-[20px] pb-[20px]">
-              <h2 className="text-[18px] font-semibold mb-[16px] text-red-400" >
+              <h2 className="text-[18px] font-semibold mb-[16px]" style={{ color: '#ef4444' }}>
                 Dangerous area
               </h2>
               <p className="text-[14px] text-white/70 mb-[16px]">
@@ -267,6 +269,7 @@ export default function UserSetting() {
               </button>
             </div>
           </div>
+        </div>
         </div>
       </div>
       
