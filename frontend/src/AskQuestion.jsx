@@ -7,14 +7,14 @@ import { askQuestionAPI } from "./api";
 
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
-  const [useApi, setUseApi] = useState(false);
+  const [useApi, setUseApi] = useState(true);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showResult, setShowResult] = useState(false);
   
   // 對話歷史狀態
   const [conversations, setConversations] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState("");
-  const [currentUseApi, setCurrentUseApi] = useState(false);
+  const [currentUseApi, setCurrentUseApi] = useState(true);
   const navigate = useNavigate();
   const { isDarkMode, fileId } = useUser(); // 從全局狀態獲取fileId
   const conversationEndRef = useRef(null);
@@ -107,7 +107,7 @@ export default function AskQuestion() {
     
     // 立即清空輸入框
     setQuestion("");
-    setUseApi(false);
+    setUseApi(true);
     
     // 開始動畫
     setIsAnimating(true);
@@ -131,7 +131,7 @@ export default function AskQuestion() {
     
     // 清空輸入框
     setCurrentQuestion("");
-    setCurrentUseApi(false);
+    setCurrentUseApi(true);
     
     // 添加新對話
     addNewConversation(question, useApi);
@@ -141,9 +141,9 @@ export default function AskQuestion() {
     setShowResult(false);
     setConversations([]);
     setQuestion("");
-    setUseApi(false);
+    setUseApi(true);
     setCurrentQuestion("");
-    setCurrentUseApi(false);
+    setCurrentUseApi(true);
     setIsAnimating(false);
   };
 
@@ -152,9 +152,9 @@ export default function AskQuestion() {
     setShowResult(false);
     setConversations([]);
     setQuestion("");
-    setUseApi(false);
+    setUseApi(true);
     setCurrentQuestion("");
-    setCurrentUseApi(false);
+    setCurrentUseApi(true);
     setIsAnimating(false);
   };
 
@@ -204,7 +204,7 @@ export default function AskQuestion() {
                 Ask&nbsp; me&nbsp; a&nbsp; Question
               </h2>
               <div 
-                className="text-tech-cyan-300/80 mb-[8px] text-lg tech-pulse" 
+                className="text-tech-cyan-300/80 mb-[8px] text-lg" 
                 style={{ 
                   fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
