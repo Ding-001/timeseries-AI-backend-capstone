@@ -345,7 +345,7 @@ export default function AskQuestion() {
                   style={{ verticalAlign: "middle" }}
                 />
                 <label htmlFor="useapi" className="text-xl text-white/90 hover:text-tech-cyan-400 transition-colors cursor-pointer">
-                  Using API data
+                  Using AI
                 </label>
               </div>
               
@@ -393,53 +393,27 @@ export default function AskQuestion() {
           {/* 科技感加載動畫覆蓋層 */}
           {isAnimating && (
             <div 
-              className="absolute inset-0 z-50 flex items-center justify-center tech-bg-blur"
-              style={{
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)'
-              }}
+              className="absolute inset-0 z-50 flex items-center justify-center animate-fade-in"
             >
-              <div className="flex flex-col items-center">
-                <div className="relative">
-                  {/* 外圈科技感旋轉 */}
-                  <div className="w-20 h-20 border-4 border-tech-cyan-400/30 rounded-full"></div>
-                  <div className="absolute inset-0 w-20 h-20 border-4 border-tech-cyan-400 border-t-transparent rounded-full animate-spin tech-glow"></div>
-                  {/* 內圈脈衝 */}
-                  <div className="absolute inset-2 w-16 h-16 border-2 border-tech-cyan-300/50 rounded-full tech-pulse"></div>
-                </div>
-                <div 
-                                  className="mt-6 text-lg font-medium text-tech-cyan-400 tech-title"
-                style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
-                >
-                  Processing your question...
-                </div>
+              <div 
+                className="text-2xl font-semibold animate-pulse animate-scale-in"
+                style={{ 
+                  background: isDarkMode ? 'rgba(10, 20, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                  border: '2px solid #06b6d4',
+                  borderRadius: '24px',
+                  padding: '32px 48px',
+                  boxShadow: '0 8px 32px rgba(6, 182, 212, 0.4)',
+                  color: '#06b6d4',
+                  fontWeight: '600'
+                }}
+              >
+                Processing your question...
               </div>
             </div>
           )}
           </div>
           </div>
 
-          {/* 底部科技感輸入框 - 只在顯示結果時出現，固定在底部 */}
-          {showResult && (
-            <div className="w-full border-t border-tech-cyan-400/30 transition-all duration-300 ease-out tech-glass-card flex-shrink-0">
-              <div className="flex items-center justify-center px-4 py-6 my-[10px]">
-                <div className="flex justify-center">
-                  <button
-                    className="px-[32px] py-[10px] tech-button rounded-xl font-bold hover:scale-105 transition-all duration-300 tech-glow"
-                    onClick={handleStartNewConversation}
-                    disabled={isAnimating}
-                    style={{
-                      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-                      opacity: isAnimating ? 0.5 : 1,
-                      transition: 'opacity 400ms ease-out'
-                    }}
-                  >
-                    Start New Conversation
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

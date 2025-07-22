@@ -3,15 +3,26 @@ import { DataGrid } from 'react-data-grid';
 import 'react-data-grid/lib/styles.css';
 import { useUser } from '../UserContext';
 
-export default function DataPreviewTable({ headers, data, hasFileSelected }) {
+export default function DataPreviewTable({ headers, data, hasFileSelected, success }) {
   const { isDarkMode } = useUser();
+  
+  // 如果有成功信息，显示成功信息
+  if (success) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-green-400 whitespace-pre-line text-sm animate-fade-in tech-glow-text">
+          {success}
+        </div>
+      </div>
+    );
+  }
   
   // 如果没有数据
   if (!headers || headers.length === 0 || !data || data.length === 0) {
     // 如果已经选择了文件但还没有数据，显示扫描动画（正在解析）
     if (hasFileSelected) {
       return (
-        <div className="flex items-center justify-center h-full min-h-[400px] relative overflow-hidden tech-glass-card">
+        <div className="flex items-center justify-center h-full relative overflow-hidden tech-glass-card">
           {/* 扫描光动画容器 */}
           <div className="absolute inset-0 file-processing-scanner">
             <div className="tech-scan-beam"></div>
@@ -27,8 +38,8 @@ export default function DataPreviewTable({ headers, data, hasFileSelected }) {
     }
     // 如果没有选择文件，显示提示
     return (
-      <div className="flex items-center justify-center h-full min-h-[400px]">
-        <div className={`text-lg ${isDarkMode ? 'text-white/60' : 'text-gray-600'}`}>
+      <div className="flex items-center justify-center h-full">
+        <div className={`text-lg ${isDarkMode ? 'text-white/60' : 'text-gray-600'} animate-fade-in`}>
           Please upload CSV or Excel file to preview
         </div>
       </div>

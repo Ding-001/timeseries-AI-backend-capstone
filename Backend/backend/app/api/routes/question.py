@@ -38,7 +38,7 @@ Common room pattern: K-C27-XXX (where XXX is room number)
 
 
 class QuestionRequest(BaseModel):
-    question: str = Field(..., description="用户要提问的问题")
+    question: str = Field(..., description="The question to ask")
     # 可以根据需要添加更多字段，如room、时间等
 
 
@@ -137,4 +137,4 @@ async def ask_question(
             timestamp=datetime.now().isoformat()
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"提问失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Question failed: {str(e)}")

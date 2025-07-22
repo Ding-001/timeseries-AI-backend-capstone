@@ -200,7 +200,7 @@ async def upload_sensor_data(
 
     # 验证文件类型
     if not file.filename.endswith(('.csv', '.xlsx')):
-        raise HTTPException(status_code=400, detail="只支持 CSV 或 Excel 文件")
+        raise HTTPException(status_code=400, detail="Only CSV or Excel files are supported")
 
     # 读取文件
     contents = await file.read()
@@ -213,14 +213,14 @@ async def upload_sensor_data(
         # 调用预处理函数
         df_clean = preprocess_excel(tmp_path)
         if df_clean is None or df_clean.empty:
-            raise HTTPException(status_code=500, detail="预处理失败，没有有效数据")
+            raise HTTPException(status_code=500, detail="Preprocessing failed, no valid data")
 
         # 转换为IAQFact对象
         print("开始转换数据为IAQFact格式...")
         iaq_facts = convert_processed_data_to_iaq_facts(df_clean)
 
         if not iaq_facts:
-            raise HTTPException(status_code=400, detail="没有有效的数据可以存储")
+            raise HTTPException(status_code=400, detail="No valid data to store")
 
         print(f"转换完成，共 {len(iaq_facts)} 条记录")
 
@@ -236,7 +236,7 @@ async def upload_sensor_data(
             f.write(data_summary)
 
         return {
-            "message": "文件上传并存储成功",
+            "message": "File uploaded and stored successfully",
             "filename": file.filename,
             "rows": len(df_clean),
             "columns": list(df_clean.columns),
@@ -251,7 +251,7 @@ async def upload_sensor_data(
         }
 
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"文件处理失败: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"File processing failed: {str(e)}")
     finally:
         os.remove(tmp_path)
 
@@ -287,7 +287,7 @@ async def get_sensor_data(
             data = db.exec(statement).all()
 
         return {
-            "message": "查询成功",
+            "message": "Query successful",
             "count": len(data),
             "data": [
                 {
@@ -306,7 +306,7 @@ async def get_sensor_data(
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"查询失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Query failed: {str(e)}")
 
 
 @router.get("/sensor-data/stats")
@@ -342,7 +342,7 @@ async def get_sensor_data_stats(
         ).first()
 
         return {
-            "message": "统计信息获取成功",
+            "message": "Statistics retrieved successfully",
             "total_records": total_count,
             "metric_distribution": {metric: count for metric, count in metric_stats},
             "top_spaces": {space: count for space, count in space_stats},
@@ -353,4 +353,4 @@ async def get_sensor_data_stats(
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"统计信息获取失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to retrieve statistics: {str(e)}")

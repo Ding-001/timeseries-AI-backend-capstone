@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Papa from "papaparse";
 import * as XLSX from 'xlsx';
 import Sidebar from "./Sidebar";
@@ -15,6 +16,7 @@ const REQUIRED_FIELDS = [
 ];
 
 export default function UploadData() {
+  const navigate = useNavigate();
   const fileInput = useRef(null);
   const workerRef = useRef(null); // 保存worker引用
   const currentFileRef = useRef(null); // 保存当前处理的文件引用
@@ -215,7 +217,15 @@ export default function UploadData() {
     setPreview([]); // 清空预览数据
     setHeaders([]); // 清空表头
     const file = e.target.files[0];
-    if (!file) return;
+    if (!file) {
+      // 用户取消了文件选择
+      setSelectedFile(null);
+      currentFileRef.current = null;
+      setSheetNames([]);
+      setSelectedSheetIndex(0);
+      setIsExcelFile(false);
+      return;
+    }
     
     setSelectedFile(file);
     currentFileRef.current = file; // 保存当前文件引用
@@ -411,17 +421,18 @@ export default function UploadData() {
           </span>
         </div>
 
-        {/* 可滚动的内容区域 */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="flex items-center justify-center p-[20px] min-h-full">
-          <div className={`w-full tech-glass-card tech-border rounded-3xl p-8 shadow-tech-card my-auto ${headers.length > 8 ? '' : 'max-w-[1300px]'}`} 
+        {/* 内容区域 - 禁用滚动 */}
+        <div className="flex-1 overflow-hidden">
+          <div className="flex items-center justify-center p-[20px] h-full">
+          <div className={`w-full tech-glass-card tech-border rounded-3xl p-6 shadow-tech-card ${headers.length > 8 ? '' : 'max-w-[1300px]'}`} 
                style={{
-                 minHeight: '600px',
+                 maxHeight: 'calc(100vh - 140px)',
                  maxWidth: headers.length > 8 ? `min(${800 + headers.length * 150}px, calc(100vw - ${sidebarOpen ? '240px' : '96px'}))` : '',
                  margin: '0 auto',
-                 transition: 'max-width 0.7s ease-in-out'
+                 transition: 'max-width 0.7s ease-in-out',
+                 overflow: 'hidden'
                }}>
-            <h2 className="mb-[8px] text-lg font-semibold text-tech-cyan-400 tech-title" style={{marginLeft: '32px', marginRight: '32px'}}>Upload data</h2>
+            <h2 className="mb-[6px] text-lg font-semibold text-tech-cyan-400 tech-title" style={{marginLeft: '32px', marginRight: '32px'}}>Upload data</h2>
             
             {/* Authentication status notification */}
             {!getToken() && (
@@ -432,7 +443,7 @@ export default function UploadData() {
               </div>
             )}
 
-            <div className="flex gap-[20px] mb-[16px]" style={{marginLeft: '32px', marginRight: '32px'}}>
+            <div className="flex gap-[20px] mb-[8px]" style={{marginLeft: '32px', marginRight: '32px'}}>
               <button 
                 className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse rounded-tech" 
                 onClick={() => handleFileSelect('csv')}
@@ -465,35 +476,36 @@ export default function UploadData() {
             />
             
             {/* Excel工作表选择器 */}
-            <div className={`transition-all duration-700 ease-in-out ${
-              isExcelFile && sheetNames.length > 1 ? 'opacity-100 max-h-[200px] mb-[16px]' : 'opacity-0 max-h-0 mb-0'
-            }`} style={{marginLeft: '32px', marginRight: '32px', overflow: 'visible'}}>
-              <div className="mb-[8px] font-medium text-tech-cyan-400 animate-fade-in">Select Excel Sheet:</div>
-              <div className="flex gap-[12px] flex-wrap" style={{paddingBottom: '8px'}}>
-                {sheetNames.map((sheetName, index) => (
-                  <button
-                    key={index}
-                    className={`px-[20px] py-[8px] text-sm font-medium transition-all duration-200 rounded-tech border-2 animate-slide-in-up ${
-                      selectedSheetIndex === index 
-                        ? 'bg-tech-cyan-400 text-slate-900 border-tech-cyan-400 shadow-tech-cyan' 
-                        : 'bg-transparent text-tech-cyan-400/60 border-tech-cyan-400/30 hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 hover:bg-tech-cyan-400/10'
-                    }`}
-                    onClick={() => handleSheetSelect(index)}
-                    disabled={loading || showLoadingAnimation}
-                    style={{
-                      boxShadow: selectedSheetIndex === index 
-                        ? '0 0 20px rgba(6, 182, 212, 0.5)' 
-                        : 'none',
-                      animationDelay: `${index * 50}ms`
-                    }}
-                  >
-                    {sheetName}
-                  </button>
-                ))}
+            {isExcelFile && sheetNames.length > 1 && (
+              <div className="transition-all duration-700 ease-in-out opacity-100 max-h-[200px] mb-[12px]" 
+                   style={{marginLeft: '32px', marginRight: '32px', overflow: 'visible'}}>
+                <div className="mb-[8px] font-medium text-tech-cyan-400 animate-fade-in">Select Excel Sheet:</div>
+                <div className="flex gap-[12px] flex-wrap" style={{paddingBottom: '8px'}}>
+                  {sheetNames.map((sheetName, index) => (
+                    <button
+                      key={index}
+                      className={`px-[20px] py-[8px] text-sm font-medium transition-all duration-200 rounded-tech border-2 animate-slide-in-up ${
+                        selectedSheetIndex === index 
+                          ? 'bg-tech-cyan-400 text-slate-900 border-tech-cyan-400 shadow-tech-cyan' 
+                          : 'bg-transparent text-tech-cyan-400/60 border-tech-cyan-400/30 hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 hover:bg-tech-cyan-400/10'
+                      }`}
+                      onClick={() => handleSheetSelect(index)}
+                      disabled={loading || showLoadingAnimation}
+                      style={{
+                        boxShadow: selectedSheetIndex === index 
+                          ? '0 0 20px rgba(6, 182, 212, 0.5)' 
+                          : 'none',
+                        animationDelay: `${index * 50}ms`
+                      }}
+                    >
+                      {sheetName}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             
-            <div className={`font-medium text-tech-cyan-400 flex items-center justify-between ${isExcelFile && sheetNames.length > 1 ? 'mt-[16px] mb-[12px]' : 'mt-[8px] mb-[12px]'}`} style={{marginLeft: '32px', marginRight: '32px'}}>
+            <div className={`font-medium text-tech-cyan-400 flex items-center justify-between ${isExcelFile && sheetNames.length > 1 ? 'mt-[12px] mb-[8px]' : 'mt-[4px] mb-[8px]'}`} style={{marginLeft: '32px', marginRight: '32px'}}>
               <span>Preview (Max 100 rows)</span>
               {selectedFile && <span className="text-sm text-tech-cyan-400/60 font-normal">Selected: {selectedFile.name}</span>}
             </div>
@@ -520,35 +532,52 @@ export default function UploadData() {
                 transition: 'height 0.7s ease-in-out, margin 0.7s ease-in-out',
                 height: preview.length > 0 ? 
                         (preview.length < 16 
-                          ? '400px' 
-                          : `min(${100 + preview.length * 35}px, calc(100vh - ${isExcelFile && sheetNames.length > 1 ? '420px' : '380px'}))`)
-                        : '400px'
+                          ? '300px' 
+                          : `min(${100 + preview.length * 30}px, calc(100vh - ${isExcelFile && sheetNames.length > 1 ? '500px' : '450px'}))`)
+                        : '300px'
               }} 
             >
               {loading ? (
-                <div className="flex items-center justify-center h-full min-h-[400px]">
+                <div className="flex items-center justify-center h-full min-h-[300px]">
                   <div className="text-white/60 text-lg">Uploading...</div>
                 </div>
               ) : (
-                <DataPreviewTable headers={headers} data={preview} hasFileSelected={!!selectedFile} />
+                <DataPreviewTable headers={headers} data={preview} hasFileSelected={!!selectedFile} success={success} />
               )}
             </div>
             
-            {/* 成功提示 */}
-            {success && (
-                              <div className="text-green-400 mb-[12px] mx-8 p-3 bg-green-500/20 rounded-lg border border-green-400/30 tech-glass-card whitespace-pre-line">
-                {success}
+            
+            {!success ? (
+              // 只有Upload按钮时，居中显示
+              <button
+                className={`tech-button px-[80px] py-[10px] font-bold transition-all duration-500 disabled:opacity-50 tech-glow mb-[16px] rounded-tech mx-auto block ${uploadSuccess ? 'upload-success-glow' : ''} ${selectedFile && !loading && !parsingStatus ? 'active-glow' : ''}`}
+                onClick={handleUpload}
+                disabled={!selectedFile || loading || !getToken() || parsingStatus}
+                style={{ borderRadius: '12px' }}
+              >
+                {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
+              </button>
+            ) : (
+              // 上传成功后，显示两个按钮
+              <div className="flex items-center justify-center gap-[20px] mb-[16px] animate-fade-in">
+                <button
+                  className={`tech-button px-[80px] py-[10px] font-bold transition disabled:opacity-50 tech-glow rounded-tech ${uploadSuccess ? 'upload-success-glow' : ''}`}
+                  onClick={handleUpload}
+                  disabled={!selectedFile || loading || !getToken() || parsingStatus}
+                  style={{ borderRadius: '12px' }}
+                >
+                  Upload
+                </button>
+                
+                <button
+                  className="tech-button px-[60px] py-[10px] font-bold tech-glow rounded-tech active-glow"
+                  onClick={() => navigate('/ask')}
+                  style={{ borderRadius: '12px' }}
+                >
+                  Ask Question
+                </button>
               </div>
             )}
-            
-            <button
-              className={`tech-button px-[80px] py-[12px] font-bold mx-auto block transition disabled:opacity-50 tech-glow mb-[20px] rounded-tech ${uploadSuccess ? 'upload-success-glow' : ''} ${selectedFile && !loading && !parsingStatus ? 'active-glow' : ''}`}
-              onClick={handleUpload}
-              disabled={!selectedFile || loading || !getToken() || parsingStatus}
-              style={{ borderRadius: '12px' }}
-            >
-              {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
-            </button>
           </div>
         </div>
         </div>
