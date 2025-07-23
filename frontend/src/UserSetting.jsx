@@ -13,6 +13,7 @@ export default function UserSetting() {
     name: currentUser.full_name || "No name",
     email: currentUser.email || "No email",
     role: currentUser.is_superuser ? "Building Manager (Admin)" : "Staff/Student (User)"
+    role: currentUser.is_superuser ? "Building Manager (Admin)" : "Staff/Student (User)"
   } : {
     name: "Not logged in",
     email: "No email",
@@ -100,61 +101,60 @@ export default function UserSetting() {
   };
 
   return (
-    <div 
-      className="flex min-h-screen w-screen"
-      style={{ backgroundColor: isDarkMode ? '#111827' : '#f0f0ff' }}
-    >
+    <div className="flex h-screen w-screen relative app-background overflow-hidden">
+      {/* 科技感背景覆蓋層 */}
+      <div className="absolute inset-0 tech-bg-blur"></div>
+      
       <Sidebar />
-      <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <div 
-          className="w-full text-center py-[20px] border-b border-[#888] dark:border-gray-600 shadow-sm"
-          style={{ backgroundColor: isDarkMode ? '#1f2937' : '#aab4f8' }}
-        >
-          <span className="text-black dark:text-gray-100 font-bold tracking-widest italic text-[22px]" style={{ fontFamily: "'Comic Sans MS', cursive", letterSpacing: "0.12em" }}>
+      <div className="flex-1 flex flex-col relative z-10">
+        {/* 科技感標題欄 - 固定在顶部 */}
+        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
+          <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             CODE DANCE
           </span>
         </div>
         
-        <div className="flex-1 flex items-center justify-center p-[32px]">
-          <div className="max-w-[700px] w-full">
+        {/* 可滚动的内容区域 */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="flex items-center justify-center p-[32px] min-h-full">
+            <div className="max-w-[1300px] w-full tech-glass-card tech-border rounded-3xl p-12 shadow-tech-card">
             {/* Account detail section */}
-            <div className="mb-[32px]">
-              <h2 className="text-[18px] font-semibold mb-[16px] text-black dark:text-gray-100" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
+            <div className="mb-[32px] px-[20px]">
+              <h2 className="text-[18px] font-semibold mb-[16px] text-tech-cyan-400 tech-title">
                 Account detail
               </h2>
               
               <div className="mb-[16px]">
-                <label className="block text-[14px] mb-[8px] text-black dark:text-gray-100">Name:</label>
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Name:</label>
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Name:</label>
                 <input 
                   type="text" 
                   value={userInfo.name}
                   readOnly
-                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] bg-gray-100 dark:bg-gray-700 text-black dark:text-gray-100"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                                  />
               </div>
 
               <div className="mb-[16px]">
-                <label className="block text-[14px] mb-[8px] text-black dark:text-gray-100">Email:</label>
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Email:</label>
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Email:</label>
                 <input 
                   type="email" 
                   value={userInfo.email}
                   readOnly
-                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] bg-gray-100 dark:bg-gray-700 text-black dark:text-gray-100"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                                  />
               </div>
 
               <div className="mb-[16px]">
-                <label className="block text-[14px] mb-[8px] text-black dark:text-gray-100">Role:</label>
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Role:</label>
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Role:</label>
                 <input 
                   type="text" 
                   value={userInfo.role}
                   readOnly
-                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] bg-gray-100 dark:bg-gray-700 text-black dark:text-gray-100"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                                  />
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-[4px] ml-[4px]">
                   * Building Manager has admin privileges, Staff and Student have user privileges
                 </p>
@@ -162,7 +162,8 @@ export default function UserSetting() {
             </div>
             
             {/* Upload history section */}
-            <div className="mb-[32px]">
+            <div className="mb-[32px] px-[20px]">
+            <div className="mb-[32px] px-[20px]">
               <div className="mb-[16px]">
                 <label className="block text-[14px] mb-[8px] text-black dark:text-gray-100">Upload history:</label>
                 
@@ -172,11 +173,10 @@ export default function UserSetting() {
                   placeholder="Search uploaded files..."
                   value={uploadSearch}
                   onChange={(e) => setUploadSearch(e.target.value)}
-                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 rounded-tech"
+                                  />
                 
-                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px]" style={{ borderRadius: '12px' }}>
+                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px] rounded-tech">
                   <div className="space-y-[8px]">
                     {filteredUploadHistory.map((item) => (
                       <label key={item.id} className="flex items-center gap-[8px] hover:bg-gray-50 dark:hover:bg-gray-700 p-[4px] rounded-lg">
@@ -210,7 +210,8 @@ export default function UserSetting() {
             </div>
             
             {/* Result history section */}
-            <div className="mb-[32px]">
+            <div className="mb-[32px] px-[20px]">
+            <div className="mb-[32px] px-[20px]">
               <div className="mb-[16px]">
                 <label className="block text-[14px] mb-[8px] text-black dark:text-gray-100">Result history:</label>
                 
@@ -220,11 +221,10 @@ export default function UserSetting() {
                   placeholder="Search questions or data..."
                   value={resultSearch}
                   onChange={(e) => setResultSearch(e.target.value)}
-                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
-                  style={{ borderRadius: '12px' }}
-                />
+                  className="w-[96%] border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-[14px] mb-[8px] bg-white dark:bg-gray-800 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 rounded-tech"
+                                  />
                 
-                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px]" style={{ borderRadius: '12px' }}>
+                <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 min-h-[140px] rounded-tech">
                   <div className="space-y-[8px]">
                     {filteredResultHistory.map((item) => (
                       <label key={item.id} className="flex items-center gap-[8px] hover:bg-gray-50 dark:hover:bg-gray-700 p-[4px] rounded-lg">
@@ -259,36 +259,41 @@ export default function UserSetting() {
             </div>
             
             {/* 刪除帳戶區塊 */}
-            <div className="mt-[48px] pt-[32px] border-t border-gray-300 dark:border-gray-600">
-              <h2 className="text-[18px] font-semibold mb-[16px] text-red-600 dark:text-red-400" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
+            <div className="mt-[48px] pt-[32px] border-t border-tech-cyan-400/30 px-[20px] pb-[20px]">
+              <h2 className="text-[18px] font-semibold mb-[16px]" style={{ color: '#ef4444' }}>
                 Dangerous area
               </h2>
-              <p className="text-[14px] text-gray-600 dark:text-gray-300 mb-[16px]">
+              <p className="text-[14px] text-white/70 mb-[16px]">
+              <p className="text-[14px] text-white/70 mb-[16px]">
                 Once you delete your account, all data will be permanently lost and cannot be recovered.
               </p>
               <button 
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={!currentUser || currentUser.name === "Not logged in"}
-                className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition"
+                className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition tech-glow hover:shadow-red-500/50"
+                className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition tech-glow hover:shadow-red-500/50"
               >
                 Delete my account
               </button>
             </div>
           </div>
         </div>
+        </div>
       </div>
       
       {/* 刪除確認對話框 */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-[32px] rounded-lg max-w-[400px] w-[90%] mx-[16px]">
-            <h3 className="text-[20px] font-bold mb-[16px] text-red-600 dark:text-red-400" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
+          <div className="tech-glass-card tech-border p-[40px] rounded-xl max-w-[500px] w-[90%] mx-[16px] shadow-tech-card">
+            <h3 className="text-[20px] font-bold mb-[16px] text-red-400" >
               Confirm delete account
             </h3>
-            <p className="text-[14px] text-gray-700 dark:text-gray-300 mb-[24px] leading-relaxed">
+            <p className="text-[14px] text-white/90 mb-[24px] leading-relaxed">
+            <p className="text-[14px] text-white/90 mb-[24px] leading-relaxed">
               Are you sure you want to delete your account? This operation is <strong>irreversible</strong>, and all related data will be permanently lost.
             </p>
-            <p className="text-[14px] text-gray-600 dark:text-gray-400 mb-[24px]">
+            <p className="text-[14px] text-white/70 mb-[24px]">
+            <p className="text-[14px] text-white/70 mb-[24px]">
               This includes:
               <br />Personal detail
               <br />Upload history
@@ -298,14 +303,16 @@ export default function UserSetting() {
               <button
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={deleteLoading}
-                className="px-[20px] py-[8px] border border-gray-300 dark:border-gray-600 rounded-lg text-[14px] hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50 text-gray-700 dark:text-gray-300"
+                className="px-[20px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 rounded-lg text-[14px] transition disabled:opacity-50 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                className="px-[20px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 rounded-lg text-[14px] transition disabled:opacity-50 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleDeleteAccount}
                 disabled={deleteLoading}
-                className="px-[20px] py-[8px] bg-red-500 hover:bg-red-600 rounded-lg text-[14px] text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-[20px] py-[8px] bg-red-500 hover:bg-red-600 rounded-lg text-[14px] text-white transition disabled:opacity-50 disabled:cursor-not-allowed tech-glow hover:shadow-red-500/50"
+                className="px-[20px] py-[8px] bg-red-500 hover:bg-red-600 rounded-lg text-[14px] text-white transition disabled:opacity-50 disabled:cursor-not-allowed tech-glow hover:shadow-red-500/50"
               >
                 {deleteLoading ? "Deleting..." : "Confirm delete"}
               </button>

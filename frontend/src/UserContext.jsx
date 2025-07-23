@@ -15,11 +15,8 @@ export const UserProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [accounts, setAccounts] = useState([]);
   
-  // 简化的主题状态管理
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    // 页面加载时自动检测系统主题
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  // 简化的主题状态管理 - 預設為 dark mode
+  const [isDarkMode, setIsDarkMode] = useState(true);
 
   // Sidebar状态管理
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -41,8 +38,10 @@ export const UserProvider = ({ children }) => {
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
+      document.body.classList.remove('light-mode');
     } else {
       document.documentElement.classList.remove('dark');
+      document.body.classList.add('light-mode');
     }
   }, [isDarkMode]);
 

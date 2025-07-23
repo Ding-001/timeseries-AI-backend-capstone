@@ -3,7 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from pydantic import EmailStr
-from sqlmodel import Field, Relationship, SQLModel
+from sqlmodel import Field, Relationship, SQLModel, UniqueConstraint
 
 
 # Shared properties
@@ -122,25 +122,84 @@ class NewPassword(SQLModel):
 # IAQ Fact table for ODS long format storage
 class IAQFactBase(SQLModel):
     ts: datetime = Field(description="Timestamp of the measurement")
-    space: str = Field(description="Space identifier")
-    metric: str = Field(description="Metric type (CO2, Humidity, etc.)")
-    value: Decimal = Field(description="Measurement value")
+    building: str | None = Field(
+        default=None, description="Building identifier")
+    space: str | None = Field(default=None, description="Space identifier")
+    level: str | None = Field(default=None, description="Level identifier")
+    metric: str | None = Field(
+        default=None, description="Metric type (CO2, Humidity, etc.)")
+    value: Decimal | None = Field(
+        default=None, description="Measurement value")
+    kafka_offset: int | None = Field(
+        default=None, description="Kafka message offset")
+    created_at: datetime = Field(
+        default_factory=datetime.utcnow, nullable=False, description="数据入库时间")
 
 
 class IAQFactCreate(IAQFactBase):
-    pass
+    created_at: datetime = Field(default_factory=datetime.utcnow, description="数据入库时间")
 
 
 class IAQFact(IAQFactBase, table=True):
     __tablename__ = "iaq_fact"
-    ts: datetime = Field(description="Timestamp of the measurement", primary_key=True)
-    space: str = Field(description="Space identifier", primary_key=True)
-    metric: str = Field(description="Metric type (CO2, Humidity, etc.)", primary_key=True)
-    value: Decimal = Field(description="Measurement value")
+    __table_args__ = (UniqueConstraint("ts", "space", "metric", name="uq_iaq_fact_ts_space_metric"),)
+    
+    id: int | None = Field(default=None, primary_key=True)
+    ts: datetime = Field(
+        description="Timestamp of the measurement", index=True)
+    building: str | None = Field(
+        default=None, description="Building identifier")
+    space: str | None = Field(
+        default=None, description="Space identifier", index=True)
+    level: str | None = Field(default=None, description="Level identifier")
+    metric: str | None = Field(
+        default=None, description="Metric type (CO2, Humidity, etc.)", index=True)
+    value: Decimal | None = Field(
+        default=None, description="Measurement value")
+    kafka_offset: int | None = Field(
+        default=None, description="Kafka message offset")
+    created_at: datetime = Field(
+        default_factory=datetime.utcnow, nullable=False, description="数据入库时间")
 
     class Config:
         from_attributes = True
 
 
 class IAQFactPublic(IAQFactBase):
+    pass
+
+
+# IAQ宽表，用于存储转换后的宽格式数据
+class IAQWideBase(SQLModel):
+    ts: datetime = Field(description="Timestamp of the measurement")
+    space: str = Field(description="Space identifier")
+    co2: Decimal | None = Field(default=None, description="CO2 measurement")
+    humidity: Decimal | None = Field(default=None, description="Humidity measurement")
+    temp1: Decimal | None = Field(default=None, description="Temperature1 measurement")
+    temp2: Decimal | None = Field(default=None, description="Temperature2 measurement")
+    occupancy: Decimal | None = Field(default=None, description="Occupancy measurement")
+
+
+class IAQWideCreate(IAQWideBase):
+    pass
+
+
+class IAQWide(IAQWideBase, table=True):
+    __tablename__ = "iaq_wide"
+    __table_args__ = (UniqueConstraint("ts", "space", name="uq_iaq_wide_ts_space"),)
+    
+    id: int | None = Field(default=None, primary_key=True)
+    ts: datetime = Field(description="Timestamp of the measurement", index=True)
+    space: str = Field(description="Space identifier", index=True)
+    co2: Decimal | None = Field(default=None, description="CO2 measurement")
+    humidity: Decimal | None = Field(default=None, description="Humidity measurement")
+    temp1: Decimal | None = Field(default=None, description="Temperature1 measurement")
+    temp2: Decimal | None = Field(default=None, description="Temperature2 measurement")
+    occupancy: Decimal | None = Field(default=None, description="Occupancy measurement")
+
+    class Config:
+        from_attributes = True
+
+
+class IAQWidePublic(IAQWideBase):
     pass

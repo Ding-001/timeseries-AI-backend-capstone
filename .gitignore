@@ -157,6 +157,9 @@ Thumbs.db
 *.swo
 *~
 
+.claude/
+settings.local.json
+
 # Build artifacts
 build/
 dist/

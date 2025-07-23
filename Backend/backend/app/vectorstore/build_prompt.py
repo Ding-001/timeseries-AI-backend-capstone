@@ -82,12 +82,11 @@ def build_prompt(question: str, rag_results: list, sql_result: Optional[list] = 
     
     # 6. 添加回答要求（英文）
     prompt_parts.extend([
-        "Please answer the user's question in English based on the above information. Requirements:",
-        "1. The answer should be accurate and professional.",
-        "2. If there is data, please cite specific values.",
-        "3. If there is background knowledge, please combine and explain it.",
-        "4. If the information is insufficient, please state what more is needed.",
-        "5. The answer should be concise and clear."
+        "Instructions:",
+        "- Provide accurate, professional analysis",
+        "- Cite specific data values when available", 
+        "- Be concise and clear",
+        "- Answer in English"
     ])
     
     return "\n".join(prompt_parts)
@@ -115,8 +114,8 @@ if __name__ == "__main__":
     
     # 模拟SQL结果
     sql_result = [
-        {"ts": "2024-01-01T10:00:00", "space": "A101", "metric": "CO2", "value": 450.5},
-        {"ts": "2024-01-01T11:00:00", "space": "A101", "metric": "CO2", "value": 460.2}
+        {"id": 1, "ts": "2024-01-01T10:00:00", "building": "Building1", "space": "A101", "level": "L1", "metric": "CO2", "value": 450.5, "kafka_offset": 100, "created_at": "2024-01-01T10:01:00"},
+        {"id": 2, "ts": "2024-01-01T11:00:00", "building": "Building1", "space": "A101", "level": "L1", "metric": "CO2", "value": 460.2, "kafka_offset": 101, "created_at": "2024-01-01T11:01:00"}
     ]
     
     prompt = build_prompt(question, rag_results, sql_result)

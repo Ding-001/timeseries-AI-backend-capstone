@@ -28,7 +28,7 @@ def get_final_answer(prompt: str) -> str:
             messages=[
                 {
                     "role": "system",
-                    "content": "You are an intelligent assistant, mainly focused on IAQ (Indoor Air Quality) data analysis, but you can also engage in general conversation. When the user asks IAQ-related questions, please provide professional analysis and suggestions. For general conversation, please respond in a friendly manner. All your answers should be in English."
+                    "content": "You are an IAQ (Indoor Air Quality) specialist. Provide accurate, data-driven analysis. When data is available, cite specific values. Be concise and professional. Always respond in English."
                 },
                 {
                     "role": "user",
