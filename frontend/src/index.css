@@ -11,6 +11,46 @@ html, body, #root {
   /* 預設使用純黑色背景避免停頓 */
   background-color: #000;
   background-image: none;
+  position: relative;
+}
+
+/* Prevent horizontal scroll on all devices */
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  position: relative;
+}
+
+/* Fix horizontal scroll in AskQuestion page */
+.app-background .flex-1 {
+  overflow-x: hidden;
+}
+
+/* Ensure animated containers don't cause overflow */
+.app-background [class*="absolute inset-0"] {
+  overflow: hidden;
+}
+
+/* Prevent transform animations from causing horizontal scroll */
+.app-background [style*="translateX"] {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Ensure no content goes beyond viewport */
+* {
+  max-width: 100vw;
+}
+
+/* Prevent any absolute positioned elements from causing overflow */
+.absolute {
+  max-width: 100%;
 }
 
 /* 在啟動畫面結束後才顯示背景 */
@@ -25,6 +65,9 @@ html, body, #root {
   background-repeat: no-repeat;
   background-attachment: fixed;
   background-blend-mode: overlay;
+  position: relative;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 /* 啟動畫面 - 新隧道效果 */
