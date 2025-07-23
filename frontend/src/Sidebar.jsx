@@ -9,6 +9,7 @@ import {
   FiMenu,
   FiMoon,
   FiSun,
+  FiCalendar,
 } from "react-icons/fi";
 import { useUser } from "./UserContext";
 
@@ -26,6 +27,7 @@ export default function Sidebar() {
       icon: <FiHelpCircle />,
       onClick: () => navigate("/ask"),
     },
+    { label: "Room Booking", icon: <FiCalendar />, onClick: () => navigate("/booking") },
     { label: "History", icon: <FiClock />, onClick: () => {} },
   ];
 
@@ -68,6 +70,9 @@ export default function Sidebar() {
             className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group animation-delay-${Math.min(index + 1, 5)}00`}
             onClick={item.onClick}
             tabIndex={0}
+            style={{
+              animationDelay: `${index * 0.1}s`,
+            }}
           >
             {/* 懸浮效果背景 */}
             <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
@@ -111,9 +116,10 @@ export default function Sidebar() {
         </div>
       </div>
       
-      <div className="mb-[20px] px-[16px] relative z-10">
+      {/* 底部登出按钮 */}
+      <div className="mt-auto pb-[20px] relative z-10">
         <div
-          className="flex items-center gap-[12px] cursor-pointer text-tech-cyan-400 hover:text-red-400 py-[12px] transition-all duration-300 hover:scale-105 relative group"
+          className="flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer text-tech-cyan-400 hover:text-red-400 transition-all duration-300 hover:scale-105 relative group"
           onClick={() => {
             logout(); // 清除用户状态和token，并自动跳转到登录页面
           }}

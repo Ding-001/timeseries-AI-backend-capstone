@@ -1,8 +1,8 @@
-# Building Sensor Data Analysis with Conversational AI - Create by Team Code Dance
+# Building Sensor Data Analysis with Conversational AI - Created by Team Code Dance
 
 [![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=19724772&assignment_repo_type=AssignmentRepo)
 
-A modern web application that democratises building sensor data analytics through conversational AI, enabling building managers to upload sensor data (CO2, temperature, humidity) and receive data-driven insights through natural language queries.
+A modern web application that democratises building sensor data analytics through conversational AI, enabling building managers to upload sensor data (CO2, temperature, humidity) and receive data-driven insights through natural language queries. The system includes real-time data streaming, machine learning predictions, and intelligent data processing pipelines.
 
 
 ## Quick Start
@@ -36,6 +36,8 @@ The application will be available at:
 - **API Documentation**: http://localhost:8000/docs
 - **Database Admin**: http://localhost:8080 (Adminer)
 - **Email Debug**: http://localhost:1080 (MailCatcher)
+- **Kafka UI**: http://localhost:8081 (Kafka management interface)
+- **Qdrant**: http://localhost:6333 (Vector database)
 
 
 ### Production Environment
@@ -58,6 +60,12 @@ docker-compose logs -f [service-name]
 
 # View all service statuses
 docker-compose ps
+
+# Start with ETL profile (includes ETL service)
+docker-compose --profile etl up -d
+
+# Restart a specific service
+docker-compose restart [service-name]
 ```
 
 ### Default Account for Login
@@ -95,32 +103,40 @@ This full-stack application enables building managers to upload time-series sens
 - **Modern UI** - React frontend with responsive design and dark/light modes
 - **Database Management** - PostgreSQL with migrations and admin interface
 - **Containerised Deployment** - Docker setup with development/production profiles
+- **Real-time Data Streaming** - Kafka message queue for sensor data streaming
+- **Machine Learning** - TFT (Temporal Fusion Transformer) model for IAQ predictions
+- **Vector Database** - Qdrant for semantic search and RAG capabilities
+- **Data Pipeline** - Automated ETL processes with cron scheduling
 
 ### 🚧 Planned Features
-- LLM integration for natural language querying
-- Advanced forecasting algorithms
-- Real-time data streaming
-- Enhanced visualisation and analytics
+- Enhanced LLM integration for conversational analytics
+- Advanced time-series forecasting algorithms
+- Real-time dashboard with live sensor data
+- Multi-building support and comparative analytics
+- Mobile application development
 
 ## Tech Stack
 
 **Frontend**: React, Vite, Tailwind CSS, React Router  
-**Backend**: FastAPI, SQLAlchemy, PostgreSQL, Pandas  
-**DevOps**: Docker, Docker Compose, Nginx, Traefik  
-**Tools**: Adminer, MailCatcher, Pytest, Ruff
+**Backend**: FastAPI, SQLAlchemy, PostgreSQL, Pandas, PyTorch Lightning  
+**Streaming**: Apache Kafka, Zookeeper  
+**Machine Learning**: TFT (Temporal Fusion Transformer), scikit-learn  
+**Vector Database**: Qdrant  
+**DevOps**: Docker, Docker Compose, Nginx  
+**Tools**: Adminer, MailCatcher, Pytest, Ruff, Kafka UI
 
 ## Project Structure
 
 ```
 capstone-project-25t2-9900-f16a-bread2/
-├── Frontend/                    # React application
+├── frontend/                    # React application
 │   ├── src/
 │   │   ├── App.jsx             # Main component
 │   │   ├── Login.jsx           # Authentication
 │   │   ├── UploadData.jsx      # File upload
 │   │   ├── AskQuestion.jsx     # Query interface
 │   │   ├── Result.jsx          # Results display
-│   │   └── ...
+│   │   └── components/         # Reusable components
 │   └── package.json
 ├── Backend/                     # FastAPI backend
 │   ├── backend/
@@ -128,30 +144,51 @@ capstone-project-25t2-9900-f16a-bread2/
 │   │   │   ├── api/routes/     # API endpoints
 │   │   │   ├── core/           # Configuration
 │   │   │   ├── models.py       # Database models
-│   │   │   └── ...
+│   │   │   └── vectorstore/    # RAG and SQL generation
 │   │   ├── preprocess/         # Data processing
-│   │   └── pyproject.toml
+│   │   ├── kafka_consumer.py   # Kafka data consumer
+│   │   └── etl_wide.py         # ETL for wide table
 │   └── docker-compose.yml
+├── sensor_sim/                  # Sensor data simulator
+│   ├── simulator.py            # Main simulation logic
+│   ├── kafka_producer.py       # Kafka message producer
+│   └── config.yaml             # Configuration
+├── data/                        # Data and ML models
+│   ├── data_preprocessing/     # Data preparation scripts
+│   ├── prediction/             # ML prediction pipeline
+│   │   ├── train/              # Training scripts
+│   │   ├── serve/              # Model serving
+│   │   └── evaluation/         # Model evaluation
+│   └── MODEL_PERFORMANCE_ANALYSIS.md
 └── docker-compose.yml          # Main orchestration
 ```
 
 ## Docker Services
 
-### Frontend
-- **Development**: Vite dev server with hot reload (port 5173)
-- **Production**: Nginx with gzip compression and caching (port 3000)
+### Core Services
+- **Frontend**: React application
+  - Development: Vite dev server with hot reload (port 5173)
+  - Production: Nginx with gzip compression and caching (port 3000)
+- **Backend**: FastAPI application with automatic API documentation
+  - Health checks at `/api/v1/utils/health-check/`
+  - File upload and processing endpoints
+  - RESTful API with JWT authentication
 
-### Backend
-- **FastAPI** application with automatic API documentation
-- **Health checks** at `/api/v1/utils/health-check/`
-- **File upload** and processing endpoints
+### Data Services
+- **PostgreSQL 17**: Main database with persistent data volumes
+- **Qdrant**: Vector database for semantic search and RAG
+- **Adminer**: Web interface for database management (port 8080)
 
-### Database
-- **PostgreSQL 17** with persistent data volumes
-- **Adminer** web interface for database management
+### Streaming & Processing
+- **Apache Kafka**: Message queue for real-time data streaming (port 9092)
+- **Zookeeper**: Kafka cluster management (port 12181)
+- **Kafka UI**: Web interface for Kafka management (port 8081)
+- **Sensor Simulator**: Generates and streams sensor data to Kafka
+- **IAQ Consumer**: Processes streaming sensor data from Kafka
+- **IAQ ETL**: Automated ETL pipeline with cron scheduling (profile: etl)
 
 ### Development Tools
-- **MailCatcher** for email debugging during development
+- **MailCatcher**: Email debugging during development (port 1080)
 
 ## Environment Configuration
 
@@ -177,6 +214,13 @@ BACKEND_CORS_ORIGINS=["http://localhost:3000","http://localhost:5173"]
 
 # Frontend API
 VITE_API_URL=http://localhost:8000/api/v1
+
+# Kafka Configuration
+KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+KAFKA_TOPIC=iaq_stream
+
+# OpenAI API (optional)
+OPENAI_API_KEY=your-api-key-here
 ```
 
 ## Common Commands
@@ -241,6 +285,8 @@ docker system prune -a
 ### Data Management
 - `POST /api/v1/data/upload/sensor-data` - Upload CSV/Excel files
 - `GET /api/v1/data/` - Retrieve processed data
+- `POST /api/v1/questions/ask` - Ask questions about data
+- `GET /api/v1/questions/history` - Get question history
 
 ### User Management
 - `GET /api/v1/users/me` - Current user info
@@ -296,17 +342,22 @@ ports:
 - Docker containerisation with development/production environments
 - Database design with PostgreSQL and migrations
 - API documentation and testing framework
+- Real-time data streaming with Kafka
+- Machine Learning model (TFT) for IAQ predictions
+- Vector database integration with Qdrant
+- Natural language to SQL conversion
+- Automated ETL pipeline
 
 ### 🚧 In Progress
-- LLM integration for natural language processing
-- Advanced time-series analysis algorithms
-- Frontend-backend integration optimisation
+- Enhanced LLM integration for conversational analytics
+- Frontend UI/UX improvements
+- Performance optimization for large datasets
 
 ### 📋 Planned
-- Real-time sensor data streaming
-- Building performance forecasting models
-- Production deployment optimisation
-- Comprehensive analytics dashboard
+- Multi-tenant support
+- Advanced visualization dashboard
+- Mobile application
+- Cloud deployment optimization
 
 ## Contributing
 
