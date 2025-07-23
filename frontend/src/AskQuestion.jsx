@@ -212,7 +212,7 @@ export default function AskQuestion() {
   };
 
   return (
-    <div className="flex h-screen w-screen relative app-background overflow-hidden">
+    <div className="flex h-screen w-full relative app-background overflow-hidden">
       {/* 科技感背景覆蓋層 */}
       <div className="absolute inset-0 tech-bg-blur"></div>
       
@@ -223,8 +223,6 @@ export default function AskQuestion() {
           <span
             className="tech-title font-bold tracking-widest text-[22px] tech-float"
             style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", letterSpacing: "0.12em" }}
-            className="tech-title font-bold tracking-widest text-[22px] tech-float"
-            style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", letterSpacing: "0.12em" }}
           >
             CODE DANCE
           </span>
@@ -232,15 +230,23 @@ export default function AskQuestion() {
 
         {/* 可滚动的内容区域 */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto">
-            <div className="flex flex-col items-center justify-center relative min-h-full">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden">
+            <div className="flex flex-col items-center justify-center relative min-h-full overflow-hidden">
             {/* Ask Question 内容 */}
           <div 
             className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${
               showResult 
-                ? 'transform -translate-x-full opacity-0' 
-                : 'transform translate-x-0 opacity-100'
+                ? 'opacity-0 pointer-events-none' 
+                : 'opacity-100'
             }`}
+            style={{
+              transform: showResult ? 'scale(0.95) translateX(-20px)' : 'scale(1) translateX(0)',
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0
+            }}
           >
             <div 
               className="text-center light-text-backdrop transition-all duration-500 ease-in-out"
@@ -248,15 +254,14 @@ export default function AskQuestion() {
                 transform: isAnimating ? 'translateY(-150px)' : 'translateY(0)',
                 opacity: isAnimating ? 0.3 : 1,
                 transition: 'all 1000ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                width: question.length > 40 ? Math.min(600 + (question.length - 40) * 6, 1000) + 'px' : '600px',
+                width: '90%',
+                maxWidth: question.length > 40 ? Math.min(600 + (question.length - 40) * 6, 1000) + 'px' : '600px',
                 margin: '0 auto'
               }}
             >
               <h2
                 className="text-4xl font-normal mb-[12px] text-tech-cyan-400 tech-title tech-float"
-                className="text-4xl font-normal mb-[12px] text-tech-cyan-400 tech-title tech-float"
                 style={{ 
-                  fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
                   transition: 'opacity 400ms ease-out'
@@ -267,7 +272,6 @@ export default function AskQuestion() {
               <div 
                 className="text-tech-cyan-300/80 mb-[8px] text-lg" 
                 style={{ 
-                  fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
                   opacity: isAnimating ? 0 : 1,
                   transition: 'opacity 400ms ease-out',
@@ -293,7 +297,8 @@ export default function AskQuestion() {
                 onSubmit={handleSubmit}
                 className="w-full mx-auto mb-[32px] transition-all duration-500 ease-in-out"
                 style={{
-                  width: question.length > 40 ? Math.min(500 + (question.length - 40) * 5, 800) + 'px' : '500px'
+                  width: '100%',
+                  maxWidth: question.length > 40 ? Math.min(500 + (question.length - 40) * 5, 800) + 'px' : '500px'
                 }}
               >
                 <div 
@@ -432,9 +437,17 @@ export default function AskQuestion() {
           <div 
             className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${
               showResult 
-                ? 'transform translate-x-0 opacity-100' 
-                : 'transform translate-x-full opacity-0'
+                ? 'opacity-100' 
+                : 'opacity-0 pointer-events-none'
             }`}
+            style={{
+              transform: showResult ? 'scale(1) translateX(0)' : 'scale(0.95) translateX(20px)',
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0
+            }}
           >
             <Result
               conversations={conversations}

@@ -246,7 +246,8 @@ export default function Result({
           <div 
             className={`relative flex items-center w-full tech-glass-card tech-border rounded-3xl p-1 question-input-container transition-all duration-500 ease-in-out ${isAnimating ? 'animating' : ''}`}
             style={{
-              width: currentQuestion.length > 40 ? Math.min(500 + (currentQuestion.length - 40) * 5, 800) + 'px' : '500px'
+              width: '100%',
+              maxWidth: currentQuestion.length > 40 ? Math.min(500 + (currentQuestion.length - 40) * 5, 800) + 'px' : '500px'
             }}
           >
             <textarea
