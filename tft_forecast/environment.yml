@@ -1,0 +1,47 @@
+name: tft_iaq
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  # Python版本
+  - python=3.9
+  
+  # PyTorch with CUDA 11.4 support
+  - pytorch=1.13.1=py3.9_cuda11.6_cudnn8.3.2_0
+  - torchvision=0.14.1=py39_cu116
+  - torchaudio=0.13.1=py39_cu116
+  
+  # 数据处理
+  - pandas=1.5.3
+  - numpy=1.23.5
+  - scikit-learn=1.2.2
+  
+  # 数据库连接
+  - sqlalchemy=2.0.23
+  - psycopg2=2.9.9
+  
+  # 时序预测
+  - pytorch-forecasting=0.10.3
+  - pytorch-lightning=1.9.5
+  
+  # 可视化和监控
+  - matplotlib=3.7.1
+  - seaborn=0.12.2
+  - tensorboard=2.13.0
+  
+  # 工具库
+  - tqdm=4.65.0
+  - pyyaml=6.0
+  - python-dotenv=1.0.0
+  
+  # Jupyter支持（可选）
+  - jupyter=1.0.0
+  - ipykernel=6.22.0
+  
+  # pip依赖
+  - pip:
+    # Airflow连接（如需要）
+    - apache-airflow==2.7.3
+    # 其他pip专属包
+    - optuna==3.3.0  # 超参数优化

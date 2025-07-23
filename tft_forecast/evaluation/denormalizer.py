@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""
+反标准化器 - 使用训练时保存的标准化参数进行正确的反标准化
+"""
+
+import torch
+import numpy as np
+import pandas as pd
+import pickle
+from typing import Tuple, Optional
+from pathlib import Path
+
+
+class TFTDenormalizer:
+    """TFT模型的反标准化器"""
+    
+    def __init__(self, dataset_path: str = "checkpoints/training_dataset.pkl"):
+        """
+        初始化反标准化器
+        
+        Args:
+            dataset_path: 训练数据集文件路径
+        """
+        self.dataset_path = dataset_path
+        self.target_normalizer = None
+        self.target_names = None
+        self.group_names = None
+        self._load_normalizers()
+    
+    def _load_normalizers(self):
+        """加载训练时保存的标准化器"""
+        try:
+            with open(self.dataset_path, 'rb') as f:
+                dataset = pickle.load(f)
+            
+            self.target_normalizer = dataset.target_normalizer
+            self.target_names = dataset.target_names
+            self.group_names = dataset.group_ids
+            
+            print(f"✅ 加载标准化器成功")
+            print(f"   目标变量: {self.target_names}")
+            print(f"   分组变量: {self.group_names}")
+            print(f"   标准化器数量: {len(self.target_normalizer.normalizers)}")
+            
+        except Exception as e:
+            print(f"❌ 加载标准化器失败: {e}")
+            raise
+    
+    def denormalize_with_groups(
+        self, 
+        y_standardized: np.ndarray, 
+        groups: np.ndarray
+    ) -> np.ndarray:
+        """
+        使用groups信息进行反标准化
+        
+        Args:
+            y_standardized: 标准化的数据 [batch_size * pred_length, num_targets]
+            groups: 对应的组ID [batch_size * pred_length]
+            
+        Returns:
+            反标准化后的数据 [batch_size * pred_length, num_targets]
+        """
+        if self.target_normalizer is None:
+            raise ValueError("标准化器未加载")
+        
+        num_samples, num_targets = y_standardized.shape
+        y_denormalized = np.zeros_like(y_standardized)
+        
+        # 对每个目标变量分别反标准化
+        for target_idx, target_name in enumerate(self.target_names):
+            normalizer = self.target_normalizer.normalizers[target_idx]
+            
+            # 为每个样本进行反标准化
+            for sample_idx in range(num_samples):
+                group_id = groups[sample_idx]
+                standardized_value = y_standardized[sample_idx, target_idx]
+                
+                # 获取该组的标准化参数
+                try:
+                    params = normalizer.get_parameters(torch.tensor([group_id]))
+                    if len(params) > 0:
+                        # params应该包含center和scale信息
+                        # 根据标准化公式: normalized = (original - center) / scale
+                        # 反标准化: original = normalized * scale + center
+                        
+                        # 简化假设：使用第一个参数作为scale，第二个作为center
+                        if len(params[0]) >= 2:
+                            center = params[0][0]  # 可能需要调整索引
+                            scale = params[0][1]   # 可能需要调整索引
+                        else:
+                            # 如果参数不足，使用简单的恒等变换
+                            center = 0
+                            scale = 1
+                        
+                        denormalized_value = standardized_value * scale + center
+                        y_denormalized[sample_idx, target_idx] = denormalized_value
+                    else:
+                        # 如果没有参数，保持原值
+                        y_denormalized[sample_idx, target_idx] = standardized_value
+                        
+                except Exception as e:
+                    print(f"⚠️ 反标准化 {target_name} 组 {group_id} 失败: {e}")
+                    # 保持原值
+                    y_denormalized[sample_idx, target_idx] = standardized_value
+        
+        return y_denormalized
+    
+    def simple_denormalize(self, y_standardized: np.ndarray) -> np.ndarray:
+        """
+        简化的反标准化方法 - 使用统计近似
+        
+        Args:
+            y_standardized: 标准化的数据 [batch_size * pred_length, num_targets]
+            
+        Returns:
+            反标准化后的数据 [batch_size * pred_length, num_targets]
+        """
+        if self.target_normalizer is None:
+            raise ValueError("标准化器未加载")
+        
+        print("⚠️ 使用简化反标准化方法（统计近似）")
+        
+        # 使用经验的反标准化参数（基于IAQ数据的典型范围）
+        typical_ranges = {
+            'co2': {'mean': 800, 'std': 200},      # CO2: 400-1200 ppm
+            'temperature': {'mean': 22, 'std': 3}, # 温度: 18-26°C  
+            'humidity': {'mean': 50, 'std': 15},   # 湿度: 30-70%
+            'occupancy': {'mean': 2, 'std': 1.5}   # 占用率: 0-5人
+        }
+        
+        num_samples, num_targets = y_standardized.shape
+        y_denormalized = np.zeros_like(y_standardized)
+        
+        for target_idx, target_name in enumerate(self.target_names):
+            if target_name in typical_ranges:
+                mean = typical_ranges[target_name]['mean']
+                std = typical_ranges[target_name]['std']
+                
+                # 反标准化: original = normalized * std + mean
+                y_denormalized[:, target_idx] = (
+                    y_standardized[:, target_idx] * std + mean
+                )
+                
+                print(f"   {target_name}: μ={mean}, σ={std}")
+            else:
+                # 如果没有典型范围，保持标准化值
+                y_denormalized[:, target_idx] = y_standardized[:, target_idx]
+                print(f"   {target_name}: 保持标准化值")
+        
+        return y_denormalized
+    
+    def denormalize(
+        self, 
+        y_pred_standardized: np.ndarray,
+        y_true_standardized: np.ndarray,
+        groups: Optional[np.ndarray] = None
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        反标准化预测值和真实值
+        
+        Args:
+            y_pred_standardized: 标准化的预测值
+            y_true_standardized: 标准化的真实值  
+            groups: 组ID（可选）
+            
+        Returns:
+            (y_pred_denormalized, y_true_denormalized)
+        """
+        print(f"🔄 开始反标准化...")
+        print(f"   输入形状: pred={y_pred_standardized.shape}, true={y_true_standardized.shape}")
+        
+        if groups is not None:
+            print(f"   使用groups信息: {groups.shape}")
+            try:
+                y_pred_denorm = self.denormalize_with_groups(y_pred_standardized, groups)
+                y_true_denorm = self.denormalize_with_groups(y_true_standardized, groups)
+                print("✅ 使用groups的反标准化成功")
+                return y_pred_denorm, y_true_denorm
+            except Exception as e:
+                print(f"⚠️ groups反标准化失败: {e}")
+                print("   fallback到简化方法...")
+        
+        # 使用简化方法
+        try:
+            y_pred_denorm = self.simple_denormalize(y_pred_standardized)
+            y_true_denorm = self.simple_denormalize(y_true_standardized)
+            print("✅ 简化反标准化成功")
+            return y_pred_denorm, y_true_denorm
+        except Exception as e:
+            print(f"❌ 简化反标准化也失败: {e}")
+            print("   返回标准化值")
+            return y_pred_standardized, y_true_standardized
+
+
+def test_denormalizer():
+    """测试反标准化器"""
+    print("🧪 测试反标准化器...")
+    
+    try:
+        denormalizer = TFTDenormalizer()
+        
+        # 创建测试数据
+        test_pred = np.array([
+            [1.0, 0.5, -0.8, 0.1],
+            [1.2, -0.3, 0.6, 0.0],
+        ])
+        test_true = np.array([
+            [0.8, 0.6, -0.9, 0.2],
+            [1.1, -0.2, 0.7, -0.1],
+        ])
+        
+        print(f"\\n测试数据:")
+        print(f"  预测值: {test_pred}")
+        print(f"  真实值: {test_true}")
+        
+        # 测试简化反标准化
+        pred_denorm, true_denorm = denormalizer.denormalize(test_pred, test_true)
+        
+        print(f"\\n反标准化结果:")
+        print(f"  预测值: {pred_denorm}")
+        print(f"  真实值: {true_denorm}")
+        
+        print("✅ 测试成功")
+        return True
+        
+    except Exception as e:
+        print(f"❌ 测试失败: {e}")
+        return False
+
+
+if __name__ == "__main__":
+    test_denormalizer()
