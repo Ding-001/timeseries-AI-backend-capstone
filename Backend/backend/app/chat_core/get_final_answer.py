@@ -8,27 +8,28 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def get_final_answer(prompt: str) -> str:
+
+def get_final_answer(prompt: str, model: str = "gpt-3.5-turbo") -> str:
     """
     用OpenAI LLM生成最终自然语言回答
-    
+
     Args:
         prompt: 拼装好的prompt
-        
+        model: 使用的OpenAI模型名
     Returns:
         生成的回答字符串
     """
     try:
         # 创建OpenAI客户端
         openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-        
+
         # 调用OpenAI API
         response = openai_client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model=model,
             messages=[
                 {
                     "role": "system",
-                    "content": "You are an IAQ (Indoor Air Quality) specialist. Provide accurate, data-driven analysis. When data is available, cite specific values. Be concise and professional. Always respond in English."
+                    "content": "IAQ specialist. Provide data-driven analysis citing specific values. Concise, professional, English only."
                 },
                 {
                     "role": "user",
@@ -39,17 +40,18 @@ def get_final_answer(prompt: str) -> str:
             temperature=0.3,  # 较低的温度，保证回答的准确性
             timeout=30
         )
-        
+
         # 提取回答内容
         answer = response.choices[0].message.content.strip()
-        
+
         logger.info(f"OpenAI API调用成功，生成长度: {len(answer)}")
         return answer
-        
+
     except Exception as e:
         logger.error(f"OpenAI API调用失败: {str(e)}")
         # 返回错误信息，避免整个流程崩溃
         return f"抱歉，生成回答时出现错误: {str(e)}"
+
 
 # 示例用法
 if __name__ == "__main__":
@@ -74,7 +76,7 @@ if __name__ == "__main__":
 4. 如果信息不足，请说明需要更多信息
 5. 回答要简洁明了
 """
-    
+
     # 需要设置OPENAI_API_KEY环境变量
     if not os.getenv("OPENAI_API_KEY"):
         print("请设置OPENAI_API_KEY环境变量")
