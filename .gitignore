@@ -167,9 +167,9 @@ data/data_preprocessing/data_set/ C27_2025_IAQ_data_long.xlsx
 __pycache__/
 *.pyc
 
-# Large data files
-data/data_preprocessing/raw_data/C27 2025 IAQ data.xlsx
-data/data_preprocessing/raw_data/CO2.txt
-data/data_preprocessing/raw_data/Humidity.txt
-data/data_preprocessing/raw_data/temp.txt
-data/data_preprocessing/raw_data/F21_C27_K17 Electricity data 2023_2025.xlsx
+# Large data files - now handled by Git LFS
+# data/data_preprocessing/raw_data/C27 2025 IAQ data.xlsx
+# data/data_preprocessing/raw_data/CO2.txt
+# data/data_preprocessing/raw_data/Humidity.txt
+# data/data_preprocessing/raw_data/temp.txt
+# data/data_preprocessing/raw_data/F21_C27_K17 Electricity data 2023_2025.xlsx
