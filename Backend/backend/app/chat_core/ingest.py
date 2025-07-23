@@ -2,7 +2,11 @@ import pandas as pd
 import os
 from openai import OpenAI  # 新版用法
 from qdrant_client.http import models
-from app.vectorstore.qdrant_utils import get_qdrant_client, create_collection
+from app.chat_core.qdrant_utils import get_qdrant_client, create_collection
+
+# 顶部统一管理
+EMBEDDING_MODEL = "text-embedding-3-small"
+
 
 def aggregate_to_hourly(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -16,7 +20,8 @@ def aggregate_to_hourly(df: pd.DataFrame) -> pd.DataFrame:
     # 将ts向下取整到小时
     df['ts_hour'] = df['ts'].dt.floor('H')
     # 按小时、房间、属性分组聚合
-    agg_df = df.groupby(['ts_hour', 'space', 'metric'], as_index=False)['value'].mean()
+    agg_df = df.groupby(['ts_hour', 'space', 'metric'],
+                        as_index=False)['value'].mean()
     # 重命名ts_hour为ts
     agg_df = agg_df.rename(columns={'ts_hour': 'ts'})
     return agg_df
@@ -25,6 +30,7 @@ def aggregate_to_hourly(df: pd.DataFrame) -> pd.DataFrame:
 # df = pd.read_csv('your_long_table.csv')
 # hourly_df = aggregate_to_hourly(df)
 # hourly_df.to_csv('hourly_long_table.csv', index=False)
+
 
 try:
     # 1. 读取数据（CSV 文件必须包含 text, room, ts 三列）
@@ -39,10 +45,11 @@ try:
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
     # 4. 定义嵌入函数（注意 input 是 list）
+
     def get_embedding(text):
         response = openai_client.embeddings.create(
             input=[text],
-            model="text-embedding-3-small"
+            model=EMBEDDING_MODEL
         )
         return response.data[0].embedding
 

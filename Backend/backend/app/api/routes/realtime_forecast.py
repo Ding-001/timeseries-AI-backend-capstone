@@ -2,10 +2,11 @@ from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
-import psycopg2
+from sqlmodel import Session, text
 import pandas as pd
 from decimal import Decimal
 import statistics
+from app.core.db import engine
 
 router = APIRouter(prefix="/realtime-forecast", tags=["realtime-forecast"])
 
@@ -39,15 +40,6 @@ class HourlyForecastResponse(BaseModel):
     forecast_time: str
     floors: List[FloorData]
 
-# 数据库连接配置
-DB_CONFIG = {
-    "host": "localhost",
-    "port": 5432,
-    "database": "app",
-    "user": "postgres",
-    "password": "changethis"
-}
-
 # 异常检测阈值配置
 THRESHOLDS = {
     "co2": {"low": 300, "high": 2000, "peer_deviation_factor": 2.0},
@@ -56,10 +48,10 @@ THRESHOLDS = {
     "occupancy": {"low": 0, "high": 10, "peer_deviation_factor": 2.0}
 }
 
-def get_db_connection():
-    """获取数据库连接"""
+def get_db_session():
+    """获取数据库会话"""
     try:
-        return psycopg2.connect(**DB_CONFIG)
+        return Session(engine)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database connection failed: {str(e)}")
 
@@ -182,11 +174,10 @@ async def get_hourly_forecast(
         end_time = start_time + timedelta(hours=hours_ahead)
         
         # 连接数据库
-        conn = get_db_connection()
-        cursor = conn.cursor()
+        session = get_db_session()
         
         # 查询预测数据
-        query = """
+        query = text("""
         SELECT 
             timeslot,
             space_identifier,
@@ -197,12 +188,12 @@ async def get_hourly_forecast(
             humidity,
             occupancy
         FROM iaq_predictions_v2 
-        WHERE timeslot >= %s AND timeslot < %s
+        WHERE timeslot >= :start_time AND timeslot < :end_time
         ORDER BY level, space_identifier, timeslot
-        """
+        """)
         
-        cursor.execute(query, (start_time, end_time))
-        results = cursor.fetchall()
+        result = session.execute(query, {"start_time": start_time, "end_time": end_time})
+        results = result.fetchall()
         
         if not results:
             raise HTTPException(status_code=404, detail="No forecast data found for the specified time range")
@@ -246,8 +237,7 @@ async def get_hourly_forecast(
             if occupancy is not None:
                 all_room_data[space_id]["occupancy"].append(float(occupancy))
         
-        cursor.close()
-        conn.close()
+        session.close()
         
         # 执行异常检测
         parameters = ["co2", "temperature", "humidity", "occupancy"]
@@ -283,8 +273,6 @@ async def get_hourly_forecast(
             floors=response_floors
         )
         
-    except psycopg2.Error as e:
-        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
 

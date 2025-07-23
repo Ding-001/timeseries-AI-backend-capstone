@@ -416,23 +416,23 @@ export default function Login() {
               {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
             </button>
             <div className="text-center">
-              <span className="tech-title font-bold tracking-widest text-[28px] tech-float">
+              <span className="tech-title font-bold tracking-widest text-[28px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
                 CODE DANCE
               </span>
             </div>
           </div>
           
-          <div className="h-[80px]"></div>
+          <div style={{ height: "80px" }}></div>
           
           {/* 成功提示卡片 - 縮放動畫 */}
-          <div className="w-full max-w-[900px] mx-auto py-16 px-12 flex items-center justify-center tech-glass-card tech-glow rounded-xl-tech mb-10 login-zoom-in login-glow-pulse">
-                          <span className="text-3xl text-tech-cyan-400 font-semibold tech-pulse">
+          <div className="w-full max-w-[900px] mx-auto py-16 px-12 flex items-center justify-center tech-glass-card tech-glow rounded-3xl mb-10 login-zoom-in login-glow-pulse">
+                          <span className="text-3xl text-tech-cyan-400 font-semibold tech-pulse" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
               enrol successful!
             </span>
           </div>
           
           {/* 用戶資訊卡片 - 從下方滑入 */}
-          <div className="w-full max-w-[900px] mx-auto px-12 pt-16 pb-24 tech-glass-card tech-border rounded-xl-tech shadow-tech-card login-slide-up">
+          <div className="w-full max-w-[900px] mx-auto px-12 pt-16 pb-24 tech-glass-card tech-border rounded-3xl shadow-tech-card login-slide-up">
             <div className="text-2xl font-bold mb-6 text-center text-tech-cyan-400 tech-title">Welcome!</div>
             <div className="w-[92%] mx-auto text-lg mb-[8px] pl-[32px] text-white/90">
               <b className="text-tech-cyan-400">Name:</b> {enrolInfo.name}
@@ -444,7 +444,8 @@ export default function Login() {
               <b className="text-tech-cyan-400">Role:</b> {enrolInfo.role}
             </div>
             <button
-              className="mt-[32px] px-[32px] py-[8px] rounded-tech tech-button mx-auto block"
+              className="mt-[32px] px-[32px] py-[8px] rounded-xl tech-button mx-auto block"
+              style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
               onClick={() => { setEnrolled(false); setEnrolInfo(null); setEnrolEmail(""); }}
             >
               back to sign in
@@ -552,29 +553,29 @@ export default function Login() {
               {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
             </button>
             <div className="text-center">
-              <span className="tech-title font-bold tracking-widest text-[22px] tech-float">
+              <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
                 CODE DANCE
               </span>
             </div>
           </div>
           
-          <div className="h-[80px]"></div>
+          <div style={{ height: "80px" }}></div>
           
           {/* 歡迎條 - 縮放動畫 */}
-          <div className="w-full max-w-[900px] mx-auto py-[14px] px-12 flex items-center justify-center tech-glass-card tech-glow rounded-xl-tech mb-10 login-zoom-in login-glow-pulse">
-            <span className="text-[20px] text-tech-cyan-400 font-semibold tech-pulse">
+          <div className="w-full max-w-[900px] mx-auto py-[14px] px-12 flex items-center justify-center tech-glass-card tech-glow rounded-3xl mb-10 login-zoom-in login-glow-pulse">
+            <span className="text-[20px] text-tech-cyan-400 font-semibold tech-pulse" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
               TELL US ABOUT YOU
             </span>
           </div>
           
           {/* 註冊表單 - 從下方滑入 */}
           <form
-            className="w-full max-w-[900px] mx-auto px-12 pt-16 pb-24 tech-glass-card tech-border rounded-xl-tech shadow-tech-card login-slide-up"
+            className="w-full max-w-[900px] mx-auto px-12 pt-16 pb-24 tech-glass-card tech-border rounded-3xl shadow-tech-card login-slide-up"
             onSubmit={handleCreateAccount}
           >
             <div className="text-2xl font-semibold mb-8 text-center text-tech-cyan-400 tech-title">Create Your Account</div>
             <div className="w-full flex flex-col gap-[24px]">
-              <div className="h-[5px]"></div>
+              <div style={{ height: "5px" }}></div>
               <label className="w-[82%] mx-auto block text-base font-semibold text-tech-cyan-400 mb-[4px]" htmlFor="name-input">
                 NAME:
               </label>
@@ -582,12 +583,12 @@ export default function Login() {
                 id="name-input"
                 type="text"
                 placeholder="Name"
-                className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input rounded-md-tech text-white/90 placeholder-white/50"
+                className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input rounded-2xl text-white/90 placeholder-white/50"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 required
               />
-              <div className="h-[10px]"></div>
+              <div style={{ height: "10px" }}></div>
               <label className="w-[82%] mx-auto block text-base font-semibold text-tech-cyan-400 mb-[4px]" htmlFor="email-input">
                 EMAIL:
               </label>
@@ -595,11 +596,11 @@ export default function Login() {
                 id="email-input"
                 type="email"
                 placeholder="Email"
-                className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input rounded-md-tech text-white/90 placeholder-white/50 opacity-70"
+                className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input rounded-2xl text-white/90 placeholder-white/50 opacity-70"
                 value={enrolEmail}
                 readOnly
               />
-              <div className="h-[10px]"></div>
+              <div style={{ height: "10px" }}></div>
               <label className="w-[82%] mx-auto block text-base font-semibold text-tech-cyan-400 mb-[4px]" htmlFor="password-input">
                 PASSWORD:
               </label>
@@ -608,7 +609,7 @@ export default function Login() {
                   id="password-input"
                   type="password"
                   placeholder="Password"
-                  className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50 rounded-t-custom"
+                  className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50"
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
                   required
@@ -616,7 +617,7 @@ export default function Login() {
                 <input
                   type="password"
                   placeholder="Confirm Password"
-                  className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50 rounded-b-custom"
+                  className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50"
                   value={confirm}
                   onChange={e => setConfirm(e.target.value)}
                   required
@@ -654,7 +655,8 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-[85%] mx-auto tech-button py-[12px] rounded-tech mb-[20px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-[85%] mx-auto tech-button py-[12px] rounded-xl mb-[20px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
               >
                 {loading ? "Creating account..." : "CREATE ACCOUNT"}
               </button>
@@ -673,7 +675,8 @@ export default function Login() {
                   setStep2Error("");
                   setSuccess("");
                 }}
-                className="w-[85%] mx-auto py-[12px] rounded-tech mb-[40px] text-lg tech-glass-card hover:bg-tech-cyan-400/20 transition-all duration-300 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                className="w-[85%] mx-auto py-[12px] rounded-xl mb-[40px] text-lg tech-glass-card hover:bg-tech-cyan-400/20 transition-all duration-300 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
               >
                 Back to Login
               </button>
@@ -772,38 +775,38 @@ export default function Login() {
       <div className="relative z-10 w-full flex flex-col items-center">
         {/* 科技感標題欄 - 從上方滑入 */}
         <div className="w-full py-[20px] border-b border-tech-cyan-400/30 shadow-lg relative tech-glass-card login-slide-down">
-          {/* 主题切换按钮 */}
-          <button
-            onClick={toggleTheme}
+            {/* 主题切换按钮 */}
+            <button
+              onClick={toggleTheme}
             className="absolute left-4 top-1/2 transform -translate-y-1/2 p-2 rounded-full hover:bg-tech-cyan-400/20 transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 tech-glow"
-            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
-          </button>
-          <div className="text-center">
-            <span className="tech-title font-bold tracking-widest text-[22px] tech-float">
-              CODE DANCE
-            </span>
+              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
+            </button>
+            <div className="text-center">
+            <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+                CODE DANCE
+              </span>
+            </div>
           </div>
-        </div>
         
-        <div className="h-[80px]"></div>
+        <div style={{ height: "80px" }}></div>
         
                  {/* 歡迎條 - 縮放動畫 */}
-         <div className="w-full max-w-[900px] mx-auto py-[14px] px-32 sm:max-w-full sm:px-4 sm:py-16 flex items-center justify-center tech-glass-card tech-glow rounded-xl-tech mb-10 login-zoom-in login-glow-pulse">
-           <span className="text-[20px] sm:text-lg text-tech-cyan-400 font-semibold tech-pulse">
+         <div className="w-full max-w-[900px] mx-auto py-[14px] px-32 sm:max-w-full sm:px-4 sm:py-16 flex items-center justify-center tech-glass-card tech-glow rounded-3xl mb-10 login-zoom-in login-glow-pulse">
+           <span className="text-[20px] sm:text-lg text-tech-cyan-400 font-semibold tech-pulse" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
              Welcome to CODE DANCE
            </span>
-         </div>
+        </div>
         
         {/* 登入卡片 - 從下方滑入 */}
-        <div className="w-full max-w-[900px] mx-auto px-16 pt-16 pb-24 sm:max-w-full sm:px-4 sm:pt-10 sm:pb-12 tech-glass-card tech-border rounded-xl-tech shadow-tech-card login-slide-up">
+        <div className="w-full max-w-[900px] mx-auto px-16 pt-16 pb-24 sm:max-w-full sm:px-4 sm:pt-10 sm:pb-12 tech-glass-card tech-border rounded-3xl shadow-tech-card login-slide-up">
           <h2 className="text-3xl font-semibold mb-8 text-center text-tech-cyan-400 tech-title">Sign in</h2>
           <div className="w-full flex flex-col gap-6">
             <input
               type="email"
               placeholder="Email"
-              className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50 rounded-t-custom"
+              className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50"
               value={email}
               onChange={e => {
                 setEmail(e.target.value);
@@ -820,7 +823,7 @@ export default function Login() {
             <input
               type="password"
               placeholder="Password"
-              className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50 rounded-b-custom"
+              className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50"
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
@@ -845,12 +848,13 @@ export default function Login() {
                 <label htmlFor="remember" className="cursor-pointer hover:text-tech-cyan-400 transition-colors">Remember me</label>
               </div>
             </div>
-            <div className="h-[5px]"></div>
+            <div style={{ height: "5px" }}></div>
             {error && <div className="text-red-400 w-[82%] mx-auto tech-glow">{error}</div>}
             <button
               onClick={handleSignIn}
               disabled={loading}
-              className="w-[85%] mx-auto tech-button py-[12px] rounded-tech mb-[40px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-[85%] mx-auto tech-button py-[12px] rounded-xl mb-[40px] text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
             >
               {loading ? "Connecting to backend..." : "Sign in"}
             </button>
@@ -862,22 +866,23 @@ export default function Login() {
             <input
               type="email"
               placeholder="Email"
-              className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50 rounded-md-tech"
+              className="w-[82%] mx-auto px-[16px] py-[12px] text-lg block tech-input text-white/90 placeholder-white/50 rounded-2xl"
               value={enrolEmail}
               onChange={e => setEnrolEmail(e.target.value)}
               required
             />
-            <div className="h-[5px]"></div>
+            <div style={{ height: "5px" }}></div>
             {enrolError && <div className="text-red-400 w-[82%] mx-auto tech-glow">{enrolError}</div>}
             <button
               onClick={handleEnrol}
-              className="w-[85%] mx-auto tech-button py-[12px] rounded-tech mb-[40px] text-lg"
+              className="w-[85%] mx-auto tech-button py-[12px] rounded-xl mb-[40px] text-lg"
+              style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
             >
               Enrol
             </button>
           </div>
           {success && <div className="text-green-400 font-bold text-center mt-[24px] tech-glow">{success}</div>}
-          <div className="h-[20px]"></div>
+          <div style={{ height: "20px" }}></div>
         </div>
       </div>
     </div>

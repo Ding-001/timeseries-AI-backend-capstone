@@ -36,6 +36,7 @@ dependencies = [
     "pytorch-forecasting",
     "scikit-learn",
     "holidays",
+    "pytz",
 ]
 
 [tool.uv]

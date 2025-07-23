@@ -159,10 +159,20 @@ export const testConnection = async () => {
 };
 
 // 提问API
-export const askQuestionAPI = async (question, fileId) => {
+export const askQuestionAPI = async (question, fileId, model = null) => {
   const token = getToken();
   if (!token) {
     throw new Error('Please login first');
+  }
+  
+  const requestBody = {
+    question: question,
+    file_id: fileId
+  };
+  
+  // 如果有選擇模型，則加入到請求中
+  if (model) {
+    requestBody.model = model;
   }
   
   const response = await fetch(`${API_BASE_URL}/question/ask`, {
@@ -171,10 +181,7 @@ export const askQuestionAPI = async (question, fileId) => {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify({
-      question: question,
-      file_id: fileId
-    }),
+    body: JSON.stringify(requestBody),
   });
   
   if (!response.ok) {
