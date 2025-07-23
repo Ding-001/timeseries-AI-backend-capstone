@@ -65,9 +65,6 @@ export default function Sidebar() {
       
       <div className="flex-1 mt-[56px] relative z-10">
         {menu.map((item, index) => (
-      
-      <div className="flex-1 mt-[56px] relative z-10">
-        {menu.map((item, index) => (
           <div
             key={item.label}
             className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group animation-delay-${Math.min(index + 1, 5)}00`}
@@ -119,9 +116,10 @@ export default function Sidebar() {
         </div>
       </div>
       
-      <div className="mb-[20px] px-[16px] relative z-10">
+      {/* 底部登出按钮 */}
+      <div className="mt-auto pb-[20px] relative z-10">
         <div
-          className="flex items-center gap-[12px] cursor-pointer text-tech-cyan-400 hover:text-red-400 py-[12px] transition-all duration-300 hover:scale-105 relative group"
+          className="flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer text-tech-cyan-400 hover:text-red-400 transition-all duration-300 hover:scale-105 relative group"
           onClick={() => {
             logout(); // 清除用户状态和token，并自动跳转到登录页面
           }}

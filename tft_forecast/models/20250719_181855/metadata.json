@@ -1,0 +1,13 @@
+{
+  "version": "20250719_181855",
+  "created_at": "2025-07-19T18:18:55.774839",
+  "model_path": "models/20250719_181855/demo_model_2.txt",
+  "metrics": {
+    "overall_mape": 15.173609761621458,
+    "co2_mape": 25.68068700696166,
+    "temperature_mape": 9.687168332392437,
+    "humidity_mape": 20.39872786409766,
+    "occupancy_mape": 0.1928159394720434
+  },
+  "status": "registered"
+}

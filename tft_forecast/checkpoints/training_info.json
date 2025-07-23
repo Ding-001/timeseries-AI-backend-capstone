@@ -1,0 +1,53 @@
+{
+  "training_date": "2025-07-19T14:42:52.366116",
+  "training_epochs": 50,
+  "best_val_loss": 0.002165277022868395,
+  "training_time_seconds": 50880.475994,
+  "prediction_length": "7 days",
+  "encoder_length": "14 days",
+  "model_parameters": 429437,
+  "trainable_parameters": 429437,
+  "model_path": "checkpoints/best_model.ckpt",
+  "best_model_path": "checkpoints/best_model.ckpt",
+  "training_samples": 34326,
+  "validation_samples": 9,
+  "target_columns": [
+    "co2",
+    "temperature",
+    "humidity",
+    "occupancy"
+  ],
+  "completion_status": "success",
+  "analysis_completed": true,
+  "analysis_completion_time": "2025-07-19T16:46:44.890139",
+  "test_evaluation": {
+    "co2_mae": 193.7293243408203,
+    "co2_rmse": 264.7453918457031,
+    "co2_mape": 24.006657302379608,
+    "temperature_mae": 2.3556952476501465,
+    "temperature_rmse": 2.9813449382781982,
+    "temperature_mape": 9.9494107067585,
+    "humidity_mae": 9.66175651550293,
+    "humidity_rmse": 11.63283920288086,
+    "humidity_mape": 22.245043516159058,
+    "occupancy_mae": 0.0012317083310335875,
+    "occupancy_rmse": 0.0015526529168710113,
+    "occupancy_mape": 0.061581755289807916,
+    "overall_mae": 51.43700408935547,
+    "overall_rmse": 69.84028625488281,
+    "overall_mape": 14.065673320146743,
+    "evaluation_type": "test",
+    "evaluation_time": "2025-07-19T18:01:28.503491",
+    "has_denormalization": true,
+    "num_samples": 6,
+    "batch_shape": [
+      6,
+      168,
+      4
+    ]
+  },
+  "test_evaluation_completed": true,
+  "test_evaluation_time": "2025-07-19T17:43:59.754521",
+  "training_session_id": "20250719_174742",
+  "last_updated": "2025-07-19T18:01:28.503821"
+}

@@ -1,0 +1,85 @@
+{
+  "test_type": "prediction_workflow_test",
+  "timestamp": "2025-07-19T19:22:10.817790",
+  "steps": {
+    "predictor_init": {
+      "success": true,
+      "message": "预测器初始化成功",
+      "model_info": {
+        "encoder_length": 336,
+        "prediction_length": 168,
+        "target_variables": [
+          "co2",
+          "temperature",
+          "humidity",
+          "occupancy"
+        ]
+      }
+    },
+    "data_preparation": {
+      "success": true,
+      "data_shape": [
+        43188,
+        37
+      ],
+      "data_records": 43188,
+      "time_range": {
+        "min": "2025-01-04T13:00:00",
+        "max": "2025-07-18T08:35:00"
+      }
+    },
+    "model_prediction": {
+      "success": true,
+      "predictions_shape": [
+        1008,
+        35
+      ],
+      "predictions_count": 1008,
+      "target_columns": [
+        "space_identifier",
+        "co2",
+        "temperature",
+        "humidity",
+        "occupancy",
+        "timeslot",
+        "year",
+        "month",
+        "day",
+        "hour",
+        "minute",
+        "day_of_week",
+        "is_weekend",
+        "level",
+        "building_identifier",
+        "academic_term",
+        "academic_week",
+        "is_study_break",
+        "is_exam_period",
+        "academic_event",
+        "is_public_holiday",
+        "holiday_name",
+        "is_nsw_school_holiday",
+        "outdoor_temperature",
+        "outdoor_humidity",
+        "outdoor_co2",
+        "weather_condition",
+        "wind_speed",
+        "atmospheric_pressure",
+        "uv_index",
+        "temp_indoor_outdoor_diff",
+        "humidity_indoor_outdoor_diff",
+        "co2_indoor_outdoor_diff",
+        "time_of_day_category",
+        "occupancy_category"
+      ],
+      "sample_predictions": {
+        "co2_prediction": null,
+        "temperature_prediction": null,
+        "humidity_prediction": null,
+        "occupancy_prediction": null
+      }
+    },
+    "quality_validation": {
+      "success": true,
+      "quality_checks": {
+        "has_nan_values": 

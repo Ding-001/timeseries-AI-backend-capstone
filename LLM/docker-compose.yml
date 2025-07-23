@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  # Ollama 服务 - DeepSeek R1 模型运行时
+  ollama:
+    image: ollama/ollama:latest
+    container_name: deepseek-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+      - ./models:/app/models
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_MODELS=/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+        limits:
+          memory: 16G
+    networks:
+      - llm_network
+
+  # ChromaDB 向量数据库 - RAG 知识存储
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: deepseek-chromadb
+    restart: unless-stopped
+    ports:
+      - "8002:8000"
+    volumes:
+      - chromadb_data:/chroma/chroma
+    environment:
+      - CHROMA_SERVER_HOST=0.0.0.0
+      - CHROMA_SERVER_HTTP_PORT=8000
+      - PERSIST_DIRECTORY=/chroma/chroma
+    networks:
+      - llm_network
+
+  # 主 API 服务 - 洞察分析引擎
+  deepseek-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: deepseek-api
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    depends_on:
+      - ollama
+      - chromadb
+    volumes:
+      - ./app:/app/app
+      - ./rag:/app/rag
+      - ./models:/app/models
+      - ./logs:/app/logs
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - CHROMA_HOST=http://chromadb:8000
+      - MODEL_NAME=deepseek-r1-distill-qwen-7b
+      - RAG_ENABLED=true
+      - INSIGHT_MODE=enhanced
+      - LOG_LEVEL=INFO
+    networks:
+      - llm_network
+
+  # 训练环境 - QLoRA 微调（按需启动）
+  deepseek-training:
+    build:
+      context: .
+      dockerfile: Dockerfile.training
+    container_name: deepseek-training
+    volumes:
+      - ./training:/app/training
+      - ./models:/app/models
+      - ./rag:/app/rag
+      - training_cache:/app/cache
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - TRANSFORMERS_CACHE=/app/cache
+      - HF_HOME=/app/cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+        limits:
+          memory: 20G
+    profiles:
+      - training
+    networks:
+      - llm_network
+
+volumes:
+  ollama_models:
+    driver: local
+  chromadb_data:
+    driver: local
+  training_cache:
+    driver: local
+
+networks:
+  llm_network:
+    driver: bridge

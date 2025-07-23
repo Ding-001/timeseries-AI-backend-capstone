@@ -13,7 +13,6 @@ export default function UserSetting() {
     name: currentUser.full_name || "No name",
     email: currentUser.email || "No email",
     role: currentUser.is_superuser ? "Building Manager (Admin)" : "Staff/Student (User)"
-    role: currentUser.is_superuser ? "Building Manager (Admin)" : "Staff/Student (User)"
   } : {
     name: "Not logged in",
     email: "No email",
@@ -126,7 +125,6 @@ export default function UserSetting() {
               
               <div className="mb-[16px]">
                 <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Name:</label>
-                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Name:</label>
                 <input 
                   type="text" 
                   value={userInfo.name}
@@ -137,7 +135,6 @@ export default function UserSetting() {
 
               <div className="mb-[16px]">
                 <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Email:</label>
-                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Email:</label>
                 <input 
                   type="email" 
                   value={userInfo.email}
@@ -147,7 +144,6 @@ export default function UserSetting() {
               </div>
 
               <div className="mb-[16px]">
-                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Role:</label>
                 <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Role:</label>
                 <input 
                   type="text" 
@@ -162,7 +158,6 @@ export default function UserSetting() {
             </div>
             
             {/* Upload history section */}
-            <div className="mb-[32px] px-[20px]">
             <div className="mb-[32px] px-[20px]">
               <div className="mb-[16px]">
                 <label className="block text-[14px] mb-[8px] text-black dark:text-gray-100">Upload history:</label>
@@ -210,7 +205,6 @@ export default function UserSetting() {
             </div>
             
             {/* Result history section */}
-            <div className="mb-[32px] px-[20px]">
             <div className="mb-[32px] px-[20px]">
               <div className="mb-[16px]">
                 <label className="block text-[14px] mb-[8px] text-black dark:text-gray-100">Result history:</label>
@@ -264,20 +258,17 @@ export default function UserSetting() {
                 Dangerous area
               </h2>
               <p className="text-[14px] text-white/70 mb-[16px]">
-              <p className="text-[14px] text-white/70 mb-[16px]">
                 Once you delete your account, all data will be permanently lost and cannot be recovered.
               </p>
               <button 
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={!currentUser || currentUser.name === "Not logged in"}
                 className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition tech-glow hover:shadow-red-500/50"
-                className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition tech-glow hover:shadow-red-500/50"
               >
                 Delete my account
               </button>
             </div>
           </div>
-        </div>
         </div>
       </div>
       
@@ -289,10 +280,8 @@ export default function UserSetting() {
               Confirm delete account
             </h3>
             <p className="text-[14px] text-white/90 mb-[24px] leading-relaxed">
-            <p className="text-[14px] text-white/90 mb-[24px] leading-relaxed">
               Are you sure you want to delete your account? This operation is <strong>irreversible</strong>, and all related data will be permanently lost.
             </p>
-            <p className="text-[14px] text-white/70 mb-[24px]">
             <p className="text-[14px] text-white/70 mb-[24px]">
               This includes:
               <br />Personal detail
@@ -304,14 +293,12 @@ export default function UserSetting() {
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={deleteLoading}
                 className="px-[20px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 rounded-lg text-[14px] transition disabled:opacity-50 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
-                className="px-[20px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 rounded-lg text-[14px] transition disabled:opacity-50 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleDeleteAccount}
                 disabled={deleteLoading}
-                className="px-[20px] py-[8px] bg-red-500 hover:bg-red-600 rounded-lg text-[14px] text-white transition disabled:opacity-50 disabled:cursor-not-allowed tech-glow hover:shadow-red-500/50"
                 className="px-[20px] py-[8px] bg-red-500 hover:bg-red-600 rounded-lg text-[14px] text-white transition disabled:opacity-50 disabled:cursor-not-allowed tech-glow hover:shadow-red-500/50"
               >
                 {deleteLoading ? "Deleting..." : "Confirm delete"}
@@ -320,6 +307,7 @@ export default function UserSetting() {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

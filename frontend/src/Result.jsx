@@ -1,6 +1,5 @@
 import { useUser } from "./UserContext";
 import { useEffect, useRef, useState } from "react";
-import { useEffect, useRef } from "react";
 
 export default function Result({ 
   conversations = [], // 對話歷史陣列 [{question, answer, error, useApi, isLoading}]

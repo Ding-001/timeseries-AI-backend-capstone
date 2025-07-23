@@ -1,0 +1,17 @@
+{
+  "co2_mae": 0.8782110214233398,
+  "co2_rmse": 1.1597647666931152,
+  "co2_mape": 697.5049018859863,
+  "temperature_mae": 0.6459659934043884,
+  "temperature_rmse": 0.8018674850463867,
+  "temperature_mape": 483.60509872436523,
+  "humidity_mae": 0.6924808621406555,
+  "humidity_rmse": 0.8195429444313049,
+  "humidity_mape": 780.0212383270264,
+  "occupancy_mae": 0.0008219482842832804,
+  "occupancy_rmse": 0.0010356511920690536,
+  "occupancy_mape": 102.54130363464355,
+  "overall_mae": 0.5543699860572815,
+  "overall_rmse": 0.6955527067184448,
+  "overall_mape": 515.9181356430054
+}
