@@ -83,14 +83,15 @@ def _generate_conversation_summary(history: list) -> str:
 
 class QuestionRequest(BaseModel):
     question: str = Field(..., description="用户要提问的问题")
-    # 可以根据需要添加更多字段，如room、时间等
-
+    file_id: str = Field(..., description="上传数据后返回的唯一文件ID")
+    model: Optional[str] = Field(None, description="要使用的AI模型 (可选)")
+    
 
 class QuestionResponse(BaseModel):
     answer: str
     question: str
     timestamp: str
-
+    model_used: str
 
 @router.post("/ask", response_model=QuestionResponse)
 async def ask_question(
@@ -98,6 +99,7 @@ async def ask_question(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+
     """
     智能问答主流程：
     1. 用户提问，前端ask
