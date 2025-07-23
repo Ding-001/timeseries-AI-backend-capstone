@@ -1577,9 +1577,10 @@ button {
 
 /* 浅色模式CSS变量 */
 body.light-mode .rdg-tech-theme {
+  --rdg-background-color: rgba(255, 255, 255, 0.7) !important;
   --rdg-color-text: rgba(0, 0, 0, 0.9) !important;
   --rdg-border-color: rgba(6, 182, 212, 0.3) !important;
-  --rdg-header-background-color: rgba(243, 244, 246, 0.9) !important;
+  --rdg-header-background-color: rgba(243, 244, 246, 0.95) !important;
   --rdg-header-border-color: rgba(6, 182, 212, 0.6) !important;
   --rdg-row-hover-background-color: rgba(6, 182, 212, 0.1) !important;
   --rdg-row-selected-background-color: rgba(6, 182, 212, 0.15) !important;
@@ -1625,6 +1626,7 @@ body.light-mode .rdg-header-cell {
 .rdg-tech-theme .rdg-viewport {
   width: 100% !important;
   min-width: 100%;
+  position: relative;
 }
 
 /* 自动填充列宽 */
@@ -1644,13 +1646,18 @@ body.light-mode .rdg-header-cell {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: rgba(255, 255, 255, 0.9) !important;
 }
 
 .rdg-tech-theme .rdg-header-row {
-  background-color: rgba(30, 41, 59, 0.9) !important;
+  background-color: rgba(30, 41, 59, 0.95) !important;
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   font-weight: 600;
   color: #06b6d4;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .rdg-tech-theme .rdg-cell,
@@ -1674,14 +1681,24 @@ body.light-mode .rdg-header-cell {
 
 /* 浅色模式下的DataGrid样式 */
 body.light-mode .rdg-tech-theme .rdg-header-row {
-  background-color: rgba(243, 244, 246, 0.9) !important;
+  background: linear-gradient(to bottom,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(249, 250, 251, 0.88) 100%) !important;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
   color: rgba(17, 24, 39, 0.9) !important;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 1px 0 rgba(6, 182, 212, 0.1), 
+              0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
 body.light-mode .rdg-tech-theme .rdg-header-cell {
   color: rgba(17, 24, 39, 0.9) !important;
-  background-color: rgba(243, 244, 246, 0.9) !important;
-  border-bottom: 2px solid rgba(6, 182, 212, 0.6);
+  background: transparent !important;
+  border-bottom: 2px solid rgba(6, 182, 212, 0.4);
+  border-right: 1px solid rgba(6, 182, 212, 0.2);
 }
 
 body.light-mode .rdg-tech-theme .rdg-cell {
@@ -1701,6 +1718,15 @@ body.light-mode .rdg-tech-theme .rdg-row:hover {
 
 body.light-mode .rdg-tech-theme .rdg-row[aria-selected="true"] {
   background-color: rgba(6, 182, 212, 0.15) !important;
+}
+
+/* 深色模式下确保表格文字为白色 */
+body:not(.light-mode) .rdg-tech-theme .rdg-cell {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+body:not(.light-mode) .rdg-tech-theme .rdg-cell > * {
+  color: rgba(255, 255, 255, 0.9) !important;
 }
 
 /* 冻结列样式 */
@@ -1748,6 +1774,8 @@ body.light-mode .rdg-tech-theme .rdg-header-cell-frozen {
 /* 浅色模式下第一个表头单元格 */
 body.light-mode .rdg-tech-theme .rdg-header-row > .rdg-cell:first-child {
   background-color: rgba(243, 244, 246, 0.95) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: rgba(17, 24, 39, 0.9) !important;
 }
 
@@ -1789,10 +1817,71 @@ body.light-mode .rdg-tech-theme .rdg-header-row > .rdg-cell:first-child {
   cursor: col-resize;
 }
 
+/* 自定义单元格类 */
+.rdg-cell-custom {
+  font-size: 13px;
+}
+
+.rdg-header-cell-custom {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 深色模式下的自定义单元格样式 */
+body:not(.light-mode) .rdg-cell-custom {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+body:not(.light-mode) .rdg-cell-custom > div {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* 浅色模式下的表格容器背景 */
+body.light-mode .data-grid-container {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 浅色模式下增强表头模糊效果 */
+body.light-mode .rdg-tech-theme .rdg-header-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: inherit;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: -1;
+}
+
+/* 确保浅色模式下表头有正确的层级和背景 */
+body.light-mode .rdg-tech-theme .rdg-header-row,
+body.light-mode .rdg-tech-theme .rdg-header-row > div {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20 !important;
+  background: linear-gradient(to bottom, 
+    rgba(255, 255, 255, 0.95) 0%, 
+    rgba(243, 244, 246, 0.9) 100%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
 /* 确保tech-glass-card的圆角显示 */
 .tech-glass-card.rounded-3xl {
   border-radius: 1rem !important;
   overflow: hidden;
+}
+
+/* 浅色模式下表格行的交替背景 - 增强模糊效果的可见性 */
+body.light-mode .rdg-tech-theme .rdg-row:nth-child(even) {
+  background-color: rgba(243, 244, 246, 0.4) !important;
+}
+
+body.light-mode .rdg-tech-theme .rdg-row:nth-child(odd) {
+  background-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 /* Upload 成功发光效果 */

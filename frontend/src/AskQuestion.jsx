@@ -67,7 +67,7 @@ export default function AskQuestion() {
       } else {
         // 模擬API調用延遲
         await new Promise(resolve => setTimeout(resolve, 2000));
-        answer = "This is a simulated response. To get real AI answers, please upload a data file and check 'Using API data' option.";
+        answer = "Not connected to AI. Please upload a data file and check 'Using AI' option to get real AI responses.";
       }
       
       // 更新對話的回答

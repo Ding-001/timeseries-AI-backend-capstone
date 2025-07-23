@@ -66,7 +66,7 @@ export default function DataPreviewTable({ headers, data, hasFileSelected, succe
         minWidth: 150,
         resizable: true,
         formatter: ({ row }) => (
-          <div className="px-2" title={row[header] || ''}>
+          <div className={`px-2 ${isDarkMode ? 'text-white/90' : 'text-gray-800'}`} title={row[header] || ''}>
             {row[header] || ''}
           </div>
         ),
