@@ -54,7 +54,7 @@ Common room pattern: K-C27-XXX (where XXX is room number)
 '''
 
 # 全局统一管理当前OpenAI模型
-OPENAI_CHAT_MODEL = "gpt-3.5-turbo"
+OPENAI_CHAT_MODEL = "gpt-4o"
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 
 
@@ -227,7 +227,8 @@ async def ask_question(
         return QuestionResponse(
             answer=answer,
             question=request.question,  # 返回原始问题
-            timestamp=datetime.now().isoformat()
+            timestamp=datetime.now().isoformat(),
+            model_used=OPENAI_CHAT_MODEL
         )
     except Exception as e:
         logger.error(f"Ask question failed: {str(e)}")

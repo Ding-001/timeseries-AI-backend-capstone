@@ -10,9 +10,7 @@ from openai import OpenAI
 def generate_sql(question: str, schema: str, model: str = "gpt-3.5-turbo") -> str:
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     prompt = f"""
-Generate PostgreSQL SELECT for IAQ analysis. Return only SQL.
-
-RULES:
+Generate PostgreSQL SELECT for IAQ analysis. Return only SQL.\n\nIMPORTANT: Do NOT include any markdown code block markers (such as ```sql or ```). Only output the SQL statement itself, nothing else.\n\nRULES:
 1. Metrics (case-sensitive): 'CO2', 'Humidity', 'Temp1', 'Temp2', 'Occupancy'
 2. Temperature: WHERE metric IN ('Temp1', 'Temp2') | Dates: date(ts) = 'YYYY-MM-DD' | Times: ts >= 'YYYY-MM-DD HH:MM:SS'
 3. Filters: space = 'K-C27-XXX', level = 'G'/'L1'/'L2' | Aggregations: AVG/MAX/MIN/COUNT(*)

@@ -7,6 +7,7 @@ import os
 import asyncpg
 from typing import List, Dict, Any, Optional
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +15,8 @@ async def execute_sql_async(sql: str) -> Optional[List[Dict[str, Any]]]:
     """
     用asyncpg异步执行SQL，只允许SELECT，返回结构化结果
     """
+    # 去除 markdown 代码块标记
+    sql = re.sub(r"^```sql\\s*|```$", "", sql.strip(), flags=re.IGNORECASE | re.MULTILINE)
     # 只允许SELECT
     if not sql.strip().lower().startswith("select"):
         logger.error(f"只允许SELECT语句，当前SQL: {sql}")
