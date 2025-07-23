@@ -1,0 +1,34 @@
+{
+  "creation_time": "2025-07-19T13:08:20.153022",
+  "training_samples": 34326,
+  "validation_samples": 9,
+  "max_encoder_length": 336,
+  "max_prediction_length": 168,
+  "target_names": [
+    "co2",
+    "temperature",
+    "humidity",
+    "occupancy"
+  ],
+  "static_categoricals": [
+    "space_identifier"
+  ],
+  "time_varying_known_categoricals": [],
+  "time_varying_known_reals": [
+    "hour",
+    "minute",
+    "day_of_week",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "day_of_week_sin",
+    "day_of_week_cos",
+    "relative_time_idx"
+  ],
+  "time_varying_unknown_reals": [
+    "co2",
+    "temperature",
+    "humidity",
+    "occupancy"
+  ]
+}
