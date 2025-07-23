@@ -16,7 +16,7 @@ sys.path.insert(0, str(project_root))
 
 from sqlmodel import create_engine, Session
 from app.core.config import settings
-from app.vectorstore.execute_sql import execute_sql
+from app.chat_core.execute_sql import execute_sql
 
 def test_real_database():
     """测试真实数据库连接"""
