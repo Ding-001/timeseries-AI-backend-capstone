@@ -262,7 +262,7 @@ export default function UploadData() {
           className="w-full text-center py-[20px] border-b border-[#888] dark:border-gray-600 shadow-sm"
           style={{ backgroundColor: isDarkMode ? '#1f2937' : '#aab4f8' }}
         >
-          <span className="text-black dark:text-gray-100 font-bold tracking-widest italic text-[22px]" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
+          <span className="text-black dark:text-gray-100 font-bold tracking-widest italic text-[22px]" style={{ fontFamily: "'Comic Sans MS', cursive", letterSpacing: "0.12em" }}>
             CODE DANCE
           </span>
           {/* Connection status indicator */}

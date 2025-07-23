@@ -1,0 +1,26 @@
+{
+  "co2_mae": 0.9686466455459595,
+  "co2_rmse": 1.3237268924713135,
+  "co2_mape": 737.2783184051514,
+  "temperature_mae": 0.7852317690849304,
+  "temperature_rmse": 0.9937816262245178,
+  "temperature_mape": 641.1102294921875,
+  "humidity_mae": 0.6441170573234558,
+  "humidity_rmse": 0.7755226492881775,
+  "humidity_mape": 831.1078071594238,
+  "occupancy_mae": 0.0008211373351514339,
+  "occupancy_rmse": 0.001035099383443594,
+  "occupancy_mape": 102.55790948867798,
+  "overall_mae": 0.5997041463851929,
+  "overall_rmse": 0.7735165953636169,
+  "overall_mape": 578.0135661363602,
+  "evaluation_type": "test",
+  "evaluation_time": "2025-07-19T17:53:44.541605",
+  "has_denormalization": true,
+  "num_samples": 6,
+  "batch_shape": [
+    6,
+    168,
+    4
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "TFT_PROJECT_PATH": "../../tft_forecast",
+  "DB_HOST": "localhost",
+  "DB_PORT": "5433",
+  "DB_NAME": "app",
+  "DB_USER": "postgres",
+  "DB_PASSWORD": "changethis",
+  "MIN_QUALITY_SCORE": "70.0",
+  "MODEL_PERFORMANCE_THRESHOLD": "20.0",
+  "TRAINING_EPOCHS": "50",
+  "TRAINING_BATCH_SIZE": "64",
+  "SHADOW_DEPLOYMENT_DURATION_HOURS": "72",
+  "AUTO_PROMOTION_THRESHOLD": "15.0",
+  "ADMIN_EMAIL": "admin@yourcompany.com",
+  "ALERT_EMAIL": "alerts@yourcompany.com",
+  "MAX_CPU_USAGE": "90",
+  "MAX_MEMORY_USAGE": "95",
+  "MAX_DISK_USAGE": "95"
+}

@@ -1,0 +1,16 @@
+{
+  "version": "production_v2",
+  "created_at": "2025-07-19T18:24:55.493855",
+  "model_path": "models/production_v2/best_model.ckpt",
+  "metrics": {
+    "overall_mape": 14.07,
+    "co2_mape": 24.01,
+    "temperature_mape": 9.95,
+    "humidity_mape": 22.25,
+    "occupancy_mape": 0.06,
+    "training_date": "2025-07-19",
+    "test_samples": 6,
+    "prediction_horizon": "7_days"
+  },
+  "status": "registered"
+}
