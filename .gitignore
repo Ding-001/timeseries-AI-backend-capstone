@@ -157,13 +157,16 @@ Thumbs.db
 *.swo
 *~
 
+.claude/
+settings.local.json
+
 # Build artifacts
 build/
 dist/
 frontend/build/
 backend/build/
 data/data_preprocessing/data_set/*.csv
-data/data_preprocessing/data_set/ C27_2025_IAQ_data_long.xlsx
+data/data_preprocessing/data_set/C27_2025_IAQ_data_long.xlsx
 __pycache__/
 *.pyc
 

@@ -43,18 +43,11 @@ export default function Result({
 
   return (
     <div 
-      className="bg-white dark:bg-gray-800 w-full max-w-[800px] max-h-[600px] shadow-md border border-gray-300 dark:border-gray-600 flex flex-col"
-      style={{ 
-        fontFamily: "'Comic Sans MS', cursive",
-        borderRadius: '12px',
-        transform: isAnimating ? 'translateY(-50px) scale(0.98)' : 'translateY(0) scale(1)',
-        opacity: isAnimating ? 0.6 : 1,
-        transition: 'all 800ms cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-      }}
+      className={`result-backdrop w-full max-w-[1100px] max-h-[700px] shadow-md flex flex-col rounded-tech transition-all-800 ${isAnimating ? 'opacity-60 -translate-y-12 scale-98' : 'opacity-100 translate-y-0 scale-100'}`}
     >
       {/* 標題區域 */}
-      <div className="p-[20px] border-b border-gray-200 dark:border-gray-600">
-        <h2 className="text-2xl font-bold text-black dark:text-gray-100 text-center">
+      <div className="p-[20px] border-b border-tech-cyan-400/50">
+        <h2 className="text-2xl font-bold text-tech-cyan-400 text-center">
           AI Conversation
         </h2>
       </div>
@@ -62,16 +55,10 @@ export default function Result({
       {/* 對話歷史區域 */}
       <div 
         ref={chatContainerRef}
-        className="flex-1 p-[20px] overflow-y-auto space-y-[16px]"
-        style={{ 
-          maxHeight: '550px',
-          scrollbarWidth: 'thin',
-          scrollbarColor: isDarkMode ? '#4b5563 #374151' : '#d1d5db #f3f4f6',
-          scrollBehavior: 'smooth' // 平滑滾動效果
-        }}
+        className="flex-1 p-[20px] overflow-y-auto space-y-[16px] chat-container max-h-[600px]"
       >
         {conversations.length === 0 ? (
-          <div className="text-center text-gray-500 dark:text-gray-400 py-[40px]">
+          <div className="text-center text-tech-cyan-400/70 py-[40px]">
             Start a conversation by asking a question!
           </div>
         ) : (
@@ -80,8 +67,7 @@ export default function Result({
               {/* 用戶問題 */}
               <div className="flex justify-end">
                 <div 
-                  className="max-w-[70%] bg-blue-500 text-white p-[12px] rounded-lg"
-                  style={{ borderRadius: '18px 18px 4px 18px' }}
+                  className="max-w-[85%] result-message-user text-white p-[12px] rounded-lg message-bubble-right"
                 >
                   <div className="text-sm">
                     {conv.question}
@@ -97,25 +83,21 @@ export default function Result({
               {/* AI 回答 */}
               <div className="flex justify-start">
                 <div 
-                  className="max-w-[70%] bg-gray-100 dark:bg-gray-700 text-black dark:text-gray-100 p-[12px] rounded-lg"
-                  style={{ borderRadius: '18px 18px 18px 4px' }}
+                  className="max-w-[85%] result-message-ai p-[12px] rounded-lg message-bubble-left"
                 >
                   {conv.isLoading ? (
                     <div className="flex items-center space-x-[8px]">
-                      <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                      <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                      <span className="text-sm text-gray-500 dark:text-gray-400 ml-[8px]">AI is thinking...</span>
+                      <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce animation-delay-100"></div>
+                      <div className="w-2 h-2 bg-tech-cyan-400 rounded-full animate-bounce animation-delay-200"></div>
+                      <span className="text-sm text-tech-cyan-400 ml-[8px]">AI is thinking...</span>
                     </div>
                   ) : conv.error ? (
-                    <div className="text-red-600 dark:text-red-400 text-sm">
+                    <div className="text-red-400 text-sm">
                       <strong>Error:</strong> {conv.error}
                     </div>
                   ) : (
-                    <div 
-                      className="text-sm whitespace-pre-wrap"
-                      style={{ lineHeight: '1.5' }}
-                    >
+                    <div className="text-sm whitespace-pre-wrap leading-[1.5]">
                       {conv.answer}
                     </div>
                   )}
@@ -127,49 +109,41 @@ export default function Result({
       </div>
 
       {/* 底部輸入框區域 */}
-      <div className="p-[20px] border-t border-gray-200 dark:border-gray-600">
+      <div className="p-[20px] border-t border-tech-cyan-400/50">
         <form 
           onSubmit={handleContinueConversation}
-          className="flex w-full items-center gap-3"
+          className="flex w-full items-center justify-center gap-3"
         >
-          <input
-            type="text"
-            className="flex-1 py-[10px] pl-[20px] pr-[16px] text-lg border border-black dark:border-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 bg-white dark:bg-gray-800 text-black dark:text-gray-100"
-            placeholder="Continue the conversation..."
-            value={currentQuestion}
-            onChange={e => setCurrentQuestion(e.target.value)}
-            disabled={isAnimating}
-            style={{ 
-              fontFamily: "'Comic Sans MS', cursive",
-              borderRadius: '16px 0 0 16px'
-            }}
-          />
-          <button
-            type="submit"
-            className="flex items-center justify-center bg-[#90a3f8] dark:bg-gray-700 border border-black dark:border-gray-400 border-l-0 px-[16px] py-[10px] hover:bg-[#7a91f8] dark:hover:bg-gray-600 transition cursor-pointer active:scale-95"
-            disabled={isAnimating || !currentQuestion.trim()}
-            style={{ 
-              borderRadius: '0 16px 16px 0',
-              minHeight: '40px',
-              opacity: (isAnimating || !currentQuestion.trim()) ? 0.5 : 1,
-              transition: 'all 300ms ease'
-            }}
-          >
-            <svg width="20" height="20" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="dark:text-gray-100">
-              <path d="M22 2L11 13"></path>
-              <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
-            </svg>
-          </button>
-          <div className="flex items-center gap-[8px]" style={{ fontFamily: "'Comic Sans MS', cursive" }}>
+          <div className={`relative flex items-center w-full max-w-[500px] tech-glass-card tech-border rounded-3xl p-1 question-input-container ${isAnimating ? 'animating' : ''}`}>
+            <input
+              type="text"
+              className="question-input"
+              placeholder="Continue the conversation..."
+              value={currentQuestion}
+              onChange={e => setCurrentQuestion(e.target.value)}
+              disabled={isAnimating}
+            />
+            <button
+              type="submit"
+              className={`question-send-button ${currentQuestion.trim() && !isAnimating ? 'active-glow' : ''}`}
+              disabled={isAnimating || !currentQuestion.trim()}
+            >
+              <svg className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+            </button>
+          </div>
+          <div className="flex items-center gap-[8px]">
             <input
               type="checkbox"
               id="resultCurrentUseApi"
-              className="w-[20px] h-[20px] accent-black dark:accent-blue-400 border-[6px] border-black dark:border-gray-400 rounded"
+              className="w-[24px] h-[24px] accent-tech-cyan-400 border-2 border-tech-cyan-400 rounded-lg tech-glow"
               checked={currentUseApi}
               onChange={e => setCurrentUseApi(e.target.checked)}
               disabled={isAnimating}
+              style={{ verticalAlign: "middle" }}
             />
-            <label htmlFor="resultCurrentUseApi" className="text-sm text-black dark:text-gray-100">API</label>
+            <label htmlFor="resultCurrentUseApi" className="text-sm text-tech-cyan-400 hover:text-tech-cyan-300 transition-colors cursor-pointer">API</label>
           </div>
         </form>
       </div>

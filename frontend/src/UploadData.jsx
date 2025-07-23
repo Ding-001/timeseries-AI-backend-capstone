@@ -3,7 +3,8 @@ import Papa from "papaparse";
 import * as XLSX from 'xlsx';
 import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
-import { uploadSensorData, testConnection, getToken } from "./api";
+import { uploadSensorData, getToken } from "./api";
+import DataPreviewTable from "./components/DataPreviewTable";
 
 // Required fields for building sensor data (supporting both naming conventions)
 const REQUIRED_FIELDS = [
@@ -15,45 +16,91 @@ const REQUIRED_FIELDS = [
 
 export default function UploadData() {
   const fileInput = useRef(null);
+  const workerRef = useRef(null); // 保存worker引用
+  const currentFileRef = useRef(null); // 保存当前处理的文件引用
   const [preview, setPreview] = useState([]);
   const [headers, setHeaders] = useState([]);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isConnected, setIsConnected] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [parsingStatus, setParsingStatus] = useState("");
-  const { isDarkMode, setFileId } = useUser(); // 获取setFileId
+  const [uploadSuccess, setUploadSuccess] = useState(false); // 添加上传成功状态
+  const [showLoadingAnimation, setShowLoadingAnimation] = useState(false); // 加载动画状态
+  const [sheetNames, setSheetNames] = useState([]); // 工作表名称列表
+  const [selectedSheetIndex, setSelectedSheetIndex] = useState(0); // 当前选中的工作表
+  const [isExcelFile, setIsExcelFile] = useState(false); // 是否是Excel文件
+  const { isDarkMode, setFileId, sidebarOpen } = useUser(); // 获取setFileId和sidebar状态
 
-  // 检查后端连接状态
+  // 清理之前的worker
+  const cleanupWorker = () => {
+    if (workerRef.current) {
+      workerRef.current.terminate();
+      workerRef.current = null;
+      console.log('Previous worker terminated');
+    }
+  };
+
+  // 组件卸载时清理
   useEffect(() => {
-    const checkConnection = async () => {
-      const connected = await testConnection();
-      setIsConnected(connected);
+    return () => {
+      cleanupWorker();
     };
-    checkConnection();
   }, []);
 
-  // 解析文件（支持 CSV 和 Excel）- 使用 Web Worker
-  const parseFile = (file) => {
+  // 获取Excel文件的工作表列表
+  const getExcelSheets = (file) => {
     return new Promise((resolve, reject) => {
-      console.log('开始解析文件:', file.name, '大小:', file.size);
+      const worker = new Worker('/excel-worker.js');
+      
+      worker.onmessage = (e) => {
+        worker.terminate();
+        if (e.data.error) {
+          reject(new Error(e.data.error));
+        } else {
+          resolve(e.data.sheetNames);
+        }
+      };
+      
+      worker.onerror = (error) => {
+        worker.terminate();
+        reject(error);
+      };
+      
+      worker.postMessage({ file, type: 'excel', sheetIndex: -1 });
+    });
+  };
+
+  // 解析文件（支持 CSV 和 Excel）- 使用 Web Worker
+  const parseFile = (file, sheetIndex = 0) => {
+    return new Promise((resolve, reject) => {
+      console.log('Start parsing file:', file.name, 'size:', file.size);
+      
+      // 清理之前的worker
+      cleanupWorker();
       
       // 尝试使用 Web Worker
       try {
         const worker = new Worker('/excel-worker.js');
+        workerRef.current = worker; // 保存worker引用
         
         // 设置超时
         const timeout = setTimeout(() => {
-          console.log('文件解析超时');
-          worker.terminate();
-          reject(new Error('文件解析超时，请检查文件格式'));
+          console.log('File parsing timeout');
+          if (workerRef.current === worker) {
+            worker.terminate();
+            workerRef.current = null;
+          }
+          reject(new Error('File parsing timeout, please check file format'));
         }, 120000); // 增加到2分钟超时
         
         worker.onmessage = (e) => {
-          console.log('Worker 返回消息:', e.data);
+          console.log('Worker returned message:', e.data);
           clearTimeout(timeout);
-          worker.terminate();
+          if (workerRef.current === worker) {
+            worker.terminate();
+            workerRef.current = null;
+          }
           
           if (e.data.error) {
             reject(new Error(e.data.error));
@@ -66,19 +113,22 @@ export default function UploadData() {
         };
         
         worker.onerror = (error) => {
-          console.error('Worker 错误:', error);
+          console.error('Worker error:', error);
           clearTimeout(timeout);
-          worker.terminate();
-          reject(new Error(`Worker 错误: ${error.message}`));
+          if (workerRef.current === worker) {
+            worker.terminate();
+            workerRef.current = null;
+          }
+          reject(new Error(`Worker error: ${error.message}`));
         };
         
         // 发送文件到 Worker
         const fileType = file.name.endsWith('.csv') ? 'csv' : 'excel';
-        console.log('发送文件到 Worker, 类型:', fileType);
-        worker.postMessage({ file, type: fileType });
+        console.log('Sending file to Worker, type:', fileType, 'sheetIndex:', sheetIndex);
+        worker.postMessage({ file, type: fileType, sheetIndex });
         
       } catch (error) {
-        console.log('Worker 创建失败，回退到主线程解析');
+        console.log('Worker creation failed, falling back to main thread parsing');
         // 回退到主线程解析
         parseFileMainThread(file).then(resolve).catch(reject);
       }
@@ -115,7 +165,7 @@ export default function UploadData() {
             const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
             
             if (jsonData.length === 0) {
-              reject(new Error('Excel 文件为空'));
+              reject(new Error('Excel file is empty'));
               return;
             }
             
@@ -136,10 +186,10 @@ export default function UploadData() {
             reject(error);
           }
         };
-        reader.onerror = () => reject(new Error('文件读取失败'));
+        reader.onerror = () => reject(new Error('File reading failed'));
         reader.readAsArrayBuffer(file);
       } else {
-        reject(new Error('不支持的文件格式'));
+        reject(new Error('Unsupported file format'));
       }
     });
   };
@@ -156,35 +206,121 @@ export default function UploadData() {
 
   // 選擇檔案就即刻解析前五行
   const handleFileChange = async (e) => {
+    // 清理之前的worker，防止旧文件处理覆盖新文件
+    cleanupWorker();
+    
     setError("");
     setSuccess("");
     setParsingStatus("");
+    setPreview([]); // 清空预览数据
+    setHeaders([]); // 清空表头
     const file = e.target.files[0];
     if (!file) return;
     
     setSelectedFile(file);
+    currentFileRef.current = file; // 保存当前文件引用
+    
+    // 检查是否是Excel文件
+    const isExcel = file.name.endsWith('.xlsx') || file.name.endsWith('.xls');
+    setIsExcelFile(isExcel);
     
     // 显示解析状态
     if (file.name.endsWith('.csv')) {
-      setParsingStatus("正在后台解析 CSV 文件...");
-    } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-      setParsingStatus("正在后台解析 Excel 文件，请稍候...");
+      setParsingStatus("Parsing CSV file in background...");
+    } else if (isExcel) {
+      setParsingStatus("Loading Excel sheets...");
     }
     
     try {
-      const result = await parseFile(file);
-      setHeaders(result.headers);
-      setPreview(result.data.slice(0, 5));
-      setParsingStatus("文件解析完成！");
+      // 显示加载动画
+      setShowLoadingAnimation(true);
       
-      // 2秒后清除状态
+      if (isExcel) {
+        // 获取Excel工作表列表
+        const sheets = await getExcelSheets(file);
+        
+        // 验证是否仍是当前文件
+        if (currentFileRef.current !== file) {
+          console.log('File changed, ignoring results');
+          return;
+        }
+        
+        setSheetNames(sheets);
+        setSelectedSheetIndex(0); // 默认选择第一个工作表
+        
+        // 默认解析第一个工作表
+        const result = await parseFile(file, 0);
+        
+        // 再次验证是否仍是当前文件
+        if (currentFileRef.current !== file) {
+          console.log('File changed, ignoring parse results');
+          return;
+        }
+        
+        setHeaders(result.headers);
+        setPreview(result.data.slice(0, 100));
+        setParsingStatus("File parsing completed!");
+      } else {
+        // CSV文件直接解析
+        const result = await parseFile(file);
+        
+        // 验证是否仍是当前文件
+        if (currentFileRef.current !== file) {
+          console.log('File changed, ignoring parse results');
+          return;
+        }
+        
+        setHeaders(result.headers);
+        setPreview(result.data.slice(0, 100));
+        setParsingStatus("File parsing completed!");
+      }
+      
+      // 清除加载动画，稍后清除解析状态
       setTimeout(() => {
+        setShowLoadingAnimation(false);
         setParsingStatus("");
-      }, 2000);
+      }, 1500);
     } catch (error) {
-      setError(`文件解析失败: ${error.message}`);
+      setError(`File parsing failed: ${error.message}`);
       setSelectedFile(null);
       setParsingStatus("");
+      setShowLoadingAnimation(false);
+      setSheetNames([]);
+      setIsExcelFile(false);
+    }
+  };
+
+  // 处理工作表选择
+  const handleSheetSelect = async (sheetIndex) => {
+    setError("");
+    setParsingStatus("Parsing selected sheet...");
+    setSelectedSheetIndex(sheetIndex);
+    
+    const currentFile = selectedFile;
+    
+    try {
+      setShowLoadingAnimation(true);
+      
+      const result = await parseFile(selectedFile, sheetIndex);
+      
+      // 验证文件是否已更改
+      if (currentFileRef.current !== currentFile) {
+        console.log('File changed during sheet selection, ignoring results');
+        return;
+      }
+      
+      setHeaders(result.headers);
+      setPreview(result.data.slice(0, 100));
+      setParsingStatus("Sheet parsing completed!");
+      
+      setTimeout(() => {
+        setShowLoadingAnimation(false);
+        setParsingStatus("");
+      }, 1500);
+    } catch (error) {
+      setError(`Sheet parsing failed: ${error.message}`);
+      setParsingStatus("");
+      setShowLoadingAnimation(false);
     }
   };
 
@@ -234,13 +370,24 @@ export default function UploadData() {
         console.log('File ID stored:', result.file_id);
       }
       
-      // Clear local state
-      setSelectedFile(null);
-      setPreview([]);
-      setHeaders([]);
-      if (fileInput.current) {
-        fileInput.current.value = "";
-      }
+      // 触发上传成功动画
+      setUploadSuccess(true);
+      setTimeout(() => {
+        setUploadSuccess(false);
+      }, 3000);
+      
+      // Clear local state with delay for smooth transition
+      setTimeout(() => {
+        setSelectedFile(null);
+        setPreview([]);
+        setHeaders([]);
+        setSheetNames([]);
+        setSelectedSheetIndex(0);
+        setIsExcelFile(false);
+        if (fileInput.current) {
+          fileInput.current.value = "";
+        }
+      }, 300);
       
     } catch (err) {
       console.error("Upload error:", err);
@@ -251,139 +398,155 @@ export default function UploadData() {
   };
 
   return (
-    <div 
-      className="flex min-h-screen w-screen"
-      style={{ backgroundColor: isDarkMode ? '#111827' : '#f0f0ff' }}
-    >
+    <div className="flex min-h-screen w-screen relative app-background">
+      {/* 科技感背景覆蓋層 */}
+      <div className="absolute inset-0 tech-bg-blur"></div>
+      
       <Sidebar />
-      <div className="flex-1 flex flex-col">
-        {/* 標題列 */}
-        <div 
-          className="w-full text-center py-[20px] border-b border-[#888] dark:border-gray-600 shadow-sm"
-          style={{ backgroundColor: isDarkMode ? '#1f2937' : '#aab4f8' }}
-        >
-          <span className="text-black dark:text-gray-100 font-bold tracking-widest italic text-[22px]" style={{ fontFamily: "'Comic Sans MS', cursive", letterSpacing: "0.12em" }}>
+      <div className="flex-1 flex flex-col relative z-10">
+        {/* 科技感標題欄 */}
+        <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card">
+          <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             CODE DANCE
           </span>
-          {/* Connection status indicator */}
-          <div className="absolute top-4 right-4 flex items-center">
-            <div 
-              className={`w-3 h-3 rounded-full mr-2 ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}
-            ></div>
-            <span className="text-sm text-black dark:text-gray-100">
-              {isConnected ? 'Backend Connected' : 'Backend Disconnected'}
-            </span>
-          </div>
         </div>
 
-        <div className="max-w-3xl mx-auto p-[32px] w-full">
-          <h2 className="mb-[8px] text-lg font-semibold text-black dark:text-gray-100">Upload data</h2>
-          
-          {/* Authentication status notification */}
-          {!getToken() && (
-            <div className="mb-4 p-3 bg-yellow-100 dark:bg-yellow-900 border border-yellow-400 dark:border-yellow-600 rounded-lg">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">
-                ⚠️ Please login before uploading files
-              </p>
-            </div>
-          )}
-
-          <div className="flex gap-[20px] mb-[16px]">
-            <button 
-              className="bg-[#aab4f8] dark:bg-gray-700 px-[32px] py-[4px] font-bold text-black dark:text-gray-100 hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition disabled:opacity-50" 
-              onClick={() => handleFileSelect('csv')}
-              disabled={loading || !isConnected}
-              style={{ borderRadius: '12px' }}
-            >
-              CSV
-            </button>
-            <button 
-              className="bg-[#aab4f8] dark:bg-gray-700 px-[32px] py-[4px] font-bold text-black dark:text-gray-100 hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition disabled:opacity-50" 
-              onClick={() => handleFileSelect('excel')}
-              disabled={loading || !isConnected}
-              style={{ borderRadius: '12px' }}
-            >
-              Excel
-            </button>
-            <button 
-              className="bg-[#aab4f8] dark:bg-gray-700 px-[32px] py-[4px] font-bold opacity-50 cursor-not-allowed text-black dark:text-gray-100"
-              style={{ borderRadius: '12px' }}
-              title="API integration coming soon"
-            >
-              Api
-            </button>
-          </div>
-          
-          {/* 隱藏的 file input */}
-          <input
-            type="file"
-            ref={fileInput}
-            style={{ display: "none" }}
-            accept=".csv"
-            onChange={handleFileChange}
-          />
-          
-          <div className="mb-[12px] font-medium text-black dark:text-gray-100">Preview</div>
-          
-          {/* 解析状态提示 */}
-          {parsingStatus && (
-            <div className="text-blue-600 dark:text-blue-400 mb-[12px] p-3 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200 dark:border-blue-700 flex items-center">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 dark:border-blue-400 mr-2"></div>
-              {parsingStatus}
-            </div>
-          )}
-          <div 
-            className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 mb-[12px] overflow-x-auto" 
-            style={{ minHeight: 400, maxHeight: 600, borderRadius: '12px' }}
-          >
-            {preview.length > 0 ? (
-              <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-gray-700">
-                  <tr>
-                    {headers.map((h) => <th key={h} className="border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-left font-semibold text-black dark:text-gray-100">{h}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {preview.map((row, i) => (
-                    <tr key={i} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                      {headers.map((h) => (
-                        <td key={h} className="border border-gray-300 dark:border-gray-600 px-[12px] py-[8px] text-black dark:text-gray-100">{row[h]}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <div className="text-gray-400 dark:text-gray-500 p-[32px] text-center text-lg">
-                {loading ? "Uploading..." : "Please upload CSV file"}
+        <div className="flex-1 flex items-center justify-center p-[20px] overflow-auto" style={{minHeight: 'calc(100vh - 80px)'}}>
+          <div className={`w-full tech-glass-card tech-border rounded-3xl p-8 shadow-tech-card my-auto ${headers.length > 8 ? '' : 'max-w-[1300px]'}`} 
+               style={{
+                 minHeight: '600px',
+                 maxWidth: headers.length > 8 ? `min(${800 + headers.length * 150}px, calc(100vw - ${sidebarOpen ? '240px' : '96px'}))` : '',
+                 margin: '0 auto',
+                 transition: 'max-width 0.7s ease-in-out'
+               }}>
+            <h2 className="mb-[8px] text-lg font-semibold text-tech-cyan-400 tech-title" style={{marginLeft: '32px', marginRight: '32px'}}>Upload data</h2>
+            
+            {/* Authentication status notification */}
+            {!getToken() && (
+              <div className="mb-4 mx-8 p-3 bg-yellow-500/20 border border-yellow-400/30 rounded-lg tech-glass-card">
+                <p className="text-yellow-300 text-sm">
+                  ⚠️ Please login before uploading files
+                </p>
               </div>
             )}
-          </div>
-          
-          {/* 錯誤警告 */}
-          {error && (
-            <div className="text-red-500 dark:text-red-400 mb-[12px] p-3 bg-red-50 dark:bg-red-900 rounded-lg border border-red-200 dark:border-red-700">
-              {error}
+
+            <div className="flex gap-[20px] mb-[16px]" style={{marginLeft: '32px', marginRight: '32px'}}>
+              <button 
+                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse rounded-tech" 
+                onClick={() => handleFileSelect('csv')}
+                disabled={loading}
+              >
+                CSV
+              </button>
+              <button 
+                className="tech-button px-[32px] py-[8px] font-bold transition disabled:opacity-50 tech-pulse rounded-tech" 
+                onClick={() => handleFileSelect('excel')}
+                disabled={loading}
+              >
+                Excel
+              </button>
+              <button 
+                className="tech-button px-[32px] py-[8px] font-bold opacity-50 cursor-not-allowed rounded-tech"
+                title="API integration coming soon"
+              >
+                Api
+              </button>
             </div>
-          )}
-          {success && (
-            <div className="text-green-600 dark:text-green-400 mb-[12px] p-3 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700 whitespace-pre-line">
-              {success}
+            
+            {/* 隱藏的 file input */}
+            <input
+              type="file"
+              ref={fileInput}
+              style={{ display: "none" }}
+              accept=".csv"
+              onChange={handleFileChange}
+            />
+            
+            {/* Excel工作表选择器 */}
+            <div className={`transition-all duration-700 ease-in-out ${
+              isExcelFile && sheetNames.length > 1 ? 'opacity-100 max-h-[200px] mb-[16px]' : 'opacity-0 max-h-0 mb-0'
+            }`} style={{marginLeft: '32px', marginRight: '32px', overflow: 'visible'}}>
+              <div className="mb-[8px] font-medium text-tech-cyan-400 animate-fade-in">Select Excel Sheet:</div>
+              <div className="flex gap-[12px] flex-wrap" style={{paddingBottom: '8px'}}>
+                {sheetNames.map((sheetName, index) => (
+                  <button
+                    key={index}
+                    className={`px-[20px] py-[8px] text-sm font-medium transition-all duration-200 rounded-tech border-2 animate-slide-in-up ${
+                      selectedSheetIndex === index 
+                        ? 'bg-tech-cyan-400 text-slate-900 border-tech-cyan-400 shadow-tech-cyan' 
+                        : 'bg-transparent text-tech-cyan-400/60 border-tech-cyan-400/30 hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 hover:bg-tech-cyan-400/10'
+                    }`}
+                    onClick={() => handleSheetSelect(index)}
+                    disabled={loading || showLoadingAnimation}
+                    style={{
+                      boxShadow: selectedSheetIndex === index 
+                        ? '0 0 20px rgba(6, 182, 212, 0.5)' 
+                        : 'none',
+                      animationDelay: `${index * 50}ms`
+                    }}
+                  >
+                    {sheetName}
+                  </button>
+                ))}
+              </div>
             </div>
-          )}
-          
-          <button
-            className="bg-[#aab4f8] dark:bg-gray-700 px-[80px] py-[8px] font-bold mx-auto block text-black dark:text-gray-100 hover:bg-[#90a3f8] dark:hover:bg-gray-600 transition disabled:opacity-50"
-            onClick={handleUpload}
-            disabled={!selectedFile || loading || !isConnected || !getToken() || parsingStatus}
-            style={{ borderRadius: '12px' }}
-          >
-            {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
-          </button>
-          
-          {/* Status information */}
-          <div className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
-            {selectedFile && `Selected file: ${selectedFile.name}`}
+            
+            <div className={`font-medium text-tech-cyan-400 flex items-center justify-between ${isExcelFile && sheetNames.length > 1 ? 'mt-[16px] mb-[12px]' : 'mt-[8px] mb-[12px]'}`} style={{marginLeft: '32px', marginRight: '32px'}}>
+              <span>Preview (Max 100 rows)</span>
+              {selectedFile && <span className="text-sm text-tech-cyan-400/60 font-normal">Selected: {selectedFile.name}</span>}
+            </div>
+            
+            {/* 解析状态提示 */}
+            <div className={`text-tech-cyan-400 flex items-center justify-center overflow-hidden transition-all duration-700 ease-in-out ${
+              parsingStatus ? 'opacity-100 max-h-[40px] mb-[12px]' : 'opacity-0 max-h-0 mb-0'
+            }`} style={{marginLeft: '32px', marginRight: '32px'}}>
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-tech-cyan-400 mr-3"></div>
+              <span className="animate-pulse">{parsingStatus || ''}</span>
+            </div>
+            
+            {/* 错误提示 */}
+            <div className={`text-red-400 flex items-center justify-center overflow-hidden transition-all duration-700 ease-in-out ${
+              error && !parsingStatus ? 'opacity-100 max-h-[40px] mb-[12px]' : 'opacity-0 max-h-0 mb-0'
+            }`} style={{marginLeft: '32px', marginRight: '32px'}}>
+              <span>{error || ''}</span>
+            </div>
+            <div 
+              className={`border border-tech-cyan-400/30 tech-glass-card mb-[12px] rounded-xl relative ${showLoadingAnimation ? 'data-loading-animation' : ''} ${preview.length > 0 ? 'preview-expand' : ''}`}
+              style={{
+                marginLeft: headers.length > 10 ? '16px' : '32px', 
+                marginRight: headers.length > 10 ? '16px' : '32px',
+                transition: 'height 0.7s ease-in-out, margin 0.7s ease-in-out',
+                height: preview.length > 0 ? 
+                        (preview.length < 16 
+                          ? '400px' 
+                          : `min(${100 + preview.length * 35}px, calc(100vh - ${isExcelFile && sheetNames.length > 1 ? '420px' : '380px'}))`)
+                        : '400px'
+              }} 
+            >
+              {loading ? (
+                <div className="flex items-center justify-center h-full min-h-[400px]">
+                  <div className="text-white/60 text-lg">Uploading...</div>
+                </div>
+              ) : (
+                <DataPreviewTable headers={headers} data={preview} hasFileSelected={!!selectedFile} />
+              )}
+            </div>
+            
+            {/* 成功提示 */}
+            {success && (
+                              <div className="text-green-400 mb-[12px] mx-8 p-3 bg-green-500/20 rounded-lg border border-green-400/30 tech-glass-card whitespace-pre-line">
+                {success}
+              </div>
+            )}
+            
+            <button
+              className={`tech-button px-[80px] py-[12px] font-bold mx-auto block transition disabled:opacity-50 tech-glow mb-[20px] rounded-tech ${uploadSuccess ? 'upload-success-glow' : ''} ${selectedFile && !loading && !parsingStatus ? 'active-glow' : ''}`}
+              onClick={handleUpload}
+              disabled={!selectedFile || loading || !getToken() || parsingStatus}
+              style={{ borderRadius: '12px' }}
+            >
+              {loading ? "Uploading..." : parsingStatus ? "Processing..." : "Upload"}
+            </button>
           </div>
         </div>
       </div>

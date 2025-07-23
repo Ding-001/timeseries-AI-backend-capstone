@@ -31,16 +31,15 @@ export default function Sidebar() {
 
   return (
     <div
-      className="transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden"
-      style={{
-        width: sidebarOpen ? '200px' : '56px', // 折叠时更窄
-        backgroundColor: isDarkMode ? '#1f2937' : '#e8ebfc'
-      }}
+      className={`transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden tech-glass-card relative sidebar-bg ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'}`}
     >
+      {/* 科技感邊框動畫 */}
+      <div className="absolute inset-0 tech-border rounded-none pointer-events-none"></div>
+      
       <div
         className={`${
           !sidebarOpen ? "w-[26px]" : ""
-        } h-[50px] flex items-center justify-end pr-[3px]`}
+        } h-[50px] flex items-center justify-end pr-[3px] relative z-10`}
       >
         <button
           onClick={() => {
@@ -51,55 +50,38 @@ export default function Sidebar() {
               menuIconRef.current.style.transform = `rotate(${currentRotation}deg)`;
             }
           }}
-          className="rounded-full w-[50px] h-[30px] flex items-center justify-center shadow text-black dark:text-gray-100 transition-all duration-300 hover:scale-110"
-          style={{ 
-            zIndex: 2,
-            backgroundColor: isDarkMode ? '#374151' : '#aab4f8',
-            borderColor: isDarkMode ? '#4b5563' : '#aab4f8',
-            border: '1px solid'
-          }}
+          className="rounded-full w-[50px] h-[30px] flex items-center justify-center tech-button transition-all duration-300 hover:scale-110 tech-glow"
           tabIndex={0}
         >
           <FiMenu 
             ref={menuIconRef}
             size={22} 
-            style={{
-              transformOrigin: 'center',
-              transition: 'transform 500ms ease-in-out'
-            }}
+            className="icon-rotate"
           />
         </button>
       </div>
-      <div className="flex-1 mt-[56px]">
-        {menu.map((item) => (
+      
+      <div className="flex-1 mt-[56px] relative z-10">
+        {menu.map((item, index) => (
           <div
             key={item.label}
-            className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-black dark:text-gray-100 hover:scale-105`}
-            style={{
-              ':hover': {
-                backgroundColor: isDarkMode ? '#374151' : '#d6dafb'
-              }
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.backgroundColor = isDarkMode ? '#374151' : '#d6dafb';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.backgroundColor = 'transparent';
-            }}
+            className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group animation-delay-${Math.min(index + 1, 5)}00`}
             onClick={item.onClick}
             tabIndex={0}
           >
-            <div className="min-w-[24px] flex justify-center">
+            {/* 懸浮效果背景 */}
+            <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
+            
+            <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
               {item.icon}
             </div>
             <span
-              className={`text-lg whitespace-nowrap transition-all duration-300 ${
+              className={`text-lg whitespace-nowrap transition-all duration-300 relative z-10 ${
                 sidebarOpen 
                   ? 'opacity-100 translate-x-0' 
                   : 'opacity-0 -translate-x-4 pointer-events-none'
               }`}
-              style={{ fontFamily: "'Comic Sans MS', cursive" }}
-            >
+                          >
               {item.label}
             </span>
           </div>
@@ -107,50 +89,49 @@ export default function Sidebar() {
         
         {/* 主题切换按钮 */}
         <div
-          className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-black dark:text-gray-100 hover:scale-105`}
-          onMouseEnter={(e) => {
-            e.target.style.backgroundColor = isDarkMode ? '#374151' : '#d6dafb';
-          }}
-          onMouseLeave={(e) => {
-            e.target.style.backgroundColor = 'transparent';
-          }}
+          className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group`}
           onClick={toggleTheme}
           tabIndex={0}
         >
-          <div className="min-w-[24px] flex justify-center">
+          {/* 懸浮效果背景 */}
+          <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
+          
+          <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
             {isDarkMode ? <FiSun /> : <FiMoon />}
           </div>
           <span
-            className={`text-lg whitespace-nowrap transition-all duration-300 ${
+            className={`text-lg whitespace-nowrap transition-all duration-300 relative z-10 ${
               sidebarOpen 
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 -translate-x-4 pointer-events-none'
             }`}
-            style={{ fontFamily: "'Comic Sans MS', cursive" }}
-          >
+                      >
             {isDarkMode ? "Light Mode" : "Dark Mode"}
           </span>
         </div>
       </div>
-      <div className="mb-[20px] px-[16px]">
+      
+      <div className="mb-[20px] px-[16px] relative z-10">
         <div
-          className="flex items-center gap-[12px] cursor-pointer text-black dark:text-gray-100 hover:text-red-500 dark:hover:text-red-400 py-[12px] transition-all duration-300 hover:scale-105"
+          className="flex items-center gap-[12px] cursor-pointer text-tech-cyan-400 hover:text-red-400 py-[12px] transition-all duration-300 hover:scale-105 relative group"
           onClick={() => {
             logout(); // 清除用户状态和token，并自动跳转到登录页面
           }}
           tabIndex={0}
         >
-          <div className="min-w-[24px] flex justify-center">
+          {/* 懸浮效果背景 */}
+          <div className="absolute inset-0 bg-red-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
+          
+          <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
             <FiLogOut />
           </div>
           <span
-            className={`text-lg whitespace-nowrap transition-all duration-300 ${
+            className={`text-lg whitespace-nowrap transition-all duration-300 relative z-10 ${
               sidebarOpen 
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 -translate-x-4 pointer-events-none'
             }`}
-            style={{ fontFamily: "'Comic Sans MS', cursive" }}
-          >
+                      >
             Log out
           </span>
         </div>

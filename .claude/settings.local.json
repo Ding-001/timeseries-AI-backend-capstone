@@ -65,7 +65,9 @@
       "Bash(cp:*)",
       "Bash(sudo lsof:*)",
       "Bash(nproc)",
-      "Bash(groups $USER)"
+      "Bash(groups $USER)",
+      "Bash(git stash:*)",
+      "Bash(git checkout:*)"
     ],
     "deny": []
   }
