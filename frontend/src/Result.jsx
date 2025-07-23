@@ -9,6 +9,9 @@ export default function Result({
   setCurrentQuestion,
   currentUseApi,
   setCurrentUseApi,
+  currentSelectedModel,
+  setCurrentSelectedModel,
+  availableModels,
   onContinueConversation: handleContinueConversation,
 }) {
   const { isDarkMode } = useUser();

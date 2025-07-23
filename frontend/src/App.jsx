@@ -5,6 +5,7 @@ import UploadData from "./UploadData";
 import Login from "./Login";
 import AskQuestion from "./AskQuestion";
 import Result from "./Result";
+import Booking from "./Booking";
 import ProtectedRoute from "./ProtectedRoute";
 import "./index.css";
 
@@ -32,6 +33,11 @@ export default function App() {
           <Route path="/upload" element={
             <ProtectedRoute>
               <UploadData />
+            </ProtectedRoute>
+          } />
+          <Route path="/booking" element={
+            <ProtectedRoute>
+              <Booking />
             </ProtectedRoute>
           } />
         </Routes>

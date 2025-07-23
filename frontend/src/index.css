@@ -964,6 +964,7 @@ html, body, #root {
 
 :root {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -978,6 +979,8 @@ html, body, #root {
   color-scheme: light;
   color: rgba(34, 211, 238, 0.9);
   background-color: transparent;
+  color: rgba(34, 211, 238, 0.9);
+  background-color: transparent;
 }
 
 /* 深色模式样式 */
@@ -985,27 +988,34 @@ html, body, #root {
   color-scheme: dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: transparent !important;
+  background-color: transparent !important;
 }
 
 /* 确保深色模式下body也有正确的背景色 */
 .dark body {
+  background-color: transparent !important;
   background-color: transparent !important;
 }
 
 a {
   font-weight: 500;
   color: rgba(34, 211, 238, 0.9);
+  color: rgba(34, 211, 238, 0.9);
   text-decoration: inherit;
+  transition: color 0.3s ease;
   transition: color 0.3s ease;
 }
 a:hover {
+  color: rgba(6, 182, 212, 0.9);
   color: rgba(6, 182, 212, 0.9);
 }
 
 .dark a {
   color: #22d3ee;
+  color: #22d3ee;
 }
 .dark a:hover {
+  color: #67e8f9;
   color: #67e8f9;
 }
 
@@ -1028,6 +1038,7 @@ button {
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
+  transition: all 0.3s ease;
   transition: all 0.3s ease;
 }
 

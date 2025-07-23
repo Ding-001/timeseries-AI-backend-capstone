@@ -270,7 +270,6 @@ export default function UserSetting() {
             </div>
           </div>
         </div>
-        </div>
       </div>
       
       {/* 刪除確認對話框 */}
@@ -308,6 +307,7 @@ export default function UserSetting() {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }
