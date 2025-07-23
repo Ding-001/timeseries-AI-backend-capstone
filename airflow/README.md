@@ -1,319 +1,378 @@
-# Airflow 调度服务
+# Airflow 部署与运维指南
 
-> 基于Apache Airflow的智能建筑数据处理和预测任务调度系统
+> 基于Apache Airflow 2.7.3的智能建筑数据处理和预测任务调度系统
 
-## 🎯 功能概述
+## 🚨 重要提醒 - 部署经验总结
 
-本Airflow服务负责调度和管理以下工作流：
+### ❌ 踩过的坑和错误
 
-- **IAQ数据处理流水线**: TFT模型训练、预测和评估
-- **LLM洞察分析流水线**: 智能洞察生成和报告
-- **数据质量监控**: 自动化数据质量检查
-- **系统维护任务**: 清理旧文件、备份数据等
+1. **Airflow 2.8.0 版本问题**
+   - 错误现象：`RuntimeError: can't start new thread`
+   - 根本原因：flask_limiter模块在容器环境下的线程创建限制
+   - 解决方案：**必须使用 Airflow 2.7.3 稳定版本**
 
-## 🚀 快速开始
+2. **PostgreSQL 内存分配失败**
+   - 错误现象：`popen failure: Cannot allocate memory`
+   - 根本原因：系统内存不足，PostgreSQL启动失败
+   - 解决方案：**使用SQLite数据库，standalone单容器模式**
 
-### 1. 启动服务
+3. **用户密码设置失效**
+   - 错误现象：环境变量`_AIRFLOW_WWW_USER_PASSWORD`被忽略
+   - 根本原因：standalone模式会生成随机密码，忽略环境变量
+   - 解决方案：**手动执行`airflow users create`命令设置固定密码**
 
+4. **数据库初始化循环错误**
+   - 错误现象：`ERROR: You need to initialize the database`
+   - 根本原因：多个配置文件混用，依赖关系混乱
+   - 解决方案：**删除所有旧配置，使用单一官方脚本**
+
+### ✅ 正确的部署方式
+
+## 🚀 快速部署（已验证可用）
+
+### 1. 当前生产环境配置
+
+**系统要求：**
+- Docker 已安装并运行
+- 至少 2GB 可用内存
+- 端口 8081 未被占用
+
+**部署命令：**
 ```bash
-cd airflow
-./start.sh
+cd /home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/airflow
+./start-official.sh
 ```
 
-### 2. 访问Web UI
+### 2. 访问信息
 
-- **地址**: http://localhost:8080
+- **Web UI**: http://localhost:8081
 - **用户名**: admin
-- **密码**: admin123
+- **密码**: admin
+- **版本**: Apache Airflow 2.7.3
+- **数据库**: SQLite (持久化存储)
 
-### 3. 查看DAGs
+### 3. 核心配置说明
 
-系统包含以下预定义的DAGs：
+**当前使用的容器配置：**
+```bash
+# 容器名称
+airflow-standalone
 
-- `iaq_data_pipeline`: IAQ数据处理流水线 (每6小时)
-- `llm_insight_pipeline`: LLM洞察分析流水线 (每12小时)
+# 端口映射
+8081:8080 (避免8080端口冲突)
+
+# 数据持久化
+- Docker卷: airflow-data
+- DAGs: ./dags/
+- 日志: ./logs/
+- 插件: ./plugins/
+
+# 环境配置
+- AIRFLOW__CORE__LOAD_EXAMPLES=False
+- AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION=True
+```
 
 ## 📁 目录结构
 
 ```
 airflow/
-├── dags/                    # DAG定义文件
+├── dags/                           # DAG定义文件
 │   ├── iaq_data_pipeline.py        # IAQ数据处理流水线
-│   └── llm_insight_pipeline.py     # LLM洞察分析流水线
-├── config/                  # 配置文件
-│   └── airflow.cfg              # Airflow主配置
-├── logs/                    # 日志文件 (自动生成)
-├── plugins/                 # 自定义插件
-├── scripts/                 # 辅助脚本
-├── docker-compose.yml       # Docker Compose配置
-├── .env                     # 环境变量
-├── requirements.txt         # Python依赖
-├── start.sh                 # 启动脚本
-└── README.md               # 本文档
+│   ├── llm_insight_pipeline.py     # LLM洞察分析流水线
+│   ├── simple_etl_pipeline.py      # 简单ETL流水线
+│   ├── test_etl_dag.py            # ETL测试DAG
+│   ├── tft_maintenance_dag.py     # TFT维护DAG
+│   ├── tft_model_lifecycle_dag.py # TFT模型生命周期
+│   ├── tft_prediction_dag.py      # TFT预测DAG
+│   ├── tft_shadow_deployment_dag.py # TFT影子部署
+│   └── tft_training_dag.py        # TFT训练DAG
+├── logs/                          # 日志文件 (自动生成)
+│   ├── dag_processor_manager/     # DAG处理器日志
+│   └── scheduler/                 # 调度器日志
+├── plugins/                       # 自定义插件
+├── scripts/                       # 辅助脚本
+├── config/                        # 配置文件
+├── airflow_variables.json         # Airflow变量配置
+├── requirements.txt               # Python依赖
+├── setup_airflow_vars.sh         # 变量设置脚本
+├── start-official.sh             # 🌟 当前使用的启动脚本
+└── README.md                     # 本文档
 ```
 
-## 🔧 服务架构
+## 🔧 运维操作
 
-### 容器服务
-
-- **airflow-webserver**: Web UI界面 (端口8080)
-- **airflow-scheduler**: 任务调度器
-- **airflow-worker**: 任务执行器
-- **airflow-triggerer**: 触发器服务
-- **postgres**: 元数据数据库 (端口5432)
-- **redis**: 消息队列 (端口6379)
-
-### 网络配置
-
-- **内部网络**: 所有Airflow服务通过内部网络通信
-- **外部访问**: 仅Web UI和数据库端口对外开放
-- **项目集成**: 通过文件卷挂载访问项目数据
-
-## 📋 DAG详解
-
-### 1. IAQ数据处理流水线 (`iaq_data_pipeline`)
-
-**调度**: 每6小时运行一次
-
-**任务流程**:
-```
-数据预处理 → 多维度数据适配 → 模型训练 → 提取归一化参数 → 执行预测 → 模型评估 → 数据质量检查 → 发送通知
-```
-
-**功能**:
-- 自动化TFT模型训练流程
-- 预测结果生成和验证
-- 数据质量监控和告警
-
-### 2. LLM洞察分析流水线 (`llm_insight_pipeline`)
-
-**调度**: 每12小时运行一次
-
-**任务流程**:
-```
-检查LLM服务 → 启动LLM服务 → 生成洞察分析 → 生成报告 → 清理旧文件
-```
-
-**功能**:
-- 智能洞察分析生成
-- 自动化报告生成
-- 历史数据清理
-
-## 🛠️ 常用操作
-
-### 管理命令
-
+### 启动服务
 ```bash
-# 查看服务状态
-docker-compose ps
+./start-official.sh
+```
+
+### 查看状态
+```bash
+# 查看容器状态
+docker ps | grep airflow-standalone
 
 # 查看日志
-docker-compose logs -f airflow-webserver
-docker-compose logs -f airflow-scheduler
+docker logs airflow-standalone -f
 
-# 重启服务
-docker-compose restart
+# 查看最近20行日志
+docker logs airflow-standalone --tail=20
+```
 
+### 停止和重启
+```bash
 # 停止服务
-docker-compose down
+docker stop airflow-standalone
 
-# 完全重建
-docker-compose down -v
-docker-compose up -d --build
+# 删除容器（数据保留在airflow-data卷中）
+docker rm airflow-standalone
+
+# 重新启动
+./start-official.sh
 ```
 
-### DAG管理
-
+### 管理员账户操作
 ```bash
-# 进入Airflow容器
-docker-compose exec airflow-webserver bash
+# 进入容器
+docker exec -it airflow-standalone bash
 
-# 列出DAGs
-airflow dags list
+# 删除用户
+airflow users delete --username admin
 
-# 测试DAG
-airflow dags test iaq_data_pipeline 2025-01-01
-
-# 手动触发DAG
-airflow dags trigger iaq_data_pipeline
-```
-
-### 数据库操作
-
-```bash
-# 连接PostgreSQL
-docker-compose exec postgres psql -U airflow -d airflow
-
-# 查看连接
-SELECT * FROM connection;
-
-# 查看任务历史
-SELECT * FROM task_instance ORDER BY start_date DESC LIMIT 10;
-```
-
-## 🔐 安全配置
-
-### 默认密码更改
-
-1. 修改 `.env` 文件中的用户密码：
-```bash
-_AIRFLOW_WWW_USER_USERNAME=your_username
-_AIRFLOW_WWW_USER_PASSWORD=your_secure_password
-```
-
-2. 重启服务：
-```bash
-docker-compose restart
-```
-
-### Fernet密钥
-
-系统使用Fernet密钥加密敏感数据。如需更换：
-
-```bash
-# 生成新密钥
-python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-
-# 更新.env文件
-AIRFLOW__CORE__FERNET_KEY=your_new_key
-```
-
-## 📊 监控和日志
-
-### Web UI监控
-
-访问 http://localhost:8080 查看：
-- DAG运行状态
-- 任务执行历史
-- 系统性能指标
-- 错误日志
-
-### 日志文件
-
-- **任务日志**: `./logs/dag_id/task_id/execution_date/`
-- **调度器日志**: `./logs/scheduler/`
-- **Web服务器日志**: `./logs/webserver/`
-
-### 性能监控
-
-```bash
-# 查看资源使用
-docker stats
-
-# 查看磁盘使用
-du -sh logs/
-
-# 清理旧日志
-find logs/ -name "*.log" -mtime +7 -delete
+# 创建新用户
+airflow users create \
+  --username admin \
+  --firstname Admin \
+  --lastname User \
+  --role Admin \
+  --email admin@example.com \
+  --password admin
 ```
 
 ## 🚨 故障排除
 
-### 常见问题
-
-1. **服务启动失败**
-   - 检查Docker是否运行
-   - 确认端口8080未被占用
-   - 查看日志: `docker-compose logs`
-
-2. **DAG导入失败**
-   - 检查Python语法错误
-   - 确认依赖包已安装
-   - 查看调度器日志
-
-3. **任务执行失败**
-   - 检查文件路径是否正确
-   - 确认项目目录挂载正常
-   - 查看任务日志
-
-4. **数据库连接问题**
-   - 检查PostgreSQL服务状态
-   - 确认连接字符串正确
-   - 重启数据库服务
-
-### 重置环境
-
+### 1. 容器启动失败
 ```bash
-# 完全重置（删除所有数据）
-docker-compose down -v
-docker system prune -a
-./start.sh
+# 检查端口占用
+netstat -tlpn | grep 8081
+
+# 检查Docker状态
+docker info
+
+# 查看详细错误
+docker logs airflow-standalone
+```
+
+### 2. 登录失败
+```bash
+# 重置管理员密码
+docker exec airflow-standalone airflow users delete --username admin
+docker exec airflow-standalone airflow users create \
+  --username admin \
+  --firstname Admin \
+  --lastname User \
+  --role Admin \
+  --email admin@example.com \
+  --password admin
+```
+
+### 3. DAG不显示
+```bash
+# 检查DAG语法
+docker exec airflow-standalone python /opt/airflow/dags/your_dag.py
+
+# 检查调度器日志
+docker logs airflow-standalone | grep scheduler
+```
+
+### 4. 完全重置
+```bash
+# 停止并删除容器
+docker stop airflow-standalone
+docker rm airflow-standalone
+
+# 删除数据卷（⚠️ 会丢失所有数据）
+docker volume rm airflow-data
+
+# 重新部署
+./start-official.sh
+```
+
+## 📋 DAG详解
+
+### 当前活跃的DAGs
+
+1. **iaq_data_pipeline**: IAQ数据处理流水线
+2. **llm_insight_pipeline**: LLM洞察分析流水线  
+3. **simple_etl_pipeline**: 简单ETL流水线
+4. **test_etl_dag**: ETL测试DAG
+5. **tft_maintenance_dag**: TFT维护任务
+6. **tft_model_lifecycle_dag**: TFT模型生命周期管理
+7. **tft_prediction_dag**: TFT预测任务
+8. **tft_shadow_deployment_dag**: TFT影子部署
+9. **tft_training_dag**: TFT训练任务
+
+### 手动触发DAG
+```bash
+# 进入容器
+docker exec -it airflow-standalone bash
+
+# 触发DAG
+airflow dags trigger your_dag_name
+
+# 查看DAG列表
+airflow dags list
+```
+
+## 🔒 安全配置
+
+### 默认认证信息
+- **用户名**: admin
+- **密码**: admin
+- **角色**: Admin (全部权限)
+
+### 更改密码（生产环境推荐）
+```bash
+docker exec -it airflow-standalone bash
+airflow users delete --username admin
+airflow users create \
+  --username your_username \
+  --firstname Your \
+  --lastname Name \
+  --role Admin \
+  --email your@email.com \
+  --password your_secure_password
+```
+
+## 💾 数据持久化
+
+系统使用Docker卷确保数据持久化：
+
+- **airflow-data**: 数据库和配置文件
+- **./dags/**: DAG文件（直接映射）
+- **./logs/**: 日志文件（直接映射）
+- **./plugins/**: 插件文件（直接映射）
+
+即使容器删除，数据仍然保存。
+
+## 📈 性能监控
+
+### 资源使用
+```bash
+# 查看容器资源使用
+docker stats airflow-standalone
+
+# 查看日志文件大小
+du -sh logs/
+
+# 清理旧日志（保留最近7天）
+find logs/ -name "*.log" -mtime +7 -delete
 ```
 
 ## 🔄 集成说明
 
-### 与其他服务的集成
+### 与其他项目服务的集成
 
-- **Backend**: 可通过API调用后端服务
-- **LLM**: 调用LLM服务进行洞察分析
-- **数据目录**: 直接访问项目数据文件
-- **传感器模拟**: 可启动传感器数据模拟
+系统通过以下方式与其他服务集成：
 
-### 环境变量
+- **项目根目录映射**: `/opt/airflow/project_root`
+- **ETL目录**: `/opt/airflow/project_root/ETL`
+- **TFT目录**: `/opt/airflow/project_root/tft_forecast`
+- **LLM目录**: `/opt/airflow/project_root/LLM`
+- **数据目录**: `/opt/airflow/project_root/data`
 
-系统可通过环境变量配置项目路径：
+## 🆘 紧急恢复
 
-```bash
-PROJECT_ROOT=/opt/airflow/project_root
-DATA_DIR=/opt/airflow/project_root/data
-PREDICTION_DIR=/opt/airflow/project_root/data/prediction
-LLM_DIR=/opt/airflow/project_root/LLM
-```
-
-## 📚 扩展开发
-
-### 添加新DAG
-
-1. 在 `dags/` 目录创建新的Python文件
-2. 定义DAG和任务
-3. 重启调度器或等待自动加载
-
-### 自定义插件
-
-1. 在 `plugins/` 目录创建插件
-2. 实现自定义Operator或Hook
-3. 在DAG中使用自定义组件
-
-### 连接配置
-
-通过Web UI添加外部服务连接：
-- Admin → Connections → Create
-- 配置数据库、API等连接信息
-
-## 📈 性能优化
-
-### 资源配置
-
-根据系统资源调整 `.env` 文件中的配置：
+如果系统完全崩溃，使用以下步骤快速恢复：
 
 ```bash
-# 调整并发数
-AIRFLOW__CORE__PARALLELISM=32
-AIRFLOW__CORE__DAG_CONCURRENCY=16
+# 1. 停止所有相关容器
+docker stop $(docker ps -q --filter "name=airflow")
+docker rm $(docker ps -aq --filter "name=airflow")
 
-# 调整Worker数量
-AIRFLOW__WEBSERVER__WORKERS=4
+# 2. 清理Docker系统（可选）
+docker system prune -f
+
+# 3. 重新部署
+cd /home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/airflow
+./start-official.sh
+
+# 4. 等待2-3分钟初始化完成
+
+# 5. 访问 http://localhost:8081
+# 用户名: admin, 密码: admin
 ```
-
-### 数据库优化
-
-```bash
-# 调整连接池大小
-AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_SIZE=10
-AIRFLOW__DATABASE__SQL_ALCHEMY_MAX_OVERFLOW=20
-```
-
-## 🆘 支持联系
-
-如需技术支持，请：
-
-1. 查看本文档的故障排除部分
-2. 检查 `logs/` 目录下的日志文件
-3. 确认系统资源和网络连接
-4. 联系项目维护团队
 
 ---
 
-**维护团队**: Code Dance Team  
-**最后更新**: 2025-01-17  
-**Airflow版本**: 2.8.0
+## 🔍 DAG测试进度报告 (2025-07-23)
+
+### ✅ 已完成的修复
+1. **权限问题修复** - 解决日志目录权限错误
+2. **简化DAG配置** - 创建simple_test和health_check测试DAG
+3. **容器环境改进** - 项目根目录映射到 `/opt/airflow/project_root`
+
+### 🧪 DAG测试状态
+
+#### 测试完成的DAG:
+- **simple_test** ✅ - 手动测试成功 (`airflow tasks test`)
+  - hello_world任务: 成功输出 "🌍 Hello World from Airflow!"
+  - math_calculation任务: 成功执行数学计算
+
+#### 正在调试的DAG:
+- **health_check** ⚠️ - 存在调度器执行问题
+  - bash_test任务: 手动测试成功，但调度器中失败重试
+  - 问题现象: 任务状态显示 `up_for_retry`
+  - 错误特征: SQLAlchemy外键警告 `NoReferencedTableError: Foreign key 'dag_run_note.user_id' -> 'ab_user.id'`
+
+#### 待测试的DAG列表:
+- **iaq_data_pipeline** (未测试)
+- **llm_insight_pipeline** (未测试) 
+- **simple_etl_pipeline** (未测试)
+- **test_etl_pipeline** (未测试)
+- **tft_daily_maintenance** (未测试)
+- **tft_shadow_deployment** (未测试)
+- **tft_training_pipeline** (暂停状态)
+
+### 🚨 当前问题分析
+
+1. **调度器任务执行问题**
+   - 现象: 手动测试成功但调度器执行失败
+   - 可能原因: 
+     * SQLAlchemy数据库表结构不完整
+     * Standalone模式executor配置问题
+     * 容器内部环境变量差异
+
+2. **数据库外键约束警告**
+   - 错误: `ab_user` 表缺失导致外键约束失败
+   - 影响: 不影响任务实际执行，但可能影响元数据记录
+
+### 🔧 下一步排查方向
+
+1. **数据库表结构检查**
+   ```bash
+   docker exec airflow-standalone airflow db check
+   ```
+
+2. **简化health_check任务**
+   - 移除emoji字符避免编码问题
+   - 使用更简单的bash命令测试
+
+3. **逐个测试其他DAG**
+   - 按优先级触发并观察执行状态
+   - 记录每个DAG的具体错误信息
+
+### 📊 系统运行状态
+
+- **容器状态**: ✅ 运行正常
+- **Web UI**: ✅ http://localhost:8081 可访问
+- **登录凭证**: ✅ admin/admin 有效
+- **DAG处理器**: ✅ 每30秒处理DAG文件
+- **项目映射**: ✅ TFT项目目录可访问
+
+---
+
+**部署作者**: jeffery (jchen412@163.com)  
+**最后更新时间**: 2025-07-23 08:20 UTC  
+**Airflow版本**: 2.7.3-python3.10  
+**部署方式**: Docker Standalone Mode  
+**状态**: 🔧 调试中 - 基础功能正常，DAG执行需要进一步排查
