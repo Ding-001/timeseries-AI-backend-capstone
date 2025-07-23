@@ -1,0 +1,2337 @@
+{
+  "core_production": [
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extract/kafka_consumer_v2.py",
+      "relative_path": "extract/kafka_consumer_v2.py",
+      "name": "kafka_consumer_v2.py",
+      "size": 11904,
+      "modified": "2025-07-18T11:01:37.758596",
+      "content_lines": 314,
+      "description": "Kafka消费者 - 将Kafka消息存储到长表",
+      "imports": [
+        "sys",
+        "os",
+        "json",
+        "logging",
+        "datetime",
+        "typing",
+        "kafka",
+        "sqlalchemy.orm",
+        "sqlalchemy.exc",
+        "sqlalchemy",
+        "config.database",
+        "config.settings",
+        "models"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "setup_consumer",
+        "consume_messages",
+        "_parse_message",
+        "_validate_data",
+        "_process_batch"
+      ],
+      "classes": [
+        "KafkaToFactConsumer"
+      ],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "database",
+        "etl",
+        "extract",
+        "load",
+        "fact",
+        "validate"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/transform/fact_to_wide.py",
+      "relative_path": "transform/fact_to_wide.py",
+      "name": "fact_to_wide.py",
+      "size": 11893,
+      "modified": "2025-07-18T10:28:48.706340",
+      "content_lines": 321,
+      "description": "长表到宽表的转换逻辑",
+      "imports": [
+        "sys",
+        "os",
+        "logging",
+        "datetime",
+        "typing",
+        "sqlalchemy",
+        "sqlalchemy.orm",
+        "sqlalchemy.exc",
+        "config.database",
+        "models",
+        "external.weather_api",
+        "external.academic_calendar",
+        "external.holidays"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "transform_batch",
+        "_create_wide_record",
+        "_get_time_category",
+        "_get_occupancy_category",
+        "_get_weather_data",
+        "_get_calendar_data",
+        "_get_holiday_data"
+      ],
+      "classes": [
+        "FactToWideTransformer"
+      ],
+      "keywords": [
+        "database",
+        "transform",
+        "etl",
+        "wide",
+        "fact",
+        "weather",
+        "academic",
+        "holiday",
+        "external",
+        "api"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/external/weather_api.py",
+      "relative_path": "external/weather_api.py",
+      "name": "weather_api.py",
+      "size": 8084,
+      "modified": "2025-07-18T14:22:27.860628",
+      "content_lines": 207,
+      "description": "天气数据API服务",
+      "imports": [
+        "requests",
+        "logging",
+        "math",
+        "datetime",
+        "typing",
+        "math"
+      ],
+      "functions": [
+        "__init__",
+        "get_weather_data",
+        "_get_default_weather_data",
+        "_get_simulated_weather_data",
+        "_get_openmeteo_weather_data",
+        "_extract_hourly_data",
+        "_determine_weather_condition",
+        "_calculate_uv_index"
+      ],
+      "classes": [
+        "WeatherDataService"
+      ],
+      "keywords": [
+        "etl",
+        "extract",
+        "fact",
+        "weather",
+        "api",
+        "simulate"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/external/academic_calendar.py",
+      "relative_path": "external/academic_calendar.py",
+      "name": "academic_calendar.py",
+      "size": 7202,
+      "modified": "2025-07-18T11:43:20.833804",
+      "content_lines": 166,
+      "description": "UNSW学术日历服务",
+      "imports": [
+        "logging",
+        "datetime",
+        "typing"
+      ],
+      "functions": [
+        "__init__",
+        "get_calendar_data",
+        "is_teaching_period",
+        "get_term_info"
+      ],
+      "classes": [
+        "AcademicCalendarService"
+      ],
+      "keywords": [
+        "etl",
+        "academic"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/external/holidays.py",
+      "relative_path": "external/holidays.py",
+      "name": "holidays.py",
+      "size": 5494,
+      "modified": "2025-07-18T11:31:01.355070",
+      "content_lines": 137,
+      "description": "澳洲节假日数据服务",
+      "imports": [
+        "logging",
+        "datetime",
+        "typing"
+      ],
+      "functions": [
+        "__init__",
+        "get_holiday_data",
+        "is_public_holiday",
+        "is_school_holiday",
+        "get_next_holiday"
+      ],
+      "classes": [
+        "HolidaysService"
+      ],
+      "keywords": [
+        "etl",
+        "holiday"
+      ]
+    }
+  ],
+  "infrastructure": [
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/__init__.py",
+      "relative_path": "__init__.py",
+      "name": "__init__.py",
+      "size": 337,
+      "modified": "2025-07-17T18:28:24.924859",
+      "content_lines": 18,
+      "description": "ETL Module - Extract, Transform, Load 独立的数据处理模块",
+      "imports": [
+        "config",
+        "pipelines",
+        "utils"
+      ],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "transform",
+        "etl",
+        "pipeline",
+        "extract",
+        "load"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/models.py",
+      "relative_path": "models.py",
+      "name": "models.py",
+      "size": 9006,
+      "modified": "2025-07-18T11:02:25.111214",
+      "content_lines": 211,
+      "description": "ETL模块数据模型定义",
+      "imports": [
+        "sqlalchemy",
+        "sqlalchemy.sql",
+        "datetime",
+        "decimal",
+        "config.database"
+      ],
+      "functions": [],
+      "classes": [
+        "IAQFactV2",
+        "IAQWideV2",
+        "ElectricityFactV2",
+        "UNSWAcademicCalendar",
+        "AustraliaPublicHolidays",
+        "ETLJobLog"
+      ],
+      "keywords": [
+        "kafka",
+        "database",
+        "etl",
+        "wide",
+        "fact",
+        "weather",
+        "academic",
+        "holiday",
+        "api",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extract/__init__.py",
+      "relative_path": "extract/__init__.py",
+      "name": "__init__.py",
+      "size": 258,
+      "modified": "2025-07-18T10:35:35.166155",
+      "content_lines": 11,
+      "description": "数据提取模块",
+      "imports": [
+        "sensor_data",
+        "database",
+        "kafka_consumer"
+      ],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "database",
+        "extract",
+        "sensor"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/transform/__init__.py",
+      "relative_path": "transform/__init__.py",
+      "name": "__init__.py",
+      "size": 238,
+      "modified": "2025-07-18T10:35:14.632540",
+      "content_lines": 11,
+      "description": "数据转换模块",
+      "imports": [],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "clean"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/external/__init__.py",
+      "relative_path": "external/__init__.py",
+      "name": "__init__.py",
+      "size": 30,
+      "modified": "2025-07-18T10:35:23.221223",
+      "content_lines": 1,
+      "description": "",
+      "imports": [],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "external"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/config/settings.py",
+      "relative_path": "config/settings.py",
+      "name": "settings.py",
+      "size": 1698,
+      "modified": "2025-07-18T10:56:56.430587",
+      "content_lines": 53,
+      "description": "ETL模块配置设置",
+      "imports": [
+        "os",
+        "pydantic_settings",
+        "typing"
+      ],
+      "functions": [],
+      "classes": [
+        "Settings",
+        "Config"
+      ],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "database",
+        "etl",
+        "wide",
+        "fact",
+        "sensor",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/config/__init__.py",
+      "relative_path": "config/__init__.py",
+      "name": "__init__.py",
+      "size": 141,
+      "modified": "2025-07-17T18:29:03.473336",
+      "content_lines": 9,
+      "description": "配置模块",
+      "imports": [
+        "settings",
+        "database"
+      ],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "database"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/config/database.py",
+      "relative_path": "config/database.py",
+      "name": "database.py",
+      "size": 1533,
+      "modified": "2025-07-17T18:34:57.501272",
+      "content_lines": 63,
+      "description": "数据库配置和连接管理",
+      "imports": [
+        "sqlalchemy",
+        "sqlalchemy.ext.declarative",
+        "sqlalchemy.orm",
+        "sqlalchemy.pool",
+        "logging",
+        "settings"
+      ],
+      "functions": [
+        "get_db",
+        "create_tables",
+        "test_connection"
+      ],
+      "classes": [
+        "DatabaseConfig"
+      ],
+      "keywords": [
+        "database",
+        "etl",
+        "test"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/load/__init__.py",
+      "relative_path": "load/__init__.py",
+      "name": "__init__.py",
+      "size": 164,
+      "modified": "2025-07-17T18:28:53.081208",
+      "content_lines": 9,
+      "description": "数据加载模块",
+      "imports": [
+        "database",
+        "file_output"
+      ],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "database",
+        "load"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/scripts/__init__.py",
+      "relative_path": "scripts/__init__.py",
+      "name": "__init__.py",
+      "size": 0,
+      "modified": "2025-07-18T10:35:38.118383",
+      "content_lines": 0,
+      "description": "",
+      "imports": [],
+      "functions": [],
+      "classes": [],
+      "keywords": []
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/utils/logger.py",
+      "relative_path": "utils/logger.py",
+      "name": "logger.py",
+      "size": 3415,
+      "modified": "2025-07-17T18:35:49.217676",
+      "content_lines": 114,
+      "description": "日志配置和工具函数",
+      "imports": [
+        "logging",
+        "sys",
+        "datetime",
+        "pathlib",
+        "typing",
+        "config.settings"
+      ],
+      "functions": [
+        "setup_logger",
+        "__init__",
+        "info",
+        "error",
+        "warning",
+        "debug",
+        "job_start",
+        "job_end",
+        "job_error",
+        "process_batch"
+      ],
+      "classes": [
+        "ETLLogger"
+      ],
+      "keywords": [
+        "etl"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/utils/data_cleaner.py",
+      "relative_path": "utils/data_cleaner.py",
+      "name": "data_cleaner.py",
+      "size": 21222,
+      "modified": "2025-07-17T18:47:03.243853",
+      "content_lines": 575,
+      "description": "数据清洗工具 分析和清洗IAQ数据，生成连续完整的数据集",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime",
+        "typing",
+        "os",
+        "pathlib",
+        "config.settings",
+        "utils.logger"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "load_raw_data",
+        "normalize_metrics",
+        "analyze_data_quality",
+        "find_continuous_time_range",
+        "find_complete_spaces",
+        "create_cleaned_dataset",
+        "save_cleaned_data",
+        "run_full_cleaning_pipeline"
+      ],
+      "classes": [
+        "IAQDataCleaner"
+      ],
+      "keywords": [
+        "etl",
+        "pipeline",
+        "load",
+        "analyze",
+        "clean",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/utils/__init__.py",
+      "relative_path": "utils/__init__.py",
+      "name": "__init__.py",
+      "size": 145,
+      "modified": "2025-07-17T18:29:09.121406",
+      "content_lines": 9,
+      "description": "工具模块",
+      "imports": [
+        "logger",
+        "validators"
+      ],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "validate"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/pipelines/__init__.py",
+      "relative_path": "pipelines/__init__.py",
+      "name": "__init__.py",
+      "size": 180,
+      "modified": "2025-07-17T18:28:58.281272",
+      "content_lines": 9,
+      "description": "数据流水线模块",
+      "imports": [
+        "iaq_pipeline",
+        "electricity_pipeline"
+      ],
+      "functions": [],
+      "classes": [],
+      "keywords": [
+        "pipeline"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/tests/__init__.py",
+      "relative_path": "tests/__init__.py",
+      "name": "__init__.py",
+      "size": 49,
+      "modified": "2025-07-17T18:29:14.405471",
+      "content_lines": 3,
+      "description": "测试模块",
+      "imports": [],
+      "functions": [],
+      "classes": [],
+      "keywords": []
+    }
+  ],
+  "analysis_tools": [
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extended_room_analysis.py",
+      "relative_path": "extended_room_analysis.py",
+      "name": "extended_room_analysis.py",
+      "size": 12819,
+      "modified": "2025-07-17T20:01:58.034840",
+      "content_lines": 322,
+      "description": "扩展房间分析 - 寻找更多有完整数据的房间 特别关注30分钟和60分钟聚合后的情况",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime"
+      ],
+      "functions": [
+        "load_all_rooms_data",
+        "aggregate_to_interval",
+        "analyze_room_completeness_extended",
+        "find_overlapping_periods",
+        "find_continuous_segments",
+        "main",
+        "round_down_to_interval"
+      ],
+      "classes": [],
+      "keywords": [
+        "load",
+        "wide",
+        "analyze",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_etl_scripts.py",
+      "relative_path": "analyze_etl_scripts.py",
+      "name": "analyze_etl_scripts.py",
+      "size": 12961,
+      "modified": "2025-07-18T16:50:24.022564",
+      "content_lines": 342,
+      "description": "分析ETL文件夹中的脚本，识别核心脚本和可删除的中间脚本",
+      "imports": [
+        "os",
+        "sys",
+        "ast",
+        "logging",
+        "datetime",
+        "pathlib",
+        "json"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "scan_scripts",
+        "analyze_script_content",
+        "categorize_scripts",
+        "generate_report",
+        "suggest_deletions",
+        "save_analysis"
+      ],
+      "classes": [
+        "ETLScriptAnalyzer"
+      ],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "database",
+        "transform",
+        "etl",
+        "pipeline",
+        "extract",
+        "wide",
+        "fact",
+        "weather",
+        "academic",
+        "holiday",
+        "external",
+        "api",
+        "test",
+        "analyze",
+        "export",
+        "validate",
+        "clean",
+        "simulate",
+        "sensor"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/time_aggregation_analysis.py",
+      "relative_path": "time_aggregation_analysis.py",
+      "name": "time_aggregation_analysis.py",
+      "size": 10494,
+      "modified": "2025-07-17T19:58:40.580709",
+      "content_lines": 292,
+      "description": "分析不同时间聚合粒度对数据完整性的影响 从15分钟聚合到30分钟、1小时等",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime"
+      ],
+      "functions": [
+        "load_best_rooms_data",
+        "aggregate_to_interval",
+        "analyze_completeness",
+        "compare_intervals",
+        "recommend_optimal_interval",
+        "main",
+        "round_down_to_interval"
+      ],
+      "classes": [],
+      "keywords": [
+        "load",
+        "wide",
+        "analyze",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_completeness.py",
+      "relative_path": "analyze_completeness.py",
+      "name": "analyze_completeness.py",
+      "size": 12218,
+      "modified": "2025-07-17T19:49:22.109047",
+      "content_lines": 311,
+      "description": "分析宽表数据完整性 找出最长的无空值时间段和最佳教室-时间平衡",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime",
+        "sys"
+      ],
+      "functions": [
+        "load_data",
+        "analyze_global_completeness",
+        "find_longest_complete_periods",
+        "analyze_room_completeness",
+        "find_optimal_room_time_balance",
+        "find_longest_continuous_period",
+        "recommend_best_option",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "load",
+        "wide",
+        "analyze",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_data_completeness.py",
+      "relative_path": "analyze_data_completeness.py",
+      "name": "analyze_data_completeness.py",
+      "size": 11042,
+      "modified": "2025-07-18T15:55:43.883198",
+      "content_lines": 285,
+      "description": "分析导出的宽表数据与最优数据集的完整性对比",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime",
+        "os",
+        "traceback"
+      ],
+      "functions": [
+        "load_datasets",
+        "analyze_basic_info",
+        "standardize_time_format",
+        "analyze_data_coverage",
+        "check_data_completeness",
+        "analyze_additional_features",
+        "assess_training_readiness",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "etl",
+        "load",
+        "wide",
+        "weather",
+        "academic",
+        "holiday",
+        "test",
+        "analyze",
+        "export",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/simulate_sensor_to_kafka.py",
+      "relative_path": "simulate_sensor_to_kafka.py",
+      "name": "simulate_sensor_to_kafka.py",
+      "size": 9424,
+      "modified": "2025-07-18T16:43:11.857179",
+      "content_lines": 254,
+      "description": "模拟传感器数据发送到Kafka 从C27_optimal_9rooms_84days_30min.csv读取数据，模拟实时发送",
+      "imports": [
+        "sys",
+        "os",
+        "pandas",
+        "json",
+        "time",
+        "datetime",
+        "kafka",
+        "kafka.errors",
+        "logging",
+        "config.settings",
+        "argparse"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "_init_kafka_producer",
+        "load_source_data",
+        "create_kafka_message",
+        "send_to_kafka",
+        "simulate_batch_data",
+        "simulate_realtime_data"
+      ],
+      "classes": [
+        "SensorDataSimulator"
+      ],
+      "keywords": [
+        "kafka",
+        "producer",
+        "etl",
+        "load",
+        "fact",
+        "simulate",
+        "sensor",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/filter_optimal_dataset_30min.py",
+      "relative_path": "filter_optimal_dataset_30min.py",
+      "name": "filter_optimal_dataset_30min.py",
+      "size": 8608,
+      "modified": "2025-07-17T20:30:39.735620",
+      "content_lines": 214,
+      "description": "根据分析结果过滤出最优数据集并聚合到30分钟 - 9个房间: K-C27-106, K-C27-107, K-C27-108, K-C27-109, K-C27-110, K-C27-G02, K-C27-G03, K-C27-G07, K-C27-G18 - 时间范围: 2025-01-04 13:00:00 到 2025-04-14 13:30:00 - 从统一温度后的长表数据中过滤并聚合到3",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime",
+        "sys",
+        "os"
+      ],
+      "functions": [
+        "round_time_to_30min",
+        "filter_and_aggregate_dataset",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "etl",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/validate_external_data.py",
+      "relative_path": "validate_external_data.py",
+      "name": "validate_external_data.py",
+      "size": 14522,
+      "modified": "2025-07-18T16:05:16.902891",
+      "content_lines": 368,
+      "description": "校验外部数据生成逻辑的准确性",
+      "imports": [
+        "pandas",
+        "requests",
+        "datetime",
+        "sys",
+        "os",
+        "external.academic_calendar",
+        "external.holidays",
+        "external.weather_api"
+      ],
+      "functions": [
+        "validate_academic_calendar",
+        "validate_holidays",
+        "validate_weather_data",
+        "cross_validate_with_exported_data",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "etl",
+        "wide",
+        "weather",
+        "academic",
+        "holiday",
+        "external",
+        "api",
+        "test",
+        "export",
+        "validate",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/verify_30min_quality.py",
+      "relative_path": "verify_30min_quality.py",
+      "name": "verify_30min_quality.py",
+      "size": 9981,
+      "modified": "2025-07-17T20:33:01.524597",
+      "content_lines": 254,
+      "description": "验证30分钟聚合数据集的质量",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime"
+      ],
+      "functions": [
+        "load_and_basic_check",
+        "check_time_consistency",
+        "check_data_completeness",
+        "check_data_quality",
+        "check_temporal_patterns",
+        "check_cross_room_consistency",
+        "sample_data_inspection",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "load",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/check_academic_columns.py",
+      "relative_path": "check_academic_columns.py",
+      "name": "check_academic_columns.py",
+      "size": 5073,
+      "modified": "2025-07-18T16:13:00.898810",
+      "content_lines": 108,
+      "description": "检查学术相关列的完整信息",
+      "imports": [
+        "pandas",
+        "numpy"
+      ],
+      "functions": [
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "etl",
+        "wide",
+        "academic",
+        "holiday",
+        "export",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/detailed_comparison.py",
+      "relative_path": "detailed_comparison.py",
+      "name": "detailed_comparison.py",
+      "size": 7278,
+      "modified": "2025-07-18T15:56:33.183545",
+      "content_lines": 177,
+      "description": "详细对比最优数据集与导出宽表的数据匹配情况",
+      "imports": [
+        "pandas",
+        "numpy"
+      ],
+      "functions": [
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "etl",
+        "wide",
+        "export",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/validate_etl_pipeline.py",
+      "relative_path": "validate_etl_pipeline.py",
+      "name": "validate_etl_pipeline.py",
+      "size": 8470,
+      "modified": "2025-07-18T16:40:40.490586",
+      "content_lines": 237,
+      "description": "ETL管道完整性校验工具 验证从CSV到最终宽表的完整数据流",
+      "imports": [
+        "sys",
+        "os",
+        "pandas",
+        "subprocess",
+        "time",
+        "logging",
+        "datetime",
+        "sqlalchemy",
+        "config.database"
+      ],
+      "functions": [
+        "validate_source_data",
+        "validate_etl_scripts",
+        "validate_database_tables",
+        "validate_airflow_dag",
+        "test_data_flow",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "database",
+        "transform",
+        "etl",
+        "pipeline",
+        "extract",
+        "wide",
+        "fact",
+        "weather",
+        "academic",
+        "holiday",
+        "external",
+        "api",
+        "test",
+        "validate",
+        "sensor",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/quick_analysis.py",
+      "relative_path": "quick_analysis.py",
+      "name": "quick_analysis.py",
+      "size": 5575,
+      "modified": "2025-07-17T19:51:54.819489",
+      "content_lines": 121,
+      "description": "快速分析宽表数据完整性 - 优化版本",
+      "imports": [
+        "pandas",
+        "numpy"
+      ],
+      "functions": [
+        "quick_analysis"
+      ],
+      "classes": [],
+      "keywords": [
+        "wide",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/initialize_base_data.py",
+      "relative_path": "initialize_base_data.py",
+      "name": "initialize_base_data.py",
+      "size": 7785,
+      "modified": "2025-07-18T16:42:18.612279",
+      "content_lines": 163,
+      "description": "初始化基础数据 填充学术日历和节假日表",
+      "imports": [
+        "sys",
+        "os",
+        "logging",
+        "datetime",
+        "sqlalchemy.orm",
+        "config.database",
+        "models"
+      ],
+      "functions": [
+        "populate_academic_calendar",
+        "populate_public_holidays",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "database",
+        "etl",
+        "academic",
+        "holiday"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/create_tables.py",
+      "relative_path": "create_tables.py",
+      "name": "create_tables.py",
+      "size": 1076,
+      "modified": "2025-07-18T02:38:03.533037",
+      "content_lines": 38,
+      "description": "创建ETL数据库表结构",
+      "imports": [
+        "sys",
+        "os",
+        "config.database",
+        "models",
+        "logging"
+      ],
+      "functions": [
+        "create_tables"
+      ],
+      "classes": [],
+      "keywords": [
+        "database",
+        "etl",
+        "wide",
+        "fact"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/file_analysis_cleanup.py",
+      "relative_path": "file_analysis_cleanup.py",
+      "name": "file_analysis_cleanup.py",
+      "size": 14255,
+      "modified": "2025-07-18T17:41:43.584574",
+      "content_lines": 372,
+      "description": "ETL文件分析和清理建议 基于文件创建时间、大小、内容和功能进行分析",
+      "imports": [
+        "os",
+        "sys",
+        "ast",
+        "re",
+        "datetime",
+        "pathlib",
+        "json"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "analyze_file",
+        "_extract_description",
+        "_extract_imports",
+        "_extract_functions",
+        "_extract_classes",
+        "_extract_keywords",
+        "categorize_file",
+        "find_duplicates",
+        "generate_cleanup_report",
+        "_print_report"
+      ],
+      "classes": [
+        "ETLFileAnalyzer"
+      ],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "producer",
+        "database",
+        "transform",
+        "etl",
+        "pipeline",
+        "extract",
+        "load",
+        "wide",
+        "fact",
+        "weather",
+        "academic",
+        "holiday",
+        "external",
+        "api",
+        "test",
+        "analyze",
+        "export",
+        "validate",
+        "clean",
+        "simulate",
+        "sensor",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/detailed_time_analysis.py",
+      "relative_path": "detailed_time_analysis.py",
+      "name": "detailed_time_analysis.py",
+      "size": 10265,
+      "modified": "2025-07-17T19:52:48.956278",
+      "content_lines": 274,
+      "description": "详细分析最佳房间的时间连续性",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime"
+      ],
+      "functions": [
+        "analyze_best_rooms",
+        "find_continuous_periods",
+        "find_continuous_time_periods",
+        "recommend_best_strategy"
+      ],
+      "classes": [],
+      "keywords": [
+        "wide",
+        "analyze",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_academic_week_missing.py",
+      "relative_path": "analyze_academic_week_missing.py",
+      "name": "analyze_academic_week_missing.py",
+      "size": 5449,
+      "modified": "2025-07-18T16:09:37.380422",
+      "content_lines": 118,
+      "description": "分析学术周数缺失的具体原因和时间分布",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime",
+        "sys",
+        "os",
+        "external.academic_calendar"
+      ],
+      "functions": [
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "etl",
+        "wide",
+        "academic",
+        "external",
+        "test",
+        "export",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/filter_optimal_dataset.py",
+      "relative_path": "filter_optimal_dataset.py",
+      "name": "filter_optimal_dataset.py",
+      "size": 7864,
+      "modified": "2025-07-17T20:20:23.183866",
+      "content_lines": 201,
+      "description": "根据分析结果过滤出最优数据集 - 9个房间: K-C27-106, K-C27-107, K-C27-108, K-C27-109, K-C27-110, K-C27-G02, K-C27-G03, K-C27-G07, K-C27-G18 - 时间范围: 2025-01-04 13:00:00 到 2025-04-14 13:30:00 - 从统一温度后的长表数据中过滤",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime",
+        "sys"
+      ],
+      "functions": [
+        "filter_optimal_dataset",
+        "verify_completeness",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extract/sensor_data.py",
+      "relative_path": "extract/sensor_data.py",
+      "name": "sensor_data.py",
+      "size": 12143,
+      "modified": "2025-07-17T18:36:42.442106",
+      "content_lines": 381,
+      "description": "传感器数据提取器 支持从CSV文件读取历史数据并模拟实时发送到Kafka",
+      "imports": [
+        "pandas",
+        "json",
+        "time",
+        "datetime",
+        "typing",
+        "kafka",
+        "kafka.errors",
+        "os",
+        "pathlib",
+        "config.settings",
+        "utils.logger"
+      ],
+      "functions": [
+        "__init__",
+        "_init_kafka_producer",
+        "load_data",
+        "_preprocess_data",
+        "_parse_space_info",
+        "create_kafka_message",
+        "send_to_kafka",
+        "simulate_real_time_stream",
+        "start_streaming",
+        "send_batch_data",
+        "__del__",
+        "parse_space"
+      ],
+      "classes": [
+        "SensorDataExtractor"
+      ],
+      "keywords": [
+        "kafka",
+        "producer",
+        "etl",
+        "extract",
+        "load",
+        "fact",
+        "simulate",
+        "sensor",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/scripts/add_unique_constraints.py",
+      "relative_path": "scripts/add_unique_constraints.py",
+      "name": "add_unique_constraints.py",
+      "size": 1753,
+      "modified": "2025-07-18T11:02:44.447463",
+      "content_lines": 55,
+      "description": "添加唯一约束到现有表",
+      "imports": [
+        "sys",
+        "os",
+        "sqlalchemy",
+        "config.database",
+        "logging"
+      ],
+      "functions": [
+        "add_unique_constraints"
+      ],
+      "classes": [],
+      "keywords": [
+        "database",
+        "etl",
+        "wide",
+        "fact"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/scripts/create_tables.py",
+      "relative_path": "scripts/create_tables.py",
+      "name": "create_tables.py",
+      "size": 4671,
+      "modified": "2025-07-18T10:25:13.847754",
+      "content_lines": 153,
+      "description": "创建ETL数据库表结构",
+      "imports": [
+        "sys",
+        "os",
+        "logging",
+        "sqlalchemy",
+        "sqlalchemy.exc",
+        "config.database",
+        "models"
+      ],
+      "functions": [
+        "create_tables",
+        "drop_tables",
+        "show_table_info",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "database",
+        "etl",
+        "wide",
+        "fact",
+        "academic",
+        "holiday"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/scripts/update_weather_data.py",
+      "relative_path": "scripts/update_weather_data.py",
+      "name": "update_weather_data.py",
+      "size": 5982,
+      "modified": "2025-07-18T14:22:18.628531",
+      "content_lines": 154,
+      "description": "批量更新数据库中的天气数据",
+      "imports": [
+        "sys",
+        "logging",
+        "datetime",
+        "sqlalchemy",
+        "sqlalchemy.orm",
+        "external.weather_api",
+        "time"
+      ],
+      "functions": [
+        "update_weather_batch",
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "database",
+        "etl",
+        "wide",
+        "weather",
+        "external",
+        "api"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/simulate/cyclic_sensor_simulator.py",
+      "relative_path": "simulate/cyclic_sensor_simulator.py",
+      "name": "cyclic_sensor_simulator.py",
+      "size": 9485,
+      "modified": "2025-07-18T10:52:32.930052",
+      "content_lines": 255,
+      "description": "循环传感器数据模拟器 使用最优数据集循环发送数据到Kafka，模拟真实传感器数据流",
+      "imports": [
+        "pandas",
+        "json",
+        "time",
+        "datetime",
+        "logging",
+        "kafka",
+        "sys",
+        "os",
+        "config.settings",
+        "sys"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "load_data",
+        "init_kafka_producer",
+        "generate_message",
+        "send_batch",
+        "run_continuous",
+        "run_single_cycle",
+        "cleanup"
+      ],
+      "classes": [
+        "CyclicSensorSimulator"
+      ],
+      "keywords": [
+        "kafka",
+        "producer",
+        "etl",
+        "load",
+        "test",
+        "clean",
+        "sensor",
+        "csv"
+      ]
+    }
+  ],
+  "test_files": [
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/test_etl_pipeline.py",
+      "relative_path": "test_etl_pipeline.py",
+      "name": "test_etl_pipeline.py",
+      "size": 10626,
+      "modified": "2025-07-18T10:34:53.198793",
+      "content_lines": 299,
+      "description": "ETL流程测试脚本",
+      "imports": [
+        "sys",
+        "os",
+        "json",
+        "time",
+        "logging",
+        "datetime",
+        "typing",
+        "kafka",
+        "sqlalchemy",
+        "sqlalchemy.orm",
+        "config.database",
+        "config.settings",
+        "transform.fact_to_wide",
+        "random",
+        "subprocess"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "setup_kafka_producer",
+        "generate_test_data",
+        "send_test_data",
+        "run_kafka_consumer_test",
+        "test_fact_to_wide_transform",
+        "verify_data_flow",
+        "run_full_test"
+      ],
+      "classes": [
+        "ETLPipelineTester"
+      ],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "producer",
+        "database",
+        "transform",
+        "etl",
+        "pipeline",
+        "extract",
+        "wide",
+        "fact",
+        "weather",
+        "academic",
+        "holiday",
+        "test"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/test_data_cleaner.py",
+      "relative_path": "test_data_cleaner.py",
+      "name": "test_data_cleaner.py",
+      "size": 9564,
+      "modified": "2025-07-17T18:48:37.900801",
+      "content_lines": 226,
+      "description": "测试数据清洗器",
+      "imports": [
+        "sys",
+        "os",
+        "pandas",
+        "numpy",
+        "datetime",
+        "pathlib"
+      ],
+      "functions": [
+        "main",
+        "__init__",
+        "info",
+        "error",
+        "warning",
+        "job_start",
+        "job_end",
+        "job_error",
+        "__init__",
+        "load_and_analyze_data",
+        "create_sample_cleaned_data"
+      ],
+      "classes": [
+        "SimpleSettings",
+        "SimpleLogger",
+        "SimpleIAQDataCleaner"
+      ],
+      "keywords": [
+        "load",
+        "analyze",
+        "clean",
+        "csv",
+        "completeness"
+      ]
+    }
+  ],
+  "export_utilities": [
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/export_wide_table_to_csv.py",
+      "relative_path": "export_wide_table_to_csv.py",
+      "name": "export_wide_table_to_csv.py",
+      "size": 5223,
+      "modified": "2025-07-18T15:47:50.787339",
+      "content_lines": 163,
+      "description": "导出PostgreSQL宽表数据到CSV文件",
+      "imports": [
+        "pandas",
+        "sqlalchemy",
+        "datetime",
+        "sys",
+        "os",
+        "config.settings"
+      ],
+      "functions": [
+        "export_wide_table_to_csv",
+        "export_specific_columns",
+        "check_table_info"
+      ],
+      "classes": [],
+      "keywords": [
+        "database",
+        "wide",
+        "weather",
+        "academic",
+        "holiday",
+        "export",
+        "csv"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/export_wide_table_auto.py",
+      "relative_path": "export_wide_table_auto.py",
+      "name": "export_wide_table_auto.py",
+      "size": 2618,
+      "modified": "2025-07-18T15:48:26.755679",
+      "content_lines": 84,
+      "description": "自动导出PostgreSQL宽表数据到CSV文件",
+      "imports": [
+        "pandas",
+        "sqlalchemy",
+        "datetime",
+        "sys",
+        "os",
+        "config.settings"
+      ],
+      "functions": [
+        "main"
+      ],
+      "classes": [],
+      "keywords": [
+        "database",
+        "wide",
+        "export",
+        "csv"
+      ]
+    }
+  ],
+  "deprecated": [
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/long_to_wide.py",
+      "relative_path": "long_to_wide.py",
+      "name": "long_to_wide.py",
+      "size": 7507,
+      "modified": "2025-07-17T19:43:13.621191",
+      "content_lines": 211,
+      "description": "将IAQ长表数据转换为宽表格式 输入：统一温度列名后的长表数据 输出：适合TFT训练的宽表数据",
+      "imports": [
+        "pandas",
+        "numpy",
+        "datetime",
+        "sys",
+        "os"
+      ],
+      "functions": [
+        "extract_time_features",
+        "clean_value_column",
+        "long_to_wide",
+        "analyze_data_completeness",
+        "main",
+        "fix_decimal"
+      ],
+      "classes": [],
+      "keywords": [
+        "extract",
+        "wide",
+        "analyze",
+        "clean",
+        "csv",
+        "completeness"
+      ]
+    },
+    {
+      "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extract/kafka_consumer.py",
+      "relative_path": "extract/kafka_consumer.py",
+      "name": "kafka_consumer.py",
+      "size": 13613,
+      "modified": "2025-07-17T18:38:33.535047",
+      "content_lines": 419,
+      "description": "Kafka消费者模块 从Kafka队列消费传感器数据并存储到数据库",
+      "imports": [
+        "json",
+        "time",
+        "datetime",
+        "typing",
+        "kafka",
+        "kafka.errors",
+        "sqlalchemy.orm",
+        "sqlalchemy.exc",
+        "decimal",
+        "config.settings",
+        "config.database",
+        "models",
+        "utils.logger",
+        "utils.validators"
+      ],
+      "functions": [
+        "__init__",
+        "_init_kafka_consumer",
+        "_get_db_session",
+        "_close_db_session",
+        "validate_message",
+        "transform_message",
+        "save_to_database",
+        "process_message",
+        "process_batch",
+        "consume_messages",
+        "start_continuous_consumption",
+        "get_consumer_info",
+        "__del__"
+      ],
+      "classes": [
+        "KafkaConsumerExtractor"
+      ],
+      "keywords": [
+        "kafka",
+        "consumer",
+        "database",
+        "transform",
+        "etl",
+        "extract",
+        "load",
+        "fact",
+        "validate"
+      ]
+    }
+  ],
+  "temporary": [],
+  "duplicates": [
+    {
+      "group": "kafka_consumer",
+      "files": [
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extract/kafka_consumer_v2.py",
+          "relative_path": "extract/kafka_consumer_v2.py",
+          "name": "kafka_consumer_v2.py",
+          "size": 11904,
+          "modified": "2025-07-18T11:01:37.758596",
+          "content_lines": 314,
+          "description": "Kafka消费者 - 将Kafka消息存储到长表",
+          "imports": [
+            "sys",
+            "os",
+            "json",
+            "logging",
+            "datetime",
+            "typing",
+            "kafka",
+            "sqlalchemy.orm",
+            "sqlalchemy.exc",
+            "sqlalchemy",
+            "config.database",
+            "config.settings",
+            "models"
+          ],
+          "functions": [
+            "main",
+            "__init__",
+            "setup_consumer",
+            "consume_messages",
+            "_parse_message",
+            "_validate_data",
+            "_process_batch"
+          ],
+          "classes": [
+            "KafkaToFactConsumer"
+          ],
+          "keywords": [
+            "kafka",
+            "consumer",
+            "database",
+            "etl",
+            "extract",
+            "load",
+            "fact",
+            "validate"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extract/kafka_consumer.py",
+          "relative_path": "extract/kafka_consumer.py",
+          "name": "kafka_consumer.py",
+          "size": 13613,
+          "modified": "2025-07-17T18:38:33.535047",
+          "content_lines": 419,
+          "description": "Kafka消费者模块 从Kafka队列消费传感器数据并存储到数据库",
+          "imports": [
+            "json",
+            "time",
+            "datetime",
+            "typing",
+            "kafka",
+            "kafka.errors",
+            "sqlalchemy.orm",
+            "sqlalchemy.exc",
+            "decimal",
+            "config.settings",
+            "config.database",
+            "models",
+            "utils.logger",
+            "utils.validators"
+          ],
+          "functions": [
+            "__init__",
+            "_init_kafka_consumer",
+            "_get_db_session",
+            "_close_db_session",
+            "validate_message",
+            "transform_message",
+            "save_to_database",
+            "process_message",
+            "process_batch",
+            "consume_messages",
+            "start_continuous_consumption",
+            "get_consumer_info",
+            "__del__"
+          ],
+          "classes": [
+            "KafkaConsumerExtractor"
+          ],
+          "keywords": [
+            "kafka",
+            "consumer",
+            "database",
+            "transform",
+            "etl",
+            "extract",
+            "load",
+            "fact",
+            "validate"
+          ]
+        }
+      ],
+      "recommendation": "保留最新的 kafka_consumer_v2.py，删除其他"
+    },
+    {
+      "group": "export",
+      "files": [
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/export_wide_table_auto.py",
+          "relative_path": "export_wide_table_auto.py",
+          "name": "export_wide_table_auto.py",
+          "size": 2618,
+          "modified": "2025-07-18T15:48:26.755679",
+          "content_lines": 84,
+          "description": "自动导出PostgreSQL宽表数据到CSV文件",
+          "imports": [
+            "pandas",
+            "sqlalchemy",
+            "datetime",
+            "sys",
+            "os",
+            "config.settings"
+          ],
+          "functions": [
+            "main"
+          ],
+          "classes": [],
+          "keywords": [
+            "database",
+            "wide",
+            "export",
+            "csv"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/export_wide_table_to_csv.py",
+          "relative_path": "export_wide_table_to_csv.py",
+          "name": "export_wide_table_to_csv.py",
+          "size": 5223,
+          "modified": "2025-07-18T15:47:50.787339",
+          "content_lines": 163,
+          "description": "导出PostgreSQL宽表数据到CSV文件",
+          "imports": [
+            "pandas",
+            "sqlalchemy",
+            "datetime",
+            "sys",
+            "os",
+            "config.settings"
+          ],
+          "functions": [
+            "export_wide_table_to_csv",
+            "export_specific_columns",
+            "check_table_info"
+          ],
+          "classes": [],
+          "keywords": [
+            "database",
+            "wide",
+            "weather",
+            "academic",
+            "holiday",
+            "export",
+            "csv"
+          ]
+        }
+      ],
+      "recommendation": "保留最新的 export_wide_table_auto.py，删除其他"
+    },
+    {
+      "group": "analysis",
+      "files": [
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/file_analysis_cleanup.py",
+          "relative_path": "file_analysis_cleanup.py",
+          "name": "file_analysis_cleanup.py",
+          "size": 14255,
+          "modified": "2025-07-18T17:41:43.584574",
+          "content_lines": 372,
+          "description": "ETL文件分析和清理建议 基于文件创建时间、大小、内容和功能进行分析",
+          "imports": [
+            "os",
+            "sys",
+            "ast",
+            "re",
+            "datetime",
+            "pathlib",
+            "json"
+          ],
+          "functions": [
+            "main",
+            "__init__",
+            "analyze_file",
+            "_extract_description",
+            "_extract_imports",
+            "_extract_functions",
+            "_extract_classes",
+            "_extract_keywords",
+            "categorize_file",
+            "find_duplicates",
+            "generate_cleanup_report",
+            "_print_report"
+          ],
+          "classes": [
+            "ETLFileAnalyzer"
+          ],
+          "keywords": [
+            "kafka",
+            "consumer",
+            "producer",
+            "database",
+            "transform",
+            "etl",
+            "pipeline",
+            "extract",
+            "load",
+            "wide",
+            "fact",
+            "weather",
+            "academic",
+            "holiday",
+            "external",
+            "api",
+            "test",
+            "analyze",
+            "export",
+            "validate",
+            "clean",
+            "simulate",
+            "sensor",
+            "csv",
+            "completeness"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_etl_scripts.py",
+          "relative_path": "analyze_etl_scripts.py",
+          "name": "analyze_etl_scripts.py",
+          "size": 12961,
+          "modified": "2025-07-18T16:50:24.022564",
+          "content_lines": 342,
+          "description": "分析ETL文件夹中的脚本，识别核心脚本和可删除的中间脚本",
+          "imports": [
+            "os",
+            "sys",
+            "ast",
+            "logging",
+            "datetime",
+            "pathlib",
+            "json"
+          ],
+          "functions": [
+            "main",
+            "__init__",
+            "scan_scripts",
+            "analyze_script_content",
+            "categorize_scripts",
+            "generate_report",
+            "suggest_deletions",
+            "save_analysis"
+          ],
+          "classes": [
+            "ETLScriptAnalyzer"
+          ],
+          "keywords": [
+            "kafka",
+            "consumer",
+            "database",
+            "transform",
+            "etl",
+            "pipeline",
+            "extract",
+            "wide",
+            "fact",
+            "weather",
+            "academic",
+            "holiday",
+            "external",
+            "api",
+            "test",
+            "analyze",
+            "export",
+            "validate",
+            "clean",
+            "simulate",
+            "sensor"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_academic_week_missing.py",
+          "relative_path": "analyze_academic_week_missing.py",
+          "name": "analyze_academic_week_missing.py",
+          "size": 5449,
+          "modified": "2025-07-18T16:09:37.380422",
+          "content_lines": 118,
+          "description": "分析学术周数缺失的具体原因和时间分布",
+          "imports": [
+            "pandas",
+            "numpy",
+            "datetime",
+            "sys",
+            "os",
+            "external.academic_calendar"
+          ],
+          "functions": [
+            "main"
+          ],
+          "classes": [],
+          "keywords": [
+            "etl",
+            "wide",
+            "academic",
+            "external",
+            "test",
+            "export",
+            "csv"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_data_completeness.py",
+          "relative_path": "analyze_data_completeness.py",
+          "name": "analyze_data_completeness.py",
+          "size": 11042,
+          "modified": "2025-07-18T15:55:43.883198",
+          "content_lines": 285,
+          "description": "分析导出的宽表数据与最优数据集的完整性对比",
+          "imports": [
+            "pandas",
+            "numpy",
+            "datetime",
+            "os",
+            "traceback"
+          ],
+          "functions": [
+            "load_datasets",
+            "analyze_basic_info",
+            "standardize_time_format",
+            "analyze_data_coverage",
+            "check_data_completeness",
+            "analyze_additional_features",
+            "assess_training_readiness",
+            "main"
+          ],
+          "classes": [],
+          "keywords": [
+            "etl",
+            "load",
+            "wide",
+            "weather",
+            "academic",
+            "holiday",
+            "test",
+            "analyze",
+            "export",
+            "csv",
+            "completeness"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/extended_room_analysis.py",
+          "relative_path": "extended_room_analysis.py",
+          "name": "extended_room_analysis.py",
+          "size": 12819,
+          "modified": "2025-07-17T20:01:58.034840",
+          "content_lines": 322,
+          "description": "扩展房间分析 - 寻找更多有完整数据的房间 特别关注30分钟和60分钟聚合后的情况",
+          "imports": [
+            "pandas",
+            "numpy",
+            "datetime"
+          ],
+          "functions": [
+            "load_all_rooms_data",
+            "aggregate_to_interval",
+            "analyze_room_completeness_extended",
+            "find_overlapping_periods",
+            "find_continuous_segments",
+            "main",
+            "round_down_to_interval"
+          ],
+          "classes": [],
+          "keywords": [
+            "load",
+            "wide",
+            "analyze",
+            "csv",
+            "completeness"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/time_aggregation_analysis.py",
+          "relative_path": "time_aggregation_analysis.py",
+          "name": "time_aggregation_analysis.py",
+          "size": 10494,
+          "modified": "2025-07-17T19:58:40.580709",
+          "content_lines": 292,
+          "description": "分析不同时间聚合粒度对数据完整性的影响 从15分钟聚合到30分钟、1小时等",
+          "imports": [
+            "pandas",
+            "numpy",
+            "datetime"
+          ],
+          "functions": [
+            "load_best_rooms_data",
+            "aggregate_to_interval",
+            "analyze_completeness",
+            "compare_intervals",
+            "recommend_optimal_interval",
+            "main",
+            "round_down_to_interval"
+          ],
+          "classes": [],
+          "keywords": [
+            "load",
+            "wide",
+            "analyze",
+            "csv",
+            "completeness"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/detailed_time_analysis.py",
+          "relative_path": "detailed_time_analysis.py",
+          "name": "detailed_time_analysis.py",
+          "size": 10265,
+          "modified": "2025-07-17T19:52:48.956278",
+          "content_lines": 274,
+          "description": "详细分析最佳房间的时间连续性",
+          "imports": [
+            "pandas",
+            "numpy",
+            "datetime"
+          ],
+          "functions": [
+            "analyze_best_rooms",
+            "find_continuous_periods",
+            "find_continuous_time_periods",
+            "recommend_best_strategy"
+          ],
+          "classes": [],
+          "keywords": [
+            "wide",
+            "analyze",
+            "csv"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/quick_analysis.py",
+          "relative_path": "quick_analysis.py",
+          "name": "quick_analysis.py",
+          "size": 5575,
+          "modified": "2025-07-17T19:51:54.819489",
+          "content_lines": 121,
+          "description": "快速分析宽表数据完整性 - 优化版本",
+          "imports": [
+            "pandas",
+            "numpy"
+          ],
+          "functions": [
+            "quick_analysis"
+          ],
+          "classes": [],
+          "keywords": [
+            "wide",
+            "csv"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/analyze_completeness.py",
+          "relative_path": "analyze_completeness.py",
+          "name": "analyze_completeness.py",
+          "size": 12218,
+          "modified": "2025-07-17T19:49:22.109047",
+          "content_lines": 311,
+          "description": "分析宽表数据完整性 找出最长的无空值时间段和最佳教室-时间平衡",
+          "imports": [
+            "pandas",
+            "numpy",
+            "datetime",
+            "sys"
+          ],
+          "functions": [
+            "load_data",
+            "analyze_global_completeness",
+            "find_longest_complete_periods",
+            "analyze_room_completeness",
+            "find_optimal_room_time_balance",
+            "find_longest_continuous_period",
+            "recommend_best_option",
+            "main"
+          ],
+          "classes": [],
+          "keywords": [
+            "load",
+            "wide",
+            "analyze",
+            "csv",
+            "completeness"
+          ]
+        }
+      ],
+      "recommendation": "保留最新的 file_analysis_cleanup.py，删除其他"
+    },
+    {
+      "group": "test",
+      "files": [
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/test_etl_pipeline.py",
+          "relative_path": "test_etl_pipeline.py",
+          "name": "test_etl_pipeline.py",
+          "size": 10626,
+          "modified": "2025-07-18T10:34:53.198793",
+          "content_lines": 299,
+          "description": "ETL流程测试脚本",
+          "imports": [
+            "sys",
+            "os",
+            "json",
+            "time",
+            "logging",
+            "datetime",
+            "typing",
+            "kafka",
+            "sqlalchemy",
+            "sqlalchemy.orm",
+            "config.database",
+            "config.settings",
+            "transform.fact_to_wide",
+            "random",
+            "subprocess"
+          ],
+          "functions": [
+            "main",
+            "__init__",
+            "setup_kafka_producer",
+            "generate_test_data",
+            "send_test_data",
+            "run_kafka_consumer_test",
+            "test_fact_to_wide_transform",
+            "verify_data_flow",
+            "run_full_test"
+          ],
+          "classes": [
+            "ETLPipelineTester"
+          ],
+          "keywords": [
+            "kafka",
+            "consumer",
+            "producer",
+            "database",
+            "transform",
+            "etl",
+            "pipeline",
+            "extract",
+            "wide",
+            "fact",
+            "weather",
+            "academic",
+            "holiday",
+            "test"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/test_data_cleaner.py",
+          "relative_path": "test_data_cleaner.py",
+          "name": "test_data_cleaner.py",
+          "size": 9564,
+          "modified": "2025-07-17T18:48:37.900801",
+          "content_lines": 226,
+          "description": "测试数据清洗器",
+          "imports": [
+            "sys",
+            "os",
+            "pandas",
+            "numpy",
+            "datetime",
+            "pathlib"
+          ],
+          "functions": [
+            "main",
+            "__init__",
+            "info",
+            "error",
+            "warning",
+            "job_start",
+            "job_end",
+            "job_error",
+            "__init__",
+            "load_and_analyze_data",
+            "create_sample_cleaned_data"
+          ],
+          "classes": [
+            "SimpleSettings",
+            "SimpleLogger",
+            "SimpleIAQDataCleaner"
+          ],
+          "keywords": [
+            "load",
+            "analyze",
+            "clean",
+            "csv",
+            "completeness"
+          ]
+        }
+      ],
+      "recommendation": "保留最新的 test_etl_pipeline.py，删除其他"
+    },
+    {
+      "group": "validate",
+      "files": [
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/validate_etl_pipeline.py",
+          "relative_path": "validate_etl_pipeline.py",
+          "name": "validate_etl_pipeline.py",
+          "size": 8470,
+          "modified": "2025-07-18T16:40:40.490586",
+          "content_lines": 237,
+          "description": "ETL管道完整性校验工具 验证从CSV到最终宽表的完整数据流",
+          "imports": [
+            "sys",
+            "os",
+            "pandas",
+            "subprocess",
+            "time",
+            "logging",
+            "datetime",
+            "sqlalchemy",
+            "config.database"
+          ],
+          "functions": [
+            "validate_source_data",
+            "validate_etl_scripts",
+            "validate_database_tables",
+            "validate_airflow_dag",
+            "test_data_flow",
+            "main"
+          ],
+          "classes": [],
+          "keywords": [
+            "kafka",
+            "consumer",
+            "database",
+            "transform",
+            "etl",
+            "pipeline",
+            "extract",
+            "wide",
+            "fact",
+            "weather",
+            "academic",
+            "holiday",
+            "external",
+            "api",
+            "test",
+            "validate",
+            "sensor",
+            "csv",
+            "completeness"
+          ]
+        },
+        {
+          "path": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/validate_external_data.py",
+          "relative_path": "validate_external_data.py",
+          "name": "validate_external_data.py",
+          "size": 14522,
+          "modified": "2025-07-18T16:05:16.902891",
+          "content_lines": 368,
+          "description": "校验外部数据生成逻辑的准确性",
+          "imports": [
+            "pandas",
+            "requests",
+            "datetime",
+            "sys",
+            "os",
+            "external.academic_calendar",
+            "external.holidays",
+            "external.weather_api"
+          ],
+          "functions": [
+            "validate_academic_calendar",
+            "validate_holidays",
+            "validate_weather_data",
+            "cross_validate_with_exported_data",
+            "main"
+          ],
+          "classes": [],
+          "keywords": [
+            "etl",
+            "wide",
+            "weather",
+            "academic",
+            "holiday",
+            "external",
+            "api",
+            "test",
+            "export",
+            "validate",
+            "csv"
+          ]
+        }
+      ],
+      "recommendation": "保留最新的 validate_etl_pipeline.py，删除其他"
+    }
+  ]
+}

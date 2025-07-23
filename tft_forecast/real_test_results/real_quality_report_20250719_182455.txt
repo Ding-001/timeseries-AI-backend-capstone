@@ -1,0 +1,84 @@
+============================================================
+预测质量检查报告
+============================================================
+检查时间: 2025-07-19 18:24:55
+检查结果: ✅ 通过
+可信度评分: 18.2/100
+
+🟡 警告:
+  - 房间3的co2变化率过快: 898.04/h (限制: 300/h)
+  - 房间3的temperature变化率过快: 14.13/h (限制: 8/h)
+  - 房间3的humidity变化率过快: 59.12/h (限制: 25/h)
+  - 房间4的co2变化率过快: 896.56/h (限制: 300/h)
+  - 房间4的temperature变化率过快: 13.34/h (限制: 8/h)
+  - 房间4的humidity变化率过快: 51.79/h (限制: 25/h)
+  - 房间5的co2变化率过快: 869.42/h (限制: 300/h)
+  - 房间5的temperature变化率过快: 11.90/h (限制: 8/h)
+  - 房间5的humidity变化率过快: 65.98/h (限制: 25/h)
+  - 房间6的co2变化率过快: 928.44/h (限制: 300/h)
+  - 房间6的temperature变化率过快: 14.09/h (限制: 8/h)
+  - 房间6的humidity变化率过快: 69.47/h (限制: 25/h)
+  - 房间7的co2变化率过快: 876.53/h (限制: 300/h)
+  - 房间7的temperature变化率过快: 14.82/h (限制: 8/h)
+  - 房间7的humidity变化率过快: 65.54/h (限制: 25/h)
+  - 房间8的co2变化率过快: 965.36/h (限制: 300/h)
+  - 房间8的temperature变化率过快: 12.67/h (限制: 8/h)
+  - 房间8的humidity变化率过快: 57.14/h (限制: 25/h)
+
+📊 质量指标:
+  - null_percentage: 0.000
+  - total_predictions: 1008
+  - co2_out_of_range_pct: 0.000
+  - co2_min: 400.000
+  - co2_max: 1200.000
+  - temperature_out_of_range_pct: 0.099
+  - temperature_min: 15.016
+  - temperature_max: 28.076
+  - humidity_out_of_range_pct: 0.000
+  - humidity_min: 30.000
+  - humidity_max: 70.000
+  - occupancy_out_of_range_pct: 0.000
+  - occupancy_min: 0.238
+  - occupancy_max: 3.677
+  - co2_max_hourly_change_room_3: 898.039
+  - temperature_max_hourly_change_room_3: 14.126
+  - humidity_max_hourly_change_room_3: 59.117
+  - occupancy_max_hourly_change_room_3: 4.195
+  - co2_max_hourly_change_room_4: 896.558
+  - temperature_max_hourly_change_room_4: 13.336
+  - humidity_max_hourly_change_room_4: 51.788
+  - occupancy_max_hourly_change_room_4: 4.192
+  - co2_max_hourly_change_room_5: 869.423
+  - temperature_max_hourly_change_room_5: 11.897
+  - humidity_max_hourly_change_room_5: 65.977
+  - occupancy_max_hourly_change_room_5: 3.983
+  - co2_max_hourly_change_room_6: 928.436
+  - temperature_max_hourly_change_room_6: 14.087
+  - humidity_max_hourly_change_room_6: 69.470
+  - occupancy_max_hourly_change_room_6: 5.085
+  - co2_max_hourly_change_room_7: 876.535
+  - temperature_max_hourly_change_room_7: 14.824
+  - humidity_max_hourly_change_room_7: 65.540
+  - occupancy_max_hourly_change_room_7: 5.059
+  - co2_max_hourly_change_room_8: 965.359
+  - temperature_max_hourly_change_room_8: 12.671
+  - humidity_max_hourly_change_room_8: 57.135
+  - occupancy_max_hourly_change_room_8: 3.816
+  - co2_hist_mean: 669.201
+  - co2_pred_mean: 699.758
+  - co2_mean_deviation: 0.191
+  - temperature_hist_mean: 21.506
+  - temperature_pred_mean: 21.963
+  - temperature_mean_deviation: 0.262
+  - humidity_hist_mean: 46.809
+  - humidity_pred_mean: 44.612
+  - humidity_mean_deviation: 0.292
+  - occupancy_hist_mean: 1.674
+  - occupancy_pred_mean: 1.838
+  - occupancy_mean_deviation: 0.238
+  - temperature_comfort_percentage: 81.151
+  - humidity_comfort_percentage: 100.000
+  - co2_comfort_percentage: 72.718
+  - seasonal_temperature_reasonableness: 21.963
+
+============================================================
