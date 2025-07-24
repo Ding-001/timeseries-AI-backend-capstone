@@ -4,103 +4,69 @@
 import os
 from openai import OpenAI
 
+# 模块级只实例化一次
+openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-def classify_intent(question: str, conversation_history: list = None, model: str = "gpt-4o") -> str:
+
+def classify_intent(question: str, model: str = "gpt-4o") -> str:
     """
-    智能意图分类：基于语义理解和上下文分析
+    智能意图分类：基于语义理解
+    只分析增强后的问题本身，不再依赖 conversation_history
     """
-    # 快速预处理：直接识别明显的聊天类型
-    simple_greetings = ['hi', 'hello', 'hey', 'thanks', 'thank you', 'goodbye', 'bye', 'ok', 'okay']
-    if question.lower().strip() in simple_greetings:
+    q = question.lower().strip()
+
+    # --- 关键词早停（全英文） ---
+    greet = {'hi', 'hello', 'hey', 'thanks',
+             'thank you', 'goodbye', 'bye', 'ok', 'okay'}
+    if q in greet:
         return "chat"
-    
-    # 新增：可视化关键词优先判断
-    visualize_keywords = ["chart", "visualize", "plot", "bar chart", "line chart", "pie chart", "graph", "diagram"]
-    if any(k in question.lower() for k in visualize_keywords):
+
+    viz_kw = [
+        "chart", "visualize", "plot", "graph", "diagram",
+        "line chart", "bar chart", "pie chart", "scatter plot", "histogram", "map", "trend graph", "draw a chart", "show a chart"
+    ]
+    if any(k in q for k in viz_kw):
         return "visualize"
-    
-    # 使用智能上下文分析器
-    from app.chat_core.context_analyzer import analyze_context_relevance
-    
-    try:
-        context_analysis = analyze_context_relevance(question, conversation_history or [], model)
-        
-        # 如果上下文分析给出了明确建议，优先采用
-        if context_analysis["is_contextual"] and context_analysis["related_to_previous"]:
-            suggested_intent = context_analysis["suggested_intent"]
-            if suggested_intent in ["sql", "predict", "chat", "visualize"]:
-                return suggested_intent
-                
-    except Exception as e:
-        print(f"Context analysis failed, falling back to standard classification: {e}")
-    
-    # 标准的意图分类
-    import datetime
-    openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-    
-    # 构建更智能的prompt
-    context_info = ""
-    if conversation_history:
-        recent_conv = conversation_history[-1] if conversation_history else {}
-        context_info = f"""
-Previous conversation context:
-- Previous question: \"{recent_conv.get('question', '')}\"  
-- Previous intent: {recent_conv.get('intent', 'unknown')}
-- Had data results: {bool(recent_conv.get('sql_result'))}
-"""
 
-    prompt = f"""
-Classify user intent for IAQ system. Be precise about data vs knowledge requests.
+    future_kw = [
+        "tomorrow", "next", "forecast", "predict", "future", "expected", "estimate", "projection", "will ", "in the future", "trend for"
+    ]
+    if any(k in q for k in future_kw):
+        return "predict"
 
-Current question: \"{question}\"
-{context_info}
+    # --- LLM 分类 ---
+    system_prompt = (
+        "You are an IAQ intent classifier.\n"
+        "Return ONLY one of: sql, predict, visualize, chat.\n"
+        "Rules:\n"
+        "- sql: asks for specific historical data/metrics.\n"
+        "- predict: asks about future values (forecast).\n"
+        "- visualize: requests charts/plots.\n"
+        "- chat: conceptual or explanatory questions."
+    )
 
-Classification rules:
-- sql: ONLY specific data queries with measurable conditions
-  Examples: "highest CO2 value", "average temperature in room A101", "humidity data last week"
-  Must involve: specific rooms, time periods, numerical values, comparisons
-  
-- predict: Future forecasts with explicit time indicators
-  Examples: "predict next week", "forecast tomorrow", "what will happen"
-  Must have: future time references
-  
-- visualize: User requests for data visualization, charts, plots, or graphical representation
-  Examples: "visualize the CO2 trend", "draw a bar chart of humidity", "show a pie chart of occupancy"
-  Must have: words like 'visualize', 'chart', 'plot', '图表', '可视化', '画图', etc.
-  
-- chat: Conceptual questions, explanations, general knowledge, how-to questions
-  Examples: "How does humidity affect air quality?", "What is IAQ?", "Why is CO2 important?"
-  Includes: explanations, definitions, general advice, educational content
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user",   "content": question}
+    ]
 
-Contextual rule:
-- If the current question is a follow-up, clarification, or comparison to the previous question, please consider the previous question and intent together to determine the most accurate intent.
-- If the current question is a new, independent question, classify based only on the current question.
-
-CRITICAL: Questions asking "how", "why", "what is", "what does X affect" = chat (knowledge)
-Questions asking for specific measurements, room data, statistics = sql (data)
-Questions asking for visualization, chart, plot, 图表, 可视化 = visualize
-
-Return only: sql, predict, visualize, or chat
-"""
-    response = openai_client.chat.completions.create(
+    resp = openai_client.chat.completions.create(
         model=model,
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=10,
+        messages=messages,
+        max_tokens=5,
         temperature=0
     )
-    intent = response.choices[0].message.content.strip().lower()
-    # 保险起见，做个校验
-    if intent not in ["sql", "predict", "chat", "visualize"]:
-        intent = "chat"
-    return intent
+    intent = resp.choices[0].message.content.strip().lower()
+    return intent if intent in {"sql", "predict", "visualize", "chat"} else "chat"
 
 
 # 示例用法
 if __name__ == "__main__":
     test_questions = [
-        "A101最近一周的CO2均值是多少？",
-        "请预测下周A102的温度变化趋势。",
-        "什么是IAQ？"
+        "What is the average CO2 in A101 last week?",
+        "Predict the temperature trend for A102 next week.",
+        "What is IAQ?",
+        "Draw a line chart of CO2 in K-C27-101"
     ]
     for q in test_questions:
         print(f"问题: {q}")

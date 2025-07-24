@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel, UniqueConstraint
+from sqlalchemy import Text, Column
 
 
 # Shared properties
@@ -203,3 +204,14 @@ class IAQWide(IAQWideBase, table=True):
 
 class IAQWidePublic(IAQWideBase):
     pass
+
+
+# 用户历史记录表
+class ChatHistory(SQLModel, table=True):
+    __tablename__ = "chat_history"
+    id: int = Field(default=None, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="user.id", nullable=False)
+    question: str = Field(sa_column=Column(Text))
+    answer: str = Field(sa_column=Column(Text))
+    short_answer: str = Field(default=None, sa_column=Column(Text))  # 新增字段
+    created_at: datetime = Field(default_factory=datetime.utcnow, nullable=False)

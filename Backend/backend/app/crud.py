@@ -6,7 +6,7 @@ from sqlmodel import Session, select
 from sqlalchemy import text
 
 from app.core.security import get_password_hash, verify_password
-from app.models import Item, ItemCreate, User, UserCreate, UserUpdate, IAQFact, IAQFactCreate
+from app.models import Item, ItemCreate, User, UserCreate, UserUpdate, IAQFact, IAQFactCreate, ChatHistory
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -129,3 +129,25 @@ def get_iaq_facts_by_time_range(*, session: Session, start_time: str, end_time: 
         IAQFact.ts <= end_time
     ).limit(limit)
     return session.exec(statement).all()
+
+
+# 移除所有History相关函数，只保留ChatHistory相关内容
+
+def create_chat_history(*, session: Session, user_id: uuid.UUID, question: str, answer: str, short_answer: str = None) -> ChatHistory:
+    db_obj = ChatHistory(user_id=user_id, question=question, answer=answer, short_answer=short_answer)
+    session.add(db_obj)
+    session.commit()
+    session.refresh(db_obj)
+    return db_obj
+
+
+def get_chat_history_by_user(*, session: Session, user_id: uuid.UUID, skip: int = 0, limit: int = 100) -> list[ChatHistory]:
+    statement = select(ChatHistory).where(ChatHistory.user_id == user_id).order_by(ChatHistory.created_at.desc()).offset(skip).limit(limit)
+    return session.exec(statement).all()
+
+
+def delete_chat_history_by_id(*, session: Session, chat_history_id: int) -> None:
+    obj = session.get(ChatHistory, chat_history_id)
+    if obj:
+        session.delete(obj)
+        session.commit()
