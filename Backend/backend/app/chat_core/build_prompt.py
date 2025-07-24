@@ -4,7 +4,7 @@
 
 from typing import Optional
 
-def build_prompt(question: str, rag_results: list, sql_result: Optional[list] = None, predict_result: Optional[dict] = None, data_context: str = "") -> str:
+def build_prompt(question: str, rag_results: list, sql_result: Optional[list] = None, predict_result: Optional[dict] = None, data_context: str = "", has_chart: bool = False) -> str:
     """
     拼装prompt给OpenAI LLM
     
@@ -154,7 +154,11 @@ def build_prompt(question: str, rag_results: list, sql_result: Optional[list] = 
         ])
         
         prompt_parts.extend(instructions)
-    
+    # 新增：如果有图表，禁止说不会画图，只做分析
+    if has_chart:
+        prompt_parts.append(
+            "NOTE: The user will see a chart generated below. Do NOT say you cannot draw graphs. Instead, provide a concise analysis or interpretation of the data shown in the chart. Do NOT suggest using Excel or Google Sheets."
+        )
     return "\n".join(prompt_parts)
 
 # 示例用法

@@ -6,7 +6,7 @@ from typing import Optional
 
 
 def analyze_context_relevance(current_question: str, conversation_history: list, 
-                            model: str = "gpt-3.5-turbo") -> dict:
+                            model: str = "gpt-4o") -> dict:
     """
     通用的上下文相关性分析器
     

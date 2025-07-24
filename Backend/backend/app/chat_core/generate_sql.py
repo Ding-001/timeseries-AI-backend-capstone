@@ -7,20 +7,26 @@ import os
 from openai import OpenAI
 
 
-def generate_sql(question: str, schema: str, model: str = "gpt-3.5-turbo") -> str:
+def generate_sql(question: str, schema: str, model: str = "gpt-4o") -> str:
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     prompt = f"""
-Generate PostgreSQL SELECT for IAQ analysis. Return only SQL.\n\nIMPORTANT: Do NOT include any markdown code block markers (such as ```sql or ```). Only output the SQL statement itself, nothing else.\n\nRULES:
+Generate PostgreSQL SELECT for IAQ analysis. Return only SQL.
+
+IMPORTANT: Do NOT include any markdown code block markers (such as ```sql or ```), only output the SQL statement itself, nothing else.
+
+RULES:
 1. Metrics (case-sensitive): 'CO2', 'Humidity', 'Temp1', 'Temp2', 'Occupancy'
-2. Temperature: WHERE metric IN ('Temp1', 'Temp2') | Dates: date(ts) = 'YYYY-MM-DD' | Times: ts >= 'YYYY-MM-DD HH:MM:SS'
+2. Temperature: WHERE metric IN ('Temp1', 'Temp2') | Dates: (ts AT TIME ZONE 'Australia/Sydney')::date = 'YYYY-MM-DD' | Times: ts >= 'YYYY-MM-DD HH:MM:SS'
 3. Filters: space = 'K-C27-XXX', level = 'G'/'L1'/'L2' | Aggregations: AVG/MAX/MIN/COUNT(*)
 4. Single records: ORDER BY ts DESC LIMIT N | Aggregations: No ORDER BY ts unless ts in GROUP BY
 5. Context-aware: Location questions after highest/lowest include complete data (space, metric, value, ts)
+6. For any date-based filtering, always use: (ts AT TIME ZONE 'Australia/Sydney')::date = 'YYYY-MM-DD'
+   Example: WHERE (ts AT TIME ZONE 'Australia/Sydney')::date = '2025-01-01'
 
 PATTERNS by keywords:
 • Time range/period/duration/span → SELECT MIN(ts), MAX(ts) FROM iaq_fact
 • Trend/pattern/change over time → SELECT ts, metric, value FROM iaq_fact ORDER BY ts
-• Daily trends → SELECT date(ts), AVG(value) FROM iaq_fact GROUP BY date(ts) ORDER BY date(ts)
+• Daily trends → SELECT (ts AT TIME ZONE 'Australia/Sydney')::date, AVG(value) FROM iaq_fact GROUP BY (ts AT TIME ZONE 'Australia/Sydney')::date ORDER BY (ts AT TIME ZONE 'Australia/Sydney')::date
 • Current values → SELECT * FROM iaq_fact WHERE conditions ORDER BY ts DESC LIMIT 1
 • Highest/lowest → SELECT space, metric, value, ts FROM iaq_fact ORDER BY value DESC/ASC LIMIT 1
 • Room aggregation → SELECT space, AVG(value) FROM iaq_fact GROUP BY space
