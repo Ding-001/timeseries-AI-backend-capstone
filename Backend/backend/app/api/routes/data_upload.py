@@ -19,8 +19,8 @@ import pytz
 from model.chatbot_latest import get_answer
 
 from app.api.deps import get_current_user, get_db
-from app.models import User, IAQFact, IAQFactCreate
-from app.crud import create_iaq_facts_batch
+from app.models import User, IAQFact, IAQFactCreate, IAQFactV2, IAQFactV2Create
+from app.crud import create_iaq_facts_batch, create_iaq_facts_v2_batch
 
 router = APIRouter()
 
@@ -90,9 +90,9 @@ def extract_level_from_space_identifier(space_identifier: str) -> str:
         return None
 
 
-def convert_processed_data_to_iaq_facts(df: pd.DataFrame) -> List[IAQFactCreate]:
+def convert_processed_data_to_iaq_facts_v2(df: pd.DataFrame) -> List[IAQFactV2Create]:
     """
-    将处理后的长表数据转换为IAQFact对象列表
+    将处理后的长表数据转换为IAQFactV2对象列表
     长表格式: Timeslot, SpaceIdentifier, Level, Value, Metric
     """
     import pytz
@@ -142,15 +142,15 @@ def convert_processed_data_to_iaq_facts(df: pd.DataFrame) -> List[IAQFactCreate]
                 print(f"跳过无效值: {metric}={value}")
                 continue
 
-            iaq_fact = IAQFactCreate(
-                ts=ts,
-                building=building,
-                space=space,
+            iaq_fact = IAQFactV2Create(
+                timeslot=ts,
+                space_identifier=space,
                 level=level,
+                building_identifier=building,
                 metric=metric,
                 value=value_decimal,
-                kafka_offset=None  # 上传文件时设为None
-                # created_at会自动设置为当前时间
+                source="api_upload"
+                # created_at和updated_at会自动设置
             )
             iaq_facts.append(iaq_fact)
 
@@ -161,7 +161,7 @@ def convert_processed_data_to_iaq_facts(df: pd.DataFrame) -> List[IAQFactCreate]
     return iaq_facts
 
 
-def batch_insert_iaq_facts(db: Session, iaq_facts: List[IAQFactCreate], batch_size: int = 1000) -> Dict[str, int]:
+def batch_insert_iaq_facts_v2(db: Session, iaq_facts: List[IAQFactV2Create], batch_size: int = 1000) -> Dict[str, int]:
     """
     批量插入IAQFact数据到数据库
     """
@@ -175,7 +175,7 @@ def batch_insert_iaq_facts(db: Session, iaq_facts: List[IAQFactCreate], batch_si
 
             try:
                 # 使用CRUD函数批量插入
-                result = create_iaq_facts_batch(session=db, iaq_facts=batch)
+                result = create_iaq_facts_v2_batch(session=db, iaq_facts=batch)
                 total_inserted += result["inserted"]
                 total_errors += result["errors"]
 
@@ -221,9 +221,9 @@ async def upload_sensor_data(
         if df_clean is None or df_clean.empty:
             raise HTTPException(status_code=500, detail="Preprocessing failed, no valid data")
 
-        # 转换为IAQFact对象
-        print("开始转换数据为IAQFact格式...")
-        iaq_facts = convert_processed_data_to_iaq_facts(df_clean)
+        # 转换为IAQFactV2对象
+        print("开始转换数据为IAQFactV2格式...")
+        iaq_facts = convert_processed_data_to_iaq_facts_v2(df_clean)
 
         if not iaq_facts:
             raise HTTPException(status_code=400, detail="No valid data to store")
@@ -232,7 +232,7 @@ async def upload_sensor_data(
 
         # 批量插入数据库
         print("开始批量插入数据库...")
-        insert_result = batch_insert_iaq_facts(db, iaq_facts)
+        insert_result = batch_insert_iaq_facts_v2(db, iaq_facts)
 
         # 生成唯一 file_id 并保存数据摘要
         data_summary = df_clean.head(10).to_csv(index=False)

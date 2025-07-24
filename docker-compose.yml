@@ -38,7 +38,7 @@ services:
       - BACKEND_CORS_ORIGINS=${BACKEND_CORS_ORIGINS:-["http://localhost:3000","http://localhost:5173","http://frontend:3000"]}
       - SECRET_KEY=${SECRET_KEY:-changethis}
       - FIRST_SUPERUSER=${FIRST_SUPERUSER:-admin@example.com}
-      - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:-secret}
+      - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:-secret123}
       - POSTGRES_SERVER=db
       - POSTGRES_PORT=${POSTGRES_PORT:-5432}
       - POSTGRES_DB=${POSTGRES_DB:-app}
@@ -207,7 +207,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changethis}
       - PROJECT_NAME=${PROJECT_NAME:-IAQ Consumer}
       - FIRST_SUPERUSER=${FIRST_SUPERUSER:-admin@example.com}
-      - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:-secret}
+      - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:-secret123}
     healthcheck:
       test: ["CMD", "python", "-c", "print('Consumer health check')"]
       interval: 30s
@@ -215,30 +215,30 @@ services:
       retries: 3
     # 自动启动消费者
 
-  # IAQ宽表ETL服务 (Module D) - 带自动定时任务
+  # IAQ宽表ETL服务 (Module D) - 完整ETL模块
   iaq-etl:
     build:
-      context: ./Backend/backend
-      dockerfile: Dockerfile.etl
+      context: ./ETL
+      dockerfile: Dockerfile
     restart: always  # 自动重启，保持cron运行
     depends_on:
       db:
         condition: service_healthy
-      backend:
+      kafka:
         condition: service_healthy
     environment:
-      - POSTGRES_SERVER=db
-      - POSTGRES_PORT=5432
-      - POSTGRES_DB=${POSTGRES_DB:-app}
-      - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changethis}
-      - PROJECT_NAME=${PROJECT_NAME:-IAQ ETL}
-      - FIRST_SUPERUSER=${FIRST_SUPERUSER:-admin@example.com}
-      - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:-secret}
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD:-changethis}@db:5432/${POSTGRES_DB:-app}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - KAFKA_TOPIC=iaq_stream
+      - LOG_LEVEL=INFO
     volumes:
-      - ./Backend/backend/logs:/app/logs  # 只挂载日志目录，避免覆盖容器内文件
-    profiles:
-      - etl  # 只有使用 --profile etl 时才启动
+      - ./ETL/logs:/app/logs  # 挂载日志目录
+      - ./data:/app/data  # 挂载数据目录
+    healthcheck:
+      test: ["CMD", "python3", "-c", "print('ETL health check')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     # 自动启动cron定时任务
 
   # Qdrant 向量数据库服务

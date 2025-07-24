@@ -1,6 +1,7 @@
 import uuid
-from typing import Any, List
+from typing import Any, List, Dict
 from decimal import Decimal
+from datetime import datetime
 
 from sqlmodel import Session, select
 from sqlalchemy import text
@@ -128,4 +129,65 @@ def get_iaq_facts_by_time_range(*, session: Session, start_time: str, end_time: 
         IAQFact.ts >= start_time,
         IAQFact.ts <= end_time
     ).limit(limit)
+    return session.exec(statement).all()
+
+
+# V2版本的CRUD操作
+def create_iaq_facts_v2_batch(*, session: Session, iaq_facts: List) -> Dict[str, int]:
+    """批量创建IAQFactV2记录"""
+    from app.models import IAQFactV2, IAQFactV2Create
+    
+    inserted_count = 0
+    error_count = 0
+    
+    for iaq_fact_data in iaq_facts:
+        try:
+            # 检查是否已存在相同的记录
+            existing = session.exec(
+                select(IAQFactV2).where(
+                    IAQFactV2.timeslot == iaq_fact_data.timeslot,
+                    IAQFactV2.space_identifier == iaq_fact_data.space_identifier,
+                    IAQFactV2.metric == iaq_fact_data.metric
+                )
+            ).first()
+            
+            if existing:
+                # 更新现有记录
+                existing.value = iaq_fact_data.value
+                existing.level = iaq_fact_data.level
+                existing.building_identifier = iaq_fact_data.building_identifier
+                existing.updated_at = datetime.utcnow()
+                session.add(existing)
+            else:
+                # 创建新记录
+                db_obj = IAQFactV2.model_validate(iaq_fact_data)
+                session.add(db_obj)
+            
+            inserted_count += 1
+            
+        except Exception as e:
+            print(f"Error inserting IAQFactV2: {e}")
+            error_count += 1
+            continue
+    
+    try:
+        session.commit()
+        return {"inserted": inserted_count, "errors": error_count}
+    except Exception as e:
+        session.rollback()
+        print(f"Error committing batch: {e}")
+        return {"inserted": 0, "errors": len(iaq_facts)}
+
+
+def get_iaq_facts_v2_by_space(*, session: Session, space: str, limit: int = 100) -> List:
+    """根据空间标识符获取IAQFactV2记录"""
+    from app.models import IAQFactV2
+    statement = select(IAQFactV2).where(IAQFactV2.space_identifier == space).limit(limit)
+    return session.exec(statement).all()
+
+
+def get_iaq_facts_v2_by_metric(*, session: Session, metric: str, limit: int = 100) -> List:
+    """根据指标类型获取IAQFactV2记录"""
+    from app.models import IAQFactV2
+    statement = select(IAQFactV2).where(IAQFactV2.metric == metric).limit(limit)
     return session.exec(statement).all()
