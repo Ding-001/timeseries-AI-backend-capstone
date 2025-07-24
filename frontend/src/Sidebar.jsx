@@ -10,7 +10,9 @@ import {
   FiMoon,
   FiSun,
   FiCalendar,
+  FiMap,
 } from "react-icons/fi";
+import { RiRobot2Line } from "react-icons/ri";
 import { useUser } from "./UserContext";
 
 export default function Sidebar() {
@@ -24,10 +26,10 @@ export default function Sidebar() {
     { label: "Upload data", icon: <FiUpload />, onClick: () => navigate("/upload") },
     {
       label: "Ask Question",
-      icon: <FiHelpCircle />,
+      icon: <RiRobot2Line />,
       onClick: () => navigate("/ask"),
     },
-    { label: "Room Booking", icon: <FiCalendar />, onClick: () => navigate("/booking") },
+    { label: "Floor Plan", icon: <FiMap />, onClick: () => navigate("/booking") },
     { label: "History", icon: <FiClock />, onClick: () => navigate("/history") },
   ];
 
