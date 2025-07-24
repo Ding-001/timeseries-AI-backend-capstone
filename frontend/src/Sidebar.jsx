@@ -28,7 +28,7 @@ export default function Sidebar() {
       onClick: () => navigate("/ask"),
     },
     { label: "Room Booking", icon: <FiCalendar />, onClick: () => navigate("/booking") },
-    { label: "History", icon: <FiClock />, onClick: () => {} },
+    { label: "History", icon: <FiClock />, onClick: () => navigate("/history") },
   ];
 
   return (
