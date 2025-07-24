@@ -312,9 +312,39 @@ def main():
     try:
         result = transformer.transform_batch(start_time, end_time)
         logger.info(f"转换完成: {result}")
+        
+        # 如果转换成功，触发TFT预测
+        if result.get("processed_records", 0) > 0:
+            trigger_tft_prediction()
+        
     except Exception as e:
         logger.error(f"转换失败: {str(e)}")
         sys.exit(1)
+
+
+def trigger_tft_prediction():
+    """触发TFT预测任务"""
+    try:
+        logger.info("🔄 触发TFT预测任务...")
+        
+        # 调用TFT预测脚本
+        import subprocess
+        
+        tft_cmd = [
+            "python3", "/Users/dingshengyi/9900/tft_forecast/simple_prediction_test.py"
+        ]
+        
+        # 由于TFT在宿主机上运行，需要通过docker exec调用宿主机命令
+        # 这里我们创建一个标记文件，让外部监控程序处理TFT触发
+        trigger_file = "/app/logs/tft_trigger.flag"
+        
+        with open(trigger_file, "w") as f:
+            f.write(f"TFT_TRIGGER:{datetime.utcnow().isoformat()}\n")
+        
+        logger.info(f"✅ TFT触发标记已创建: {trigger_file}")
+        
+    except Exception as e:
+        logger.error(f"❌ TFT预测触发失败: {str(e)}")
 
 
 if __name__ == "__main__":

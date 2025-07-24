@@ -13,7 +13,7 @@ import os
 
 from .predictor import TFTPredictor
 from .quality_checker import PredictionQualityChecker, QualityCheckResult, BusinessRules
-from .db_writer import DatabaseWriter
+from .db_writer import PredictionDBWriter
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)
@@ -44,7 +44,7 @@ class PredictionPipeline:
         try:
             self.predictor = TFTPredictor(model_path)
             self.quality_checker = PredictionQualityChecker(business_rules)
-            self.db_writer = DatabaseWriter(db_config) if db_config else None
+            self.db_writer = PredictionDBWriter() if db_config else None
             self.logger.info("预测管道初始化成功")
         except Exception as e:
             self.logger.error(f"预测管道初始化失败: {str(e)}")

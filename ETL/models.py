@@ -10,7 +10,7 @@ from config.database import Base
 
 class IAQFactV2(Base):
     """
-    IAQ事实表 V2 - 长表格式，与CSV完全匹配
+    IAQ事实表 V2 - API上传的历史数据，用于TFT训练
     """
     __tablename__ = "iaq_fact_v2"
     

@@ -170,6 +170,38 @@ class IAQFactPublic(IAQFactBase):
     pass
 
 
+# V2版本模型 - 用于API上传数据，支持更丰富的字段结构
+class IAQFactV2Base(SQLModel):
+    """IAQ事实表V2基础模型 - 用于API上传的历史数据"""
+    timeslot: datetime = Field(description="时间戳", index=True)
+    space_identifier: str = Field(description="空间标识符", index=True)
+    level: str | None = Field(default=None, description="楼层")
+    building_identifier: str | None = Field(default=None, description="建筑标识符")
+    metric: str = Field(description="指标类型 (CO2, Humidity, Temperature, Occupancy)", index=True)
+    value: Decimal = Field(description="测量值")
+    source: str = Field(default="api_upload", description="数据来源")
+    created_at: datetime = Field(default_factory=datetime.utcnow, description="数据入库时间")
+    updated_at: datetime = Field(default_factory=datetime.utcnow, description="数据更新时间")
+
+
+class IAQFactV2Create(IAQFactV2Base):
+    pass
+
+
+class IAQFactV2(IAQFactV2Base, table=True):
+    __tablename__ = "iaq_fact_v2"
+    __table_args__ = (UniqueConstraint("timeslot", "space_identifier", "metric", name="uq_iaq_fact_v2_unique"),)
+    
+    id: int | None = Field(default=None, primary_key=True)
+
+    class Config:
+        from_attributes = True
+
+
+class IAQFactV2Public(IAQFactV2Base):
+    id: int
+
+
 # IAQ宽表，用于存储转换后的宽格式数据
 class IAQWideBase(SQLModel):
     ts: datetime = Field(description="Timestamp of the measurement")

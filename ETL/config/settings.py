@@ -10,10 +10,10 @@ class Settings(BaseSettings):
     """ETL模块配置"""
     
     # 数据库配置 (使用项目现有的数据库)
-    DATABASE_URL: str = "postgresql://postgres:changethis@localhost:5433/app"
+    DATABASE_URL: str = "postgresql://postgres:changethis@db:5432/app"
     
     # Kafka配置 (使用项目现有的Kafka服务)
-    KAFKA_BOOTSTRAP_SERVERS: str = "localhost:9092"
+    KAFKA_BOOTSTRAP_SERVERS: str = "kafka:29092"
     KAFKA_TOPIC: str = "iaq_stream_v2"  # 新的topic，避免冲突
     KAFKA_GROUP_ID: str = "etl_consumer_group_v3"
     KAFKA_BATCH_SIZE: int = 100  # 恢复正常批次大小
