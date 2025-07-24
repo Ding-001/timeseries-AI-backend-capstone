@@ -250,5 +250,39 @@ export const deleteAccountAPI = async () => {
   return await response.json();
 };
 
+// 获取天气数据API
+export const getWeatherDataAPI = async (date = null) => {
+  // 如果没有提供日期，使用今天的日期
+  const dateStr = date || new Date().toISOString().split('T')[0];
+  const params = `?date_str=${dateStr}`;
+  return await apiCall(`/date-info/weather${params}`, {
+    method: 'GET',
+  });
+};
+
+// 获取实时IAQ预测API
+export const getRealtimeForecastAPI = async (hoursAhead = 1) => {
+  return await apiCall(`/realtime-forecast/hourly?hours_ahead=${hoursAhead}`, {
+    method: 'GET',
+  });
+};
+
+// 获取异常汇总API
+export const getAnomalySummaryAPI = async () => {
+  return await apiCall('/realtime-forecast/anomalies/summary', {
+    method: 'GET',
+  });
+};
+
+// 获取日期综合信息API
+export const getComprehensiveDateInfoAPI = async (date = null) => {
+  // 如果没有提供日期，使用今天的日期
+  const dateStr = date || new Date().toISOString().split('T')[0];
+  const params = `?date_str=${dateStr}`;
+  return await apiCall(`/date-info/comprehensive${params}`, {
+    method: 'GET',
+  });
+};
+
 // 导出所有功能
 export { getToken, setToken, removeToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail }; 

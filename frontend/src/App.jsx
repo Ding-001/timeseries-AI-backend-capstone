@@ -8,6 +8,9 @@ import Result from "./Result";
 import Booking from "./Booking";
 import ProtectedRoute from "./ProtectedRoute";
 import "./index.css";
+import SmartAssistant from "./SmartAssistant";
+import "./AssistantWidget.css";
+import History from "./History";
 
 export default function App() {
   return (
@@ -40,7 +43,13 @@ export default function App() {
               <Booking />
             </ProtectedRoute>
           } />
+          <Route path="/history" element={
+            <ProtectedRoute>
+              <History />
+            </ProtectedRoute>
+          } />
         </Routes>
+        <SmartAssistant />
       </BrowserRouter>
     </UserProvider>
   );

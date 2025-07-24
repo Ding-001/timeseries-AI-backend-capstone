@@ -47,7 +47,7 @@ FEATURE_CONFIG = {
 # 数据库配置
 DATABASE_CONFIG = {
     "host": "localhost",
-    "port": 5433,
+    "port": 5432,
     "database": "app", 
     "user": "postgres",
     "password": "changethis",
