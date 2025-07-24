@@ -1,691 +1,371 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import Sidebar from "./Sidebar";
-import { useUser } from "./UserContext";
+"use client"
+
+import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import Sidebar from "./Sidebar"
+import { useUser } from "./UserContext"
 
 export default function Booking() {
-  const navigate = useNavigate();
-  const { isDarkMode } = useUser();
-  
-  // Room data with enhanced information
-  const rooms = [
-    { id: "K-C27-106", number: "106", status: "available", floor: 1, capacity: 4, type: "Meeting Room", equipment: ["WiFi", "Projector", "Whiteboard"], temperature: "22°C", humidity: "45%" },
-    { id: "K-C27-107", number: "107", status: "occupied", floor: 1, capacity: 6, type: "Laboratory", equipment: ["WiFi", "Lab Equipment", "Ventilation"], temperature: "24°C", humidity: "50%" },
-    { id: "K-C27-108", number: "108", status: "available", floor: 1, capacity: 2, type: "Office", equipment: ["WiFi", "Desk", "Storage"], temperature: "21°C", humidity: "43%" },
-    { id: "K-C27-109", number: "109", status: "maintenance", floor: 1, capacity: 8, type: "Conference Room", equipment: ["WiFi", "Video Conference", "Sound System"], temperature: "20°C", humidity: "48%" },
-    { id: "K-C27-110", number: "110", status: "available", floor: 1, capacity: 4, type: "Research Room", equipment: ["WiFi", "Computers", "Printer"], temperature: "23°C", humidity: "46%" },
-    { id: "K-C27-111", number: "111", status: "occupied", floor: 1, capacity: 3, type: "Office", equipment: ["WiFi", "Desk", "Phone"], temperature: "25°C", humidity: "52%" },
-    { id: "K-C27-113", number: "113", status: "available", floor: 1, capacity: 6, type: "Laboratory", equipment: ["WiFi", "Lab Equipment", "Safety Equipment"], temperature: "22°C", humidity: "44%" },
-    { id: "K-C27-114", number: "114", status: "available", floor: 1, capacity: 2, type: "Study Room", equipment: ["WiFi", "Desk", "Lighting"], temperature: "21°C", humidity: "42%" },
-    { id: "K-C27-115", number: "115", status: "occupied", floor: 1, capacity: 4, type: "Meeting Room", equipment: ["WiFi", "Projector", "Chairs"], temperature: "26°C", humidity: "55%" },
-    { id: "K-C27-116", number: "116", status: "available", floor: 1, capacity: 5, type: "Research Room", equipment: ["WiFi", "Computers", "Scanner"], temperature: "20°C", humidity: "41%" },
-    { id: "K-C27-117", number: "117", status: "available", floor: 1, capacity: 3, type: "Office", equipment: ["WiFi", "Desk", "Cabinet"], temperature: "23°C", humidity: "47%" },
-    { id: "K-C27-118", number: "118", status: "maintenance", floor: 1, capacity: 8, type: "Laboratory", equipment: ["WiFi", "Lab Equipment", "Fume Hood"], temperature: "19°C", humidity: "40%" },
-    { id: "K-C27-120", number: "120", status: "available", floor: 1, capacity: 6, type: "Training Room", equipment: ["WiFi", "Projector", "Tables"], temperature: "24°C", humidity: "49%" },
-    { id: "K-C27-122", number: "122", status: "occupied", floor: 1, capacity: 4, type: "Research Room", equipment: ["WiFi", "Computers", "Printer"], temperature: "22°C", humidity: "46%" }
-  ];
+  const navigate = useNavigate()
+  const { isDarkMode } = useUser()
 
-  const [selectedRoom, setSelectedRoom] = useState(null);
-  const [hoveredRoom, setHoveredRoom] = useState(null);
-  const [isDetailsExpanded, setIsDetailsExpanded] = useState(false);
+  const [selectedFloor, setSelectedFloor] = useState("K17")
+  const [selectedRoomCount, setSelectedRoomCount] = useState("4")
+  const [showRooms, setShowRooms] = useState(false)
+  const [selectedRoom, setSelectedRoom] = useState(null)
+  const [hoveredRoom, setHoveredRoom] = useState(null)
+  const [roomData, setRoomData] = useState({})
+  const [animatedRooms, setAnimatedRooms] = useState(new Set())
 
-  // Handle animation timing
+  const floors = ["K17", "C27"]
+  const roomCounts = [1, 2, 3, 4, 5, 6, 7]
+
+  // 生成模擬房間數據
   useEffect(() => {
-    if (selectedRoom) {
-      // Small delay to trigger CSS transition
-      requestAnimationFrame(() => {
-        setIsDetailsExpanded(true);
-      });
-    } else {
-      setIsDetailsExpanded(false);
-    }
-  }, [selectedRoom]);
+    if (showRooms) {
+      const mockData = {}
+      for (let i = 1; i <= Number.parseInt(selectedRoomCount); i++) {
+        mockData[i] = {
+          id: `${selectedFloor}-${i.toString().padStart(3, "0")}`,
+          number: i.toString().padStart(3, "0"),
+          temperature: (20 + Math.random() * 8).toFixed(1) + "°C",
+          co2: Math.floor(400 + Math.random() * 600) + " ppm",
+          occupancy: Math.floor(Math.random() * 8),
+          maxCapacity: 8,
+          humidity: Math.floor(40 + Math.random() * 20) + "%",
+          status: ["available", "occupied", "maintenance"][Math.floor(Math.random() * 3)],
+          type: ["Meeting Room", "Laboratory", "Office", "Research Room"][Math.floor(Math.random() * 4)],
+          equipment: ["WiFi", "Projector", "Whiteboard", "Air Conditioning"].slice(
+            0,
+            Math.floor(Math.random() * 4) + 1,
+          ),
+        }
+      }
+      setRoomData(mockData)
 
-  // Get room status color
-  const getStatusColor = (status, isSelected) => {
-    const baseClasses = isSelected ? "active-glow" : "";
-    
-    switch (status) {
+      // 房間動畫效果
+      setAnimatedRooms(new Set())
+      for (let i = 1; i <= Number.parseInt(selectedRoomCount); i++) {
+        setTimeout(() => {
+          setAnimatedRooms((prev) => new Set([...prev, i]))
+        }, i * 200) // 每個房間間隔200ms出現
+      }
+    }
+  }, [showRooms, selectedFloor, selectedRoomCount])
+
+  const handleShowRooms = () => {
+    setShowRooms(true)
+  }
+
+  const handleBack = () => {
+    setShowRooms(false)
+    setSelectedRoom(null)
+    setHoveredRoom(null)
+    setAnimatedRooms(new Set())
+  }
+
+  const getRoomColor = (roomNumber) => {
+    const data = roomData[roomNumber]
+    if (!data) return "bg-tech-cyan-400/40 border-tech-cyan-400 backdrop-blur-md"
+
+    switch (data.status) {
       case "available":
-        return `bg-emerald-500/20 border-emerald-400 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/30 hover:shadow-emerald-500/20 ${baseClasses}`;
+        return "bg-emerald-500/40 border-emerald-400 text-white backdrop-blur-md hover:bg-emerald-500/50"
       case "occupied":
-        return `bg-red-500/20 border-red-400 text-red-600 dark:text-red-400 hover:bg-red-500/30 hover:shadow-red-500/20 ${baseClasses}`;
+        return "bg-red-500/40 border-red-400 text-white backdrop-blur-md hover:bg-red-500/50"
       case "maintenance":
-        return `bg-amber-500/20 border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-500/30 hover:shadow-amber-500/20 ${baseClasses}`;
+        return "bg-amber-500/40 border-amber-400 text-white backdrop-blur-md hover:bg-amber-500/50"
       default:
-        return `bg-tech-cyan-500/20 border-tech-cyan-400 text-tech-cyan-600 dark:text-tech-cyan-400 hover:bg-tech-cyan-500/30 hover:shadow-tech-cyan-500/20 ${baseClasses}`;
+        return "bg-tech-cyan-500/40 border-tech-cyan-400 text-white backdrop-blur-md hover:bg-tech-cyan-500/50"
     }
-  };
+  }
 
-  // Get room status text
   const getStatusText = (status) => {
     switch (status) {
       case "available":
-        return "Available";
+        return "Available"
       case "occupied":
-        return "Occupied";
+        return "Occupied"
       case "maintenance":
-        return "Maintenance";
+        return "Maintenance"
       default:
-        return "Unknown";
+        return "Unknown"
     }
-  };
+  }
 
-  // Get room type icon
-  const getRoomTypeIcon = (type) => {
-    switch (type) {
-      case "Meeting Room":
-      case "Conference Room":
-        return "🏢";
-      case "Laboratory":
-        return "🔬";
-      case "Office":
-        return "💼";
-      case "Research Room":
-        return "📚";
-      case "Study Room":
-        return "📖";
-      case "Training Room":
-        return "🎓";
-      default:
-        return "🏠";
-    }
-  };
+  if (!showRooms) {
+    // 選擇介面
+    return (
+      <div className="flex h-screen w-screen relative app-background overflow-hidden">
+        <div className="absolute inset-0 tech-bg-blur"></div>
+        <Sidebar />
 
+        <div className="flex-1 flex flex-col relative z-10">
+          {/* Header */}
+          <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
+            <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
+              CODE DANCE
+            </span>
+          </div>
+
+          {/* 選擇介面 */}
+          <div className="flex-1 flex items-center justify-center p-8">
+            <div className="w-full max-w-[900px] mx-auto px-16 py-20 tech-glass-card tech-border rounded-3xl shadow-tech-card">
+              <h2 className="text-3xl font-semibold mb-16 text-center text-tech-cyan-400 tech-title">
+                選擇樓層和房間配置
+              </h2>
+
+              <div className="space-y-12">
+                {/* 樓層選擇 */}
+                <div className="space-y-6">
+                  <label className="block text-xl font-semibold text-tech-cyan-400 mb-6">樓層:</label>
+                  <div className="flex gap-8 justify-center">
+                    {floors.map((floor) => (
+                      <button
+                        key={floor}
+                        onClick={() => setSelectedFloor(floor)}
+                        className={`px-12 py-6 rounded-xl text-lg font-semibold transition-all duration-300 min-w-[120px] ${
+                          selectedFloor === floor
+                            ? "tech-button tech-glow"
+                            : "tech-glass-card hover:bg-tech-cyan-400/20 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                        }`}
+                      >
+                        {floor}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 房間數量選擇 */}
+                <div className="space-y-6">
+                  <label className="block text-xl font-semibold text-tech-cyan-400 mb-6">房間數量:</label>
+                  <div className="grid grid-cols-4 gap-4 max-w-lg mx-auto">
+                    {roomCounts.map((count) => (
+                      <button
+                        key={count}
+                        onClick={() => setSelectedRoomCount(count.toString())}
+                        className={`px-6 py-4 rounded-xl text-lg font-semibold transition-all duration-300 min-w-[80px] ${
+                          selectedRoomCount === count.toString()
+                            ? "tech-button tech-glow"
+                            : "tech-glass-card hover:bg-tech-cyan-400/20 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                        }`}
+                      >
+                        {count}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 顯示房間按鈕 */}
+                <div className="flex justify-center mt-16">
+                  <button
+                    onClick={handleShowRooms}
+                    className="px-16 py-6 rounded-xl text-lg font-semibold tech-button min-w-[200px]"
+                    style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
+                  >
+                    Show the Room
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // 房間網格介面
   return (
     <div className="flex h-screen w-screen relative app-background overflow-hidden">
-      {/* 科技感背景覆蓋層 */}
       <div className="absolute inset-0 tech-bg-blur"></div>
-      
       <Sidebar />
+
       <div className="flex-1 flex flex-col relative z-10">
-        {/* 科技感標題欄 - 固定在顶部 */}
+        {/* Header */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             CODE DANCE
           </span>
         </div>
 
-        {/* 内容区域 - 可滚动 */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="flex items-center justify-center p-[32px] min-h-full">
-            <div className="max-w-[1400px] w-full">
-              <div className="tech-glass-card tech-border bg-white dark:bg-gray-800 rounded-3xl shadow-tech-card transition-all duration-500 ease-in-out">
-                <div className="p-12">
-                {/* Title Section */}
-                <div className="mb-8 px-4">
-                  <h2 className="text-2xl font-bold text-tech-cyan-400 tech-title mb-2">Building C27 Floor Plan</h2>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Technology Building C27 Floor Plan
-                </p>
-              </div>
-
-                {/* Status Legend */}
-                <div className="flex gap-6 flex-wrap mb-8 px-6">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-300">Available</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-red-400"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-300">Occupied</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-amber-400"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-300">Maintenance</span>
-                </div>
-              </div>
-
-                {/* Floor Plan Grid */}
-                <div className="bg-gray-50 dark:bg-gray-700 rounded-2xl p-10 mb-8 mx-6">
-                <div className="mb-4">
-                  <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
-                    Floor Plan Layout
-                  </h3>
-                </div>
-                
-                <div className="grid grid-cols-7 gap-2 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-600">
-                  {/* Row 1 */}
-                  <div className="col-span-2 h-20 bg-gray-100 dark:bg-gray-700/50 rounded-lg border border-gray-300 dark:border-gray-600 flex items-center justify-center">
-                    <span className="text-gray-500 dark:text-gray-400 text-sm">Corridor</span>
-                  </div>
-              
-              {rooms.slice(0, 3).map((room, index) => {
-                const i = index;
-                const isHovered = hoveredRoom === room.id;
-                const isSelected = selectedRoom === room.id;
-                
-                return (
-                  <div
-                    key={room.id}
-                    className={`
-                      relative h-20 cursor-pointer transition-all duration-300 
-                      rounded-lg border-2 backdrop-blur-sm flex flex-col items-center justify-center
-                      ${getStatusColor(room.status, isSelected)}
-                      ${isHovered && !isSelected ? 'scale-105 shadow-lg transform -translate-y-1' : ''}
-                      ${isSelected ? 'tech-glow transform -translate-y-1' : ''}
-                    `}
-                    onClick={() => setSelectedRoom(selectedRoom === room.id ? null : room.id)}
-                    onMouseEnter={() => setHoveredRoom(room.id)}
-                    onMouseLeave={() => setHoveredRoom(null)}
-                  >
-                    <span className="font-bold text-xl mb-1">
-                      {room.number}
-                    </span>
-                    <div className="text-xs font-medium px-3 py-1 rounded-full backdrop-blur-sm bg-white/50 dark:bg-gray-900/50">
-                      {getStatusText(room.status)}
-                    </div>
-                    
-                    {/* Enhanced Tooltip */}
-                    {isHovered && (
-                      <div 
-                        className="absolute left-1/2 transform -translate-x-1/2 z-50 animate-fade-in"
-                        style={{ 
-                          bottom: '100%',
-                          marginBottom: '8px'
-                        }}>
-                        <div 
-                          className={`relative p-4 shadow-2xl border min-w-[240px] ${
-                            isDarkMode 
-                              ? 'bg-gray-800 border-gray-600' 
-                              : 'bg-white border-gray-200'
-                          }`}
-                          style={{ 
-                            borderRadius: '16px',
-                            backdropFilter: 'blur(24px) saturate(200%)',
-                            WebkitBackdropFilter: 'blur(24px) saturate(200%)',
-                            background: isDarkMode 
-                              ? 'rgba(31, 41, 55, 0.98)' 
-                              : 'rgba(255, 255, 255, 0.98)'
-                          }}>
-                        <div className="text-sm font-bold text-tech-cyan-400 mb-2 flex items-center gap-2">
-                          <span>{getRoomTypeIcon(room.type)}</span>
-                          {room.id}
-                        </div>
-                        <div className="text-xs space-y-1">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Type:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.type}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Capacity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.capacity} people</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Status:</span>
-                            <span className={`font-medium ${
-                              room.status === 'available' ? 'text-emerald-600 dark:text-emerald-400' : 
-                              room.status === 'occupied' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'
-                            }`}>
-                              {getStatusText(room.status)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Temperature:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.temperature}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Humidity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.humidity}</span>
-                          </div>
-                          <div className="mt-2 pt-2 border-t border-gray-200/50 dark:border-gray-700/50">
-                            <div className="text-xs text-gray-600 dark:text-gray-400 mb-1 font-medium">Equipment:</div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {room.equipment.map((eq, i) => (
-                                <span key={i} className="text-xs bg-gray-100/80 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-lg">
-                                  {eq}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              
-              <div className="col-span-2 h-20 bg-gray-100 dark:bg-gray-700/50 rounded-lg border border-gray-300 dark:border-gray-600 flex items-center justify-center">
-                <span className="text-gray-500 dark:text-gray-400 text-sm">Elevator</span>
-              </div>
-
-              {/* Row 2 */}
-              {rooms.slice(3, 7).map((room, index) => {
-                const i = index + 3;
-                const isHovered = hoveredRoom === room.id;
-                const isSelected = selectedRoom === room.id;
-                
-                return (
-                  <div
-                    key={room.id}
-                    className={`
-                      relative h-20 cursor-pointer transition-all duration-300 
-                      rounded-lg border-2 backdrop-blur-sm flex flex-col items-center justify-center
-                      ${getStatusColor(room.status, isSelected)}
-                      ${isHovered && !isSelected ? 'scale-105 shadow-lg transform -translate-y-1' : ''}
-                      ${isSelected ? 'tech-glow transform -translate-y-1' : ''}
-                    `}
-                    onClick={() => setSelectedRoom(selectedRoom === room.id ? null : room.id)}
-                    onMouseEnter={() => setHoveredRoom(room.id)}
-                    onMouseLeave={() => setHoveredRoom(null)}
-                  >
-                    <span className="font-bold text-xl mb-1">
-                      {room.number}
-                    </span>
-                    <div className="text-xs font-medium px-3 py-1 rounded-full backdrop-blur-sm bg-white/50 dark:bg-gray-900/50">
-                      {getStatusText(room.status)}
-                    </div>
-                    
-                    {/* Enhanced Tooltip */}
-                    {isHovered && (
-                      <div 
-                        className="absolute left-1/2 transform -translate-x-1/2 z-50 animate-fade-in"
-                        style={{ 
-                          bottom: '100%',
-                          marginBottom: '8px'
-                        }}>
-                        <div 
-                          className={`relative p-4 shadow-2xl border min-w-[240px] ${
-                            isDarkMode 
-                              ? 'bg-gray-800 border-gray-600' 
-                              : 'bg-white border-gray-200'
-                          }`}
-                          style={{ 
-                            borderRadius: '16px',
-                            backdropFilter: 'blur(24px) saturate(200%)',
-                            WebkitBackdropFilter: 'blur(24px) saturate(200%)',
-                            background: isDarkMode 
-                              ? 'rgba(31, 41, 55, 0.98)' 
-                              : 'rgba(255, 255, 255, 0.98)'
-                          }}>
-                        <div className="text-sm font-bold text-tech-cyan-400 mb-2 flex items-center gap-2">
-                          <span>{getRoomTypeIcon(room.type)}</span>
-                          {room.id}
-                        </div>
-                        <div className="text-xs space-y-1">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Type:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.type}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Capacity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.capacity} people</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Status:</span>
-                            <span className={`font-medium ${
-                              room.status === 'available' ? 'text-emerald-600 dark:text-emerald-400' : 
-                              room.status === 'occupied' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'
-                            }`}>
-                              {getStatusText(room.status)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Temperature:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.temperature}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Humidity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.humidity}</span>
-                          </div>
-                          <div className="mt-2 pt-2 border-t border-gray-200/50 dark:border-gray-700/50">
-                            <div className="text-xs text-gray-600 dark:text-gray-400 mb-1 font-medium">Equipment:</div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {room.equipment.map((eq, i) => (
-                                <span key={i} className="text-xs bg-gray-100/80 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-lg">
-                                  {eq}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              
-              <div className="col-span-3 h-20 bg-gray-100 dark:bg-gray-700/50 rounded-lg border border-gray-300 dark:border-gray-600 flex items-center justify-center">
-                <span className="text-gray-500 dark:text-gray-400 text-sm">Common Area</span>
-              </div>
-
-              {/* Row 3 */}
-              <div className="col-span-1 h-20 bg-gray-100 dark:bg-gray-700/50 rounded-lg border border-gray-300 dark:border-gray-600 flex items-center justify-center">
-                <span className="text-gray-500 dark:text-gray-400 text-sm rotate-90">Stairs</span>
-              </div>
-              
-              {rooms.slice(7, 11).map((room, index) => {
-                const i = index + 7;
-                const isHovered = hoveredRoom === room.id;
-                const isSelected = selectedRoom === room.id;
-                
-                return (
-                  <div
-                    key={room.id}
-                    className={`
-                      relative h-20 cursor-pointer transition-all duration-300 
-                      rounded-lg border-2 backdrop-blur-sm flex flex-col items-center justify-center
-                      ${getStatusColor(room.status, isSelected)}
-                      ${isHovered && !isSelected ? 'scale-105 shadow-lg transform -translate-y-1' : ''}
-                      ${isSelected ? 'tech-glow transform -translate-y-1' : ''}
-                    `}
-                    onClick={() => setSelectedRoom(selectedRoom === room.id ? null : room.id)}
-                    onMouseEnter={() => setHoveredRoom(room.id)}
-                    onMouseLeave={() => setHoveredRoom(null)}
-                  >
-                    <span className="font-bold text-xl mb-1">
-                      {room.number}
-                    </span>
-                    <div className="text-xs font-medium px-3 py-1 rounded-full backdrop-blur-sm bg-white/50 dark:bg-gray-900/50">
-                      {getStatusText(room.status)}
-                    </div>
-                    
-                    {/* Enhanced Tooltip */}
-                    {isHovered && (
-                      <div 
-                        className="absolute left-1/2 transform -translate-x-1/2 z-50 animate-fade-in"
-                        style={{ 
-                          bottom: '100%',
-                          marginBottom: '8px'
-                        }}>
-                        <div 
-                          className={`relative p-4 shadow-2xl border min-w-[240px] ${
-                            isDarkMode 
-                              ? 'bg-gray-800 border-gray-600' 
-                              : 'bg-white border-gray-200'
-                          }`}
-                          style={{ 
-                            borderRadius: '16px',
-                            backdropFilter: 'blur(24px) saturate(200%)',
-                            WebkitBackdropFilter: 'blur(24px) saturate(200%)',
-                            background: isDarkMode 
-                              ? 'rgba(31, 41, 55, 0.98)' 
-                              : 'rgba(255, 255, 255, 0.98)'
-                          }}>
-                        <div className="text-sm font-bold text-tech-cyan-400 mb-2 flex items-center gap-2">
-                          <span>{getRoomTypeIcon(room.type)}</span>
-                          {room.id}
-                        </div>
-                        <div className="text-xs space-y-1">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Type:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.type}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Capacity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.capacity} people</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Status:</span>
-                            <span className={`font-medium ${
-                              room.status === 'available' ? 'text-emerald-600 dark:text-emerald-400' : 
-                              room.status === 'occupied' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'
-                            }`}>
-                              {getStatusText(room.status)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Temperature:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.temperature}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Humidity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.humidity}</span>
-                          </div>
-                          <div className="mt-2 pt-2 border-t border-gray-200/50 dark:border-gray-700/50">
-                            <div className="text-xs text-gray-600 dark:text-gray-400 mb-1 font-medium">Equipment:</div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {room.equipment.map((eq, i) => (
-                                <span key={i} className="text-xs bg-gray-100/80 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-lg">
-                                  {eq}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              
-              <div className="col-span-2 h-20 bg-gray-100 dark:bg-gray-700/50 rounded-lg border border-gray-300 dark:border-gray-600 flex items-center justify-center">
-                <span className="text-gray-500 dark:text-gray-400 text-sm">Break Room</span>
-              </div>
-
-              {/* Row 4 */}
-              <div className="col-span-3 h-20 bg-gray-100 dark:bg-gray-700/50 rounded-lg border border-gray-300 dark:border-gray-600 flex items-center justify-center">
-                <span className="text-gray-500 dark:text-gray-400 text-sm">Reception Lobby</span>
-              </div>
-              
-              {rooms.slice(11, 14).map((room, index) => {
-                const i = index + 11;
-                const isHovered = hoveredRoom === room.id;
-                const isSelected = selectedRoom === room.id;
-                
-                return (
-                  <div
-                    key={room.id}
-                    className={`
-                      relative h-20 cursor-pointer transition-all duration-300 
-                      rounded-lg border-2 backdrop-blur-sm flex flex-col items-center justify-center
-                      ${getStatusColor(room.status, isSelected)}
-                      ${isHovered && !isSelected ? 'scale-105 shadow-lg transform -translate-y-1' : ''}
-                      ${isSelected ? 'tech-glow transform -translate-y-1' : ''}
-                    `}
-                    onClick={() => setSelectedRoom(selectedRoom === room.id ? null : room.id)}
-                    onMouseEnter={() => setHoveredRoom(room.id)}
-                    onMouseLeave={() => setHoveredRoom(null)}
-                  >
-                    <span className="font-bold text-xl mb-1">
-                      {room.number}
-                    </span>
-                    <div className="text-xs font-medium px-3 py-1 rounded-full backdrop-blur-sm bg-white/50 dark:bg-gray-900/50">
-                      {getStatusText(room.status)}
-                    </div>
-                    
-                    {/* Enhanced Tooltip */}
-                    {isHovered && (
-                      <div 
-                        className="absolute left-1/2 transform -translate-x-1/2 z-50 animate-fade-in"
-                        style={{ 
-                          bottom: '100%',
-                          marginBottom: '8px'
-                        }}>
-                        <div 
-                          className={`relative p-4 shadow-2xl border min-w-[240px] ${
-                            isDarkMode 
-                              ? 'bg-gray-800 border-gray-600' 
-                              : 'bg-white border-gray-200'
-                          }`}
-                          style={{ 
-                            borderRadius: '16px',
-                            backdropFilter: 'blur(24px) saturate(200%)',
-                            WebkitBackdropFilter: 'blur(24px) saturate(200%)',
-                            background: isDarkMode 
-                              ? 'rgba(31, 41, 55, 0.98)' 
-                              : 'rgba(255, 255, 255, 0.98)'
-                          }}>
-                        <div className="text-sm font-bold text-tech-cyan-400 mb-2 flex items-center gap-2">
-                          <span>{getRoomTypeIcon(room.type)}</span>
-                          {room.id}
-                        </div>
-                        <div className="text-xs space-y-1">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Type:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.type}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Capacity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.capacity} people</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Status:</span>
-                            <span className={`font-medium ${
-                              room.status === 'available' ? 'text-emerald-600 dark:text-emerald-400' : 
-                              room.status === 'occupied' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'
-                            }`}>
-                              {getStatusText(room.status)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Temperature:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.temperature}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Humidity:</span>
-                            <span className="text-gray-800 dark:text-gray-200 font-medium">{room.humidity}</span>
-                          </div>
-                          <div className="mt-2 pt-2 border-t border-gray-200/50 dark:border-gray-700/50">
-                            <div className="text-xs text-gray-600 dark:text-gray-400 mb-1 font-medium">Equipment:</div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {room.equipment.map((eq, i) => (
-                                <span key={i} className="text-xs bg-gray-100/80 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-lg">
-                                  {eq}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              
-              <div className="col-span-1 h-20 bg-gray-100 dark:bg-gray-700/50 rounded-lg border border-gray-300 dark:border-gray-600 flex items-center justify-center">
-                <span className="text-gray-500 dark:text-gray-400 text-sm">Restroom</span>
-              </div>
-                </div>
-              </div>
-
-                {/* Selected Room Details */}
-                <div 
-                  className="mx-6 grid transition-all duration-500 ease-in-out"
-                  style={{
-                    gridTemplateRows: selectedRoom ? '1fr' : '0fr',
-                  }}
-                >
-                  <div className="overflow-hidden">
-                    <div className={`bg-gray-50 dark:bg-gray-700 rounded-2xl p-8 mb-8 transform transition-all duration-500 ${
-                      isDetailsExpanded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-                    }`}>
-                  <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">Room Details</h3>
-                  {(() => {
-                const room = rooms.find((r) => r.id === selectedRoom);
-                if (!room) return null;
-
-                return (
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                      <div>
-                        <h4 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2 flex items-center gap-2">
-                          <span>{getRoomTypeIcon(room.type)}</span>
-                          {room.id}
-                        </h4>
-                        <div className="space-y-2 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-300">Room Type:</span>
-                            <span className="text-tech-cyan-400">{room.type}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-300">Capacity:</span>
-                            <span className="text-tech-cyan-400">{room.capacity} people</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-300">Status:</span>
-                            <span className={`px-2 py-1 rounded text-xs ${
-                              room.status === 'available' ? 'bg-emerald-500/20 text-emerald-400' : 
-                              room.status === 'occupied' ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'
-                            }`}>
-                              {getStatusText(room.status)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-300">Temperature:</span>
-                            <span className="text-gray-800 dark:text-gray-200">{room.temperature}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-300">Humidity:</span>
-                            <span className="text-gray-800 dark:text-gray-200">{room.humidity}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h5 className="font-medium text-gray-800 dark:text-gray-200 mb-1">Equipment & Features</h5>
-                        <div className="flex flex-wrap gap-2">
-                          {room.equipment.map((eq, i) => (
-                            <span key={i} className="text-xs bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2 py-1 rounded border border-slate-600">
-                              {eq}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <h5 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Booking Actions</h5>
-                        <div className="space-y-2">
-                          {room.status === "available" ? (
-                            <button 
-                              className="w-full py-3 bg-tech-cyan-400 hover:bg-tech-cyan-500 text-white rounded-xl font-bold hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-tech-cyan-400/30"
-                              onClick={() => {
-                                alert(`Booking ${room.id}...`);
-                              }}
-                            >
-                              Book Now
-                            </button>
-                          ) : (
-                            <button 
-                              disabled 
-                              className="w-full py-3 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-lg font-bold cursor-not-allowed"
-                            >
-                              {room.status === "occupied" ? "Currently Occupied" : "Under Maintenance"}
-                            </button>
-                          )}
-                          <button
-                            className="w-full py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 bg-transparent rounded-xl transition-all duration-200"
-                            onClick={() => {
-                              alert(`Viewing schedule for ${room.id}...`);
-                            }}
-                          >
-                            View Schedule
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h5 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Environmental Data</h5>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="tech-glass-card p-3 rounded-lg">
-                            <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Temperature</div>
-                            <div className="text-lg font-bold text-tech-cyan-400">{room.temperature}</div>
-                          </div>
-                          <div className="tech-glass-card p-3 rounded-lg">
-                            <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Humidity</div>
-                            <div className="text-lg font-bold text-tech-cyan-400">{room.humidity}</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        {/* 樓層標題 */}
+        <div className="px-8 pt-6 pb-2">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-tech-cyan-400/20 backdrop-blur-sm rounded-2xl px-6 py-4 border border-tech-cyan-400/30">
+              <h2 className="text-2xl font-bold text-tech-cyan-400 text-center">樓層 {selectedFloor} - 房間配置</h2>
             </div>
           </div>
         </div>
+
+        {/* 房間網格 */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="flex items-center justify-center p-8 min-h-full">
+            <div className="max-w-4xl mx-auto">
+              <div
+                className={`grid gap-6 ${
+                  Number.parseInt(selectedRoomCount) <= 4
+                    ? "grid-cols-2"
+                    : Number.parseInt(selectedRoomCount) <= 6
+                      ? "grid-cols-3"
+                      : "grid-cols-4"
+                }`}
+              >
+                {Array.from({ length: Number.parseInt(selectedRoomCount) }, (_, i) => i + 1).map((roomNumber) => {
+                  const room = roomData[roomNumber]
+                  const isHovered = hoveredRoom === roomNumber
+                  const isSelected = selectedRoom === roomNumber
+                  const isAnimated = animatedRooms.has(roomNumber)
+
+                  return (
+                    <div
+                      key={roomNumber}
+                      onClick={() => setSelectedRoom(selectedRoom === roomNumber ? null : roomNumber)}
+                      onMouseEnter={() => setHoveredRoom(roomNumber)}
+                      onMouseLeave={() => setHoveredRoom(null)}
+                      className={`
+                        relative w-48 h-48 cursor-pointer transition-all duration-500 
+                        rounded-2xl border-2 backdrop-blur-sm flex flex-col items-center justify-center
+                        ${getRoomColor(roomNumber)}
+                        ${isHovered && !isSelected ? "scale-105 shadow-lg transform -translate-y-1" : ""}
+                        ${isSelected ? "tech-glow transform -translate-y-1 scale-105" : ""}
+                        ${isAnimated ? "animate-fade-in-up" : "opacity-0"}
+                      `}
+                      style={{
+                        animationDelay: `${(roomNumber - 1) * 200}ms`,
+                        animationFillMode: "forwards",
+                      }}
+                    >
+                      <div className="text-center">
+                        <div className="text-2xl font-bold mb-2 text-white">
+                          {roomNumber.toString().padStart(2, "0")}
+                        </div>
+                        {room && (
+                          <div className="text-sm font-medium px-3 py-1 rounded-full backdrop-blur-sm bg-white/20 text-white">
+                            {getStatusText(room.status)}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 懸停提示框 */}
+                      {isHovered && room && (
+                        <div
+                          className="absolute left-1/2 transform -translate-x-1/2 z-50 animate-fade-in"
+                          style={{
+                            bottom: "100%",
+                            marginBottom: "12px",
+                          }}
+                        >
+                          <div
+                            className={`relative p-4 shadow-2xl border min-w-[240px] rounded-2xl ${
+                              isDarkMode ? "bg-gray-800 border-gray-600" : "bg-white border-gray-200"
+                            }`}
+                            style={{
+                              backdropFilter: "blur(24px) saturate(200%)",
+                              WebkitBackdropFilter: "blur(24px) saturate(200%)",
+                              background: isDarkMode ? "rgba(31, 41, 55, 0.98)" : "rgba(255, 255, 255, 0.98)",
+                            }}
+                          >
+                            <div className="text-sm font-bold text-tech-cyan-400 mb-2">房間 {room.id}</div>
+                            <div className="text-xs space-y-1">
+                              <div className="flex justify-between">
+                                <span className="text-gray-600 dark:text-gray-400">類型:</span>
+                                <span className="text-gray-800 dark:text-gray-200 font-medium">{room.type}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-600 dark:text-gray-400">溫度:</span>
+                                <span className="text-gray-800 dark:text-gray-200 font-medium">{room.temperature}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-600 dark:text-gray-400">CO2:</span>
+                                <span className="text-gray-800 dark:text-gray-200 font-medium">{room.co2}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-600 dark:text-gray-400">人數:</span>
+                                <span className="text-gray-800 dark:text-gray-200 font-medium">
+                                  {room.occupancy}/{room.maxCapacity}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 選中房間的詳細資訊 - 加邊界 */}
+        {selectedRoom && roomData[selectedRoom] && (
+          <div className="border-t-2 border-tech-cyan-400/50 p-4 tech-glass-card shadow-lg">
+            <div className="max-w-4xl mx-auto border border-tech-cyan-400/30 rounded-2xl p-4 bg-tech-cyan-400/5">
+              <h3 className="text-lg font-semibold text-tech-cyan-400 mb-4 text-center">
+                房間詳細資訊 - {roomData[selectedRoom].id}
+              </h3>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">溫度:</span>
+                    <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].temperature}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">CO2濃度:</span>
+                    <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].co2}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">人數:</span>
+                    <span className="text-tech-cyan-400 font-semibold">
+                      {roomData[selectedRoom].occupancy}/{roomData[selectedRoom].maxCapacity}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">濕度:</span>
+                    <span className="text-white/90">{roomData[selectedRoom].humidity}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">狀態:</span>
+                    <span className="text-white/90">{getStatusText(roomData[selectedRoom].status)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">類型:</span>
+                    <span className="text-white/90">{roomData[selectedRoom].type}</span>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-gray-600 dark:text-gray-400 mb-3">設備:</div>
+                  <div className="flex flex-wrap gap-2">
+                    {roomData[selectedRoom].equipment.map((eq, i) => (
+                      <span key={i} className="text-sm bg-tech-cyan-400/20 text-tech-cyan-400 px-3 py-1 rounded-lg">
+                        {eq}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      <style jsx>{`
+        @keyframes fade-in-up {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fade-in-up {
+          animation: fade-in-up 0.6s ease-out;
+        }
+      `}</style>
     </div>
-  );
-} 
+  )
+}
