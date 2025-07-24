@@ -1,0 +1,114 @@
+/* AssistantWidget.css */
+.assistant-container {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 9999;
+  }
+  
+  .assistant-dialog {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    margin-bottom: 0.5rem;
+    animation: zoom-in 0.3s ease;
+  }
+  
+  .dialog-content {
+    background: linear-gradient(to right, #06b6d4, #8b5cf6);
+    padding: 0.75rem;
+    border-radius: 1rem;
+    box-shadow: 0 0 12px rgba(0,0,0,0.15);
+  }
+  
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: bold;
+  }
+  
+  .dialog-temp {
+    font-size: 1.75rem;
+    font-weight: bold;
+    color: #fff;
+    margin-top: 0.5rem;
+  }
+  
+  .dialog-arrow {
+    position: absolute;
+    top: 100%;
+    right: 1rem;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid #8b5cf6;
+  }
+  
+  .assistant-avatar {
+    width: 20rem;
+    height: 20rem;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    animation: bounce-slow 3s infinite ease-in-out;
+  }
+  
+  .assistant-avatar.clicked {
+    transform: scale(0.95);
+  }
+  
+  .assistant-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: all 0.5s;
+    filter: drop-shadow(0 0 20px rgba(0,0,0,0.2));
+  }
+  
+  .assistant-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    animation: pulse 2s infinite;
+    pointer-events: none;
+  }
+  .assistant-glow.dark {
+    background: linear-gradient(to right, rgba(34,211,238,0.1), rgba(139,92,246,0.1));
+  }
+  .assistant-glow.light {
+    background: linear-gradient(to right, rgba(251,146,60,0.1), rgba(236,72,153,0.1));
+  }
+  
+  .assistant-ping {
+    position: absolute;
+    border-radius: 9999px;
+    animation: ping 2s infinite;
+    opacity: 0.75;
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+  .top-left { top: -0.25rem; left: -0.25rem; }
+  .bottom-right { bottom: -0.25rem; right: -0.25rem; animation-delay: 0.5s; }
+  .top-right { top: 0.5rem; right: -0.5rem; animation-delay: 1s; }
+  .bottom-left { bottom: 0.5rem; left: -0.5rem; animation-delay: 1.5s; }
+  
+  @keyframes bounce-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes ping {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  @keyframes zoom-in {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  

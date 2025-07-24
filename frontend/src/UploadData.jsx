@@ -20,6 +20,7 @@ export default function UploadData() {
   const fileInput = useRef(null);
   const workerRef = useRef(null); // 保存worker引用
   const currentFileRef = useRef(null); // 保存当前处理的文件引用
+  const sheetButtonsContainerRef = useRef(null); // Excel sheet按钮容器引用
   const [preview, setPreview] = useState([]);
   const [headers, setHeaders] = useState([]);
   const [error, setError] = useState("");
@@ -32,6 +33,7 @@ export default function UploadData() {
   const [sheetNames, setSheetNames] = useState([]); // 工作表名称列表
   const [selectedSheetIndex, setSelectedSheetIndex] = useState(0); // 当前选中的工作表
   const [isExcelFile, setIsExcelFile] = useState(false); // 是否是Excel文件
+  const [isSheetSelectorExpanded, setIsSheetSelectorExpanded] = useState(false); // 控制sheet选择器的展开/折叠
   const { isDarkMode, setFileId, sidebarOpen } = useUser(); // 获取setFileId和sidebar状态
 
   // 清理之前的worker
@@ -49,6 +51,71 @@ export default function UploadData() {
       cleanupWorker();
     };
   }, []);
+
+  // 检测Excel sheet按钮是否换行，自动调整展开状态
+  useEffect(() => {
+    const checkButtonLayout = () => {
+      if (!sheetButtonsContainerRef.current || !isExcelFile || sheetNames.length <= 1) {
+        return;
+      }
+
+      // 获取所有按钮
+      const buttons = sheetButtonsContainerRef.current.querySelectorAll('button');
+      if (buttons.length === 0) return;
+
+      // 检查按钮是否在同一行
+      let isMultiLine = false;
+      let firstButtonTop = null;
+
+      buttons.forEach(button => {
+        const rect = button.getBoundingClientRect();
+        if (firstButtonTop === null) {
+          firstButtonTop = rect.top;
+        } else if (Math.abs(rect.top - firstButtonTop) > 5) {
+          // 如果按钮的top位置相差超过5px，说明换行了
+          isMultiLine = true;
+        }
+      });
+
+      // 根据是否换行来设置展开状态
+      if (isMultiLine && isSheetSelectorExpanded) {
+        // 如果按钮换行了且当前是展开状态，则折叠
+        setIsSheetSelectorExpanded(false);
+      } else if (!isMultiLine && !isSheetSelectorExpanded) {
+        // 如果按钮在一行且当前是折叠状态，则展开
+        setIsSheetSelectorExpanded(true);
+      }
+    };
+
+    // 使用 ResizeObserver 监听容器大小变化
+    let resizeObserver;
+    if (sheetButtonsContainerRef.current && isExcelFile && sheetNames.length > 1) {
+      resizeObserver = new ResizeObserver(() => {
+        requestAnimationFrame(checkButtonLayout);
+      });
+      resizeObserver.observe(sheetButtonsContainerRef.current);
+    }
+
+    // 监听窗口大小变化
+    const handleResize = () => {
+      requestAnimationFrame(checkButtonLayout);
+    };
+    window.addEventListener('resize', handleResize);
+
+    // 初始检测和延迟检测
+    checkButtonLayout();
+    const timeoutId1 = setTimeout(checkButtonLayout, 100);
+    const timeoutId2 = setTimeout(checkButtonLayout, 350); // 等待动画完成后再检测一次
+
+    return () => {
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(timeoutId1);
+      clearTimeout(timeoutId2);
+    };
+  }, [isExcelFile, sheetNames, isSheetSelectorExpanded]);
 
   // 获取Excel文件的工作表列表
   const getExcelSheets = (file) => {
@@ -423,10 +490,10 @@ export default function UploadData() {
 
         {/* 内容区域 - 禁用滚动 */}
         <div className="flex-1 overflow-hidden">
-          <div className="flex items-center justify-center p-[20px] h-full">
+          <div className="flex items-center justify-center p-[12px] h-full">
           <div className={`w-full tech-glass-card tech-border rounded-3xl p-6 shadow-tech-card ${headers.length > 8 ? '' : 'max-w-[1300px]'}`} 
                style={{
-                 maxHeight: 'calc(100vh - 140px)',
+                 maxHeight: 'calc(100vh - 100px)',
                  maxWidth: headers.length > 8 ? `min(${800 + headers.length * 150}px, calc(100vw - ${sidebarOpen ? '240px' : '96px'}))` : '',
                  margin: '0 auto',
                  transition: 'max-width 0.7s ease-in-out',
@@ -477,30 +544,49 @@ export default function UploadData() {
             
             {/* Excel工作表选择器 */}
             {isExcelFile && sheetNames.length > 1 && (
-              <div className="transition-all duration-700 ease-in-out opacity-100 max-h-[200px] mb-[12px]" 
-                   style={{marginLeft: '32px', marginRight: '32px', overflow: 'visible'}}>
-                <div className="mb-[8px] font-medium text-tech-cyan-400 animate-fade-in">Select Excel Sheet:</div>
-                <div className="flex gap-[12px] flex-wrap" style={{paddingBottom: '8px'}}>
-                  {sheetNames.map((sheetName, index) => (
-                    <button
-                      key={index}
-                      className={`px-[20px] py-[8px] text-sm font-medium transition-all duration-200 rounded-tech border-2 animate-slide-in-up ${
-                        selectedSheetIndex === index 
-                          ? 'bg-tech-cyan-400 text-slate-900 border-tech-cyan-400 shadow-tech-cyan' 
-                          : 'bg-transparent text-tech-cyan-400/60 border-tech-cyan-400/30 hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 hover:bg-tech-cyan-400/10'
-                      }`}
-                      onClick={() => handleSheetSelect(index)}
-                      disabled={loading || showLoadingAnimation}
-                      style={{
-                        boxShadow: selectedSheetIndex === index 
-                          ? '0 0 20px rgba(6, 182, 212, 0.5)' 
-                          : 'none',
-                        animationDelay: `${index * 50}ms`
-                      }}
-                    >
-                      {sheetName}
-                    </button>
-                  ))}
+              <div className="mb-[12px]" style={{marginLeft: '32px', marginRight: '32px'}}>
+                <div className="mb-[8px] font-medium text-tech-cyan-400 animate-fade-in flex items-center justify-between">
+                  <span>Select Excel Sheet:</span>
+                  {/* 在所有屏幕上显示展开/折叠按钮 */}
+                  <button
+                    className="px-[12px] py-[4px] text-xs font-medium text-tech-cyan-400/60 border border-tech-cyan-400/30 rounded-tech hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 transition-all duration-200"
+                    onClick={() => setIsSheetSelectorExpanded(!isSheetSelectorExpanded)}
+                  >
+                    {isSheetSelectorExpanded ? 'Collapse' : 'Expand'} ({sheetNames[selectedSheetIndex]})
+                  </button>
+                </div>
+                {/* 使用grid和高度控制来避免折叠时的空白空间 */}
+                <div 
+                  className={`grid transition-all duration-300 ease-in-out`}
+                  style={{
+                    gridTemplateRows: isSheetSelectorExpanded ? '1fr' : '0fr',
+                  }}
+                >
+                  <div className="overflow-hidden">
+                    <div ref={sheetButtonsContainerRef} className="flex gap-[12px] flex-wrap pb-[8px]">
+                      {sheetNames.map((sheetName, index) => (
+                        <button
+                          key={index}
+                          className={`px-[20px] py-[8px] text-sm font-medium transition-all duration-200 rounded-tech border-2 ${
+                            selectedSheetIndex === index 
+                              ? 'bg-tech-cyan-400 text-slate-900 border-tech-cyan-400 shadow-tech-cyan' 
+                              : 'bg-transparent text-tech-cyan-400/60 border-tech-cyan-400/30 hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 hover:bg-tech-cyan-400/10'
+                          }`}
+                          onClick={() => {
+                            handleSheetSelect(index);
+                          }}
+                          disabled={loading || showLoadingAnimation}
+                          style={{
+                            boxShadow: selectedSheetIndex === index 
+                              ? '0 0 20px rgba(6, 182, 212, 0.5)' 
+                              : 'none'
+                          }}
+                        >
+                          {sheetName}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
