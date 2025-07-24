@@ -95,12 +95,17 @@ def convert_processed_data_to_iaq_facts(df: pd.DataFrame) -> List[IAQFactCreate]
     将处理后的长表数据转换为IAQFact对象列表
     长表格式: Timeslot, SpaceIdentifier, Level, Value, Metric
     """
+    import pytz
     iaq_facts = []
 
     for _, row in df.iterrows():
         try:
             # 提取基本信息
             ts = pd.to_datetime(row['Timeslot'])
+            # 如果没有时区，强制加上悉尼时区
+            if ts.tzinfo is None:
+                ts = ts.tz_localize('Australia/Sydney')
+            # 如果有时区，直接用，不做任何转换
             space = row.get('SpaceIdentifier', '')
             metric = row.get('Metric', '')
             value = row.get('Value')

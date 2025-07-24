@@ -9,7 +9,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-def get_final_answer(prompt: str, model: str = "gpt-3.5-turbo") -> str:
+def get_final_answer(prompt: str, model: str = "gpt-4o") -> str:
     """
     用OpenAI LLM生成最终自然语言回答
 

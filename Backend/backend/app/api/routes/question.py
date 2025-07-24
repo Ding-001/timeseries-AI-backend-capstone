@@ -6,6 +6,7 @@ from datetime import datetime
 import logging
 from app.api.deps import get_current_user, get_db
 from app.models import User
+import json
 
 logger = logging.getLogger(__name__)
 
@@ -13,13 +14,14 @@ logger = logging.getLogger(__name__)
 from app.chat_core.rag_retrieve import rag_retrieve
 from app.chat_core.classify_intent import classify_intent
 from app.chat_core.generate_sql import generate_sql
-from app.chat_core.execute_sql import execute_sql_async  # 修改为异步版本
+from app.chat_core.generate_visualization import generate_visualization
+from app.chat_core.execute_sql import execute_sql_async
+from app.chat_core.timezone_utils import process_sql_result_timezone
 from app.chat_core.build_prompt import build_prompt
 from app.chat_core.get_final_answer import get_final_answer
 from app.chat_core.normalize_with_llm import normalize_metrics_with_llm
 from app.chat_core.enhance_question_with_history import enhance_question_with_history
 from app.chat_core.qa_storage import store_qa_pair, create_qa_collection
-from app.chat_core.timezone_utils import process_sql_result_timezone
 
 router = APIRouter()
 
@@ -121,20 +123,50 @@ async def ask_question(
         # 1. 用OpenAI LLM标准化指标名
         normalized_question = normalize_metrics_with_llm(enhanced_question, model=OPENAI_CHAT_MODEL)
 
-        # 1. 意图分类，识别问题类型（查询/分析/预测）
+        # 1. 意图分类，识别问题类型（查询/分析/预测/可视化）
         intent = classify_intent(normalized_question, conversation_history=conversation_history, model=OPENAI_CHAT_MODEL)
         print(intent)
 
         # 2.2 问题embedding & 3. rag检索（Qdrant向量数据库）
         rag_results = rag_retrieve(normalized_question, model=OPENAI_EMBEDDING_MODEL)
 
-        # 4. 结构化分析/预测/普通聊天分支
+        # 4. 结构化分析/预测/可视化/普通聊天分支
         sql_result = None
         predict_result = None  # type: Any
-        data_context = ""  # 修复：所有分支前初始化，防止未定义
+        data_context = ""
+        option = None  # 新增
 
+        # visualize分支
+        if intent == "visualize":
+            def is_query_like(question: str) -> bool:
+                keywords = [
+                    "room", "space", "building", "co2", "humidity", "temperature", "last week", "today", "yesterday", "value", "average", "max", "min"
+                ]
+                return any(k in question.lower() for k in keywords)
+
+            data_for_visual = None
+            # 1. 当前问题包含查询条件，自动查数据
+            if is_query_like(normalized_question):
+                schema = IAQ_FACT_SCHEMA
+                sql = generate_sql(normalized_question, schema, model=OPENAI_CHAT_MODEL)
+                raw_sql_result = await execute_sql_async(sql)
+                data_for_visual = process_sql_result_timezone(raw_sql_result) if raw_sql_result else None
+                print(f"Raw SQL result: {raw_sql_result}")
+            else:
+                # 2. 没有查询条件，回溯历史
+                for conv in reversed(conversation_history):
+                    if conv.get("sql_result"):
+                        data_for_visual = conv["sql_result"]
+                        break
+            # 3. 可视化
+            if data_for_visual:
+                option = generate_visualization(data_for_visual, user_instruction=normalized_question)
+            else:
+                option = None
+            print(f"Visualization option: {option}")
+            data_context = ""
         # sql查询分析数据（如需要）
-        if intent == "sql":
+        elif intent == "sql":
             print("sql begin...")
             schema = IAQ_FACT_SCHEMA
             sql = generate_sql(normalized_question, schema, model=OPENAI_CHAT_MODEL)
@@ -145,26 +177,6 @@ async def ask_question(
             print(f"Processed SQL result: {sql_result}")
         elif intent == "predict":
             # 预测分支，调用IAQ预测服务
-            # try:
-            #     import sys
-            #     import os
-            #     # 调试输出sys.path和文件存在性
-            #     print("当前sys.path：", sys.path)
-            #     print("文件是否存在：", os.path.exists("/app/data/prediction/serve/iaq_prediction_service.py"))
-            #     sys.path.append("/app/data/prediction/serve")
-            #     from iaq_prediction_service import IAQPredictionService
-            #     service = IAQPredictionService()
-            #     input_csv_path = "/app/data/prediction/serve/predict_test.csv"  # 容器内绝对路径
-            #     output_csv_path = "/app/data/prediction/serve/predict_output.csv"
-            #     results = service.predict(input_csv_path, output_csv_path)
-            #     print(results)
-            #     predict_result = results.head(
-            #         5).to_dict(orient="records")  # 只取前5条
-            # except Exception as e:
-            #     import traceback
-            #     print("预测异常：", e)
-            #     traceback.print_exc()
-            #     predict_result = None
             predict_result = {
                 "predictions": {
                     "Temp": {"values": [23.05, 20.27, 25.98]},
@@ -173,9 +185,10 @@ async def ask_question(
                     "Occupancy": {"values": [2.55, 0.70, 23.49]}
                 }
             }
+        # 新增：可视化分支
         else:  # chat分支，处理聊天、对话摘要、知识问答等
             # 检查是否是对话摘要类请求
-            summary_keywords = ['summary', 'summarize', '总结', '摘要', 'recap', 'previous', 'before', 'discussed', 'talked']
+            summary_keywords = ['summary', 'summarize', 'recap', 'previous', 'before', 'discussed', 'talked']
             is_summary_request = any(keyword in normalized_question.lower() for keyword in summary_keywords)
             
             if is_summary_request and conversation_history:
@@ -187,8 +200,9 @@ async def ask_question(
 
         # 5. prompt拼装给OpenAI llm
         # data_context已在上面的分支中设置，这里不重复设置
+        has_chart = option is not None
         prompt = build_prompt(normalized_question, rag_results,
-                              sql_result, predict_result, data_context)
+                              sql_result, predict_result, data_context, has_chart=has_chart)
         
         # 调试：打印完整prompt（需要时可启用）
         # print("=== FULL PROMPT DEBUG ===")
@@ -216,7 +230,8 @@ async def ask_question(
             "answer": answer,
             "sql_result": sql_result,  # 保存SQL查询结果
             "intent": intent,  # 保存意图分类
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
+            "option": option  # 新增
         })
         
         # 保持历史记录在合理范围内
@@ -224,11 +239,14 @@ async def ask_question(
             conversation_history.pop(0)  # 移除最早的记录
         
         # 8. 返回前端
+        # 如果option不为None，转为JSON字符串（None会变成null）
+        option_json = json.dumps(option) if option is not None else None
         return QuestionResponse(
             answer=answer,
             question=request.question,  # 返回原始问题
             timestamp=datetime.now().isoformat(),
-            model_used=OPENAI_CHAT_MODEL
+            model_used=OPENAI_CHAT_MODEL,
+            option=option_json
         )
     except Exception as e:
         logger.error(f"Ask question failed: {str(e)}")

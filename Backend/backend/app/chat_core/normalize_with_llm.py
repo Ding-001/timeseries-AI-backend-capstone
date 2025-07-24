@@ -2,7 +2,7 @@ import os
 from openai import OpenAI
 
 
-def normalize_metrics_with_llm(question: str, model: str = "gpt-3.5-turbo") -> str:
+def normalize_metrics_with_llm(question: str, model: str = "gpt-4o") -> str:
     """
     用OpenAI LLM标准化指标名
     model: 指定OpenAI模型名
