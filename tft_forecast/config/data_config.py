@@ -3,6 +3,8 @@
 基于PostgreSQL宽表的特征配置
 """
 
+import os
+
 # 特征配置 - 基于iaq_wide_v2表的39个字段
 FEATURE_CONFIG = {
     # 目标变量 (4个)
@@ -46,11 +48,11 @@ FEATURE_CONFIG = {
 
 # 数据库配置
 DATABASE_CONFIG = {
-    "host": "localhost",
-    "port": 5432,
-    "database": "app", 
-    "user": "postgres",
-    "password": "changethis",
+    "host": os.getenv("POSTGRES_SERVER", "localhost"),
+    "port": int(os.getenv("POSTGRES_PORT", 5432)),
+    "database": os.getenv("POSTGRES_DB", "app"), 
+    "user": os.getenv("POSTGRES_USER", "postgres"),
+    "password": os.getenv("POSTGRES_PASSWORD", "changethis"),
     "table_name": "iaq_wide_v2",
     "prediction_table": "iaq_predictions_v2"
 }

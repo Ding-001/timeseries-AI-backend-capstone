@@ -62,39 +62,40 @@ def generate_test_predictions():
                 'temperature': round(base_temp, 2),
                 'humidity': round(base_humidity, 2),
                 'occupancy': int(base_occupancy),
+                # 以下字段在当前数据库表中不存在，暂时注释掉
                 # 时间特征
-                'year': time_point.year,
-                'month': time_point.month,
-                'day': time_point.day,
-                'hour': time_point.hour,
-                'minute': time_point.minute,
-                'day_of_week': time_point.weekday(),
-                'is_weekend': time_point.weekday() >= 5,
+                # 'year': time_point.year,
+                # 'month': time_point.month,
+                # 'day': time_point.day,
+                # 'hour': time_point.hour,
+                # 'minute': time_point.minute,
+                # 'day_of_week': time_point.weekday(),
+                # 'is_weekend': time_point.weekday() >= 5,
                 # 学术日历特征（模拟）
-                'academic_term': 'term2',
-                'academic_week': 30,
-                'is_study_break': False,
-                'is_exam_period': False,
-                'academic_event': 'normal',
+                # 'academic_term': 'term2',
+                # 'academic_week': 30,
+                # 'is_study_break': False,
+                # 'is_exam_period': False,
+                # 'academic_event': 'normal',
                 # 节假日特征
-                'is_public_holiday': False,
-                'holiday_name': None,
-                'is_nsw_school_holiday': False,
+                # 'is_public_holiday': False,
+                # 'holiday_name': None,
+                # 'is_nsw_school_holiday': False,
                 # 天气特征（模拟）
-                'outdoor_temperature': round(base_temp + np.random.normal(0, 5), 2),
-                'outdoor_humidity': round(base_humidity + np.random.normal(0, 15), 2),
-                'outdoor_co2': round(350 + np.random.normal(0, 20), 2),
-                'weather_condition': 'Partly Cloudy',
-                'wind_speed': round(np.random.uniform(5, 15), 2),
-                'atmospheric_pressure': round(1013 + np.random.normal(0, 10), 2),
-                'uv_index': round(np.random.uniform(0, 8), 1),
+                # 'outdoor_temperature': round(base_temp + np.random.normal(0, 5), 2),
+                # 'outdoor_humidity': round(base_humidity + np.random.normal(0, 15), 2),
+                # 'outdoor_co2': round(350 + np.random.normal(0, 20), 2),
+                # 'weather_condition': 'Partly Cloudy',
+                # 'wind_speed': round(np.random.uniform(5, 15), 2),
+                # 'atmospheric_pressure': round(1013 + np.random.normal(0, 10), 2),
+                # 'uv_index': round(np.random.uniform(0, 8), 1),
                 # 衍生特征
-                'temp_indoor_outdoor_diff': round(np.random.normal(0, 2), 2),
-                'humidity_indoor_outdoor_diff': round(np.random.normal(0, 5), 2),
-                'co2_indoor_outdoor_diff': round(base_co2 - 350, 2),
+                # 'temp_indoor_outdoor_diff': round(np.random.normal(0, 2), 2),
+                # 'humidity_indoor_outdoor_diff': round(np.random.normal(0, 5), 2),
+                # 'co2_indoor_outdoor_diff': round(base_co2 - 350, 2),
                 # 分类特征
-                'time_of_day_category': 'work_hours' if 9 <= hour <= 17 else 'off_hours',
-                'occupancy_category': 'low' if base_occupancy < 2 else 'medium' if base_occupancy < 5 else 'high'
+                # 'time_of_day_category': 'work_hours' if 9 <= hour <= 17 else 'off_hours',
+                # 'occupancy_category': 'low' if base_occupancy < 2 else 'medium' if base_occupancy < 5 else 'high'
             }
             
             predictions.append(prediction)

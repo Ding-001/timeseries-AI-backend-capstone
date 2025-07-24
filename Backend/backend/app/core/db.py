@@ -1,11 +1,23 @@
 from sqlmodel import Session, create_engine, select
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import QueuePool
 
 from app import crud
 from app.core.config import settings
 from app.models import User, UserCreate
 
-engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
+# 优化的数据库引擎配置 - 针对Docker环境调整
+engine = create_engine(
+    str(settings.SQLALCHEMY_DATABASE_URI),
+    poolclass=QueuePool,
+    pool_size=10,  # 减少连接池大小，适应容器资源限制
+    max_overflow=15,  # 减少最大溢出连接数
+    pool_timeout=20,  # 减少获取连接超时时间
+    pool_recycle=1800,  # 连接回收时间(30分钟)，避免长连接占用
+    pool_pre_ping=True,  # 连接前检查，确保连接有效
+    echo=False,  # 生产环境关闭SQL日志
+    connect_args={}
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # make sure all SQLModel models are imported (app.models) before initializing DB

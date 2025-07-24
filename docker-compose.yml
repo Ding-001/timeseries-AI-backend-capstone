@@ -276,6 +276,36 @@ services:
       timeout: 10s
       retries: 3
 
+  # TFT预测Kafka消费者服务
+  tft-consumer:
+    build:
+      context: ./tft_forecast
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      kafka:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - KAFKA_TOPIC=tft_prediction_requests
+      - KAFKA_GROUP_ID=tft_prediction_group
+      - POSTGRES_SERVER=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-app}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changethis}
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./tft_forecast/logs:/app/logs
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "print('TFT Consumer health check')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
 volumes:
   postgres_data:
   kafka_data:

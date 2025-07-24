@@ -132,51 +132,155 @@ def get_iaq_facts_by_time_range(*, session: Session, start_time: str, end_time: 
     return session.exec(statement).all()
 
 
-# V2版本的CRUD操作
+# V2版本的CRUD操作 - 高性能批量插入
 def create_iaq_facts_v2_batch(*, session: Session, iaq_facts: List) -> Dict[str, int]:
-    """批量创建IAQFactV2记录"""
+    """优化的高性能批量创建IAQFactV2记录"""
     from app.models import IAQFactV2, IAQFactV2Create
+    from sqlalchemy.dialects.postgresql import insert
+    from sqlalchemy.exc import IntegrityError
+    import traceback
+    
+    if not iaq_facts:
+        return {"inserted": 0, "errors": 0}
+    
+    error_count = 0
+    
+    try:
+        # 预处理数据：转换为字典列表
+        data_dicts = []
+        current_time = datetime.utcnow()
+        
+        for iaq_fact_data in iaq_facts:
+            try:
+                # 确保使用正确的序列化方法
+                if hasattr(iaq_fact_data, 'model_dump'):
+                    data_dict = iaq_fact_data.model_dump()
+                elif hasattr(iaq_fact_data, 'dict'):
+                    data_dict = iaq_fact_data.dict()
+                else:
+                    print(f"无法序列化数据对象: {type(iaq_fact_data)}")
+                    error_count += 1
+                    continue
+                
+                # 确保时间字段存在
+                if 'created_at' not in data_dict or data_dict['created_at'] is None:
+                    data_dict['created_at'] = current_time
+                if 'updated_at' not in data_dict or data_dict['updated_at'] is None:
+                    data_dict['updated_at'] = current_time
+                    
+                # 验证必要字段
+                required_fields = ['timeslot', 'space_identifier', 'metric', 'value']
+                if all(field in data_dict and data_dict[field] is not None for field in required_fields):
+                    data_dicts.append(data_dict)
+                else:
+                    print(f"缺少必要字段的记录: {data_dict}")
+                    error_count += 1
+                    
+            except Exception as e:
+                print(f"数据转换错误: {e}")
+                error_count += 1
+                continue
+        
+        if not data_dicts:
+            return {"inserted": 0, "errors": error_count}
+        
+        # 使用PostgreSQL的高效UPSERT操作
+        stmt = insert(IAQFactV2.__table__).values(data_dicts)
+        
+        # 在唯一约束冲突时更新记录
+        upsert_stmt = stmt.on_conflict_do_update(
+            index_elements=['timeslot', 'space_identifier', 'metric'],
+            set_={
+                'value': stmt.excluded.value,
+                'level': stmt.excluded.level,
+                'building_identifier': stmt.excluded.building_identifier,
+                'source': stmt.excluded.source,
+                'updated_at': current_time
+            }
+        )
+        
+        # 执行批量插入 - 不在这里提交事务，让外层控制
+        result = session.execute(upsert_stmt)
+        
+        # 返回成功插入的记录数
+        inserted_count = len(data_dicts)
+        
+        return {
+            "inserted": inserted_count, 
+            "errors": error_count
+        }
+        
+    except IntegrityError as e:
+        session.rollback()
+        print(f"数据完整性错误: {e}")
+        print(f"尝试使用回退方案...")
+        return _fallback_insert_v2(session=session, iaq_facts=iaq_facts)
+        
+    except Exception as e:
+        session.rollback()
+        print(f"批量插入失败: {e}")
+        print(f"错误详情: {traceback.format_exc()}")
+        print(f"尝试使用回退方案...")
+        return _fallback_insert_v2(session=session, iaq_facts=iaq_facts)
+
+
+def _fallback_insert_v2(*, session: Session, iaq_facts: List) -> Dict[str, int]:
+    """简化的回退方案：逐条插入"""
+    from app.models import IAQFactV2
     
     inserted_count = 0
     error_count = 0
+    current_time = datetime.utcnow()
     
-    for iaq_fact_data in iaq_facts:
+    print(f"使用回退方案处理 {len(iaq_facts)} 条记录...")
+    
+    for i, iaq_fact_data in enumerate(iaq_facts):
         try:
-            # 检查是否已存在相同的记录
-            existing = session.exec(
-                select(IAQFactV2).where(
-                    IAQFactV2.timeslot == iaq_fact_data.timeslot,
-                    IAQFactV2.space_identifier == iaq_fact_data.space_identifier,
-                    IAQFactV2.metric == iaq_fact_data.metric
-                )
-            ).first()
-            
-            if existing:
-                # 更新现有记录
-                existing.value = iaq_fact_data.value
-                existing.level = iaq_fact_data.level
-                existing.building_identifier = iaq_fact_data.building_identifier
-                existing.updated_at = datetime.utcnow()
-                session.add(existing)
+            # 直接创建新记录，依赖数据库的唯一约束处理重复
+            if hasattr(iaq_fact_data, 'model_dump'):
+                data_dict = iaq_fact_data.model_dump()
             else:
-                # 创建新记录
-                db_obj = IAQFactV2.model_validate(iaq_fact_data)
-                session.add(db_obj)
+                data_dict = iaq_fact_data.dict()
             
-            inserted_count += 1
+            # 确保时间字段
+            if 'created_at' not in data_dict:
+                data_dict['created_at'] = current_time
+            if 'updated_at' not in data_dict:
+                data_dict['updated_at'] = current_time
+            
+            db_obj = IAQFactV2(**data_dict)
+            session.add(db_obj)
+            
+            # 每100条记录提交一次，减少内存占用
+            if (i + 1) % 100 == 0:
+                try:
+                    session.commit()
+                    inserted_count += 100
+                    print(f"回退方案：已处理 {i + 1} 条记录")
+                except Exception as e:
+                    session.rollback()
+                    error_count += 100
+                    print(f"提交失败: {e}")
             
         except Exception as e:
-            print(f"Error inserting IAQFactV2: {e}")
             error_count += 1
+            if error_count <= 5:  # 只打印前5个错误
+                print(f"逐条插入错误: {e}")
             continue
     
-    try:
-        session.commit()
-        return {"inserted": inserted_count, "errors": error_count}
-    except Exception as e:
-        session.rollback()
-        print(f"Error committing batch: {e}")
-        return {"inserted": 0, "errors": len(iaq_facts)}
+    # 处理剩余记录
+    remaining = len(iaq_facts) % 100
+    if remaining > 0:
+        try:
+            session.commit()
+            inserted_count += remaining
+        except Exception as e:
+            session.rollback()
+            error_count += remaining
+            print(f"最终提交失败: {e}")
+    
+    print(f"回退方案完成：成功 {inserted_count}，失败 {error_count}")
+    return {"inserted": inserted_count, "errors": error_count}
 
 
 def get_iaq_facts_v2_by_space(*, session: Session, space: str, limit: int = 100) -> List:

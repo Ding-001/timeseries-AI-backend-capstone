@@ -187,12 +187,21 @@ class PredictionDBWriter:
             # 3. 准备数据
             df_to_write = predictions_df.copy()
             
-            # 添加预测元数据
-            df_to_write['prediction_date'] = prediction_date
-            df_to_write['prediction_horizon_hours'] = prediction_horizon_hours
-            df_to_write['source'] = 'TFT_prediction'
-            df_to_write['created_at'] = datetime.now()
-            df_to_write['updated_at'] = datetime.now()
+            # 添加预测元数据 - 注释掉，因为当前表结构不包含这些字段
+            # df_to_write['prediction_date'] = prediction_date
+            # df_to_write['prediction_horizon_hours'] = prediction_horizon_hours
+            # df_to_write['source'] = 'TFT_prediction'
+            # df_to_write['created_at'] = datetime.now()
+            # df_to_write['updated_at'] = datetime.now()
+            
+            # 临时方案：只保留基础字段以匹配当前表结构
+            expected_columns = ['timeslot', 'space_identifier', 'level', 'building_identifier', 
+                              'co2', 'temperature', 'humidity', 'occupancy']
+            df_to_write = df_to_write[expected_columns]
+            
+            # 调试信息：打印DataFrame列信息
+            logger.info(f"📋 DataFrame形状: {df_to_write.shape}")
+            logger.info(f"📋 DataFrame列名: {list(df_to_write.columns)}")
             
             # 4. 写入数据库
             logger.info(f"📝 写入 {len(df_to_write)} 条预测记录...")

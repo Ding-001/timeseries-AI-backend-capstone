@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.routes import items, login, private, users, utils, question, data_upload, date_info, realtime_forecast, history
+from app.api.routes import items, login, private, users, utils, question, data_upload, date_info, realtime_forecast, history, forecast_simple
 from app.core.config import settings
 
 
