@@ -164,7 +164,15 @@ export default function Login() {
       const checkExistingLogin = async () => {
         try {
           const userInfo = await getCurrentUserAPI();
-          login(userInfo);
+          
+          // 如果后端没有返回email，尝试从记住的邮箱中获取
+          const rememberedEmail = getRememberedEmail();
+          const enhancedUserInfo = {
+            ...userInfo,
+            email: userInfo.email || rememberedEmail || "Email not available"
+          };
+          
+          login(enhancedUserInfo);
           navigate("/upload");
         } catch (error) {
           console.error("Failed to get user info with existing token:", error);
@@ -223,8 +231,14 @@ export default function Login() {
       // 获取当前用户信息
       const userInfo = await getCurrentUserAPI();
       
+      // 确保用户信息包含email（如果后端没有返回email，使用登录时的email）
+      const enhancedUserInfo = {
+        ...userInfo,
+        email: userInfo.email || email // 如果后端没有返回email，使用登录表单中的email
+      };
+      
       // 设置用户信息到 UserContext
-      login(userInfo);
+      login(enhancedUserInfo);
       
       // 处理记住邮箱功能
       if (rememberMe) {

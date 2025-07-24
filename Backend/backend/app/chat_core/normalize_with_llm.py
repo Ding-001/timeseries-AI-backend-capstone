@@ -1,6 +1,5 @@
 import os
-from openai import OpenAI
-
+from app.chat_core.openai_client import openai_client
 
 def normalize_metrics_with_llm(question: str, model: str = "gpt-4o") -> str:
     """
@@ -15,9 +14,6 @@ def normalize_metrics_with_llm(question: str, model: str = "gpt-4o") -> str:
     if not has_metrics:
         return question
     
-    import os
-    from openai import OpenAI
-    openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     prompt = f"Only standardize sensor metric names to: CO2, Humidity, Temp1, Temp2, Occupancy. If no sensor metrics mentioned, return the original question unchanged.\n\nOriginal: {question}"
     response = openai_client.chat.completions.create(
         model=model,

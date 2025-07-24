@@ -2,17 +2,14 @@
 # 6. 调用chat completion接口生成自然语言回答
 # - 用OpenAI LLM生成最终回答
 
-import os
-from openai import OpenAI
 import logging
+from app.chat_core.openai_client import openai_client
 
 logger = logging.getLogger(__name__)
-
 
 def get_final_answer(prompt: str, model: str = "gpt-4o") -> str:
     """
     用OpenAI LLM生成最终自然语言回答
-
     Args:
         prompt: 拼装好的prompt
         model: 使用的OpenAI模型名
@@ -20,10 +17,6 @@ def get_final_answer(prompt: str, model: str = "gpt-4o") -> str:
         生成的回答字符串
     """
     try:
-        # 创建OpenAI客户端
-        openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-
-        # 调用OpenAI API
         response = openai_client.chat.completions.create(
             model=model,
             messages=[
@@ -40,16 +33,11 @@ def get_final_answer(prompt: str, model: str = "gpt-4o") -> str:
             temperature=0.3,  # 较低的温度，保证回答的准确性
             timeout=30
         )
-
-        # 提取回答内容
         answer = response.choices[0].message.content.strip()
-
         logger.info(f"OpenAI API调用成功，生成长度: {len(answer)}")
         return answer
-
     except Exception as e:
         logger.error(f"OpenAI API调用失败: {str(e)}")
-        # 返回错误信息，避免整个流程崩溃
         return f"抱歉，生成回答时出现错误: {str(e)}"
 
 
