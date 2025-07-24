@@ -284,5 +284,71 @@ export const getComprehensiveDateInfoAPI = async (date = null) => {
   });
 };
 
+// 密码重置 - 发送重置邮件API
+export const passwordRecoveryAPI = async (email) => {
+  const response = await fetch(`${API_BASE_URL}/password-recovery/${encodeURIComponent(email)}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Failed to send password recovery email');
+  }
+  
+  return await response.json();
+};
+
+// 密码重置 - 重置密码API
+export const resetPasswordAPI = async (token, newPassword) => {
+  const response = await fetch(`${API_BASE_URL}/reset-password/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      token: token,
+      new_password: newPassword
+    }),
+  });
+  
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Failed to reset password');
+  }
+  
+  return await response.json();
+};
+
+// 获取传感器数据API
+export const getSensorDataAPI = async (params = {}) => {
+  const { space, metric, start_time, end_time, limit = 100 } = params;
+  
+  const queryParams = new URLSearchParams();
+  if (space) queryParams.append('space', space);
+  if (metric) queryParams.append('metric', metric);
+  if (start_time) queryParams.append('start_time', start_time);
+  if (end_time) queryParams.append('end_time', end_time);
+  queryParams.append('limit', limit.toString());
+  
+  const queryString = queryParams.toString();
+  const endpoint = `/data/sensor-data${queryString ? `?${queryString}` : ''}`;
+  
+  return await apiCall(endpoint, {
+    method: 'GET',
+  });
+};
+
+
+
+// 获取传感器数据统计API
+export const getSensorDataStatsAPI = async () => {
+  return await apiCall('/data/sensor-data/stats', {
+    method: 'GET',
+  });
+};
+
 // 导出所有功能
 export { getToken, setToken, removeToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail }; 
