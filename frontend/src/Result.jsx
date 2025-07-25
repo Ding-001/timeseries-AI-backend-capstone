@@ -1,5 +1,6 @@
 import { useUser } from "./UserContext";
 import { useEffect, useRef, useState } from "react";
+import ReactECharts from 'echarts-for-react';
 
 export default function Result({ 
   conversations = [], // 對話歷史陣列 [{question, answer, error, useApi, isLoading}]
@@ -17,6 +18,33 @@ export default function Result({
   const { isDarkMode } = useUser();
   const chatContainerRef = useRef(null);
   const [containerHeight, setContainerHeight] = useState(300);
+
+  // 解析图表配置的辅助函数
+  const parseChartOption = (option) => {
+    if (!option) return null;
+    
+    try {
+      return typeof option === 'string' ? JSON.parse(option) : option;
+    } catch (error) {
+      console.error('Failed to parse chart option:', error);
+      return null;
+    }
+  };
+
+  // 清理 ResizeObserver 的函数
+  useEffect(() => {
+    return () => {
+      // 组件卸载时清理所有的 ResizeObserver
+      const containers = document.querySelectorAll('[data-echarts-container]');
+      containers.forEach(container => {
+        if (container._resizeObserver) {
+          container._resizeObserver.disconnect();
+          clearTimeout(container._resizeTimer);
+        }
+      });
+    };
+  }, []);
+
 
   // 自動滾動到最新訊息
   useEffect(() => {
@@ -209,8 +237,67 @@ export default function Result({
                           <strong>Error:</strong> {conv.error}
                         </div>
                       ) : (
-                        <div className="text-sm whitespace-pre-wrap leading-[1.5] animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                          {conv.answer}
+                        <div className="text-tech-cyan-400 text-sm animate-fade-in">
+                          <div className="whitespace-pre-wrap">{conv.answer}</div>
+                          {(() => {
+                            console.log("🧪 conv.option raw:", conv.option);
+
+                            const parsedOption = parseChartOption(conv.option);
+                            console.log("🧪 parsedOption:", parsedOption);
+                            
+                            if (!conv.option) return null;
+                            
+                            if (parsedOption === null) {
+                              return (
+                                <div className="mt-4 text-red-400 text-xs">
+                                  Chart data format error
+                                </div>
+                              );
+                            }
+                            
+                            return (
+                              <div className="mt-4">
+                                <ReactECharts
+                                  option={parsedOption}
+                                  style={{ height: 400, width: '100%' }}
+                                  notMerge={true}
+                                  lazyUpdate={true}
+                                  opts={{ renderer: 'canvas' }}
+                                  onChartReady={(echartsInstance) => {
+                                    // 获取图表容器元素
+                                    const chartContainer = echartsInstance.getDom();
+                                    
+                                    // 添加标识符便于清理
+                                    chartContainer.setAttribute('data-echarts-container', 'true');
+                                    
+                                    // 创建 ResizeObserver 监听容器尺寸变化
+                                    const resizeObserver = new ResizeObserver(() => {
+                                      // 防抖处理，避免频繁调用
+                                      clearTimeout(chartContainer._resizeTimer);
+                                      chartContainer._resizeTimer = setTimeout(() => {
+                                        if (echartsInstance && !echartsInstance.isDisposed()) {
+                                          echartsInstance.resize();
+                                        }
+                                      }, 100);
+                                    });
+                                    
+                                    // 开始监听容器
+                                    resizeObserver.observe(chartContainer);
+                                    
+                                    // 将 observer 存储到容器上，便于清理
+                                    chartContainer._resizeObserver = resizeObserver;
+                                    
+                                    // 立即执行一次 resize，解决初始渲染问题
+                                    setTimeout(() => {
+                                      if (echartsInstance && !echartsInstance.isDisposed()) {
+                                        echartsInstance.resize();
+                                      }
+                                    }, 0);
+                                  }}
+                                />
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>

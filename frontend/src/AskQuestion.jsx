@@ -72,10 +72,14 @@ export default function AskQuestion() {
     try {
       let answer = "";
       
+      let option = null;
+      
       if (fileId && useApi) {
         console.log('Calling API with question:', question, 'fileId:', fileId, 'model:', model);
         const response = await askQuestionAPI(question, fileId, model);
         answer = response.answer;
+        option = response.option;
+        console.log('📊 Received response:', { answer: answer.substring(0, 100) + '...', option });
       } else {
         // 模擬API調用延遲
         await new Promise(resolve => setTimeout(resolve, 2000));
@@ -86,17 +90,7 @@ export default function AskQuestion() {
       setConversations(prev => 
         prev.map((conv, index) => 
           index === prev.length - 1 
-            ? { ...conv, isLoading: false, answer }
-            : conv
-        )
-      );
-      
-      
-      // 更新對話的回答
-      setConversations(prev => 
-        prev.map((conv, index) => 
-          index === prev.length - 1 
-            ? { ...conv, isLoading: false, answer }
+            ? { ...conv, isLoading: false, answer, option }
             : conv
         )
       );
