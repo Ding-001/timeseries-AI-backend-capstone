@@ -7,7 +7,7 @@ from sqlmodel import Session, select
 from sqlalchemy import text
 
 from app.core.security import get_password_hash, verify_password
-from app.models import Item, ItemCreate, User, UserCreate, UserUpdate, IAQFact, IAQFactCreate, ChatHistory
+from app.models import Item, ItemCreate, User, UserCreate, UserUpdate, IAQFact, IAQFactCreate, ChatHistory, UploadedFile
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -316,3 +316,18 @@ def delete_chat_history_by_id(*, session: Session, chat_history_id: int) -> None
     if obj:
         session.delete(obj)
         session.commit()
+
+
+def get_uploaded_file_by_hash(session, file_hash: str) -> UploadedFile | None:
+    """根据文件哈希查找已上传文件"""
+    statement = select(UploadedFile).where(UploadedFile.file_hash == file_hash)
+    return session.exec(statement).first()
+
+
+def create_uploaded_file(session, filename: str, file_hash: str) -> UploadedFile:
+    """插入新上传文件元数据"""
+    uploaded_file = UploadedFile(filename=filename, file_hash=file_hash)
+    session.add(uploaded_file)
+    session.commit()
+    session.refresh(uploaded_file)
+    return uploaded_file

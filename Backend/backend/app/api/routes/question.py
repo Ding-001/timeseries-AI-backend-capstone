@@ -74,7 +74,7 @@ OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 
 class QuestionRequest(BaseModel):
     question: str = Field(..., description="用户要提问的问题")
-    file_id: str = Field(..., description="上传数据后返回的唯一文件ID")
+    file_id: int = Field(..., description="上传数据后返回的唯一文件ID")
     model: Optional[str] = Field(None, description="要使用的AI模型 (可选)")
 
 

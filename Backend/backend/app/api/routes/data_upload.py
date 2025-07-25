@@ -18,12 +18,13 @@ from typing import List, Dict, Any
 from preprocess.main_optimized import preprocess_excel
 from sqlalchemy import func
 import pytz
+import hashlib
 
 from model.chatbot_latest import get_answer
 
 from app.api.deps import get_current_user, get_db
 from app.models import User, IAQFact, IAQFactCreate, IAQFactV2, IAQFactV2Create
-from app.crud import create_iaq_facts_batch, create_iaq_facts_v2_batch
+from app.crud import create_iaq_facts_batch, create_iaq_facts_v2_batch, get_uploaded_file_by_hash, create_uploaded_file
 
 router = APIRouter()
 
@@ -295,14 +296,28 @@ async def upload_sensor_data(
     """上传建筑传感器数据（CO2、温度、湿度等）并存储到数据库"""
 
     # 验证文件类型
-    if not file.filename.endswith(('.csv', '.xlsx')):
+    if not file.filename.endswith((".csv", ".xlsx")):
         raise HTTPException(status_code=400, detail="Only CSV or Excel files are supported")
 
     # 检查文件大小
     file_size = 0
     contents = await file.read()
     file_size = len(contents)
-    
+
+    # 文件哈希查重逻辑
+    def compute_file_hash(file_content: bytes) -> str:
+        return hashlib.md5(file_content).hexdigest()
+    file_hash = compute_file_hash(contents)
+    existing_file = get_uploaded_file_by_hash(db, file_hash)
+    if existing_file:
+        return {
+            "message": "File already uploaded (cached)",
+            "filename": file.filename,
+            "file_size_mb": f"{file_size/1024/1024:.1f}",
+            "file_id": existing_file.id,
+            "is_new_upload": False
+        }
+
     # 文件大小限制 (50MB)
     MAX_FILE_SIZE = 50 * 1024 * 1024
     if file_size > MAX_FILE_SIZE:
@@ -350,9 +365,12 @@ async def upload_sensor_data(
         print("💾 开始批量插入数据库...")
         insert_result = batch_insert_iaq_facts_v2_optimized(iaq_facts)
 
+        # 新文件写入uploaded_file表
+        uploaded_file = create_uploaded_file(db, file.filename, file_hash)
+        file_id = str(uploaded_file.id)
+
         # 生成唯一 file_id 并保存数据摘要
         data_summary = df_clean.head(10).to_csv(index=False)
-        file_id = str(uuid.uuid4())
         os.makedirs("temp_data", exist_ok=True)
         with open(f"temp_data/{file_id}.txt", "w", encoding="utf-8") as f:
             f.write(data_summary)
@@ -382,6 +400,7 @@ async def upload_sensor_data(
             "columns": list(df_clean.columns),
             "preview": df_clean.head(5).to_dict(),
             "file_id": file_id,
+            "is_new_upload": True,
             "database_insertion": {
                 "total_records": len(iaq_facts),
                 "inserted": insert_result["inserted"],

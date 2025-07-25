@@ -247,3 +247,11 @@ class ChatHistory(SQLModel, table=True):
     answer: str = Field(sa_column=Column(Text))
     short_answer: str = Field(default=None, sa_column=Column(Text))  # 新增字段
     created_at: datetime = Field(default_factory=datetime.utcnow, nullable=False)
+
+
+class UploadedFile(SQLModel, table=True):
+    __tablename__ = "uploaded_file"
+    id: int | None = Field(default=None, primary_key=True)
+    filename: str = Field(nullable=False)
+    file_hash: str = Field(unique=True, index=True, nullable=False)
+    uploaded_at: datetime = Field(default_factory=datetime.utcnow, nullable=False)
