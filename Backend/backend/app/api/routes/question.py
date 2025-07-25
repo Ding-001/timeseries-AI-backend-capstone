@@ -40,21 +40,31 @@ except Exception as e:
 
 # 全局表结构常量
 IAQ_FACT_SCHEMA = '''
-Table name: iaq_fact
-Fields:
-- id: INTEGER (primary key, auto-increment)
-- ts: TIMESTAMPTZ, UTC time (timezone-naive, accurate to the second), e.g. '2024-12-31 13:00:00' (indexed)
-- building: TEXT (building identifier, can be NULL)
-- space: TEXT (space identifier like 'K-C27-101', 'K-C27-G01', indexed)
-- level: TEXT (level identifier: LG=lower ground, G=ground, L1=1st floor, L2=2nd floor, etc.) 
-- metric: TEXT (exact values: 'CO2', 'Humidity', 'Temp1', 'Temp2', 'Occupancy', indexed)
-- value: NUMERIC (measurement value)
-- kafka_offset: INTEGER (kafka message offset, can be NULL)
-- created_at: TIMESTAMPTZ (data insertion time)
+Table name: iaq_fact_v2
 
-Primary key: id
-Indexes: ts, space, metric
-Common room pattern: K-C27-XXX (where XXX is room number)
+Fields:
+- id: SERIAL (primary key, auto‑increment)
+- timeslot: TIMESTAMP NOT NULL (UTC time, timezone‑naive, accurate to the second; indexed)
+- space_identifier: VARCHAR(50) NOT NULL (space identifier like 'K-C27-101' or 'K-C27-G01'; indexed)
+- level: VARCHAR(10) (level identifier: LG=lower ground, G=ground, L1=1st floor, L2=2nd floor, etc.)
+- building_identifier: VARCHAR(50) (building identifier; can be NULL)
+- metric: VARCHAR(50) NOT NULL (exact values: 'CO2', 'Humidity', 'Temp1', 'Temp2', 'Occupancy'; indexed)
+- value: DECIMAL(10,2) (measurement value)
+- kafka_offset: BIGINT (Kafka message offset; can be NULL)
+- source: VARCHAR(50) DEFAULT 'kafka' (data source)
+- created_at: TIMESTAMP DEFAULT CURRENT_TIMESTAMP (insertion timestamp)
+- updated_at: TIMESTAMP DEFAULT CURRENT_TIMESTAMP (update timestamp)
+
+Primary key:
+- id
+
+Indexes:
+- idx_timeslot (timeslot)
+- idx_space_metric (space_identifier, metric)
+- idx_timeslot_space (timeslot, space_identifier)
+
+Common room pattern:
+- space_identifier follows 'K-C27-XXX', where XXX is the room number
 '''
 
 # 全局统一管理当前OpenAI模型
@@ -212,7 +222,7 @@ async def ask_question(
 
         # 7. 如果option不为None，转为JSON字符串（None会变成null）
         option_json = json.dumps(option) if option is not None else None
-        
+
         # 8. 立即返回给前端
         response = QuestionResponse(
             answer=detailed_answer,
@@ -221,7 +231,7 @@ async def ask_question(
             model_used=OPENAI_CHAT_MODEL,
             option=option_json
         )
-        
+
         # 9. 添加后台任务处理 short_answer 生成和存储
         # 创建新的数据库session用于后台任务
         background_db = SessionLocal()
@@ -234,7 +244,7 @@ async def ask_question(
             current_user.id,
             background_db
         )
-        
+
         return response
     except Exception as e:
         logger.error(f"Ask question failed: {str(e)}")

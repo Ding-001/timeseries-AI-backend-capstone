@@ -49,10 +49,10 @@ def build_prompt(
             parts = []
             if 'metric' in row and 'value' in row:
                 parts.append(f"{row['metric']}: {row['value']}")
-            if 'space' in row:
-                parts.append(f"Room: {row['space']}")
-            if 'ts' in row:
-                parts.append(f"Time: {row['ts']}")
+            if 'space_identifier' in row:
+                parts.append(f"Room: {row['space_identifier']}")
+            if 'timeslot' in row:
+                parts.append(f"Time: {row['timeslot']}")
             return ' | '.join(parts) if parts else str(row)
 
         display_limit = 5
@@ -124,7 +124,7 @@ def build_prompt(
             instructions.append(
                 "- IAQ guidance: CO2 <400ppm (excellent), 400-1000ppm (good), >1000ppm (poor)"
             )
-        if 'space' in available_fields:
+        if 'space_identifier' in available_fields:
             instructions.append(
                 "- When user asks about location, clarify with room info and related metrics"
             )
