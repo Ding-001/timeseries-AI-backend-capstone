@@ -3,12 +3,12 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import Result from "./Result";
-import { askQuestionAPI } from "./api";
+import { askQuestionAPI, createChatHistoryAPI } from "./api";
 
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
   const [useApi, setUseApi] = useState(true);
-  const [selectedModel, setSelectedModel] = useState("gpt-3.5-turbo");
+  const [selectedModel, setSelectedModel] = useState("gpt-4o");
   const [isAnimating, setIsAnimating] = useState(false);
   const [showResult, setShowResult] = useState(false);
   
@@ -16,7 +16,7 @@ export default function AskQuestion() {
   const [conversations, setConversations] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState("");
   const [currentUseApi, setCurrentUseApi] = useState(true);
-  const [currentSelectedModel, setCurrentSelectedModel] = useState("gpt-3.5-turbo");
+  const [currentSelectedModel, setCurrentSelectedModel] = useState("gpt-4o");
   const navigate = useNavigate();
   const { isDarkMode, fileId } = useUser(); // 從全局狀態獲取fileId
   const conversationEndRef = useRef(null);
@@ -95,6 +95,17 @@ export default function AskQuestion() {
         )
       );
       
+      // 如果是真实的AI回答（不是错误消息），保存到历史记录
+      if (fileId && useApi && answer && !answer.includes("Not connected to AI")) {
+        try {
+          await createChatHistoryAPI(question, answer);
+          console.log('✅ Chat history saved successfully');
+        } catch (historyError) {
+          console.error('❌ Failed to save chat history:', historyError);
+          // 保存历史记录失败不应该影响用户体验，只记录错误即可
+        }
+      }
+      
     } catch (error) {
       console.error('API call failed:', error);
       
@@ -136,7 +147,7 @@ export default function AskQuestion() {
     // 立即清空輸入框
     setQuestion("");
     setUseApi(true);
-    setSelectedModel("gpt-3.5-turbo");
+    setSelectedModel("gpt-4o");
     
     // 開始動畫
     setIsAnimating(true);
@@ -162,7 +173,7 @@ export default function AskQuestion() {
     // 清空輸入框
     setCurrentQuestion("");
     setCurrentUseApi(true);
-    setCurrentSelectedModel("gpt-3.5-turbo");
+    setCurrentSelectedModel("gpt-4o");
     
     // 添加新對話
     addNewConversation(question, useApi, model);
@@ -173,10 +184,10 @@ export default function AskQuestion() {
     setConversations([]);
     setQuestion("");
     setUseApi(true);
-    setSelectedModel("gpt-3.5-turbo");
+    setSelectedModel("gpt-4o");
     setCurrentQuestion("");
     setCurrentUseApi(true);
-    setCurrentSelectedModel("gpt-3.5-turbo");
+    setCurrentSelectedModel("gpt-4o");
     setIsAnimating(false);
     // Reset textarea height
     const textareas = document.querySelectorAll('.question-input');
@@ -192,10 +203,10 @@ export default function AskQuestion() {
     setConversations([]);
     setQuestion("");
     setUseApi(true);
-    setSelectedModel("gpt-3.5-turbo");
+    setSelectedModel("gpt-4o");
     setCurrentQuestion("");
     setCurrentUseApi(true);
-    setCurrentSelectedModel("gpt-3.5-turbo");
+    setCurrentSelectedModel("gpt-4o");
     setIsAnimating(false);
     // Reset textarea height
     const textareas = document.querySelectorAll('.question-input');
