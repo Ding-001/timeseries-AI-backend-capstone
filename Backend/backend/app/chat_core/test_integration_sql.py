@@ -38,18 +38,18 @@ def test_real_database():
                 print("❌ 基础SQL执行失败")
                 return False
             
-            # 测试iaq_fact表是否存在
+            # 测试iaq_fact_v2表是否存在
             try:
-                test_sql = "SELECT COUNT(*) as count FROM iaq_fact LIMIT 1"
+                test_sql = "SELECT COUNT(*) as count FROM iaq_fact_v2 LIMIT 1"
                 result = execute_sql(session, test_sql)
                 
                 if result:
-                    print(f"✅ iaq_fact表查询成功: {result}")
+                    print(f"✅ iaq_fact_v2表查询成功: {result}")
                 else:
-                    print("⚠️  iaq_fact表可能不存在或为空")
+                    print("⚠️  iaq_fact_v2表可能不存在或为空")
                     
             except Exception as e:
-                print(f"⚠️  iaq_fact表查询失败: {e}")
+                print(f"⚠️  iaq_fact_v2表查询失败: {e}")
                 print("   这可能是因为表还没有创建或没有数据")
             
             # 测试表结构
@@ -57,7 +57,7 @@ def test_real_database():
                 test_sql = """
                 SELECT column_name, data_type 
                 FROM information_schema.columns 
-                WHERE table_name = 'iaq_fact'
+                WHERE table_name = 'iaq_fact_v2'
                 ORDER BY ordinal_position
                 """
                 result = execute_sql(session, test_sql)

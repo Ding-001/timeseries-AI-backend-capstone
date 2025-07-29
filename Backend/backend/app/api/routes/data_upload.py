@@ -8,19 +8,23 @@ import tempfile
 import os
 import uuid
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 import decimal
+import requests
+import asyncio
+import subprocess
 from typing import List, Dict, Any
-from preprocess.main import preprocess_excel
+from preprocess.main_optimized import preprocess_excel
 from sqlalchemy import func
 import pytz
+import hashlib
 
 from model.chatbot_latest import get_answer
 
 from app.api.deps import get_current_user, get_db
-from app.models import User, IAQFact, IAQFactCreate
-from app.crud import create_iaq_facts_batch
+from app.models import User, IAQFact, IAQFactCreate, IAQFactV2, IAQFactV2Create
+from app.crud import create_iaq_facts_batch, create_iaq_facts_v2_batch, get_uploaded_file_by_hash, create_uploaded_file
 
 router = APIRouter()
 
@@ -90,110 +94,197 @@ def extract_level_from_space_identifier(space_identifier: str) -> str:
         return None
 
 
-def convert_processed_data_to_iaq_facts(df: pd.DataFrame) -> List[IAQFactCreate]:
+def convert_processed_data_to_iaq_facts_v2(df: pd.DataFrame) -> List[IAQFactV2Create]:
     """
-    将处理后的长表数据转换为IAQFact对象列表
-    长表格式: Timeslot, SpaceIdentifier, Level, Value, Metric
+    优化版本：将处理后的长表数据转换为IAQFactV2对象列表
+    使用向量化操作替代iterrows()提升性能
     """
     import pytz
-    iaq_facts = []
-
-    for _, row in df.iterrows():
+    from datetime import datetime
+    
+    if df.empty:
+        return []
+    
+    print(f"🔄 开始转换 {len(df)} 条记录...")
+    
+    try:
+        # 复制DataFrame避免修改原始数据
+        df_work = df.copy()
+        
+        # 1. 向量化时间处理
+        df_work['Timeslot'] = pd.to_datetime(df_work['Timeslot'])
+        # 处理时区
         try:
-            # 提取基本信息
-            ts = pd.to_datetime(row['Timeslot'])
-            # 如果没有时区，强制加上悉尼时区
-            if ts.tzinfo is None:
-                ts = ts.tz_localize('Australia/Sydney')
-            # 如果有时区，直接用，不做任何转换
-            space = row.get('SpaceIdentifier', '')
-            metric = row.get('Metric', '')
-            value = row.get('Value')
-            
-            # 提取新字段
-            building = row.get('BuildingIdentifier', None)
-            level = row.get('Level', None)
-            
-            # 如果building为空，尝试从SpaceIdentifier中提取
-            if not building and space:
-                building = extract_building_from_space_identifier(space)
-            
-            # 如果level为空，尝试从SpaceIdentifier中提取
-            if not level and space:
-                level = extract_level_from_space_identifier(space)
-
-            # 检查必要字段
-            if ts is None or space is None or metric is None or value is None:
-                continue
-            
-            # 检查value是否为NaN
-            if pd.isna(value) or np.isnan(value):
-                print(f"跳过NaN值: {metric}={value}")
-                continue
-
-            # 转换为Decimal
-            try:
-                value_decimal = Decimal(str(value))
-                # 检查是否为有限数字
-                if not value_decimal.is_finite():
-                    print(f"跳过无限值: {metric}={value}")
-                    continue
-            except (ValueError, TypeError, decimal.InvalidOperation):
-                print(f"跳过无效值: {metric}={value}")
-                continue
-
-            iaq_fact = IAQFactCreate(
-                ts=ts,
-                building=building,
-                space=space,
-                level=level,
-                metric=metric,
-                value=value_decimal,
-                kafka_offset=None  # 上传文件时设为None
-                # created_at会自动设置为当前时间
-            )
-            iaq_facts.append(iaq_fact)
-
+            mask_no_tz = df_work['Timeslot'].dt.tz.isna()
+            if isinstance(mask_no_tz, pd.Series) and mask_no_tz.any():
+                df_work.loc[mask_no_tz, 'Timeslot'] = df_work.loc[mask_no_tz, 'Timeslot'].dt.tz_localize('Australia/Sydney')
+            elif isinstance(mask_no_tz, bool) and mask_no_tz:
+                df_work['Timeslot'] = df_work['Timeslot'].dt.tz_localize('Australia/Sydney')
         except Exception as e:
-            print(f"跳过无效行: {row}, 错误: {e}")
-            continue
+            print(f"⚠️ 时区处理跳过: {e}")
+            # 如果时区处理失败，继续处理
+            pass
+        
+        # 2. 向量化字段提取
+        df_work['BuildingIdentifier'] = df_work['SpaceIdentifier'].apply(
+            lambda x: extract_building_from_space_identifier(x) if pd.notna(x) else None
+        )
+        
+        # 如果Level列不存在或有空值，从SpaceIdentifier提取
+        if 'Level' not in df_work.columns:
+            df_work['Level'] = None
+        
+        mask_no_level = df_work['Level'].isna()
+        if mask_no_level.any():
+            df_work.loc[mask_no_level, 'Level'] = df_work.loc[mask_no_level, 'SpaceIdentifier'].apply(
+                lambda x: extract_level_from_space_identifier(x) if pd.notna(x) else None
+            )
+        
+        # 3. 数据清洗 - 移除无效记录
+        # 移除必要字段为空的记录
+        essential_columns = ['Timeslot', 'SpaceIdentifier', 'Metric', 'Value']
+        initial_count = len(df_work)
+        df_work = df_work.dropna(subset=essential_columns)
+        
+        # 移除Value为NaN或无穷大的记录
+        df_work = df_work[df_work['Value'].notna()]
+        df_work = df_work[~df_work['Value'].isin([float('inf'), float('-inf')])]
+        
+        final_count = len(df_work)
+        if final_count < initial_count:
+            print(f"⚠️ 过滤掉 {initial_count - final_count} 条无效记录")
+        
+        if df_work.empty:
+            print("❌ 过滤后没有有效数据")
+            return []
+        
+        # 4. 批量创建IAQFactV2Create对象
+        iaq_facts = []
+        current_time = datetime.utcnow()
+        
+        # 使用to_dict('records')比iterrows()快得多
+        records = df_work.to_dict('records')
+        
+        print(f"🔄 开始创建 {len(records)} 个IAQFactV2对象...")
+        
+        error_count = 0
+        for i, record in enumerate(records):
+            try:
+                # 转换Value为Decimal
+                try:
+                    value_decimal = Decimal(str(record['Value']))
+                    if not value_decimal.is_finite():
+                        error_count += 1
+                        continue
+                except (ValueError, TypeError, decimal.InvalidOperation):
+                    error_count += 1
+                    continue
+                
+                iaq_fact = IAQFactV2Create(
+                    timeslot=record['Timeslot'],
+                    space_identifier=record.get('SpaceIdentifier', ''),
+                    level=record.get('Level'),
+                    building_identifier=record.get('BuildingIdentifier'),
+                    metric=record.get('Metric', ''),
+                    value=value_decimal,
+                    source="api_upload"
+                )
+                iaq_facts.append(iaq_fact)
+                
+                # 进度提示
+                if (i + 1) % 5000 == 0:
+                    print(f"📊 已处理 {i + 1}/{len(records)} 条记录")
+                    
+            except Exception as e:
+                error_count += 1
+                if error_count <= 5:  # 只打印前5个错误
+                    print(f"❌ 创建对象失败: {e}")
+                continue
+        
+        if error_count > 0:
+            print(f"⚠️ 跳过 {error_count} 条无效记录")
+        
+        print(f"✅ 转换完成: {len(iaq_facts)} 个有效对象")
+        return iaq_facts
+        
+    except Exception as e:
+        print(f"❌ 数据转换过程失败: {e}")
+        import traceback
+        print(f"错误详情: {traceback.format_exc()}")
+        return []
 
-    return iaq_facts
 
-
-def batch_insert_iaq_facts(db: Session, iaq_facts: List[IAQFactCreate], batch_size: int = 1000) -> Dict[str, int]:
+def batch_insert_iaq_facts_v2_optimized(iaq_facts: List[IAQFactV2Create], batch_size: int = 5000) -> Dict[str, int]:
     """
-    批量插入IAQFact数据到数据库
+    优化的批量插入IAQFactV2数据到数据库
+    使用更小的批次和更好的事务管理
     """
+    import time
+    from sqlmodel import Session
+    from app.core.db import engine
+    
+    if not iaq_facts:
+        return {"inserted": 0, "errors": 0}
+    
+    start_time = time.time()
     total_inserted = 0
     total_errors = 0
-
+    
+    print(f"开始批量插入 {len(iaq_facts)} 条记录...")
+    
     try:
-        # 分批插入
-        for i in range(0, len(iaq_facts), batch_size):
-            batch = iaq_facts[i:i + batch_size]
-
-            try:
-                # 使用CRUD函数批量插入
-                result = create_iaq_facts_batch(session=db, iaq_facts=batch)
-                total_inserted += result["inserted"]
-                total_errors += result["errors"]
-
-                print(f"成功插入批次 {i//batch_size + 1}: {result['inserted']} 条记录")
-
-            except Exception as e:
-                print(f"批次 {i//batch_size + 1} 插入失败: {e}")
-                total_errors += len(batch)
-                continue
-
+        # 使用单一数据库会话处理所有数据
+        with Session(engine) as session:
+            # 分批处理以避免内存问题和长事务
+            for i in range(0, len(iaq_facts), batch_size):
+                batch = iaq_facts[i:i + batch_size]
+                batch_start = time.time()
+                
+                try:
+                    # 每个批次使用独立的事务
+                    result = create_iaq_facts_v2_batch(session=session, iaq_facts=batch)
+                    
+                    # 手动提交当前批次
+                    session.commit()
+                    
+                    total_inserted += result["inserted"]
+                    total_errors += result["errors"]
+                    
+                    batch_time = time.time() - batch_start
+                    records_per_sec = len(batch) / batch_time if batch_time > 0 else 0
+                    print(f"✅ 批次 {i//batch_size + 1}: {result['inserted']} 条记录, "
+                          f"用时 {batch_time:.2f}s, 速度 {records_per_sec:.0f} 记录/秒")
+                    
+                except Exception as e:
+                    print(f"❌ 批次 {i//batch_size + 1} 插入失败: {e}")
+                    total_errors += len(batch)
+                    try:
+                        session.rollback()  # 确保回滚失败的批次
+                    except:
+                        pass
+                    continue
+    
     except Exception as e:
-        print(f"批量插入过程中发生错误: {e}")
-        total_errors += len(iaq_facts) - total_inserted
+        print(f"❌ 数据库连接或会话失败: {e}")
+        return {"inserted": 0, "errors": len(iaq_facts)}
+    
+    total_time = time.time() - start_time
+    overall_speed = len(iaq_facts) / total_time if total_time > 0 else 0
+    
+    success_rate = (total_inserted / len(iaq_facts) * 100) if len(iaq_facts) > 0 else 0
+    print(f"🎉 批量插入完成: 成功 {total_inserted}, 失败 {total_errors}, "
+          f"成功率 {success_rate:.1f}%, 总用时 {total_time:.2f}s, 平均速度 {overall_speed:.0f} 记录/秒")
 
     return {
         "inserted": total_inserted,
-        "errors": total_errors
+        "errors": total_errors,
+        "processing_time": total_time,
+        "records_per_second": overall_speed,
+        "success_rate": success_rate
     }
+
+
+# 移除复杂的并行处理函数，简化为单一高效的批量插入
 
 
 @router.post("/upload/sensor-data")
@@ -205,11 +296,38 @@ async def upload_sensor_data(
     """上传建筑传感器数据（CO2、温度、湿度等）并存储到数据库"""
 
     # 验证文件类型
-    if not file.filename.endswith(('.csv', '.xlsx')):
+    if not file.filename.endswith((".csv", ".xlsx")):
         raise HTTPException(status_code=400, detail="Only CSV or Excel files are supported")
 
-    # 读取文件
+    # 检查文件大小
+    file_size = 0
     contents = await file.read()
+    file_size = len(contents)
+
+    # 文件哈希查重逻辑
+    def compute_file_hash(file_content: bytes) -> str:
+        return hashlib.md5(file_content).hexdigest()
+    file_hash = compute_file_hash(contents)
+    existing_file = get_uploaded_file_by_hash(db, file_hash)
+    if existing_file:
+        return {
+            "message": "File already uploaded (cached)",
+            "filename": file.filename,
+            "file_size_mb": f"{file_size/1024/1024:.1f}",
+            "file_id": existing_file.id,
+            "is_new_upload": False
+        }
+
+    # 文件大小限制 (50MB)
+    MAX_FILE_SIZE = 50 * 1024 * 1024
+    if file_size > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413, 
+            detail=f"File too large: {file_size/1024/1024:.1f}MB. Maximum allowed: {MAX_FILE_SIZE/1024/1024}MB"
+        )
+
+    print(f"📁 开始处理文件: {file.filename} (大小: {file_size/1024/1024:.1f}MB)")
+
     # 临时保存上传的 Excel 文件
     with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as tmp:
         tmp.write(contents)
@@ -217,49 +335,92 @@ async def upload_sensor_data(
 
     try:
         # 调用预处理函数
+        print("🔄 开始预处理Excel文件...")
         df_clean = preprocess_excel(tmp_path)
         if df_clean is None or df_clean.empty:
             raise HTTPException(status_code=500, detail="Preprocessing failed, no valid data")
 
-        # 转换为IAQFact对象
-        print("开始转换数据为IAQFact格式...")
-        iaq_facts = convert_processed_data_to_iaq_facts(df_clean)
+        # 检查数据量
+        record_count = len(df_clean)
+        print(f"📊 预处理完成，共 {record_count} 条记录")
+        
+        # 大文件处理限制
+        MAX_RECORDS = 100000  # 10万条记录限制
+        if record_count > MAX_RECORDS:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Too many records: {record_count}. Maximum allowed: {MAX_RECORDS}"
+            )
+
+        # 转换为IAQFactV2对象
+        print("🔄 开始转换数据为IAQFactV2格式...")
+        iaq_facts = convert_processed_data_to_iaq_facts_v2(df_clean)
 
         if not iaq_facts:
             raise HTTPException(status_code=400, detail="No valid data to store")
 
-        print(f"转换完成，共 {len(iaq_facts)} 条记录")
+        print(f"✅ 转换完成，共 {len(iaq_facts)} 条记录")
 
         # 批量插入数据库
-        print("开始批量插入数据库...")
-        insert_result = batch_insert_iaq_facts(db, iaq_facts)
+        print("💾 开始批量插入数据库...")
+        insert_result = batch_insert_iaq_facts_v2_optimized(iaq_facts)
+
+        # 新文件写入uploaded_file表
+        uploaded_file = create_uploaded_file(db, file.filename, file_hash)
+        file_id = str(uploaded_file.id)
 
         # 生成唯一 file_id 并保存数据摘要
         data_summary = df_clean.head(10).to_csv(index=False)
-        file_id = str(uuid.uuid4())
         os.makedirs("temp_data", exist_ok=True)
         with open(f"temp_data/{file_id}.txt", "w", encoding="utf-8") as f:
             f.write(data_summary)
 
+        print(f"🎉 处理完成! 成功插入 {insert_result['inserted']} 条记录")
+
+        # 自动触发ETL管道（长表→宽表）
+        etl_result = {"status": "skipped", "message": "No ETL trigger"}
+        if insert_result["inserted"] > 0 and len(df_clean) > 0:
+            # 尝试不同的列名变体
+            timeslot_col = None
+            for col in ['timeslot', 'Timeslot', 'timestamp', 'Timestamp']:
+                if col in df_clean.columns:
+                    timeslot_col = col
+                    break
+            
+            if timeslot_col:
+                min_timeslot = df_clean[timeslot_col].min()
+                max_timeslot = df_clean[timeslot_col].max()
+                etl_result = trigger_etl_pipeline(min_timeslot, max_timeslot)
+
         return {
             "message": "File uploaded and stored successfully",
             "filename": file.filename,
+            "file_size_mb": f"{file_size/1024/1024:.1f}",
             "rows": len(df_clean),
             "columns": list(df_clean.columns),
             "preview": df_clean.head(5).to_dict(),
             "file_id": file_id,
+            "is_new_upload": True,
             "database_insertion": {
                 "total_records": len(iaq_facts),
                 "inserted": insert_result["inserted"],
                 "errors": insert_result["errors"],
-                "success_rate": f"{(insert_result['inserted'] / len(iaq_facts) * 100):.1f}%" if len(iaq_facts) > 0 else "0%"
-            }
+                "success_rate": f"{(insert_result['inserted'] / len(iaq_facts) * 100):.1f}%" if len(iaq_facts) > 0 else "0%",
+                "processing_time": f"{insert_result.get('processing_time', 0):.2f}s"
+            },
+            "etl_pipeline": etl_result
         }
 
+    except HTTPException:
+        raise  # 重新抛出HTTP异常
     except Exception as e:
+        print(f"❌ 处理失败: {str(e)}")
         raise HTTPException(status_code=400, detail=f"File processing failed: {str(e)}")
     finally:
-        os.remove(tmp_path)
+        try:
+            os.remove(tmp_path)
+        except:
+            pass
 
 
 @router.get("/sensor-data")
@@ -360,3 +521,104 @@ async def get_sensor_data_stats(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to retrieve statistics: {str(e)}")
+
+
+def trigger_etl_pipeline(min_timeslot: datetime, max_timeslot: datetime) -> Dict[str, Any]:
+    """触发ETL管道：长表→宽表转换"""
+    try:
+        import requests
+        
+        # 调用ETL转换脚本，使用数据的时间范围
+        start_time = min_timeslot.strftime('%Y-%m-%d %H:%M:%S')
+        end_time = max_timeslot.strftime('%Y-%m-%d %H:%M:%S')
+        
+        print(f"🔄 触发ETL管道: {start_time} 到 {end_time}")
+        
+        # 尝试通过HTTP请求触发ETL容器内的脚本
+        # 由于容器间网络通信限制，使用消息队列或其他方式
+        try:
+            # 发送HTTP请求到ETL服务（如果ETL提供HTTP API）
+            etl_url = "http://9900-iaq-etl-1:8000/transform"  # 假设ETL有HTTP API
+            response = requests.post(etl_url, json={
+                "start_time": start_time,
+                "end_time": end_time
+            }, timeout=30)
+            
+            if response.status_code == 200:
+                print("✅ ETL管道通过HTTP触发成功")
+                etl_success = True
+            else:
+                print(f"⚠️ ETL HTTP调用失败: {response.status_code}")
+                etl_success = False
+        except Exception as e:
+            print(f"⚠️ ETL HTTP调用异常: {e}")
+            etl_success = False
+        
+        # 无论ETL是否成功，都尝试触发TFT预测
+        tft_result = trigger_tft_prediction()
+        
+        return {
+            "status": "success" if etl_success else "partial", 
+            "message": "ETL pipeline triggered" if etl_success else "ETL skipped, proceeding with prediction",
+            "tft_trigger": tft_result
+        }
+            
+    except Exception as e:
+        print(f"❌ ETL管道触发异常: {str(e)}")
+        return {"status": "error", "message": f"ETL pipeline trigger failed: {str(e)}"}
+
+
+def trigger_tft_prediction() -> Dict[str, Any]:
+    """触发TFT预测任务"""
+    try:
+        print("🔄 触发TFT预测任务...")
+        
+        # 尝试通过Kafka消息队列触发TFT预测
+        try:
+            from kafka import KafkaProducer
+            import json
+            
+            producer = KafkaProducer(
+                bootstrap_servers=['kafka:29092'],
+                value_serializer=lambda v: json.dumps(v).encode('utf-8'),
+                request_timeout_ms=5000
+            )
+            
+            prediction_request = {
+                "timestamp": datetime.now().isoformat(),
+                "request_type": "tft_prediction",
+                "trigger_source": "data_upload",
+                "data_range": {
+                    "start": datetime.now().isoformat(),
+                    "end": (datetime.now() + timedelta(days=30)).isoformat()
+                }
+            }
+            
+            # 发送到TFT预测topic
+            future = producer.send('tft_prediction_requests', prediction_request)
+            producer.flush(timeout=10)
+            
+            print("✅ TFT预测请求已发送到Kafka")
+            return {
+                "status": "queued",
+                "message": "TFT prediction request sent to Kafka queue",
+                "topic": "tft_prediction_requests"
+            }
+            
+        except Exception as kafka_error:
+            print(f"❌ Kafka消息发送失败: {str(kafka_error)}")
+            # 记录详细错误日志
+            import traceback
+            print(f"Kafka错误详情: {traceback.format_exc()}")
+            
+            return {
+                "status": "error",
+                "message": f"Failed to send TFT prediction request to Kafka: {str(kafka_error)}",
+                "error_type": "kafka_connection_failed"
+            }
+            
+    except Exception as e:
+        print(f"❌ TFT预测触发异常: {str(e)}")
+        import traceback
+        print(f"TFT触发错误详情: {traceback.format_exc()}")
+        return {"status": "error", "message": f"TFT prediction trigger failed: {str(e)}"}

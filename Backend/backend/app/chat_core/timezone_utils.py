@@ -70,7 +70,7 @@ def process_sql_result_timezone(sql_result: List[Dict[str, Any]]) -> List[Dict[s
         
         for key, value in row.items():
             # 检查是否为时间字段
-            if key in ['ts', 'created_at'] and isinstance(value, datetime.datetime):
+            if key in ['ts', 'created_at', 'timeslot'] and isinstance(value, datetime.datetime):
                 # 转换为悉尼时间并格式化为字符串
                 sydney_time = convert_utc_to_sydney(value)
                 processed_row[key] = format_sydney_time(sydney_time)

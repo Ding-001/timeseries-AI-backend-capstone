@@ -1,0 +1,11 @@
+# ETL定时任务配置
+# 每小时执行一次增量同步
+0 * * * * cd /app && python3 transform/fact_to_wide.py >> /app/logs/etl_cron.log 2>&1
+
+# 每天凌晨2点生成统计报告和初始化基础数据
+0 2 * * * cd /app && python3 initialize_base_data.py >> /app/logs/etl_stats.log 2>&1
+
+# 每天凌晨3点导出宽表数据
+0 3 * * * cd /app && python3 export_wide_table_auto.py >> /app/logs/etl_stats.log 2>&1
+
+# 空行必须存在，否则cron可能不工作

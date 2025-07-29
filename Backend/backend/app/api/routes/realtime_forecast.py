@@ -1,14 +1,16 @@
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel
 from sqlmodel import Session, text
 import pandas as pd
 from decimal import Decimal
 import statistics
-from app.core.db import engine
+import pytz
+from app.api.deps import get_db
 
 router = APIRouter(prefix="/realtime-forecast", tags=["realtime-forecast"])
+
 
 class ForecastData(BaseModel):
     room_id: str
@@ -48,12 +50,7 @@ THRESHOLDS = {
     "occupancy": {"low": 0, "high": 10, "peer_deviation_factor": 2.0}
 }
 
-def get_db_session():
-    """获取数据库会话"""
-    try:
-        return Session(engine)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database connection failed: {str(e)}")
+# 删除这个函数，使用依赖注入
 
 def detect_anomalies(room_data: Dict[str, List[float]], room_id: str, parameters: List[str]) -> List[AnomalyInfo]:
     """检测异常数据"""
@@ -160,21 +157,25 @@ def detect_peer_anomalies(all_room_data: Dict[str, Dict[str, List[float]]], para
     
     return peer_anomalies
 
-@router.get("/hourly", response_model=HourlyForecastResponse)
-async def get_hourly_forecast(
-    hours_ahead: int = Query(default=1, ge=1, le=24, description="获取未来几小时的预测数据")
-) -> HourlyForecastResponse:
+@router.get("/hourly")
+async def get_hourly_forecast_simple(
+    hours_ahead: int = Query(default=1, ge=1, le=24, description="获取未来几小时的预测数据"),
+    db: Session = Depends(get_db)
+):
     """
-    获取实时时间后指定小时数的预测数据，按楼层整理
+    获取实时时间后指定小时数的预测数据，按楼层整理 - 简化版
     """
     try:
-        # 计算目标时间范围
-        now = datetime.now().replace(minute=0, second=0, microsecond=0)
-        start_time = now + timedelta(hours=1)
-        end_time = start_time + timedelta(hours=hours_ahead)
+        # 获取预测数据时间范围
+        time_result = db.execute(text("SELECT MIN(timeslot), MAX(timeslot) FROM iaq_predictions_v2"))
+        time_range = time_result.fetchone()
         
-        # 连接数据库
-        session = get_db_session()
+        if not time_range or not time_range[0]:
+            return {"error": "No prediction data available"}
+        
+        min_time, max_time = time_range
+        start_time = min_time
+        end_time = min(min_time + timedelta(hours=hours_ahead), max_time)
         
         # 查询预测数据
         query = text("""
@@ -192,139 +193,163 @@ async def get_hourly_forecast(
         ORDER BY level, space_identifier, timeslot
         """)
         
-        result = session.execute(query, {"start_time": start_time, "end_time": end_time})
+        result = db.execute(query, {"start_time": start_time, "end_time": end_time})
         results = result.fetchall()
         
         if not results:
-            raise HTTPException(status_code=404, detail="No forecast data found for the specified time range")
+            return {
+                "error": f"No forecast data found for time range {start_time} to {end_time}",
+                "available_range": f"{min_time} to {max_time}"
+            }
         
-        # 整理数据结构
+        # 直接处理宽表格式数据
         floors_data = {}
-        all_room_data = {}  # 用于异常检测
         
         for row in results:
             timeslot, space_id, level, building, co2, temp, humidity, occupancy = row
             
-            # 处理楼层
             floor_key = level or "Unknown"
             if floor_key not in floors_data:
                 floors_data[floor_key] = {}
             
-            # 处理房间
             if space_id not in floors_data[floor_key]:
                 floors_data[floor_key][space_id] = []
-                all_room_data[space_id] = {"co2": [], "temperature": [], "humidity": [], "occupancy": []}
             
-            # 添加预测数据
-            forecast = ForecastData(
-                room_id=space_id,
-                co2=float(co2) if co2 is not None else None,
-                temperature=float(temp) if temp is not None else None,
-                humidity=float(humidity) if humidity is not None else None,
-                occupancy=float(occupancy) if occupancy is not None else None,
-                timestamp=timeslot.isoformat()
-            )
-            
-            floors_data[floor_key][space_id].append(forecast)
-            
-            # 收集用于异常检测的数据
-            if co2 is not None:
-                all_room_data[space_id]["co2"].append(float(co2))
-            if temp is not None:
-                all_room_data[space_id]["temperature"].append(float(temp))
-            if humidity is not None:
-                all_room_data[space_id]["humidity"].append(float(humidity))
-            if occupancy is not None:
-                all_room_data[space_id]["occupancy"].append(float(occupancy))
+            floors_data[floor_key][space_id].append({
+                "room_id": space_id,
+                "co2": float(co2) if co2 is not None else None,
+                "temperature": float(temp) if temp is not None else None,
+                "humidity": float(humidity) if humidity is not None else None,
+                "occupancy": float(occupancy) if occupancy is not None else None,
+                "timestamp": timeslot.isoformat()
+            })
         
-        session.close()
+        # 构建响应并检测异常
+        response_floors = []
         
-        # 执行异常检测
+        # 准备异常检测数据
+        all_room_data = {}
         parameters = ["co2", "temperature", "humidity", "occupancy"]
+        
+        # 收集所有房间的数据用于同行比较
+        for floor_id, rooms in floors_data.items():
+            for room_id, forecasts in rooms.items():
+                room_data = {"co2": [], "temperature": [], "humidity": [], "occupancy": []}
+                for forecast in forecasts:
+                    if forecast["co2"] is not None:
+                        room_data["co2"].append(forecast["co2"])
+                    if forecast["temperature"] is not None:
+                        room_data["temperature"].append(forecast["temperature"])
+                    if forecast["humidity"] is not None:
+                        room_data["humidity"].append(forecast["humidity"])
+                    if forecast["occupancy"] is not None:
+                        room_data["occupancy"].append(forecast["occupancy"])
+                all_room_data[room_id] = room_data
+        
+        # 检测同行异常
         peer_anomalies = detect_peer_anomalies(all_room_data, parameters)
         
-        # 构建响应数据
-        response_floors = []
         for floor_id, rooms in floors_data.items():
             floor_rooms = []
             for room_id, forecasts in rooms.items():
-                # 检测当前房间的异常
-                room_anomalies = detect_anomalies(all_room_data, room_id, parameters)
+                # 检测单个房间的阈值异常
+                room_data = all_room_data[room_id]
+                threshold_anomalies = detect_anomalies(room_data, room_id, parameters)
                 
-                # 添加同时间段对比异常
-                if room_id in peer_anomalies:
-                    room_anomalies.extend(peer_anomalies[room_id])
+                # 合并异常结果
+                all_anomalies = threshold_anomalies + peer_anomalies.get(room_id, [])
                 
-                floor_rooms.append(RoomForecast(
-                    room_id=room_id,
-                    forecasts=forecasts,
-                    anomalies=room_anomalies
-                ))
+                floor_rooms.append({
+                    "room_id": room_id,
+                    "forecasts": forecasts,
+                    "anomalies": all_anomalies
+                })
             
-            response_floors.append(FloorData(
-                floor_id=floor_id,
-                room_count=len(floor_rooms),
-                rooms=floor_rooms
-            ))
+            response_floors.append({
+                "floor_id": floor_id,
+                "room_count": len(floor_rooms),
+                "rooms": floor_rooms
+            })
         
-        return HourlyForecastResponse(
-            total_floors=len(response_floors),
-            forecast_time=start_time.isoformat(),
-            floors=response_floors
-        )
+        return {
+            "total_floors": len(response_floors),
+            "forecast_time": start_time.isoformat(),
+            "floors": response_floors
+        }
         
     except Exception as e:
+        print(f"❌ API异常: {str(e)}")
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
 
 @router.get("/anomalies/summary")
 async def get_anomaly_summary(
-    hours_ahead: int = Query(default=1, ge=1, le=24, description="分析未来几小时的异常情况")
+    hours_ahead: int = Query(default=1, ge=1, le=24, description="分析未来几小时的异常情况"),
+    db: Session = Depends(get_db)
 ) -> Dict[str, Any]:
     """
     获取异常情况汇总
     """
     try:
         # 获取预测数据
-        forecast_data = await get_hourly_forecast(hours_ahead)
+        forecast_data = await get_hourly_forecast_simple(hours_ahead, db)
+        
+        # 检查返回的数据格式
+        if isinstance(forecast_data, dict) and "error" in forecast_data:
+            raise HTTPException(status_code=404, detail=forecast_data["error"])
         
         # 统计异常情况
-        total_rooms = sum(floor.room_count for floor in forecast_data.floors)
-        total_anomalies = 0
-        anomaly_by_type = {}
-        anomaly_by_severity = {"mild": 0, "moderate": 0, "severe": 0}
-        anomaly_by_parameter = {}
+        total_floors = forecast_data.get("total_floors", 0)
+        floors = forecast_data.get("floors", [])
+        total_rooms = sum(floor.get("room_count", 0) for floor in floors)
         
-        for floor in forecast_data.floors:
-            for room in floor.rooms:
-                total_anomalies += len(room.anomalies)
-                
-                for anomaly in room.anomalies:
-                    # 按类型统计
-                    if anomaly.threshold_type not in anomaly_by_type:
-                        anomaly_by_type[anomaly.threshold_type] = 0
-                    anomaly_by_type[anomaly.threshold_type] += 1
-                    
-                    # 按严重程度统计
-                    anomaly_by_severity[anomaly.severity] += 1
-                    
-                    # 按参数统计
-                    if anomaly.parameter not in anomaly_by_parameter:
-                        anomaly_by_parameter[anomaly.parameter] = 0
-                    anomaly_by_parameter[anomaly.parameter] += 1
+        # 收集所有异常
+        all_anomalies = []
+        rooms_with_anomalies = 0
+        
+        for floor in floors:
+            for room in floor.get("rooms", []):
+                room_anomalies = room.get("anomalies", [])
+                if room_anomalies:
+                    rooms_with_anomalies += 1
+                    all_anomalies.extend(room_anomalies)
+        
+        # 统计异常类型
+        by_type = {}
+        by_severity = {"mild": 0, "moderate": 0, "severe": 0}
+        by_parameter = {}
+        
+        for anomaly in all_anomalies:
+            # 按类型统计
+            threshold_type = anomaly.get("threshold_type", "unknown")
+            by_type[threshold_type] = by_type.get(threshold_type, 0) + 1
+            
+            # 按严重程度统计
+            severity = anomaly.get("severity", "mild")
+            by_severity[severity] = by_severity.get(severity, 0) + 1
+            
+            # 按参数统计
+            parameter = anomaly.get("parameter", "unknown")
+            by_parameter[parameter] = by_parameter.get(parameter, 0) + 1
+        
+        total_anomalies = len(all_anomalies)
+        anomaly_rate = rooms_with_anomalies / total_rooms if total_rooms > 0 else 0.0
         
         return {
             "summary": {
                 "total_rooms": total_rooms,
-                "total_floors": forecast_data.total_floors,
+                "total_floors": total_floors,
                 "total_anomalies": total_anomalies,
-                "anomaly_rate": round(total_anomalies / total_rooms if total_rooms > 0 else 0, 2)
+                "rooms_with_anomalies": rooms_with_anomalies,
+                "anomaly_rate": round(anomaly_rate, 3)
             },
             "breakdown": {
-                "by_type": anomaly_by_type,
-                "by_severity": anomaly_by_severity,
-                "by_parameter": anomaly_by_parameter
+                "by_type": by_type,
+                "by_severity": by_severity,
+                "by_parameter": by_parameter
             },
-            "forecast_time": forecast_data.forecast_time
+            "forecast_time": forecast_data.get("forecast_time", "")
         }
         
     except Exception as e:

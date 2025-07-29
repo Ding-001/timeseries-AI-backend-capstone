@@ -62,7 +62,7 @@ echo ""
 echo "✅ Airflow部署完成！"
 echo ""
 echo "🌐 访问信息:"
-echo "  - Web UI: http://localhost:8080"
+echo "  - Web UI: http://localhost:8082"
 echo "  - 用户名: admin"
 echo "  - 密码: admin123"
 echo ""
@@ -83,8 +83,8 @@ echo ""
 
 # 检查Web UI是否可访问
 echo "🔍 检查Web UI可访问性..."
-if curl -s -o /dev/null -w "%{http_code}" http://localhost:8080 | grep -q "200"; then
-    echo "✅ Web UI已就绪: http://localhost:8080"
+if curl -s -o /dev/null -w "%{http_code}" http://localhost:8082 | grep -q "200"; then
+    echo "✅ Web UI已就绪: http://localhost:8082"
 else
-    echo "⚠️ Web UI可能还在启动中，请稍后访问: http://localhost:8080"
+    echo "⚠️ Web UI可能还在启动中，请稍后访问: http://localhost:8082"
 fi

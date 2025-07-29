@@ -434,12 +434,12 @@ export default function UploadData() {
       // Call backend API to upload
       const result = await uploadSensorData(selectedFile);
       
-      setSuccess(`File uploaded successfully!
-      - Filename: ${result.filename}
-      - Rows: ${result.rows}
-      - Columns: ${result.columns.length}
-      - Column names: ${result.columns.join(", ")}
-      - File ID: ${result.file_id}`);
+      // 根据is_new_upload字段区分英文提示
+      if (result.is_new_upload === false) {
+        setSuccess(`This file has already been uploaded. Using cached data.\n- Filename: ${result.filename}\n- File ID: ${result.file_id}`);
+      } else {
+        setSuccess(`File uploaded successfully!\n- Filename: ${result.filename}\n- Rows: ${result.rows}\n- Columns: ${result.columns.length}\n- Column names: ${result.columns.join(", ")}\n- File ID: ${result.file_id}`);
+      }
       
       // 存储文件ID到全局状态
       if (result.file_id) {
