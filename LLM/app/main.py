@@ -15,16 +15,246 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.openapi.utils import get_openapi
 import uvicorn
 
-from app.config import settings
-from app.api import chat, completions, analysis, insights
 from app.services.model_manager import ModelManager
 from app.services.insight_engine import InsightEngine
-from rag.vector_store import IAQKnowledgeVectorStore
-from rag.tools.knowledge_ingestion import KnowledgeIngestionManager
+from app.api import analysis
 
 # 全局组件
 model_manager: Optional[ModelManager] = None
 insight_engine: Optional[InsightEngine] = None
-knowledge_store: Optional[IAQKnowledgeVectorStore] = None
 
-@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    \"\"\"应用生命周期管理\"\"\"\n    # 启动时初始化\n    await startup_event()\n    yield\n    # 关闭时清理\n    await shutdown_event()\n\nasync def startup_event():\n    \"\"\"应用启动事件\"\"\"\n    global model_manager, insight_engine, knowledge_store\n    \n    logger = logging.getLogger(\"uvicorn\")\n    logger.info(\"🚀 Starting DeepSeek IAQ Insight Analyzer...\")\n    \n    try:\n        # 初始化向量知识库\n        logger.info(\"📚 Initializing RAG knowledge store...\")\n        knowledge_store = IAQKnowledgeVectorStore()\n        \n        # 检查知识库是否需要初始化\n        stats = await knowledge_store.get_collection_stats()\n        total_docs = sum(stat.get('document_count', 0) for stat in stats.values() if isinstance(stat, dict))\n        \n        if total_docs == 0:\n            logger.info(\"📥 Knowledge base empty, ingesting default knowledge...\")\n            ingestion_manager = KnowledgeIngestionManager(knowledge_store)\n            await ingestion_manager.ingest_all_knowledge()\n        else:\n            logger.info(f\"📖 Knowledge base loaded with {total_docs} documents\")\n        \n        # 初始化模型管理器\n        logger.info(\"🤖 Initializing model manager...\")\n        model_manager = ModelManager()\n        \n        # 初始化洞察引擎\n        logger.info(\"🧠 Initializing insight engine...\")\n        insight_engine = InsightEngine()\n        \n        # 检查 Ollama 连接\n        if await model_manager.check_ollama_connection():\n            logger.info(\"✅ Ollama connection successful\")\n            \n            # 尝试加载默认模型\n            if await model_manager.load_default_model():\n                logger.info(f\"✅ Default model loaded: {settings.model_name}\")\n            else:\n                logger.warning(\"⚠️ Failed to load default model\")\n        else:\n            logger.warning(\"⚠️ Ollama not available - model features will be limited\")\n        \n        logger.info(\"🎉 Application startup completed successfully!\")\n        \n    except Exception as e:\n        logger.error(f\"❌ Startup failed: {e}\")\n        raise\n\nasync def shutdown_event():\n    \"\"\"应用关闭事件\"\"\"\n    logger = logging.getLogger(\"uvicorn\")\n    logger.info(\"🛑 Shutting down DeepSeek IAQ Insight Analyzer...\")\n    \n    # 清理资源\n    if model_manager:\n        await model_manager.cleanup()\n    \n    logger.info(\"👋 Shutdown completed\")\n\n# 创建 FastAPI 应用\napp = FastAPI(\n    title=settings.app_name,\n    version=settings.app_version,\n    description=\"\"\"Advanced building environmental data analysis with AI-powered insights.\n    \nFeatures:\n    - 🧠 Interesting insights generation using fine-tuned DeepSeek R1\n    - 📚 RAG-enhanced knowledge retrieval \n    - 🇦🇺 Australian building standards optimization\n    - 📊 Comprehensive IAQ data analysis\n    \"\"\",\n    lifespan=lifespan,\n    docs_url=\"/docs\" if settings.is_development else None,\n    redoc_url=\"/redoc\" if settings.is_development else None\n)\n\n# CORS 中间件\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=settings.cors_origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n# 路由注册\napp.include_router(chat.router, prefix=\"/v1\", tags=[\"Chat\"])\napp.include_router(completions.router, prefix=\"/v1\", tags=[\"Completions\"])\napp.include_router(analysis.router, prefix=\"/api\", tags=[\"Analysis\"])\napp.include_router(insights.router, prefix=\"/api\", tags=[\"Insights\"])\n\n# 依赖注入函数\ndef get_model_manager() -> ModelManager:\n    \"\"\"获取模型管理器\"\"\"\n    if model_manager is None:\n        raise HTTPException(status_code=503, detail=\"Model manager not initialized\")\n    return model_manager\n\ndef get_insight_engine() -> InsightEngine:\n    \"\"\"获取洞察引擎\"\"\"\n    if insight_engine is None:\n        raise HTTPException(status_code=503, detail=\"Insight engine not initialized\")\n    return insight_engine\n\ndef get_knowledge_store() -> IAQKnowledgeVectorStore:\n    \"\"\"获取知识库\"\"\"\n    if knowledge_store is None:\n        raise HTTPException(status_code=503, detail=\"Knowledge store not initialized\")\n    return knowledge_store\n\n# 基础端点\n@app.get(\"/\", response_class=JSONResponse)\nasync def root():\n    \"\"\"根端点\"\"\"\n    return {\n        \"service\": settings.app_name,\n        \"version\": settings.app_version,\n        \"status\": \"operational\",\n        \"features\": [\n            \"DeepSeek R1 Integration\",\n            \"QLoRA Fine-tuning Support\", \n            \"RAG Knowledge Enhancement\",\n            \"Interesting Insights Generation\",\n            \"Australian Building Standards\"\n        ],\n        \"endpoints\": {\n            \"chat\": \"/v1/chat/completions\",\n            \"analysis\": \"/api/analysis/comprehensive\",\n            \"insights\": \"/api/insights/deep-analysis\",\n            \"docs\": \"/docs\"\n        }\n    }\n\n@app.get(\"/health\", response_class=JSONResponse)\nasync def health_check():\n    \"\"\"健康检查端点\"\"\"\n    health_status = {\n        \"status\": \"healthy\",\n        \"timestamp\": str(asyncio.get_event_loop().time()),\n        \"components\": {\n            \"api\": \"operational\",\n            \"model_manager\": \"unknown\",\n            \"insight_engine\": \"unknown\", \n            \"knowledge_store\": \"unknown\",\n            \"ollama\": \"unknown\"\n        }\n    }\n    \n    try:\n        # 检查组件状态\n        if model_manager:\n            health_status[\"components\"][\"model_manager\"] = \"operational\"\n            health_status[\"components\"][\"ollama\"] = \"operational\" if await model_manager.check_ollama_connection() else \"unavailable\"\n        \n        if insight_engine:\n            health_status[\"components\"][\"insight_engine\"] = \"operational\"\n        \n        if knowledge_store:\n            health_status[\"components\"][\"knowledge_store\"] = \"operational\"\n            \n    except Exception as e:\n        health_status[\"status\"] = \"degraded\"\n        health_status[\"error\"] = str(e)\n    \n    return health_status\n\n@app.get(\"/models\", response_class=JSONResponse)\nasync def list_models(manager: ModelManager = Depends(get_model_manager)):\n    \"\"\"列出可用模型\"\"\"\n    try:\n        models = await manager.list_available_models()\n        return {\n            \"models\": models,\n            \"default_model\": settings.model_name,\n            \"total_count\": len(models)\n        }\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=f\"Failed to list models: {e}\")\n\n@app.get(\"/knowledge/stats\", response_class=JSONResponse)\nasync def knowledge_stats(store: IAQKnowledgeVectorStore = Depends(get_knowledge_store)):\n    \"\"\"获取知识库统计信息\"\"\"\n    try:\n        stats = await store.get_collection_stats()\n        return {\n            \"collections\": stats,\n            \"total_documents\": sum(\n                stat.get('document_count', 0) \n                for stat in stats.values() \n                if isinstance(stat, dict)\n            )\n        }\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=f\"Failed to get knowledge stats: {e}\")\n\n@app.post(\"/knowledge/ingest\", response_class=JSONResponse)\nasync def ingest_knowledge(\n    background_tasks: BackgroundTasks,\n    store: IAQKnowledgeVectorStore = Depends(get_knowledge_store)\n):\n    \"\"\"触发知识库摄入（后台任务）\"\"\"\n    try:\n        async def ingest_task():\n            ingestion_manager = KnowledgeIngestionManager(store)\n            await ingestion_manager.ingest_all_knowledge()\n        \n        background_tasks.add_task(ingest_task)\n        \n        return {\n            \"message\": \"Knowledge ingestion started in background\",\n            \"status\": \"processing\"\n        }\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=f\"Failed to start ingestion: {e}\")\n\n# 自定义 OpenAPI 模式\ndef custom_openapi():\n    if app.openapi_schema:\n        return app.openapi_schema\n    \n    openapi_schema = get_openapi(\n        title=settings.app_name,\n        version=settings.app_version,\n        description=app.description,\n        routes=app.routes,\n    )\n    \n    # 添加服务器信息\n    openapi_schema[\"servers\"] = [\n        {\"url\": f\"http://localhost:{settings.api_port}\", \"description\": \"Development server\"},\n        {\"url\": \"http://localhost:8001\", \"description\": \"Local deployment\"}\n    ]\n    \n    # 添加标签信息\n    openapi_schema[\"tags\"] = [\n        {\n            \"name\": \"Chat\",\n            \"description\": \"OpenAI-compatible chat completion endpoints\"\n        },\n        {\n            \"name\": \"Completions\", \n            \"description\": \"Text completion endpoints\"\n        },\n        {\n            \"name\": \"Analysis\",\n            \"description\": \"IAQ data analysis endpoints\"\n        },\n        {\n            \"name\": \"Insights\",\n            \"description\": \"Advanced insight generation endpoints\"\n        }\n    ]\n    \n    app.openapi_schema = openapi_schema\n    return app.openapi_schema\n\napp.openapi = custom_openapi\n\n# 异常处理\n@app.exception_handler(HTTPException)\nasync def http_exception_handler(request, exc):\n    return JSONResponse(\n        status_code=exc.status_code,\n        content={\n            \"error\": {\n                \"message\": exc.detail,\n                \"type\": \"http_exception\",\n                \"code\": exc.status_code\n            }\n        }\n    )\n\n@app.exception_handler(Exception)\nasync def general_exception_handler(request, exc):\n    return JSONResponse(\n        status_code=500,\n        content={\n            \"error\": {\n                \"message\": \"Internal server error\",\n                \"type\": \"internal_error\",\n                \"code\": 500\n            }\n        }\n    )\n\nif __name__ == \"__main__\":\n    # 设置日志\n    logging.basicConfig(\n        level=getattr(logging, settings.log_level.upper()),\n        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'\n    )\n    \n    # 启动服务\n    uvicorn.run(\n        \"app.main:app\",\n        host=settings.api_host,\n        port=settings.api_port,\n        reload=settings.is_development,\n        log_level=settings.log_level.lower()\n    )
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """应用生命周期管理"""
+    # 启动时初始化
+    await startup_event()
+    yield
+    # 关闭时清理
+    await shutdown_event()
+
+
+async def startup_event():
+    """应用启动事件"""
+    global model_manager, insight_engine
+    
+    logger = logging.getLogger("uvicorn")
+    logger.info("🚀 Starting DeepSeek IAQ Insight Analyzer...")
+    
+    try:
+        # 初始化模型管理器
+        logger.info("🤖 Initializing model manager...")
+        model_manager = ModelManager()
+        
+        # 初始化洞察引擎
+        logger.info("🧠 Initializing insight engine...")
+        insight_engine = InsightEngine()
+        
+        # 检查 Ollama 连接
+        if await model_manager.check_ollama_connection():
+            logger.info("✅ Ollama connection successful")
+        else:
+            logger.warning("⚠️ Ollama not available - model features will be limited")
+        
+        logger.info("🎉 Application startup completed successfully!")
+        
+    except Exception as e:
+        logger.error(f"❌ Startup failed: {e}")
+        raise
+
+
+async def shutdown_event():
+    """应用关闭事件"""
+    logger = logging.getLogger("uvicorn")
+    logger.info("🛑 Shutting down DeepSeek IAQ Insight Analyzer...")
+    
+    # 清理资源
+    if model_manager:
+        await model_manager.cleanup()
+    
+    logger.info("👋 Shutdown completed")
+
+
+# 创建 FastAPI 应用
+app = FastAPI(
+    title="Intelligent Multi-Agent Data Analysis System",
+    version="2.0.0",
+    description="""Advanced multi-agent data analysis system with AI-powered collaboration.
+    
+🤖 **Multi-Agent Architecture**:
+    - 🗂️ **DataManager Agent**: File upload, processing, and management
+    - 🧠 **Analyst Agent**: Intelligent data analysis and insights generation  
+    - 📊 **Visualizer Agent**: Automatic chart creation and visualization
+    - 🎯 **Coordinator**: Multi-agent collaboration and workflow management
+
+🚀 **Core Features**:
+    - 📤 Flexible CSV file upload and processing
+    - 🔍 Intent-driven data analysis 
+    - 📈 Automatic visualization selection and generation
+    - 💬 Conversational data exploration
+    - 🔗 OpenAI-compatible chat completions API
+    - 📋 Comprehensive analysis reporting
+
+🛠️ **Technical Stack**:
+    - FastAPI + Pydantic for robust API framework
+    - LangChain integration for agent coordination
+    - DeepSeek R1 integration for intelligent reasoning
+    - matplotlib/seaborn for publication-quality charts
+    - Persistent file and conversation management
+    """,
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+
+# CORS 中间件
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # 暂时允许所有源
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 注册路由
+app.include_router(analysis.router, prefix="/api/analysis", tags=["Analysis"])
+
+# 注册智能分析路由
+from app.api import intelligent_analysis
+app.include_router(intelligent_analysis.router, prefix="/api", tags=["Intelligent Analysis"])
+app.include_router(intelligent_analysis.router, prefix="/v1", tags=["OpenAI Compatible"])
+app.include_router(intelligent_analysis.router, prefix="", tags=["System"])
+
+# 依赖注入函数
+def get_model_manager() -> ModelManager:
+    """获取模型管理器"""
+    if model_manager is None:
+        raise HTTPException(status_code=503, detail="Model manager not initialized")
+    return model_manager
+
+
+def get_insight_engine() -> InsightEngine:
+    """获取洞察引擎"""
+    if insight_engine is None:
+        raise HTTPException(status_code=503, detail="Insight engine not initialized")
+    return insight_engine
+
+
+# 基础端点
+@app.get("/", response_class=JSONResponse)
+async def root():
+    """根端点"""
+    return {
+        "service": "Intelligent Multi-Agent Data Analysis System",
+        "version": "2.0.0",
+        "status": "operational",
+        "architecture": "Multi-Agent Collaboration Framework",
+        "agents": [
+            "DataManager - File processing and management",
+            "Analyst - Intelligent data analysis and insights", 
+            "Visualizer - Automatic chart generation",
+            "Coordinator - Multi-agent workflow management"
+        ],
+        "features": [
+            "🤖 Multi-Agent Collaboration",
+            "📤 Flexible CSV Upload",
+            "🧠 Intent-Driven Analysis",
+            "📊 Auto Visualization",
+            "💬 Conversational Interface",
+            "🔗 OpenAI Compatible API"
+        ],
+        "api_endpoints": {
+            "file_upload": "POST /api/files/upload",
+            "intelligent_analysis": "POST /api/analysis/intelligent",
+            "chat_completions": "POST /v1/chat/completions",
+            "system_status": "GET /system/status",
+            "health_check": "GET /health",
+            "documentation": "GET /docs"
+        }
+    }
+
+
+@app.get("/health", response_class=JSONResponse)
+async def health_check():
+    """健康检查端点"""
+    health_status = {
+        "status": "healthy",
+        "timestamp": str(asyncio.get_event_loop().time()),
+        "components": {
+            "api": "operational",
+            "model_manager": "unknown",
+            "insight_engine": "unknown"
+        }
+    }
+    
+    try:
+        # 检查组件状态
+        if model_manager:
+            health_status["components"]["model_manager"] = "operational"
+        
+        if insight_engine:
+            health_status["components"]["insight_engine"] = "operational"
+            
+    except Exception as e:
+        health_status["status"] = "degraded"
+        health_status["error"] = str(e)
+    
+    return health_status
+
+
+@app.get("/models", response_class=JSONResponse)
+async def list_models(manager: ModelManager = Depends(get_model_manager)):
+    """列出可用模型"""
+    try:
+        models = await manager.list_available_models()
+        return {
+            "models": models,
+            "total_count": len(models)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to list models: {e}")
+
+
+# 异常处理
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request, exc):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "message": exc.detail,
+                "type": "http_exception",
+                "code": exc.status_code
+            }
+        }
+    )
+
+
+@app.exception_handler(Exception)
+async def general_exception_handler(request, exc):
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": {
+                "message": "Internal server error",
+                "type": "internal_error",
+                "code": 500
+            }
+        }
+    )
+
+
+if __name__ == "__main__":
+    # 设置日志
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    )
+    
+    # 启动服务
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=8002,
+        reload=True
+    )

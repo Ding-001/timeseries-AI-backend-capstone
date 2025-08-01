@@ -1,46 +1,254 @@
 """
-模型管理服务
-负责 Ollama 模型加载、管理和推理调用
-支持基础模型和 QLoRA 微调适配器的动态切换
+真实LLM模型管理器 - Ollama集成版本
+支持DeepSeek R1和其他Ollama模型的完整集成
 """
 
 import asyncio
-import json
-import httpx
-from typing import Dict, List, Optional, Any, Union
-from pathlib import Path
 import logging
+import json
+from typing import Dict, List, Optional, Any, Union, AsyncGenerator
+from ..config import settings
 
-from app.config import settings
+try:
+    import ollama
+    OLLAMA_AVAILABLE = True
+except ImportError:
+    OLLAMA_AVAILABLE = False
+    logging.warning("Ollama library not available. Install with: pip install ollama")
+
 
 class ModelManager:
-    """
-    模型管理器
-    处理 Ollama 连接、模型加载和推理生成
-    """
+    """真实LLM模型管理器 - Ollama集成版本"""
     
     def __init__(self):
-        self.ollama_url = settings.ollama_host
-        self.current_model = None
-        self.loaded_adapters = {}
-        self.model_cache = {}
         self.logger = logging.getLogger(__name__)
+        self.current_model = settings.model_name
+        self.client = None
+        self.ollama_available = OLLAMA_AVAILABLE
         
-        # HTTP 客户端配置
-        self.client = httpx.AsyncClient(
-            timeout=httpx.Timeout(settings.request_timeout),
-            limits=httpx.Limits(max_connections=10, max_keepalive_connections=5)
-        )
-    
+        if self.ollama_available:
+            # 初始化Ollama客户端
+            try:
+                self.client = ollama.AsyncClient(host=settings.ollama_host)
+                self.logger.info(f"Ollama client initialized: {settings.ollama_host}")
+            except Exception as e:
+                self.logger.error(f"Failed to initialize Ollama client: {e}")
+                self.ollama_available = False
+        else:
+            self.logger.warning("Ollama not available, falling back to mock responses")
+        
     async def check_ollama_connection(self) -> bool:
-        """检查 Ollama 服务连接"""
+        """检查Ollama连接"""
+        if not self.ollama_available or not self.client:
+            return False
+            
         try:
-            response = await self.client.get(f"{self.ollama_url}/api/tags")
-            return response.status_code == 200
+            # 尝试列出模型来检查连接
+            models = await self.client.list()
+            self.logger.info(f"Ollama connection successful. Found {len(models.get('models', []))} models")
+            return True
         except Exception as e:
-            self.logger.warning(f"Ollama connection failed: {e}")
+            self.logger.error(f"Ollama connection failed: {e}")
             return False
     
     async def list_available_models(self) -> List[Dict[str, Any]]:
         """列出可用模型"""
-        try:\n            response = await self.client.get(f\"{self.ollama_url}/api/tags\")\n            response.raise_for_status()\n            \n            models_data = response.json()\n            models = []\n            \n            for model in models_data.get(\"models\", []):\n                models.append({\n                    \"name\": model.get(\"name\", \"\"),\n                    \"size\": model.get(\"size\", 0),\n                    \"digest\": model.get(\"digest\", \"\"),\n                    \"modified_at\": model.get(\"modified_at\", \"\"),\n                    \"details\": model.get(\"details\", {})\n                })\n            \n            return models\n            \n        except Exception as e:\n            self.logger.error(f\"Failed to list models: {e}\")\n            return []\n    \n    async def load_default_model(self) -> bool:\n        \"\"\"加载默认模型\"\"\"\n        return await self.load_model(settings.model_name)\n    \n    async def load_model(self, model_name: str) -> bool:\n        \"\"\"加载指定模型\"\"\"\n        try:\n            # 检查模型是否已存在\n            available_models = await self.list_available_models()\n            model_exists = any(model[\"name\"].startswith(model_name) for model in available_models)\n            \n            if not model_exists:\n                self.logger.info(f\"Model {model_name} not found, attempting to pull...\")\n                success = await self.pull_model(model_name)\n                if not success:\n                    return False\n            \n            # 预加载模型（发送一个简单请求）\n            test_response = await self.generate_completion(\n                prompt=\"Hello\",\n                model=model_name,\n                max_tokens=1\n            )\n            \n            if test_response:\n                self.current_model = model_name\n                self.logger.info(f\"Model {model_name} loaded successfully\")\n                return True\n            else:\n                return False\n                \n        except Exception as e:\n            self.logger.error(f\"Failed to load model {model_name}: {e}\")\n            return False\n    \n    async def pull_model(self, model_name: str) -> bool:\n        \"\"\"拉取模型\"\"\"\n        try:\n            self.logger.info(f\"Pulling model {model_name}...\")\n            \n            # 使用流式请求监控下载进度\n            async with self.client.stream(\n                \"POST\",\n                f\"{self.ollama_url}/api/pull\",\n                json={\"name\": model_name, \"stream\": True},\n                timeout=httpx.Timeout(600)  # 10分钟超时\n            ) as response:\n                \n                if response.status_code != 200:\n                    self.logger.error(f\"Failed to pull model: {response.status_code}\")\n                    return False\n                \n                async for line in response.aiter_lines():\n                    if line:\n                        try:\n                            data = json.loads(line)\n                            if \"status\" in data:\n                                self.logger.info(f\"Pull status: {data['status']}\")\n                            if data.get(\"total\") and data.get(\"completed\"):\n                                progress = (data[\"completed\"] / data[\"total\"]) * 100\n                                self.logger.info(f\"Download progress: {progress:.1f}%\")\n                        except json.JSONDecodeError:\n                            continue\n            \n            self.logger.info(f\"Model {model_name} pulled successfully\")\n            return True\n            \n        except Exception as e:\n            self.logger.error(f\"Failed to pull model {model_name}: {e}\")\n            return False\n    \n    async def generate_completion(\n        self,\n        prompt: str,\n        model: Optional[str] = None,\n        max_tokens: int = None,\n        temperature: float = None,\n        top_p: float = None,\n        stream: bool = False,\n        system_message: Optional[str] = None\n    ) -> Union[str, asyncio.AsyncGenerator[str, None]]:\n        \"\"\"生成文本补全\"\"\"\n        try:\n            # 使用指定模型或当前模型\n            model_name = model or self.current_model or settings.model_name\n            \n            # 构建请求参数\n            request_data = {\n                \"model\": model_name,\n                \"prompt\": prompt,\n                \"stream\": stream,\n                \"options\": {\n                    \"num_ctx\": settings.max_tokens,\n                    \"temperature\": temperature or settings.temperature,\n                    \"top_p\": top_p or settings.top_p,\n                }\n            }\n            \n            # 添加系统消息\n            if system_message:\n                request_data[\"system\"] = system_message\n            \n            # 设置最大生成长度\n            if max_tokens:\n                request_data[\"options\"][\"num_predict\"] = max_tokens\n            \n            if stream:\n                return self._generate_streaming(request_data)\n            else:\n                return await self._generate_single(request_data)\n                \n        except Exception as e:\n            self.logger.error(f\"Generation failed: {e}\")\n            return \"\" if not stream else self._empty_stream()\n    \n    async def _generate_single(self, request_data: Dict[str, Any]) -> str:\n        \"\"\"生成单次完整响应\"\"\"\n        try:\n            response = await self.client.post(\n                f\"{self.ollama_url}/api/generate\",\n                json=request_data,\n                timeout=httpx.Timeout(settings.request_timeout)\n            )\n            response.raise_for_status()\n            \n            result = response.json()\n            return result.get(\"response\", \"\")\n            \n        except Exception as e:\n            self.logger.error(f\"Single generation failed: {e}\")\n            return \"\"\n    \n    async def _generate_streaming(self, request_data: Dict[str, Any]) -> asyncio.AsyncGenerator[str, None]:\n        \"\"\"生成流式响应\"\"\"\n        try:\n            async with self.client.stream(\n                \"POST\",\n                f\"{self.ollama_url}/api/generate\",\n                json=request_data,\n                timeout=httpx.Timeout(settings.request_timeout)\n            ) as response:\n                \n                if response.status_code != 200:\n                    self.logger.error(f\"Streaming failed: {response.status_code}\")\n                    return\n                \n                async for line in response.aiter_lines():\n                    if line:\n                        try:\n                            data = json.loads(line)\n                            if \"response\" in data and data[\"response\"]:\n                                yield data[\"response\"]\n                            if data.get(\"done\", False):\n                                break\n                        except json.JSONDecodeError:\n                            continue\n                            \n        except Exception as e:\n            self.logger.error(f\"Streaming generation failed: {e}\")\n    \n    async def _empty_stream(self) -> asyncio.AsyncGenerator[str, None]:\n        \"\"\"空流生成器\"\"\"\n        yield \"\"\n    \n    async def generate_chat_completion(\n        self,\n        messages: List[Dict[str, str]],\n        model: Optional[str] = None,\n        max_tokens: Optional[int] = None,\n        temperature: Optional[float] = None,\n        stream: bool = False\n    ) -> Union[Dict[str, Any], asyncio.AsyncGenerator[Dict[str, Any], None]]:\n        \"\"\"生成聊天补全（OpenAI 格式兼容）\"\"\"\n        try:\n            model_name = model or self.current_model or settings.model_name\n            \n            request_data = {\n                \"model\": model_name,\n                \"messages\": messages,\n                \"stream\": stream,\n                \"options\": {\n                    \"temperature\": temperature or settings.temperature,\n                    \"num_ctx\": settings.max_tokens\n                }\n            }\n            \n            if max_tokens:\n                request_data[\"options\"][\"num_predict\"] = max_tokens\n            \n            if stream:\n                return self._generate_chat_streaming(request_data)\n            else:\n                return await self._generate_chat_single(request_data)\n                \n        except Exception as e:\n            self.logger.error(f\"Chat completion failed: {e}\")\n            return {\"error\": str(e)}\n    \n    async def _generate_chat_single(self, request_data: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"生成单次聊天响应\"\"\"\n        try:\n            response = await self.client.post(\n                f\"{self.ollama_url}/api/chat\",\n                json=request_data\n            )\n            response.raise_for_status()\n            \n            result = response.json()\n            \n            # 转换为 OpenAI 格式\n            return {\n                \"id\": f\"chatcmpl-{asyncio.get_event_loop().time()}\",\n                \"object\": \"chat.completion\",\n                \"created\": int(asyncio.get_event_loop().time()),\n                \"model\": request_data[\"model\"],\n                \"choices\": [{\n                    \"index\": 0,\n                    \"message\": result.get(\"message\", {\"role\": \"assistant\", \"content\": \"\"}),\n                    \"finish_reason\": \"stop\"\n                }],\n                \"usage\": {\n                    \"prompt_tokens\": result.get(\"prompt_eval_count\", 0),\n                    \"completion_tokens\": result.get(\"eval_count\", 0),\n                    \"total_tokens\": result.get(\"prompt_eval_count\", 0) + result.get(\"eval_count\", 0)\n                }\n            }\n            \n        except Exception as e:\n            self.logger.error(f\"Chat single generation failed: {e}\")\n            return {\"error\": str(e)}\n    \n    async def _generate_chat_streaming(self, request_data: Dict[str, Any]) -> asyncio.AsyncGenerator[Dict[str, Any], None]:\n        \"\"\"生成流式聊天响应\"\"\"\n        try:\n            async with self.client.stream(\n                \"POST\",\n                f\"{self.ollama_url}/api/chat\",\n                json=request_data\n            ) as response:\n                \n                if response.status_code != 200:\n                    yield {\"error\": f\"Request failed: {response.status_code}\"}\n                    return\n                \n                async for line in response.aiter_lines():\n                    if line:\n                        try:\n                            data = json.loads(line)\n                            \n                            # 转换为 OpenAI 流式格式\n                            chunk = {\n                                \"id\": f\"chatcmpl-{asyncio.get_event_loop().time()}\",\n                                \"object\": \"chat.completion.chunk\",\n                                \"created\": int(asyncio.get_event_loop().time()),\n                                \"model\": request_data[\"model\"],\n                                \"choices\": [{\n                                    \"index\": 0,\n                                    \"delta\": {},\n                                    \"finish_reason\": None\n                                }]\n                            }\n                            \n                            if \"message\" in data and \"content\" in data[\"message\"]:\n                                chunk[\"choices\"][0][\"delta\"][\"content\"] = data[\"message\"][\"content\"]\n                            \n                            if data.get(\"done\", False):\n                                chunk[\"choices\"][0][\"finish_reason\"] = \"stop\"\n                            \n                            yield chunk\n                            \n                        except json.JSONDecodeError:\n                            continue\n                            \n        except Exception as e:\n            self.logger.error(f\"Chat streaming failed: {e}\")\n            yield {\"error\": str(e)}\n    \n    async def load_qlora_adapter(self, adapter_name: str, adapter_path: str) -> bool:\n        \"\"\"加载 QLoRA 适配器（占位符 - 需要支持适配器的模型服务）\"\"\"\n        try:\n            # 注意：当前版本的 Ollama 不直接支持 LoRA 适配器加载\n            # 这里是为未来扩展预留的接口\n            \n            self.logger.info(f\"QLoRA adapter loading not yet supported in Ollama\")\n            self.logger.info(f\"Adapter {adapter_name} registered for future use\")\n            \n            # 将适配器信息保存到缓存\n            self.loaded_adapters[adapter_name] = {\n                \"path\": adapter_path,\n                \"loaded\": False,\n                \"base_model\": self.current_model\n            }\n            \n            return True\n            \n        except Exception as e:\n            self.logger.error(f\"Failed to load adapter {adapter_name}: {e}\")\n            return False\n    \n    def is_model_loaded(self) -> bool:\n        \"\"\"检查是否有模型已加载\"\"\"\n        return self.current_model is not None\n    \n    def get_current_model(self) -> Optional[str]:\n        \"\"\"获取当前加载的模型名称\"\"\"\n        return self.current_model\n    \n    def get_loaded_adapters(self) -> Dict[str, Any]:\n        \"\"\"获取已加载的适配器信息\"\"\"\n        return self.loaded_adapters.copy()\n    \n    async def model_info(self, model_name: Optional[str] = None) -> Dict[str, Any]:\n        \"\"\"获取模型信息\"\"\"\n        try:\n            target_model = model_name or self.current_model\n            if not target_model:\n                return {\"error\": \"No model specified or loaded\"}\n            \n            response = await self.client.post(\n                f\"{self.ollama_url}/api/show\",\n                json={\"name\": target_model}\n            )\n            \n            if response.status_code == 200:\n                return response.json()\n            else:\n                return {\"error\": f\"Model info request failed: {response.status_code}\"}\n                \n        except Exception as e:\n            self.logger.error(f\"Failed to get model info: {e}\")\n            return {\"error\": str(e)}\n    \n    async def cleanup(self):\n        \"\"\"清理资源\"\"\"\n        try:\n            await self.client.aclose()\n            self.logger.info(\"Model manager cleanup completed\")\n        except Exception as e:\n            self.logger.error(f\"Cleanup failed: {e}\")\n    \n    async def health_check(self) -> Dict[str, Any]:\n        \"\"\"模型管理器健康检查\"\"\"\n        try:\n            ollama_status = await self.check_ollama_connection()\n            available_models = await self.list_available_models() if ollama_status else []\n            \n            return {\n                \"ollama_connected\": ollama_status,\n                \"current_model\": self.current_model,\n                \"available_models_count\": len(available_models),\n                \"loaded_adapters\": list(self.loaded_adapters.keys()),\n                \"ollama_url\": self.ollama_url\n            }\n            \n        except Exception as e:\n            return {\n                \"error\": str(e),\n                \"ollama_connected\": False,\n                \"current_model\": None,\n                \"available_models_count\": 0\n            }"
+        if not self.ollama_available or not self.client:
+            # 返回模拟模型列表
+            return [
+                {"name": "deepseek-r1-distill-qwen-7b", "size": "4.5GB"},
+                {"name": "llama2", "size": "3.8GB"}
+            ]
+            
+        try:
+            response = await self.client.list()
+            models = []
+            for model in response.get('models', []):
+                models.append({
+                    "name": model.get('name', ''),
+                    "size": self._format_size(model.get('size', 0)),
+                    "modified_at": model.get('modified_at', ''),
+                    "digest": model.get('digest', '')
+                })
+            return models
+        except Exception as e:
+            self.logger.error(f"Failed to list models: {e}")
+            return []
+    
+    async def load_default_model(self) -> bool:
+        """加载默认模型"""
+        if not self.ollama_available or not self.client:
+            self.logger.warning("Ollama not available, using mock model")
+            return True
+            
+        try:
+            # 检查模型是否已经下载
+            models = await self.list_available_models()
+            model_names = [m['name'] for m in models]
+            
+            if self.current_model not in model_names:
+                self.logger.info(f"Model {self.current_model} not found, pulling...")
+                # 拉取模型
+                await self.client.pull(self.current_model)
+                self.logger.info(f"Model {self.current_model} pulled successfully")
+            
+            # 预加载模型（发送空请求来预热）
+            await self.client.generate(
+                model=self.current_model, 
+                prompt="Hello", 
+                options={"num_predict": 1}
+            )
+            
+            self.logger.info(f"Default model loaded: {self.current_model}")
+            return True
+        except Exception as e:
+            self.logger.error(f"Failed to load default model: {e}")
+            return False
+    
+    async def generate_completion(self, prompt: str, **kwargs) -> str:
+        """生成文本补全"""
+        if not self.ollama_available or not self.client:
+            raise Exception("Ollama not available - please check connection")
+            
+        try:
+            # 合并配置参数
+            options = {
+                "temperature": kwargs.get("temperature", settings.temperature),
+                "top_p": kwargs.get("top_p", settings.top_p),
+                "num_predict": kwargs.get("max_tokens", settings.max_tokens),
+            }
+            
+            response = await self.client.generate(
+                model=self.current_model,
+                prompt=prompt,
+                options=options
+            )
+            
+            return response.get('response', '')
+        except Exception as e:
+            self.logger.error(f"Generation failed: {e}")
+            return f"Error generating response: {str(e)}"
+    
+    async def generate_chat_completion(self, messages: List[Dict[str, str]], **kwargs) -> str:
+        """生成聊天补全"""
+        if not self.ollama_available or not self.client:
+            raise Exception("Ollama not available - please check connection")
+            
+        try:
+            # 合并配置参数
+            options = {
+                "temperature": kwargs.get("temperature", settings.temperature),
+                "top_p": kwargs.get("top_p", settings.top_p),
+                "num_predict": kwargs.get("max_tokens", settings.max_tokens),
+            }
+            
+            response = await self.client.chat(
+                model=self.current_model,
+                messages=messages,
+                options=options
+            )
+            
+            return response.get('message', {}).get('content', '')
+        except Exception as e:
+            self.logger.error(f"Chat completion failed: {e}")
+            return f"Error generating chat response: {str(e)}"
+    
+    async def generate_streaming_completion(self, prompt: str, **kwargs) -> AsyncGenerator[str, None]:
+        """生成流式文本补全"""
+        if not self.ollama_available or not self.client:
+            raise Exception("Ollama not available - please check connection")
+            
+        try:
+            options = {
+                "temperature": kwargs.get("temperature", settings.temperature),
+                "top_p": kwargs.get("top_p", settings.top_p),
+                "num_predict": kwargs.get("max_tokens", settings.max_tokens),
+            }
+            
+            async for chunk in await self.client.generate(
+                model=self.current_model,
+                prompt=prompt,
+                options=options,
+                stream=True
+            ):
+                if chunk.get('response'):
+                    yield chunk['response']
+        except Exception as e:
+            self.logger.error(f"Streaming generation failed: {e}")
+            yield f"Error in streaming: {str(e)}"
+    
+    async def generate_streaming_chat(self, messages: List[Dict[str, str]], **kwargs) -> AsyncGenerator[str, None]:
+        """生成流式聊天补全"""
+        if not self.ollama_available or not self.client:
+            raise Exception("Ollama not available - please check connection")
+            
+        try:
+            options = {
+                "temperature": kwargs.get("temperature", settings.temperature),
+                "top_p": kwargs.get("top_p", settings.top_p),
+                "num_predict": kwargs.get("max_tokens", settings.max_tokens),
+            }
+            
+            async for chunk in await self.client.chat(
+                model=self.current_model,
+                messages=messages,
+                options=options,
+                stream=True
+            ):
+                if chunk.get('message', {}).get('content'):
+                    yield chunk['message']['content']
+        except Exception as e:
+            self.logger.error(f"Streaming chat failed: {e}")
+            yield f"Error in streaming chat: {str(e)}"
+    
+    def _format_size(self, size_bytes: int) -> str:
+        """格式化文件大小"""
+        if size_bytes == 0:
+            return "0B"
+        
+        size_names = ["B", "KB", "MB", "GB", "TB"]
+        import math
+        i = int(math.floor(math.log(size_bytes, 1024)))
+        p = math.pow(1024, i)
+        s = round(size_bytes / p, 2)
+        return f"{s}{size_names[i]}"
+    
+    async def get_model_info(self) -> Dict[str, Any]:
+        """获取当前模型信息"""
+        if not self.ollama_available or not self.client:
+            return {
+                "name": self.current_model,
+                "status": "error", 
+                "available": False,
+                "error": "Ollama not available"
+            }
+            
+        try:
+            models = await self.list_available_models()
+            current_model_info = next(
+                (m for m in models if m['name'] == self.current_model), 
+                None
+            )
+            
+            return {
+                "name": self.current_model,
+                "status": "loaded" if current_model_info else "not_found",
+                "available": self.ollama_available,
+                "size": current_model_info.get('size', 'unknown') if current_model_info else 'unknown',
+                "ollama_host": settings.ollama_host
+            }
+        except Exception as e:
+            self.logger.error(f"Failed to get model info: {e}")
+            return {
+                "name": self.current_model,
+                "status": "error",
+                "available": False,
+                "error": str(e)
+            }
+    
+    async def cleanup(self):
+        """清理资源"""
+        if self.client:
+            # Ollama客户端通常不需要显式清理
+            pass
+        self.logger.info("Model manager cleanup completed")

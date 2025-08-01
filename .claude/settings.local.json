@@ -67,7 +67,13 @@
       "Bash(nproc)",
       "Bash(groups $USER)",
       "Bash(git stash:*)",
-      "Bash(git checkout:*)"
+      "Bash(git checkout:*)",
+      "Bash(pip uninstall:*)",
+      "Bash(pip freeze)",
+      "Bash(/home/jeffery/anaconda3/envs/llm/bin/python:*)",
+      "Bash(./ollama-linux-amd64 pull:*)",
+      "Bash(./ollama-linux-amd64:*)",
+      "Bash(true)"
     ],
     "deny": []
   }
