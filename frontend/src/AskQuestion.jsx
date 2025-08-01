@@ -8,7 +8,7 @@ import { askQuestionAPI } from "./api";
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
   const [useApi, setUseApi] = useState(true);
-  const [selectedModel, setSelectedModel] = useState("gpt-3.5-turbo");
+  const [selectedModel, setSelectedModel] = useState("gpt-4o");
   const [isAnimating, setIsAnimating] = useState(false);
   const [showResult, setShowResult] = useState(false);
   
@@ -16,18 +16,17 @@ export default function AskQuestion() {
   const [conversations, setConversations] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState("");
   const [currentUseApi, setCurrentUseApi] = useState(true);
-  const [currentSelectedModel, setCurrentSelectedModel] = useState("gpt-3.5-turbo");
+  const [currentSelectedModel, setCurrentSelectedModel] = useState("gpt-4o");
   const navigate = useNavigate();
   const { isDarkMode, fileId } = useUser(); // 從全局狀態獲取fileId
   const conversationEndRef = useRef(null);
 
   // 可用模型列表
   const availableModels = [
-    { value: "gpt-3.5-turbo", label: "GPT-3.5 Turbo" },
-    { value: "gpt-4", label: "GPT-4" },
-    { value: "gpt-4-turbo", label: "GPT-4 Turbo" },
     { value: "gpt-4o", label: "GPT-4o" },
-    { value: "gpt-4o-mini", label: "GPT-4o Mini" }
+    { value: "gpt-4o-mini", label: "GPT-4o-mini" },
+    { value: "gpt-4.1", label: "GPT-4.1" },
+    { value: "gpt-4.1-mini", label: "GPT-4.1 mini" },
   ];
 
   // 滾動引用（主要由Result組件處理滾動）
@@ -136,7 +135,7 @@ export default function AskQuestion() {
     // 立即清空輸入框
     setQuestion("");
     setUseApi(true);
-    setSelectedModel("gpt-3.5-turbo");
+    setSelectedModel("gpt-4o");
     
     // 開始動畫
     setIsAnimating(true);
@@ -162,7 +161,7 @@ export default function AskQuestion() {
     // 清空輸入框
     setCurrentQuestion("");
     setCurrentUseApi(true);
-    setCurrentSelectedModel("gpt-3.5-turbo");
+    setCurrentSelectedModel("gpt-4o");
     
     // 添加新對話
     addNewConversation(question, useApi, model);
@@ -173,10 +172,10 @@ export default function AskQuestion() {
     setConversations([]);
     setQuestion("");
     setUseApi(true);
-    setSelectedModel("gpt-3.5-turbo");
+    setSelectedModel("gpt-4o");
     setCurrentQuestion("");
     setCurrentUseApi(true);
-    setCurrentSelectedModel("gpt-3.5-turbo");
+    setCurrentSelectedModel("gpt-4o");
     setIsAnimating(false);
     // Reset textarea height
     const textareas = document.querySelectorAll('.question-input');
@@ -192,10 +191,10 @@ export default function AskQuestion() {
     setConversations([]);
     setQuestion("");
     setUseApi(true);
-    setSelectedModel("gpt-3.5-turbo");
+    setSelectedModel("gpt-4o");
     setCurrentQuestion("");
     setCurrentUseApi(true);
-    setCurrentSelectedModel("gpt-3.5-turbo");
+    setCurrentSelectedModel("gpt-4o");
     setIsAnimating(false);
     // Reset textarea height
     const textareas = document.querySelectorAll('.question-input');

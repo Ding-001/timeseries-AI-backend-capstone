@@ -1,4 +1,7 @@
-text,room,ts
-"空气质量良好","A101","2024-07-01T10:00:00"
-"二氧化碳浓度偏高","A102","2024-07-01T11:00:00"
-"温度适中，湿度偏低","A103","2024-07-01T12:00:00"
+text
+"CO2 concentration normal range is 400-1000ppm"
+"Indoor temperature should be maintained between 20-26°C"
+"Relative humidity should be controlled between 30-60%"
+"Ventilation rate should be 2-3 air changes per hour"
+"Increase ventilation when indoor CO2 exceeds 1000ppm"
+"Indoor Air Quality Index (AQI) should be less than 100"

@@ -25,6 +25,23 @@ def get_question_embedding(question: str, model: str = "gpt-3.5-turbo") -> list:
     return response.data[0].embedding
 
 
+def ensure_collection_exists(client: QdrantClient, collection_name: str, vector_size: int = 1536):
+    """
+    确保collection存在，如果不存在则创建
+    """
+    try:
+        # 尝试获取collection信息
+        client.get_collection(collection_name)
+    except Exception:
+        # 如果collection不存在，创建它
+        from qdrant_client.http.models import VectorParams
+        client.recreate_collection(
+            collection_name=collection_name,
+            vectors_config=VectorParams(size=vector_size, distance="Cosine")
+        )
+        print(f"Created collection: {collection_name}")
+
+
 def rag_retrieve(question: str, metadata: Optional[dict] = None, top_k: int = 5, model: str = "text-embedding-3-small", include_qa_pairs: bool = True) -> list:
     """
     输入：用户问题、可选metadata（如room、ts）、返回条数、模型名、是否包含历史问答对
@@ -50,6 +67,9 @@ def rag_retrieve(question: str, metadata: Optional[dict] = None, top_k: int = 5,
     
     # 4a. 从静态文档collection检索
     try:
+        # 确保iaq_data集合存在
+        ensure_collection_exists(client, "iaq_data")
+        
         hits = client.search(
             collection_name="iaq_data",
             query_vector=query_vector,
@@ -64,11 +84,15 @@ def rag_retrieve(question: str, metadata: Optional[dict] = None, top_k: int = 5,
                 "source": "static_doc"
             })
     except Exception as e:
-        print(f"Error searching static docs: {e}")
+        # 静默处理，不影响主要功能
+        pass
 
     # 4b. 从问答对collection检索（如果启用）
     if include_qa_pairs:
         try:
+            # 确保qa_pairs集合存在
+            ensure_collection_exists(client, "qa_pairs")
+            
             qa_hits = client.search(
                 collection_name="qa_pairs",
                 query_vector=query_vector,

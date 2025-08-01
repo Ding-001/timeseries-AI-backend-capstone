@@ -407,6 +407,21 @@ export default function Result({
               style={{ verticalAlign: "middle" }}
             />
             <label htmlFor="resultCurrentUseApi" className="text-sm text-tech-cyan-400 hover:text-tech-cyan-300 transition-colors cursor-pointer">AI</label>
+            
+            {/* 模型选择下拉菜单 */}
+            <select
+              className="px-[8px] py-[4px] bg-slate-800/80 border border-tech-cyan-400/50 rounded-lg text-tech-cyan-400 tech-glow focus:outline-none focus:ring-2 focus:ring-tech-cyan-400 backdrop-blur-sm text-sm"
+              value={currentSelectedModel}
+              onChange={e => setCurrentSelectedModel(e.target.value)}
+              disabled={isAnimating}
+              style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
+            >
+              {availableModels.map(model => (
+                <option key={model.value} value={model.value} className="bg-slate-800 text-tech-cyan-400">
+                  {model.label}
+                </option>
+              ))}
+            </select>
           </div>
         </form>
       </div>

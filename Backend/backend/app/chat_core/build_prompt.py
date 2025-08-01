@@ -108,7 +108,9 @@ def build_prompt(
             "- For IAQ-related questions, include relevant background info",
             "- For conversation summaries, organize clearly",
             "- Keep responses concise and easy to understand",
-            "- Answer in English"
+            "- Answer in English",
+            "",
+            "After your response, briefly suggest what the user can ask next (e.g., room data, trends, predictions, charts, analysis)."
         ]
     else:
         instructions += [
