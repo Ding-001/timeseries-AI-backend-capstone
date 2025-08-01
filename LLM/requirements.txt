@@ -1,48 +1,73 @@
+# PyTorch 生态 - CUDA 11.3
+torch==1.11.0+cu113
+torchvision==0.12.0+cu113
+torchaudio==0.11.0+cu113
+
+# Transformers 生态
+transformers==4.18.0
+tokenizers==0.12.1
+huggingface-hub==0.5.1
+sentence-transformers==2.2.2
+
+# ChromaDB 向量数据库
+chromadb==0.3.0
+hnswlib==0.7.0
+
+# LangChain 生态
+langchain==0.0.139
+langchain-community==0.0.13
+langchain-core==0.1.23
+
 # FastAPI 和 Web 框架
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-pydantic==2.5.0
+fastapi==0.85.1
+uvicorn==0.18.3
+pydantic==1.10.22
+pydantic-settings==2.0.3
 
 # HTTP 客户端
-httpx==0.25.2
-aiohttp==3.9.1
+aiohttp==3.12.14
 
 # 数据处理
-pandas==2.1.4
-numpy==1.25.2
+pandas==1.5.3
+numpy==1.21.6
 scipy==1.11.4
 
-# 机器学习和 NLP
-sentence-transformers==2.2.2
-transformers==4.36.0
-torch==2.1.0
+# 机器学习
+scikit-learn==1.6.1
 
-# RAG 和向量数据库
-chromadb==0.4.18
-langchain==0.0.348
-langchain-community==0.0.5
+# 可视化
+matplotlib==3.7.1
+seaborn==0.12.2
+plotly==5.14.1
 
-# Ollama 客户端
-ollama==0.1.7
+# 数据库和存储
+SQLAlchemy==1.4.54
 
-# 数据验证和序列化
-pydantic-settings==2.1.0
-python-multipart==0.0.6
+# NLP 工具
+nltk==3.9.1
 
 # 日志和监控
-loguru==0.7.2
-prometheus-client==0.19.0
+loguru==0.7.0
 
 # 工具库
-python-dotenv==1.0.0
-pyyaml==6.0.1
-jinja2==3.1.2
-markdown==3.5.1
-
-# 异步支持
-asyncio==3.4.3
-aiofiles==23.2.1
+python-dotenv==1.1.1
+PyYAML==6.0.2
+requests==2.32.4
 
 # 开发和调试
-pytest==7.4.3
-pytest-asyncio==0.21.1
+pytest==7.3.1
+pytest-asyncio==0.21.0
+
+# 报告生成
+reportlab==4.4.3
+
+# Ollama 客户端
+ollama==0.1.8
+
+# Redis 客户端
+redis==4.5.4
+aioredis==2.0.1
+
+# 时间序列预测依赖
+holidays==0.29
+pytorch-forecasting==1.1.0

@@ -1,0 +1,9 @@
+{
+  "desktop_ip": "192.168.1.106",
+  "ollama_endpoint": "http://192.168.1.106:11434",
+  "api_endpoint": "http://192.168.1.106:8000",
+  "usage": {
+    "macbook_config": "OLLAMA_HOST=http://192.168.1.106:11434",
+    "api_test": "curl http://192.168.1.106:8000/health"
+  }
+}

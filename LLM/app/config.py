@@ -5,8 +5,14 @@
 
 import os
 from typing import List, Optional
-from pydantic import BaseSettings, Field
 from pathlib import Path
+
+try:
+    from pydantic_settings import BaseSettings
+    from pydantic import Field
+except ImportError:
+    # 兼容旧版本pydantic
+    from pydantic import BaseSettings, Field
 
 class Settings(BaseSettings):
     """应用配置设置"""
@@ -18,7 +24,7 @@ class Settings(BaseSettings):
     api_port: int = Field(default=8001, env="API_PORT")
     
     # 模型配置
-    model_name: str = Field(default="deepseek-r1-distill-qwen-7b", env="MODEL_NAME")
+    model_name: str = Field(default="llama2:7b", env="MODEL_NAME")
     ollama_host: str = Field(default="http://localhost:11434", env="OLLAMA_HOST")
     max_tokens: int = Field(default=4096, env="MAX_TOKENS")
     temperature: float = Field(default=0.3, env="TEMPERATURE")
@@ -63,6 +69,20 @@ class Settings(BaseSettings):
     # 缓存配置
     cache_enabled: bool = Field(default=True, env="CACHE_ENABLED")
     cache_ttl: int = Field(default=3600, env="CACHE_TTL")
+    
+    # Redis配置
+    redis_enabled: bool = Field(default=True, env="REDIS_ENABLED")
+    redis_host: str = Field(default="localhost", env="REDIS_HOST")
+    redis_port: int = Field(default=6379, env="REDIS_PORT")
+    redis_db: int = Field(default=0, env="REDIS_DB")
+    redis_password: Optional[str] = Field(default=None, env="REDIS_PASSWORD")
+    redis_max_connections: int = Field(default=10, env="REDIS_MAX_CONNECTIONS")
+    
+    # 记忆管理配置
+    memory_enabled: bool = Field(default=True, env="MEMORY_ENABLED")
+    memory_session_ttl: int = Field(default=7200, env="MEMORY_SESSION_TTL")  # 2小时
+    memory_max_conversations: int = Field(default=50, env="MEMORY_MAX_CONVERSATIONS")
+    memory_context_window: int = Field(default=10, env="MEMORY_CONTEXT_WINDOW")
     
     # 安全配置
     api_key_required: bool = Field(default=False, env="API_KEY_REQUIRED")

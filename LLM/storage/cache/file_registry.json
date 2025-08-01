@@ -1,0 +1,1481 @@
+{
+  "39d57efa-bb1c-4301-b776-cbb500e71f46": {
+    "file_id": "39d57efa-bb1c-4301-b776-cbb500e71f46",
+    "filename": "test_data.csv",
+    "user_id": "default_user",
+    "upload_time": "2025-07-24T00:17:53.071599",
+    "file_path": "storage/uploads/39d57efa-bb1c-4301-b776-cbb500e71f46.csv",
+    "file_size": 151,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "int64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 23.333333333333332,
+          "std": 4.252450274057691,
+          "min": 19.0,
+          "max": 27.5,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 50.0,
+          "std": 25.0,
+          "min": 25.0,
+          "max": 75.0,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 950.0,
+          "std": 250.0,
+          "min": 700.0,
+          "max": 1200.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 40.0,
+          "std": 18.027756377319946,
+          "min": 20.0,
+          "max": 55.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T09:00:00",
+          "temperature": 27.5,
+          "humidity": 75,
+          "co2": 950,
+          "occupancy": 45
+        },
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 19.0,
+          "humidity": 25,
+          "co2": 1200,
+          "occupancy": 55
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.5,
+          "humidity": 50,
+          "co2": 700,
+          "occupancy": 20
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "a0950f00-dc69-4a7f-9b33-7569a2e677f8": {
+    "file_id": "a0950f00-dc69-4a7f-9b33-7569a2e677f8",
+    "filename": "test_data.csv",
+    "user_id": "default_user",
+    "upload_time": "2025-07-24T00:18:17.232252",
+    "file_path": "storage/uploads/a0950f00-dc69-4a7f-9b33-7569a2e677f8.csv",
+    "file_size": 151,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "int64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 23.333333333333332,
+          "std": 4.252450274057691,
+          "min": 19.0,
+          "max": 27.5,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 50.0,
+          "std": 25.0,
+          "min": 25.0,
+          "max": 75.0,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 950.0,
+          "std": 250.0,
+          "min": 700.0,
+          "max": 1200.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 40.0,
+          "std": 18.027756377319946,
+          "min": 20.0,
+          "max": 55.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T09:00:00",
+          "temperature": 27.5,
+          "humidity": 75,
+          "co2": 950,
+          "occupancy": 45
+        },
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 19.0,
+          "humidity": 25,
+          "co2": 1200,
+          "occupancy": 55
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.5,
+          "humidity": 50,
+          "co2": 700,
+          "occupancy": 20
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "5063da46-af71-4460-ad5c-2ae769c7ff20": {
+    "file_id": "5063da46-af71-4460-ad5c-2ae769c7ff20",
+    "filename": "test_data.csv",
+    "user_id": "default_user",
+    "upload_time": "2025-07-24T00:19:09.564708",
+    "file_path": "storage/uploads/5063da46-af71-4460-ad5c-2ae769c7ff20.csv",
+    "file_size": 151,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "int64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 23.333333333333332,
+          "std": 4.252450274057691,
+          "min": 19.0,
+          "max": 27.5,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 50.0,
+          "std": 25.0,
+          "min": 25.0,
+          "max": 75.0,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 950.0,
+          "std": 250.0,
+          "min": 700.0,
+          "max": 1200.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 40.0,
+          "std": 18.027756377319946,
+          "min": 20.0,
+          "max": 55.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T09:00:00",
+          "temperature": 27.5,
+          "humidity": 75,
+          "co2": 950,
+          "occupancy": 45
+        },
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 19.0,
+          "humidity": 25,
+          "co2": 1200,
+          "occupancy": 55
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.5,
+          "humidity": 50,
+          "co2": 700,
+          "occupancy": 20
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "b6afe9e3-66fd-4c05-ad48-201aa00e0280": {
+    "file_id": "b6afe9e3-66fd-4c05-ad48-201aa00e0280",
+    "filename": "new_test.csv",
+    "user_id": "default_user",
+    "upload_time": "2025-07-24T00:26:45.972996",
+    "file_path": "storage/uploads/b6afe9e3-66fd-4c05-ad48-201aa00e0280.csv",
+    "file_size": 115,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 2,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "int64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 21.75,
+          "std": 1.0606601717798212,
+          "min": 21.0,
+          "max": 22.5,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 42.5,
+          "std": 3.5355339059327378,
+          "min": 40.0,
+          "max": 45.0,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 825.0,
+          "std": 35.35533905932738,
+          "min": 800.0,
+          "max": 850.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 32.5,
+          "std": 3.5355339059327378,
+          "min": 30.0,
+          "max": 35.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T14:00:00",
+          "temperature": 21.0,
+          "humidity": 40,
+          "co2": 800,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T15:00:00",
+          "temperature": 22.5,
+          "humidity": 45,
+          "co2": 850,
+          "occupancy": 35
+        }
+      ]
+    },
+    "row_count": 2,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "4d4fe83a-a302-4db2-a66e-48a3dbb5bf72": {
+    "file_id": "4d4fe83a-a302-4db2-a66e-48a3dbb5bf72",
+    "filename": "final_test.csv",
+    "user_id": "default_user",
+    "upload_time": "2025-07-24T00:33:26.211746",
+    "file_path": "storage/uploads/4d4fe83a-a302-4db2-a66e-48a3dbb5bf72.csv",
+    "file_size": 156,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 25.0,
+          "std": 1.0,
+          "min": 24.0,
+          "max": 26.0,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 60.0,
+          "std": 5.0,
+          "min": 55.0,
+          "max": 65.0,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 850.0,
+          "std": 50.0,
+          "min": 800.0,
+          "max": 900.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 45.0,
+          "std": 5.0,
+          "min": 40.0,
+          "max": 50.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 25.0,
+          "humidity": 60.0,
+          "co2": 800,
+          "occupancy": 45
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 26.0,
+          "humidity": 55.0,
+          "co2": 850,
+          "occupancy": 50
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 24.0,
+          "humidity": 65.0,
+          "co2": 900,
+          "occupancy": 40
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "5af9fc19-df75-479c-8b08-290cb985c270": {
+    "file_id": "5af9fc19-df75-479c-8b08-290cb985c270",
+    "filename": "coordinator_test.csv",
+    "user_id": "test_user",
+    "upload_time": "2025-07-24T00:44:53.703284",
+    "file_path": "storage/uploads/5af9fc19-df75-479c-8b08-290cb985c270.csv",
+    "file_size": 156,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 22.46666666666667,
+          "std": 0.6506407098647715,
+          "min": 21.8,
+          "max": 23.1,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 48.666666666666664,
+          "std": 3.450120770833005,
+          "min": 45.2,
+          "max": 52.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 850.0,
+          "std": 70.0,
+          "min": 780.0,
+          "max": 920.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 27.666666666666668,
+          "std": 2.5166114784235836,
+          "min": 25.0,
+          "max": 30.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 850,
+          "occupancy": 25
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 48.7,
+          "co2": 920,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 21.8,
+          "humidity": 52.1,
+          "co2": 780,
+          "occupancy": 28
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "2af7d878-53ed-42f4-8411-68592672df45": {
+    "file_id": "2af7d878-53ed-42f4-8411-68592672df45",
+    "filename": "coordinator_test.csv",
+    "user_id": "test_user",
+    "upload_time": "2025-07-24T00:45:11.642837",
+    "file_path": "storage/uploads/2af7d878-53ed-42f4-8411-68592672df45.csv",
+    "file_size": 156,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 22.46666666666667,
+          "std": 0.6506407098647715,
+          "min": 21.8,
+          "max": 23.1,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 48.666666666666664,
+          "std": 3.450120770833005,
+          "min": 45.2,
+          "max": 52.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 850.0,
+          "std": 70.0,
+          "min": 780.0,
+          "max": 920.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 27.666666666666668,
+          "std": 2.5166114784235836,
+          "min": 25.0,
+          "max": 30.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 850,
+          "occupancy": 25
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 48.7,
+          "co2": 920,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 21.8,
+          "humidity": 52.1,
+          "co2": 780,
+          "occupancy": 28
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "2998f56e-7b97-43ef-bae5-b53755a6cf49": {
+    "file_id": "2998f56e-7b97-43ef-bae5-b53755a6cf49",
+    "filename": "fastapi_test.csv",
+    "user_id": "test_user",
+    "upload_time": "2025-07-24T00:53:08.456989",
+    "file_path": "storage/uploads/2998f56e-7b97-43ef-bae5-b53755a6cf49.csv",
+    "file_size": 231,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 5,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 22.9,
+          "std": 0.88034084308295,
+          "min": 21.8,
+          "max": 24.2,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 47.980000000000004,
+          "std": 3.0244007670942032,
+          "min": 44.8,
+          "max": 52.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 898.0,
+          "std": 99.84988733093293,
+          "min": 780.0,
+          "max": 1050.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 29.0,
+          "std": 3.8078865529319543,
+          "min": 25.0,
+          "max": 35.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 850,
+          "occupancy": 25
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 48.7,
+          "co2": 920,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 21.8,
+          "humidity": 52.1,
+          "co2": 780,
+          "occupancy": 28
+        },
+        {
+          "timestamp": "2024-01-01T13:00:00",
+          "temperature": 24.2,
+          "humidity": 44.8,
+          "co2": 1050,
+          "occupancy": 35
+        },
+        {
+          "timestamp": "2024-01-01T14:00:00",
+          "temperature": 22.9,
+          "humidity": 49.1,
+          "co2": 890,
+          "occupancy": 27
+        }
+      ]
+    },
+    "row_count": 5,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "ed4df6da-9004-4396-a450-e429fb4c185e": {
+    "file_id": "ed4df6da-9004-4396-a450-e429fb4c185e",
+    "filename": "memory_test.csv",
+    "user_id": "memory_test_user",
+    "upload_time": "2025-07-24T01:02:27.149010",
+    "file_path": "storage/uploads/ed4df6da-9004-4396-a450-e429fb4c185e.csv",
+    "file_size": 194,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 4,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 22.900000000000002,
+          "std": 1.0165300454651265,
+          "min": 21.8,
+          "max": 24.2,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 47.7,
+          "std": 3.416626016018338,
+          "min": 44.8,
+          "max": 52.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 900.0,
+          "std": 115.18101695447331,
+          "min": 780.0,
+          "max": 1050.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 29.5,
+          "std": 4.203173404306164,
+          "min": 25.0,
+          "max": 35.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 850,
+          "occupancy": 25
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 48.7,
+          "co2": 920,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 21.8,
+          "humidity": 52.1,
+          "co2": 780,
+          "occupancy": 28
+        },
+        {
+          "timestamp": "2024-01-01T13:00:00",
+          "temperature": 24.2,
+          "humidity": 44.8,
+          "co2": 1050,
+          "occupancy": 35
+        }
+      ]
+    },
+    "row_count": 4,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "a018f2f0-b691-4097-a881-d7e29ae493a4": {
+    "file_id": "a018f2f0-b691-4097-a881-d7e29ae493a4",
+    "filename": "test_data.csv",
+    "user_id": "test-user",
+    "upload_time": "2025-07-24T17:39:41.601091",
+    "file_path": "storage/uploads/a018f2f0-b691-4097-a881-d7e29ae493a4.csv",
+    "file_size": 137,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 4,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 23.266666666666666,
+          "std": 0.8621678104251703,
+          "min": 22.5,
+          "max": 24.2,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 47.36666666666667,
+          "std": 1.9857828011475294,
+          "min": 45.2,
+          "max": 49.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 456.6666666666667,
+          "std": 60.27713773341708,
+          "min": 400.0,
+          "max": 520.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 400
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 47.8,
+          "co2": 450
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 24.2,
+          "humidity": 49.1,
+          "co2": 520
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 4,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2"
+    ]
+  },
+  "52130ad2-f510-4d81-9d71-d84ce8507526": {
+    "file_id": "52130ad2-f510-4d81-9d71-d84ce8507526",
+    "filename": "test_data.csv",
+    "user_id": "test-user",
+    "upload_time": "2025-07-24T17:47:10.218823",
+    "file_path": "storage/uploads/52130ad2-f510-4d81-9d71-d84ce8507526.csv",
+    "file_size": 137,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 4,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 23.266666666666666,
+          "std": 0.8621678104251703,
+          "min": 22.5,
+          "max": 24.2,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 47.36666666666667,
+          "std": 1.9857828011475294,
+          "min": 45.2,
+          "max": 49.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 456.6666666666667,
+          "std": 60.27713773341708,
+          "min": 400.0,
+          "max": 520.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 400
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 47.8,
+          "co2": 450
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 24.2,
+          "humidity": 49.1,
+          "co2": 520
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 4,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2"
+    ]
+  },
+  "e43ff90c-1844-4a3d-a1f8-13a0c5490319": {
+    "file_id": "e43ff90c-1844-4a3d-a1f8-13a0c5490319",
+    "filename": "coordinator_test.csv",
+    "user_id": "test_user",
+    "upload_time": "2025-07-24T18:24:49.276393",
+    "file_path": "storage/uploads/e43ff90c-1844-4a3d-a1f8-13a0c5490319.csv",
+    "file_size": 156,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 22.46666666666667,
+          "std": 0.6506407098647715,
+          "min": 21.8,
+          "max": 23.1,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 48.666666666666664,
+          "std": 3.450120770833005,
+          "min": 45.2,
+          "max": 52.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 850.0,
+          "std": 70.0,
+          "min": 780.0,
+          "max": 920.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 27.666666666666668,
+          "std": 2.5166114784235836,
+          "min": 25.0,
+          "max": 30.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 850,
+          "occupancy": 25
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 48.7,
+          "co2": 920,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 21.8,
+          "humidity": 52.1,
+          "co2": 780,
+          "occupancy": 28
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "84f867f6-31c3-459d-a491-96c95a8c2253": {
+    "file_id": "84f867f6-31c3-459d-a491-96c95a8c2253",
+    "filename": "coordinator_test.csv",
+    "user_id": "test_user",
+    "upload_time": "2025-07-24T19:41:03.025172",
+    "file_path": "storage/uploads/84f867f6-31c3-459d-a491-96c95a8c2253.csv",
+    "file_size": 156,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 22.46666666666667,
+          "std": 0.6506407098647715,
+          "min": 21.8,
+          "max": 23.1,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 48.666666666666664,
+          "std": 3.450120770833005,
+          "min": 45.2,
+          "max": 52.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 850.0,
+          "std": 70.0,
+          "min": 780.0,
+          "max": 920.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 27.666666666666668,
+          "std": 2.5166114784235836,
+          "min": 25.0,
+          "max": 30.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 850,
+          "occupancy": 25
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 48.7,
+          "co2": 920,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 21.8,
+          "humidity": 52.1,
+          "co2": 780,
+          "occupancy": 28
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "b098a22e-5f16-4dfb-a368-2701d7c7bded": {
+    "file_id": "b098a22e-5f16-4dfb-a368-2701d7c7bded",
+    "filename": "coordinator_test.csv",
+    "user_id": "test_user",
+    "upload_time": "2025-07-24T19:47:03.876634",
+    "file_path": "storage/uploads/b098a22e-5f16-4dfb-a368-2701d7c7bded.csv",
+    "file_size": 156,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 3,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "occupancy"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "int64",
+          "occupancy": "int64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 22.46666666666667,
+          "std": 0.6506407098647715,
+          "min": 21.8,
+          "max": 23.1,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 48.666666666666664,
+          "std": 3.450120770833005,
+          "min": 45.2,
+          "max": 52.1,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 850.0,
+          "std": 70.0,
+          "min": 780.0,
+          "max": 920.0,
+          "null_count": 0
+        },
+        "occupancy": {
+          "mean": 27.666666666666668,
+          "std": 2.5166114784235836,
+          "min": 25.0,
+          "max": 30.0,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T10:00:00",
+          "temperature": 22.5,
+          "humidity": 45.2,
+          "co2": 850,
+          "occupancy": 25
+        },
+        {
+          "timestamp": "2024-01-01T11:00:00",
+          "temperature": 23.1,
+          "humidity": 48.7,
+          "co2": 920,
+          "occupancy": 30
+        },
+        {
+          "timestamp": "2024-01-01T12:00:00",
+          "temperature": 21.8,
+          "humidity": 52.1,
+          "co2": 780,
+          "occupancy": 28
+        }
+      ]
+    },
+    "row_count": 3,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "occupancy"
+    ]
+  },
+  "725038e0-f096-405d-986b-9107d182f68e": {
+    "file_id": "725038e0-f096-405d-986b-9107d182f68e",
+    "filename": "test_iaq_data.csv",
+    "user_id": "test_frontend_user",
+    "upload_time": "2025-07-24T20:28:47.916235",
+    "file_path": "storage/uploads/725038e0-f096-405d-986b-9107d182f68e.csv",
+    "file_size": 7688,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 100,
+        "column_count": 5,
+        "columns": [
+          "timestamp",
+          "temperature",
+          "humidity",
+          "co2",
+          "pm25"
+        ],
+        "data_types": {
+          "timestamp": "datetime64[ns]",
+          "temperature": "float64",
+          "humidity": "float64",
+          "co2": "float64",
+          "pm25": "float64"
+        }
+      },
+      "statistics": {
+        "temperature": {
+          "mean": 21.6625,
+          "std": 1.803461295148206,
+          "min": 17.916666666666668,
+          "max": 25.5,
+          "null_count": 0
+        },
+        "humidity": {
+          "mean": 54.625,
+          "std": 2.9578620338764634,
+          "min": 50.0,
+          "max": 59.583333333333336,
+          "null_count": 0
+        },
+        "co2": {
+          "mean": 489.0,
+          "std": 58.27775129752601,
+          "min": 400.0,
+          "max": 583.3333333333333,
+          "null_count": 0
+        },
+        "pm25": {
+          "mean": 19.1,
+          "std": 2.846818769148663,
+          "min": 15.0,
+          "max": 23.333333333333336,
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "timestamp": "2024-01-01T00:00:00",
+          "temperature": 22.5,
+          "humidity": 50.0,
+          "co2": 400.0,
+          "pm25": 15.0
+        },
+        {
+          "timestamp": "2024-01-01T01:00:00",
+          "temperature": 22.791666666666668,
+          "humidity": 50.41666666666666,
+          "co2": 416.6666666666667,
+          "pm25": 16.666666666666668
+        },
+        {
+          "timestamp": "2024-01-01T02:00:00",
+          "temperature": 23.08333333333333,
+          "humidity": 50.833333333333336,
+          "co2": 433.3333333333333,
+          "pm25": 18.33333333333333
+        },
+        {
+          "timestamp": "2024-01-01T03:00:00",
+          "temperature": 23.375,
+          "humidity": 51.25,
+          "co2": 450.0,
+          "pm25": 20.0
+        },
+        {
+          "timestamp": "2024-01-01T04:00:00",
+          "temperature": 23.666666666666668,
+          "humidity": 51.66666666666666,
+          "co2": 466.6666666666666,
+          "pm25": 21.666666666666664
+        }
+      ]
+    },
+    "row_count": 100,
+    "column_count": 5,
+    "columns": [
+      "timestamp",
+      "temperature",
+      "humidity",
+      "co2",
+      "pm25"
+    ]
+  },
+  "709c7fe6-f025-4d24-98d1-ff4302362e91": {
+    "file_id": "709c7fe6-f025-4d24-98d1-ff4302362e91",
+    "filename": "C27_optimal_9rooms_84days_30min.csv",
+    "user_id": "real_data_test_user",
+    "upload_time": "2025-07-24T20:32:29.213907",
+    "file_path": "storage/uploads/709c7fe6-f025-4d24-98d1-ff4302362e91.csv",
+    "file_size": 8843327,
+    "data_summary": {
+      "basic_info": {
+        "row_count": 172820,
+        "column_count": 6,
+        "columns": [
+          "Timeslot",
+          "SpaceIdentifier",
+          "Level",
+          "BuildingIdentifier",
+          "Metric",
+          "Value"
+        ],
+        "data_types": {
+          "Timeslot": "datetime64[ns]",
+          "SpaceIdentifier": "object",
+          "Level": "object",
+          "BuildingIdentifier": "object",
+          "Metric": "object",
+          "Value": "float64"
+        }
+      },
+      "statistics": {
+        "Value": {
+          "mean": 133.23534317980173,
+          "std": 177.29970333131413,
+          "min": 0.0,
+          "max": 1638.0,
+          "null_count": 0
+        },
+        "SpaceIdentifier": {
+          "unique_count": 9,
+          "top_values": {
+            "K-C27-106": 19206,
+            "K-C27-107": 19206,
+            "K-C27-108": 19206,
+            "K-C27-109": 19206,
+            "K-C27-110": 19206
+          },
+          "null_count": 0
+        },
+        "Level": {
+          "unique_count": 2,
+          "top_values": {
+            "L1": 96030,
+            "G": 76790
+          },
+          "null_count": 0
+        },
+        "BuildingIdentifier": {
+          "unique_count": 1,
+          "top_values": {
+            "C27": 172820
+          },
+          "null_count": 0
+        },
+        "Metric": {
+          "unique_count": 4,
+          "top_values": {
+            "CO2": 43218,
+            "Humidity": 43218,
+            "Temperature": 43218,
+            "Occupancy": 43166
+          },
+          "null_count": 0
+        }
+      },
+      "preview": [
+        {
+          "Timeslot": "2025-01-04T13:00:00",
+          "SpaceIdentifier": "K-C27-106",
+          "Level": "L1",
+          "BuildingIdentifier": "C27",
+          "Metric": "CO2",
+          "Value": 409.0
+        },
+        {
+          "Timeslot": "2025-01-04T13:00:00",
+          "SpaceIdentifier": "K-C27-106",
+          "Level": "L1",
+          "BuildingIdentifier": "C27",
+          "Metric": "Humidity",
+          "Value": 68.45
+        },
+        {
+          "Timeslot": "2025-01-04T13:00:00",
+          "SpaceIdentifier": "K-C27-106",
+          "Level": "L1",
+          "BuildingIdentifier": "C27",
+          "Metric": "Occupancy",
+          "Value": 0.0
+        },
+        {
+          "Timeslot": "2025-01-04T13:00:00",
+          "SpaceIdentifier": "K-C27-106",
+          "Level": "L1",
+          "BuildingIdentifier": "C27",
+          "Metric": "Temperature",
+          "Value": 22.95
+        },
+        {
+          "Timeslot": "2025-01-04T13:00:00",
+          "SpaceIdentifier": "K-C27-107",
+          "Level": "L1",
+          "BuildingIdentifier": "C27",
+          "Metric": "CO2",
+          "Value": 401.0
+        }
+      ]
+    },
+    "row_count": 172820,
+    "column_count": 6,
+    "columns": [
+      "Timeslot",
+      "SpaceIdentifier",
+      "Level",
+      "BuildingIdentifier",
+      "Metric",
+      "Value"
+    ]
+  }
+}

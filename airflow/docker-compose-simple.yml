@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  airflow-standalone:
+    image: apache/airflow:2.8.0-python3.10
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__CORE__FERNET_KEY: 'ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg='
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: 'Australia/Sydney'
+      AIRFLOW__LOGGING__LOGGING_LEVEL: 'INFO'
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
+      # 资源限制优化
+      AIRFLOW__CORE__PARALLELISM: 1
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: 1
+      AIRFLOW__WEBSERVER__WORKERS: 1
+      AIRFLOW__WEBSERVER__WORKER_TIMEOUT: 120
+      AIRFLOW__SCHEDULER__CATCHUP_BY_DEFAULT: 'false'
+    volumes:
+      - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
+      - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
+      - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
+      - ${AIRFLOW_PROJ_DIR:-.}/scripts:/opt/airflow/scripts
+      - ${AIRFLOW_PROJ_DIR:-..}/..:/opt/airflow/project_root
+      - airflow-data:/opt/airflow
+    ports:
+      - "8081:8080"
+    user: "${AIRFLOW_UID:-1000}:${AIRFLOW_GID:-0}"
+    command: >
+      bash -c "
+        airflow db init &&
+        airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@example.com --password admin123 || true &&
+        airflow webserver --port 8080 &
+        airflow scheduler
+      "
+    restart: unless-stopped
+
+volumes:
+  airflow-data:

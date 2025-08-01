@@ -1,0 +1,26 @@
+#!/bin/bash
+
+echo "🏠 Starting IAQ Data Q&A Demo"
+echo "=================================="
+echo ""
+echo "📊 Your real IAQ data has been uploaded:"
+echo "   • File: C27_optimal_9rooms_84days_30min.csv"  
+echo "   • Size: 172,821 rows of data"
+echo "   • Building: C27 (9 rooms, 84 days)"
+echo ""
+echo "🤖 LLM System Ready with:"
+echo "   • Multi-agent analysis"
+echo "   • English responses"
+echo "   • Visualization generation"
+echo ""
+echo "💡 Try these questions:"
+echo "   1. What are the temperature patterns in this building?"
+echo "   2. Which rooms have the highest CO2 levels?"
+echo "   3. How does humidity vary across different spaces?"
+echo "   4. Are there any concerning air quality issues?"
+echo "   5. Compare room K-C27-106 and K-C27-107"
+echo ""
+echo "🚀 Starting interactive Q&A interface..."
+echo ""
+
+python simple_qa_interface.py
