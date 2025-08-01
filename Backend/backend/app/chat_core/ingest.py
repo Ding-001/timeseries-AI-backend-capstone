@@ -33,7 +33,7 @@ def aggregate_to_hourly(df: pd.DataFrame) -> pd.DataFrame:
 
 
 try:
-    # 1. 读取数据（CSV 文件必须包含 text, room, ts 三列）
+    # 1. 读取数据（CSV 文件必须包含 text 列，room 和 ts 可选）
     df = pd.read_csv("./test_data.csv")  # ← 请确保路径正确
 
     # 2. 连接 Qdrant 并创建 collection
@@ -58,10 +58,14 @@ try:
     for idx, row in df.iterrows():
         text = str(row['text'])
         embedding = get_embedding(text)
-        metadata = {
-            "room": row['room'],
-            "ts": str(row['ts'])
-        }
+        
+        # 构建metadata，room和ts为可选
+        metadata = {"text": text}
+        if 'room' in df.columns:
+            metadata["room"] = str(row['room'])
+        if 'ts' in df.columns:
+            metadata["ts"] = str(row['ts'])
+        
         points.append(
             models.PointStruct(
                 id=idx,

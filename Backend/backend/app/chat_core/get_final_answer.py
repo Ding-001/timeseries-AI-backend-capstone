@@ -22,11 +22,7 @@ def get_final_answer(prompt: str, model: str = "gpt-4o") -> str:
             messages=[
                 {
                     "role": "system",
-<<<<<<<< HEAD:Backend/backend/app/chat_core/get_final_answer.py
                     "content": "IAQ specialist. Provide data-driven analysis citing specific values. Concise, professional, English only."
-========
-                    "content": "You are an IAQ (Indoor Air Quality) specialist. Provide accurate, data-driven analysis. When data is available, cite specific values. Be concise and professional. Always respond in English."
->>>>>>>> origin/main:Backend/backend/app/vectorstore/get_final_answer.py
                 },
                 {
                     "role": "user",

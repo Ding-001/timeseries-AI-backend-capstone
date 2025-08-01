@@ -37,6 +37,13 @@ const apiCall = async (endpoint, options = {}) => {
   const url = `${API_BASE_URL}${endpoint}`;
   const token = getToken();
   
+  console.log('🌐 API Call:', {
+    url,
+    method: options.method || 'GET',
+    hasToken: !!token,
+    endpoint
+  });
+  
   const defaultHeaders = {
     'Content-Type': 'application/json',
   };
@@ -57,6 +64,12 @@ const apiCall = async (endpoint, options = {}) => {
   try {
     const response = await fetch(url, config);
     
+    console.log('📡 API Response:', {
+      status: response.status,
+      statusText: response.statusText,
+      url: response.url
+    });
+    
     // 处理认证错误
     if (response.status === 401 || response.status === 403) {
       removeToken();
@@ -65,12 +78,45 @@ const apiCall = async (endpoint, options = {}) => {
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+      
+      // 对于404错误，如果是history相关的API，使用更友好的错误信息
+      if (response.status === 404 && endpoint.includes('/history')) {
+        console.log('ℹ️ History API not implemented yet');
+        throw new Error('Not Found');
+      }
+      
+      console.error('❌ API Error:', errorData);
+      
+      // 更好地处理错误消息
+      let errorMessage = '';
+      if (errorData.detail) {
+        if (Array.isArray(errorData.detail)) {
+          // 处理验证错误数组
+          errorMessage = errorData.detail.map(err => `${err.loc?.join('.')} ${err.msg}`).join('; ');
+        } else if (typeof errorData.detail === 'string') {
+          errorMessage = errorData.detail;
+        } else {
+          errorMessage = JSON.stringify(errorData.detail);
+        }
+      } else {
+        errorMessage = `HTTP error! status: ${response.status}`;
+      }
+      
+      throw new Error(errorMessage);
     }
     
-    return await response.json();
+    const data = await response.json();
+    console.log('✅ API Success:', data);
+    return data;
   } catch (error) {
-    console.error('API call failed:', error);
+    // 只对非404 history错误显示详细日志
+    if (!(error.message === 'Not Found' && endpoint.includes('/history'))) {
+      console.error('💥 API call failed:', {
+        url,
+        error: error.message,
+        stack: error.stack
+      });
+    }
     throw error;
   }
 };
@@ -347,6 +393,82 @@ export const getSensorDataAPI = async (params = {}) => {
 export const getSensorDataStatsAPI = async () => {
   return await apiCall('/data/sensor-data/stats', {
     method: 'GET',
+  });
+};
+
+// ============ 历史记录相关API ============
+
+// 获取聊天历史记录
+export const getChatHistoryAPI = async (page = 1, size = 20, search = null) => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    size: size.toString()
+  });
+  
+  if (search) {
+    params.append('search', search);
+  }
+  
+  const endpoint = `/history/?${params.toString()}`;
+  console.log('🔗 Calling history API:', {
+    endpoint,
+    fullUrl: `${API_BASE_URL}${endpoint}`,
+    hasToken: !!getToken()
+  });
+  
+  return await apiCall(endpoint, {
+    method: 'GET',
+  });
+};
+
+// 创建聊天历史记录（保存问答对话）
+export const createChatHistoryAPI = async (question, answer) => {
+  const params = new URLSearchParams({
+    question: question,
+    answer: answer
+  });
+  
+  const endpoint = `/history/?${params.toString()}`;
+  
+  return await apiCall(endpoint, {
+    method: 'POST',
+  });
+};
+
+// 删除单条聊天历史记录
+export const deleteChatHistoryAPI = async (historyId) => {
+  return await apiCall(`/history/${historyId}`, {
+    method: 'DELETE',
+  });
+};
+
+// 批量删除聊天历史记录
+export const batchDeleteChatHistoryAPI = async (historyIds) => {
+  return await apiCall('/history/batch', {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ history_ids: historyIds }),
+  });
+};
+
+// 清空所有聊天历史记录
+export const clearAllChatHistoryAPI = async () => {
+  console.log('🗑️ Calling clear all chat history API...');
+  
+  const token = getToken();
+  console.log('🔐 Token for clear all:', !!token);
+  
+  if (!token) {
+    throw new Error('Please login first');
+  }
+  
+  const endpoint = '/history/clear-all?confirm=true';
+  console.log('🛣️ Clear all endpoint:', endpoint);
+  
+  return await apiCall(endpoint, {
+    method: 'DELETE',
   });
 };
 
