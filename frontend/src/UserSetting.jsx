@@ -3,6 +3,7 @@ import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import { deleteAccountAPI, getCurrentUserAPI, passwordRecoveryAPI, resetPasswordAPI } from "./api";
 import { useNavigate } from "react-router-dom";
+import Copyright from "./Copyright";
 
 export default function UserSetting() {
   const { currentUser, isDarkMode, logout } = useUser();
@@ -192,7 +193,7 @@ export default function UserSetting() {
         {/* 科技感標題欄 - 固定在顶部 */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
-            CODE DANCE
+            Building Sensor Data Analysis System
           </span>
         </div>
         
@@ -472,6 +473,7 @@ export default function UserSetting() {
         </div>
       )}
     </div>
+    <Copyright />
     </div>
   );
 }

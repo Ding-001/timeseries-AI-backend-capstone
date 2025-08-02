@@ -8,6 +8,22 @@ export default function AssistantWidget() {
   const [isClicked, setIsClicked] = useState(false);
   const [temperature, setTemperature] = useState(null);
   const [loading, setLoading] = useState(false);
+  // 根据屏幕尺寸计算初始位置
+  const getElementSize = () => {
+    const width = window.innerWidth;
+    if (width <= 480) return 96; // 6rem
+    if (width <= 640) return 112; // 7rem
+    if (width <= 768) return 128; // 8rem
+    if (width <= 1024) return 160; // 10rem
+    return 192; // 12rem
+  };
+  
+  const [position, setPosition] = useState(() => {
+    const size = getElementSize();
+    return { x: window.innerWidth - size - 20, y: window.innerHeight - size - 20 };
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const { isDarkMode } = useUser();
   const theme = isDarkMode ? "dark" : "light";
   
@@ -54,13 +70,84 @@ export default function AssistantWidget() {
     setTimeout(() => setIsClicked(false), 200);
   };
 
+  const handleMouseDown = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - position.x,
+      y: e.clientY - position.y
+    });
+  };
+
+  const handleMouseMove = (e) => {
+    if (isDragging) {
+      const newX = e.clientX - dragStart.x;
+      const newY = e.clientY - dragStart.y;
+      
+      // 动态获取元素尺寸
+      const elementSize = getElementSize();
+      
+      // 计算边界
+      const maxX = window.innerWidth - elementSize;
+      const maxY = window.innerHeight - elementSize;
+      
+      // 限制在屏幕内
+      setPosition({
+        x: Math.max(0, Math.min(newX, maxX)),
+        y: Math.max(0, Math.min(newY, maxY))
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, dragStart]);
+
+  // 监听窗口大小变化，确保元素保持在屏幕内
+  useEffect(() => {
+    const handleResize = () => {
+      setPosition(prev => {
+        const elementSize = getElementSize();
+        const maxX = window.innerWidth - elementSize;
+        const maxY = window.innerHeight - elementSize;
+        
+        return {
+          x: Math.max(0, Math.min(prev.x, maxX)),
+          y: Math.max(0, Math.min(prev.y, maxY))
+        };
+      });
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   // 如果未登录，不显示助手
   if (!isLoggedIn) {
     return null;
   }
 
   return (
-    <div className="assistant-container">
+    <div 
+      className="assistant-container" 
+      style={{ 
+        left: `${position.x}px`, 
+        top: `${position.y}px`,
+        right: 'auto',
+        bottom: 'auto'
+      }}
+    >
       {showDialog && (
         <div className="assistant-dialog">
           <div className="dialog-content">
@@ -76,17 +163,24 @@ export default function AssistantWidget() {
       )}
 
       <div
-        className={`assistant-avatar ${isClicked ? "clicked" : ""}`}
-        onClick={handleClick}
-        onMouseEnter={() => setShowDialog(true)}
-        onMouseLeave={() => setShowDialog(false)}
+        className={`assistant-avatar ${isClicked ? "clicked" : ""} ${isDragging ? "dragging" : ""}`}
+        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+        draggable={false}
       >
         <img
           src={theme === "dark" ? "/cyberpunk-bear.png" : "/cyberpunk-bear-light.png"}
           alt="Assistant Bear"
           className="assistant-image"
+          draggable={false}
         />
-        {/* 其餘 ping/glow 同前 */}
+        {/* 点击区域掩码 - 只在中心区域响应点击 */}
+        <div
+          className="assistant-click-mask"
+          onClick={handleClick}
+          onMouseDown={handleMouseDown}
+          onMouseEnter={() => !isDragging && setShowDialog(true)}
+          onMouseLeave={() => setShowDialog(false)}
+        />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "./UserContext";
 import { FiMoon, FiSun } from "react-icons/fi";
 import { loginAPI, registerAPI, testConnection, getToken, getRememberedEmail, setRememberedEmail, removeRememberedEmail, getCurrentUserAPI } from "./api";
+import Copyright from "./Copyright";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -361,7 +362,7 @@ export default function Login() {
                 }}
               />
 
-              {/* CODE DANCE 文字 */}
+              {/* Building Sensor Data Analysis System 文字 */}
               <div 
                 className="splash-text-container"
                 style={{
@@ -431,7 +432,7 @@ export default function Login() {
             </button>
             <div className="text-center">
               <span className="tech-title font-bold tracking-widest text-[28px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
-                CODE DANCE
+                Building Sensor Data Analysis System
               </span>
             </div>
           </div>
@@ -466,6 +467,7 @@ export default function Login() {
             </button>
           </div>
         </div>
+        <Copyright />
       </div>
     );
   }
@@ -498,7 +500,7 @@ export default function Login() {
                 }}
               />
 
-              {/* CODE DANCE 文字 */}
+              {/* Building Sensor Data Analysis System 文字 */}
               <div 
                 className="splash-text-container"
                 style={{
@@ -568,7 +570,7 @@ export default function Login() {
             </button>
             <div className="text-center">
               <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
-                CODE DANCE
+                Building Sensor Data Analysis System
               </span>
             </div>
           </div>
@@ -698,6 +700,7 @@ export default function Login() {
             </div>
           </form>
         </div>
+        <Copyright />
       </div>
     );
   }
@@ -729,7 +732,7 @@ export default function Login() {
               }}
             />
 
-            {/* CODE DANCE 文字 */}
+            {/* Building Sensor Data Analysis System 文字 */}
             <div 
               className="splash-text-container"
               style={{
@@ -799,7 +802,7 @@ export default function Login() {
             </button>
             <div className="text-center">
             <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
-                CODE DANCE
+                Building Sensor Data Analysis System
               </span>
             </div>
           </div>
@@ -809,7 +812,7 @@ export default function Login() {
                  {/* 歡迎條 - 縮放動畫 */}
          <div className="w-full max-w-[900px] mx-auto py-[14px] px-32 sm:max-w-full sm:px-4 sm:py-16 flex items-center justify-center tech-glass-card tech-glow rounded-3xl mb-10 login-zoom-in login-glow-pulse">
            <span className="text-[20px] sm:text-lg text-tech-cyan-400 font-semibold tech-pulse" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
-             Welcome to CODE DANCE
+             Welcome to Building Sensor Data Analysis System
            </span>
         </div>
         
@@ -899,6 +902,7 @@ export default function Login() {
           <div style={{ height: "20px" }}></div>
         </div>
       </div>
+      <Copyright />
     </div>
   );
 }

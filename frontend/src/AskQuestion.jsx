@@ -4,6 +4,7 @@ import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import Result from "./Result";
 import { askQuestionAPI } from "./api";
+import Copyright from "./Copyright";
 
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
@@ -218,7 +219,7 @@ export default function AskQuestion() {
             className="tech-title font-bold tracking-widest text-[22px] tech-float"
             style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", letterSpacing: "0.12em" }}
           >
-            CODE DANCE
+            Building Sensor Data Analysis System
           </span>
         </div>
 
@@ -228,13 +229,14 @@ export default function AskQuestion() {
             <div className="flex flex-col items-center justify-center relative min-h-full overflow-hidden">
             {/* Ask Question 内容 */}
           <div 
-            className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${
+            className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 ease-out ${
               showResult 
                 ? 'opacity-0 pointer-events-none' 
                 : 'opacity-100'
             }`}
             style={{
-              transform: showResult ? 'scale(0.95) translateX(-20px)' : 'scale(1) translateX(0)',
+              transform: showResult ? 'scale(0.95)' : 'scale(1)',
+              opacity: showResult ? 0 : 1,
               position: 'absolute',
               left: 0,
               right: 0,
@@ -282,8 +284,8 @@ export default function AskQuestion() {
                   transition: 'opacity 400ms ease-out'
                 }}
               >
-                "What are the sales trends over the past 3 months?"<br />
-                "Will inventory run low next week?"
+                "What is the occupancy trend for the past 3 months?"<br />
+                "Will CO2 levels exceed safe limits next week?"
               </div>
               
               {/* 科技感問題輸入框 */}
@@ -429,13 +431,14 @@ export default function AskQuestion() {
           {/* Result 内容 - 使用導入的 Result 組件 */}
           {/* Result 内容 - 使用導入的 Result 組件 */}
           <div 
-            className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${
+            className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 ease-out ${
               showResult 
                 ? 'opacity-100' 
                 : 'opacity-0 pointer-events-none'
             }`}
             style={{
-              transform: showResult ? 'scale(1) translateX(0)' : 'scale(0.95) translateX(20px)',
+              transform: showResult ? 'scale(1)' : 'scale(0.95)',
+              opacity: showResult ? 1 : 0,
               position: 'absolute',
               left: 0,
               right: 0,
@@ -485,6 +488,7 @@ export default function AskQuestion() {
 
         </div>
       </div>
+      <Copyright />
     </div>
   );
 }
