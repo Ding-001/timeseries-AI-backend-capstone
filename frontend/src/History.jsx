@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "./Sidebar";
+import Copyright from "./Copyright";
 import {
   getChatHistoryAPI,
   deleteChatHistoryAPI,
@@ -200,13 +201,13 @@ export default function History() {
         {/* 科技感標題欄 - 固定在顶部 */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
-            CODE DANCE
+            Building Sensor Data Analysis System
           </span>
         </div>
 
         {/* 内容区域 - 充分利用空间 */}
         <div className="flex-1 flex items-center justify-center p-[24px]">
-          <div className="max-w-[1300px] w-full h-full tech-glass-card tech-border bg-white dark:bg-gray-800 rounded-3xl p-8 shadow-tech-card flex flex-col">
+          <div className="max-w-[1300px] w-full h-full tech-glass-card tech-border rounded-3xl p-8 shadow-tech-card flex flex-col">
             {/* Result history section */}
             <div className="flex-1 flex flex-col px-[20px]">
               <div className="flex justify-between items-center mb-[16px]">
@@ -236,7 +237,7 @@ export default function History() {
                   {error}
                 </div>
               )}
-              <div className="border border-gray-300 dark:border-gray-600 p-[16px] bg-white dark:bg-gray-800 flex-1 overflow-y-auto rounded-xl min-h-[350px]">
+              <div className="border border-gray-300 dark:border-gray-600 p-[16px] flex-1 overflow-y-auto rounded-xl min-h-[350px]">
                 {loading ? (
                   <div className="flex items-center justify-center py-[32px]">
                     <div className="text-[14px] text-gray-500 dark:text-gray-400">
@@ -327,6 +328,7 @@ export default function History() {
           </div>
         </div>
       </div>
+      <Copyright />
     </div>
   );
 }

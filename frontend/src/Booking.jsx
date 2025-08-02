@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom"
 import Sidebar from "./Sidebar"
 import { useUser } from "./UserContext"
 import { getSensorDataAPI, getRealtimeForecastAPI, getSensorDataStatsAPI } from "./api"
+import Copyright from "./Copyright"
 
 export default function Booking() {
   const navigate = useNavigate()
@@ -266,7 +267,7 @@ export default function Booking() {
           {/* Header */}
           <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
             <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
-              CODE DANCE
+              Building Sensor Data Analysis System
             </span>
           </div>
 
@@ -332,6 +333,7 @@ export default function Booking() {
             </div>
           </div>
         </div>
+        <Copyright />
       </div>
     )
   }
@@ -346,7 +348,7 @@ export default function Booking() {
         {/* Header */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
-            CODE DANCE
+            Building Sensor Data Analysis System
           </span>
         </div>
 
@@ -610,6 +612,7 @@ export default function Booking() {
           animation: fade-in-up 0.6s ease-out;
         }
       `}</style>
+      <Copyright />
     </div>
   )
 }
