@@ -179,6 +179,7 @@ class IAQFactV2Base(SQLModel):
     building_identifier: str | None = Field(default=None, description="建筑标识符")
     metric: str = Field(description="指标类型 (CO2, Humidity, Temperature, Occupancy)", index=True)
     value: Decimal = Field(description="测量值")
+    kafka_offset: int | None = Field(default=None, description="Kafka消息偏移量")
     source: str = Field(default="api_upload", description="数据来源")
     created_at: datetime = Field(default_factory=datetime.utcnow, description="数据入库时间")
     updated_at: datetime = Field(default_factory=datetime.utcnow, description="数据更新时间")

@@ -469,8 +469,8 @@ async def get_sensor_data(
                     "level": item.level,
                     "metric": item.metric,
                     "value": float(item.value) if item.value else None,
-                    # "kafka_offset": item.kafka_offset,
-                    "kafka_offset": None,
+                    "kafka_offset": item.kafka_offset,
+                    # "kafka_offset": None,
                     "created_at": item.created_at.isoformat() if item.created_at else None
                 }
                 for item in data
