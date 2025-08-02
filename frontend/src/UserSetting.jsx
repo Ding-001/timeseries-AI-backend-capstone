@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
-import { deleteAccountAPI, getCurrentUserAPI, passwordRecoveryAPI, resetPasswordAPI } from "./api";
+import { deleteAccountAPI, getCurrentUserAPI, passwordRecoveryAPI, resetPasswordAPI, updateUserInfoAPI, updatePasswordAPI } from "./api";
 import { useNavigate } from "react-router-dom";
 import Copyright from "./Copyright";
 
@@ -10,6 +10,24 @@ export default function UserSetting() {
   const navigate = useNavigate();
   const [userInfo, setUserInfo] = useState(null);
   const [loading, setLoading] = useState(true);
+  
+  // 编辑状态
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editLoading, setEditLoading] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [editSuccess, setEditSuccess] = useState("");
+  
+  // 修改密码状态
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [changeNewPassword, setChangeNewPassword] = useState("");
+  const [changeConfirmPassword, setChangeConfirmPassword] = useState("");
+  const [changePasswordLoading, setChangePasswordLoading] = useState(false);
+  const [changePasswordError, setChangePasswordError] = useState("");
+  const [changePasswordSuccess, setChangePasswordSuccess] = useState("");
   
   // 密码重置相关状态
   const [showPasswordReset, setShowPasswordReset] = useState(false);
@@ -42,6 +60,9 @@ export default function UserSetting() {
         };
         
         setUserInfo(info);
+        // 初始化编辑表单的值
+        setEditName(info.name || "");
+        setEditEmail(info.email || "");
         // 自动填入当前用户邮箱到重置表单
         if (latestUserInfo.email) {
           setResetEmail(latestUserInfo.email);
@@ -59,6 +80,9 @@ export default function UserSetting() {
           role: "No role"
         };
         setUserInfo(fallbackInfo);
+        // 初始化编辑表单的值
+        setEditName(fallbackInfo.name || "");
+        setEditEmail(fallbackInfo.email || "");
         // 使用备选邮箱
         if (currentUser?.email && currentUser.email !== "Email not available") {
           setResetEmail(currentUser.email);
@@ -76,6 +100,115 @@ export default function UserSetting() {
     name: "Not logged in",
     email: "Email not available",
     role: "No role"
+  };
+
+  // 处理更新用户信息
+  const handleUpdateUserInfo = async (type) => {
+    setEditLoading(true);
+    setEditError("");
+    setEditSuccess("");
+
+    try {
+      const updateData = {};
+      if (type === 'name' && editName !== userInfo.name) {
+        updateData.full_name = editName;
+      } else if (type === 'email' && editEmail !== userInfo.email) {
+        updateData.email = editEmail;
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        setIsEditingName(false);
+        setIsEditingEmail(false);
+        return;
+      }
+
+      const updatedUser = await updateUserInfoAPI(updateData);
+      
+      // 更新本地状态
+      const newInfo = {
+        ...userInfo,
+        name: updatedUser.full_name || userInfo.name,
+        email: updatedUser.email || userInfo.email
+      };
+      setUserInfo(newInfo);
+      setEditSuccess(`${type === 'name' ? 'Name' : 'Email'} updated successfully!`);
+      
+      // 关闭编辑模式
+      if (type === 'name') {
+        setIsEditingName(false);
+      } else {
+        setIsEditingEmail(false);
+      }
+      
+      // 清除成功消息
+      setTimeout(() => {
+        setEditSuccess("");
+      }, 3000);
+    } catch (error) {
+      setEditError(error.message);
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  // 处理取消编辑
+  const handleCancelEdit = (type) => {
+    if (type === 'name') {
+      setEditName(userInfo.name || "");
+      setIsEditingName(false);
+    } else {
+      setEditEmail(userInfo.email || "");
+      setIsEditingEmail(false);
+    }
+    setEditError("");
+    setEditSuccess("");
+  };
+
+  // 处理修改密码
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    
+    if (!currentPassword) {
+      setChangePasswordError("Please enter your current password");
+      return;
+    }
+    
+    if (!changeNewPassword) {
+      setChangePasswordError("Please enter a new password");
+      return;
+    }
+    
+    if (changeNewPassword !== changeConfirmPassword) {
+      setChangePasswordError("Passwords do not match");
+      return;
+    }
+    
+    if (changeNewPassword.length < 8) {
+      setChangePasswordError("Password must be at least 8 characters long");
+      return;
+    }
+
+    setChangePasswordLoading(true);
+    setChangePasswordError("");
+
+    try {
+      await updatePasswordAPI(currentPassword, changeNewPassword);
+      setChangePasswordSuccess("Password changed successfully!");
+      
+      // 重置表单
+      setTimeout(() => {
+        setShowChangePassword(false);
+        setCurrentPassword("");
+        setChangeNewPassword("");
+        setChangeConfirmPassword("");
+        setChangePasswordError("");
+        setChangePasswordSuccess("");
+      }, 2000);
+    } catch (error) {
+      setChangePasswordError(error.message);
+    } finally {
+      setChangePasswordLoading(false);
+    }
   };
 
   // 处理密码重置第一步：发送重置邮件
@@ -215,22 +348,96 @@ export default function UserSetting() {
                 <>
                   <div className="mb-[16px]">
                     <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Name:</label>
-                    <input 
-                      type="text" 
-                      value={displayUserInfo.name}
-                      readOnly
-                      className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
-                    />
+                    <div className="flex gap-[8px] items-center">
+                      {isEditingName ? (
+                        <>
+                          <input 
+                            type="text" 
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            className="flex-1 tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                            placeholder="Enter your name"
+                          />
+                          <button
+                            onClick={() => handleUpdateUserInfo('name')}
+                            disabled={editLoading}
+                            className="px-[16px] py-[8px] bg-tech-cyan-400 hover:bg-tech-cyan-500 disabled:bg-gray-400 rounded-lg text-[14px] font-medium text-black transition tech-glow hover:shadow-tech-cyan-400/50"
+                          >
+                            {editLoading ? "Saving..." : "Save"}
+                          </button>
+                          <button
+                            onClick={() => handleCancelEdit('name')}
+                            disabled={editLoading}
+                            className="px-[16px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 rounded-lg text-[14px] transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <input 
+                            type="text" 
+                            value={displayUserInfo.name}
+                            readOnly
+                            className="flex-1 tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                          />
+                          <button
+                            onClick={() => setIsEditingName(true)}
+                            disabled={!currentUser || displayUserInfo.name === "Not logged in"}
+                            className="px-[16px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 disabled:bg-gray-400/20 disabled:cursor-not-allowed rounded-lg text-[14px] transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                          >
+                            Edit
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   <div className="mb-[16px]">
                     <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Email:</label>
-                    <input 
-                      type="email" 
-                      value={displayUserInfo.email}
-                      readOnly
-                      className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
-                    />
+                    <div className="flex gap-[8px] items-center">
+                      {isEditingEmail ? (
+                        <>
+                          <input 
+                            type="email" 
+                            value={editEmail}
+                            onChange={(e) => setEditEmail(e.target.value)}
+                            className="flex-1 tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                            placeholder="Enter your email"
+                          />
+                          <button
+                            onClick={() => handleUpdateUserInfo('email')}
+                            disabled={editLoading}
+                            className="px-[16px] py-[8px] bg-tech-cyan-400 hover:bg-tech-cyan-500 disabled:bg-gray-400 rounded-lg text-[14px] font-medium text-black transition tech-glow hover:shadow-tech-cyan-400/50"
+                          >
+                            {editLoading ? "Saving..." : "Save"}
+                          </button>
+                          <button
+                            onClick={() => handleCancelEdit('email')}
+                            disabled={editLoading}
+                            className="px-[16px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 rounded-lg text-[14px] transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <input 
+                            type="email" 
+                            value={displayUserInfo.email}
+                            readOnly
+                            className="flex-1 tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                          />
+                          <button
+                            onClick={() => setIsEditingEmail(true)}
+                            disabled={!currentUser || displayUserInfo.name === "Not logged in" || displayUserInfo.email === "Email not available"}
+                            className="px-[16px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 disabled:bg-gray-400/20 disabled:cursor-not-allowed rounded-lg text-[14px] transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                          >
+                            Edit
+                          </button>
+                        </>
+                      )}
+                    </div>
                     {displayUserInfo.email === "Email not available" && (
                       <p className="text-xs text-yellow-400 mt-[4px] ml-[4px]">
                         * Email information is not available from the server
@@ -250,6 +457,18 @@ export default function UserSetting() {
                       * Building Manager has admin privileges, Staff and Student have user privileges
                     </p>
                   </div>
+
+                  {/* 显示错误和成功消息 */}
+                  {editError && (
+                    <div className="px-[4px] py-[8px] text-red-400 text-[14px]">
+                      {editError}
+                    </div>
+                  )}
+                  {editSuccess && (
+                    <div className="px-[4px] py-[8px] text-green-400 text-[14px]">
+                      {editSuccess}
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -260,16 +479,25 @@ export default function UserSetting() {
                 Password Management
               </h2>
               <p className="text-[14px] text-white/70 mb-[16px]">
-                Reset your password if you've forgotten it or want to change it for security reasons. 
-                We'll send a reset token to your email address to verify your identity.
+                Manage your password security. You can change your password if you know your current password, 
+                or reset it via email if you've forgotten it.
               </p>
-              <button 
-                onClick={() => setShowPasswordReset(true)}
-                disabled={!currentUser || currentUser.name === "Not logged in"}
-                className="bg-tech-cyan-400 hover:bg-tech-cyan-500 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-black transition tech-glow hover:shadow-tech-cyan-400/50"
-              >
-                Reset Password
-              </button>
+              <div className="flex gap-[12px]">
+                <button 
+                  onClick={() => setShowChangePassword(true)}
+                  disabled={!currentUser || displayUserInfo.name === "Not logged in"}
+                  className="bg-tech-cyan-400 hover:bg-tech-cyan-500 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-black transition tech-glow hover:shadow-tech-cyan-400/50"
+                >
+                  Change Password
+                </button>
+                <button 
+                  onClick={() => setShowPasswordReset(true)}
+                  disabled={!currentUser || displayUserInfo.name === "Not logged in"}
+                  className="tech-glass-card hover:bg-tech-cyan-400/20 disabled:bg-gray-400/20 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                >
+                  Forgot Password?
+                </button>
+              </div>
             </div>
             
             {/* 刪除帳戶區塊 */}
@@ -282,7 +510,7 @@ export default function UserSetting() {
               </p>
               <button 
                 onClick={() => setShowDeleteConfirm(true)}
-                disabled={!currentUser || currentUser.name === "Not logged in"}
+                disabled={!currentUser || displayUserInfo.name === "Not logged in"}
                 className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition tech-glow hover:shadow-red-500/50"
               >
                 Delete my account
@@ -291,6 +519,99 @@ export default function UserSetting() {
           </div>
         </div>
       </div>
+      
+      {/* 修改密码对话框 */}
+      {showChangePassword && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="tech-glass-card tech-border p-[40px] rounded-xl max-w-[500px] w-[90%] mx-[16px] shadow-tech-card">
+            <h3 className="text-[20px] font-bold mb-[16px] text-tech-cyan-400">
+              Change Password
+            </h3>
+            
+            <form onSubmit={handleChangePassword}>
+              <p className="text-[14px] text-white/70 mb-[24px]">
+                Enter your current password and choose a new password. 
+                Your new password must be at least 8 characters long.
+              </p>
+              
+              <div className="mb-[16px]">
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Current Password:</label>
+                <input 
+                  type="password" 
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                  placeholder="Enter your current password"
+                  required
+                />
+              </div>
+              
+              <div className="mb-[16px]">
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">New Password:</label>
+                <input 
+                  type="password" 
+                  value={changeNewPassword}
+                  onChange={(e) => setChangeNewPassword(e.target.value)}
+                  className="w-full tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                  placeholder="Enter your new password"
+                  required
+                  minLength={8}
+                />
+              </div>
+              
+              <div className="mb-[16px]">
+                <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Confirm New Password:</label>
+                <input 
+                  type="password" 
+                  value={changeConfirmPassword}
+                  onChange={(e) => setChangeConfirmPassword(e.target.value)}
+                  className="w-full tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
+                  placeholder="Confirm your new password"
+                  required
+                  minLength={8}
+                />
+              </div>
+              
+              {changePasswordError && (
+                <div className="text-red-400 text-[14px] mb-[16px]">
+                  {changePasswordError}
+                </div>
+              )}
+              
+              {changePasswordSuccess && (
+                <div className="text-green-400 text-[14px] mb-[16px]">
+                  {changePasswordSuccess}
+                </div>
+              )}
+              
+              <div className="flex gap-[12px] justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowChangePassword(false);
+                    setCurrentPassword("");
+                    setChangeNewPassword("");
+                    setChangeConfirmPassword("");
+                    setChangePasswordError("");
+                    setChangePasswordSuccess("");
+                  }}
+                  disabled={changePasswordLoading}
+                  className="px-[20px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 rounded-lg text-[14px] transition disabled:opacity-50 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit"
+                  disabled={changePasswordLoading}
+                  className="px-[20px] py-[8px] bg-tech-cyan-400 hover:bg-tech-cyan-500 rounded-lg text-[14px] text-black transition disabled:opacity-50 disabled:cursor-not-allowed tech-glow hover:shadow-tech-cyan-400/50"
+                >
+                  {changePasswordLoading ? "Changing..." : "Change Password"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
       
       {/* 密码重置对话框 */}
       {showPasswordReset && (

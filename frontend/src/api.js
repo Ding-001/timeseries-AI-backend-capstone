@@ -296,6 +296,65 @@ export const deleteAccountAPI = async () => {
   return await response.json();
 };
 
+// 更新用户信息API
+export const updateUserInfoAPI = async (userData) => {
+  const token = getToken();
+  if (!token) {
+    throw new Error('Please login first');
+  }
+  
+  const response = await fetch(`${API_BASE_URL}/users/me`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify(userData),
+  });
+  
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      removeToken();
+      throw new Error('Authentication failed, please login again');
+    }
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Failed to update user info');
+  }
+  
+  return await response.json();
+};
+
+// 更新密码API
+export const updatePasswordAPI = async (currentPassword, newPassword) => {
+  const token = getToken();
+  if (!token) {
+    throw new Error('Please login first');
+  }
+  
+  const response = await fetch(`${API_BASE_URL}/users/me/password`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  });
+  
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      removeToken();
+      throw new Error('Authentication failed, please login again');
+    }
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || 'Failed to update password');
+  }
+  
+  return await response.json();
+};
+
 // 获取天气数据API
 export const getWeatherDataAPI = async (date = null) => {
   // 如果没有提供日期，使用今天的日期

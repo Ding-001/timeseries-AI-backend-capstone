@@ -348,7 +348,7 @@ export default function Booking() {
         {/* Header */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
-            CODE DANCE
+            Building Sensor Data Analysis System
           </span>
         </div>
 
