@@ -1207,33 +1207,49 @@ button {
   }
 }
 
-/* 入場動畫類別 - 加速延遲時間 */
+/* 入場動畫類別 - 默认无延迟 */
 .login-fade-in {
   animation: loginFadeIn 0.8s ease-out forwards;
-  animation-delay: 3s;
   opacity: 0;
 }
 
 .login-slide-down {
   animation: loginSlideDown 0.6s ease-out forwards;
-  animation-delay: 3.1s;
   opacity: 0;
 }
 
 .login-slide-up {
   animation: loginSlideUp 0.6s ease-out forwards;
-  animation-delay: 3.3s;
   opacity: 0;
 }
 
 .login-zoom-in {
   animation: loginZoomIn 0.5s ease-out forwards;
-  animation-delay: 3.5s;
   opacity: 0;
 }
 
 .login-glow-pulse {
   animation: loginGlowPulse 2s ease-in-out infinite;
+}
+
+/* 有启动画面时的动画延迟 */
+.with-splash .login-fade-in {
+  animation-delay: 3s;
+}
+
+.with-splash .login-slide-down {
+  animation-delay: 3.1s;
+}
+
+.with-splash .login-slide-up {
+  animation-delay: 3.3s;
+}
+
+.with-splash .login-zoom-in {
+  animation-delay: 3.5s;
+}
+
+.with-splash .login-glow-pulse {
   animation-delay: 3.7s;
 }
 

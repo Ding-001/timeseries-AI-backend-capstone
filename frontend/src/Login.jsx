@@ -337,10 +337,10 @@ export default function Login() {
   // 註冊完成畫面（顯示正確資料，版型同上）
   if (enrolled && !step2 && enrolInfo) {
     return (
-      <div className={`min-h-screen w-screen flex flex-col relative ${showSplash ? '' : 'app-background'}`}>
+      <div className={`min-h-screen w-screen flex flex-col relative ${showSplash ? 'with-splash' : ''} app-background`}>
         {/* 啟動畫面 */}
         {showSplash && (
-          <div className="splash-screen">
+          <div className="splash-screen" style={{ backgroundColor: 'black', zIndex: 99999 }}>
             {/* 星空背景 */}
             <div className="splash-stars">
               {generateStars()}
@@ -475,10 +475,10 @@ export default function Login() {
   // 註冊第二步表單
   if (enrolled && step2) {
     return (
-      <div className={`min-h-screen w-screen flex flex-col relative ${showSplash ? '' : 'app-background'}`}>
+      <div className={`min-h-screen w-screen flex flex-col relative ${showSplash ? 'with-splash' : ''} app-background`}>
         {/* 啟動畫面 */}
         {showSplash && (
-          <div className="splash-screen">
+          <div className="splash-screen" style={{ backgroundColor: 'black', zIndex: 99999 }}>
             {/* 星空背景 */}
             <div className="splash-stars">
               {generateStars()}
@@ -557,28 +557,28 @@ export default function Login() {
         {/* 科技感背景覆蓋層 - 淡入動畫 */}
         <div className="absolute inset-0 tech-bg-blur login-fade-in"></div>
         
-        <div className="relative z-10 w-full flex flex-col items-center">
-          {/* 科技感標題欄 - 從上方滑入 */}
-          <div className="w-full py-[20px] border-b border-tech-cyan-400/30 shadow-lg relative tech-glass-card login-slide-down">
-            {/* 主题切换按钮 */}
-            <button
-              onClick={toggleTheme}
-              className="absolute left-4 top-1/2 transform -translate-y-1/2 p-2 rounded-full hover:bg-tech-cyan-400/20 transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 tech-glow"
-              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
-            </button>
-            <div className="text-center">
-              <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
-                Building Sensor Data Analysis System
-              </span>
-            </div>
+        {/* 固定的 Header */}
+        <div className="w-full py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card login-slide-down fixed top-0 left-0 z-20">
+          {/* 主题切换按钮 */}
+          <button
+            onClick={toggleTheme}
+            className="absolute left-4 top-1/2 transform -translate-y-1/2 p-2 rounded-full hover:bg-tech-cyan-400/20 transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 tech-glow"
+            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
+          </button>
+          <div className="text-center">
+            <span className="tech-title font-bold tracking-widest text-[22px] tech-float" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+              Building Sensor Data Analysis System
+            </span>
           </div>
-          
-          <div style={{ height: "80px" }}></div>
+        </div>
+        
+        {/* 内容区域 - 添加顶部内边距以避免被固定 header 遮挡 */}
+        <div className="relative z-10 w-full flex flex-col items-center pt-[80px]">
           
           {/* 歡迎條 - 縮放動畫 */}
-          <div className="w-full max-w-[900px] mx-auto py-[14px] px-12 flex items-center justify-center tech-glass-card tech-glow rounded-3xl mb-10 login-zoom-in login-glow-pulse">
+          <div className="w-full max-w-[900px] mx-auto py-[14px] px-12 flex items-center justify-center tech-glass-card tech-glow rounded-3xl mb-16 login-zoom-in login-glow-pulse">
             <span className="text-[20px] text-tech-cyan-400 font-semibold tech-pulse" style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
               TELL US ABOUT YOU
             </span>
@@ -586,10 +586,10 @@ export default function Login() {
           
           {/* 註冊表單 - 從下方滑入 */}
           <form
-            className="w-full max-w-[900px] mx-auto px-12 pt-16 pb-24 tech-glass-card tech-border rounded-3xl shadow-tech-card login-slide-up"
+            className="w-full max-w-[900px] mx-auto px-12 pt-24 pb-24 tech-glass-card tech-border rounded-3xl shadow-tech-card login-slide-up"
             onSubmit={handleCreateAccount}
           >
-            <div className="text-2xl font-semibold mb-8 text-center text-tech-cyan-400 tech-title">Create Your Account</div>
+            <h2 className="text-3xl font-semibold mb-8 text-center text-tech-cyan-400 tech-title" style={{ marginTop: '20px' }}>Create Your Account</h2>
             <div className="w-full flex flex-col gap-[24px]">
               <div style={{ height: "5px" }}></div>
               <label className="w-[82%] mx-auto block text-base font-semibold text-tech-cyan-400 mb-[4px]" htmlFor="name-input">
@@ -707,10 +707,10 @@ export default function Login() {
 
   // 登入／Enrol主頁面
   return (
-    <div className={`min-h-screen w-screen flex flex-col relative ${showSplash ? '' : 'app-background'}`}>
+    <div className={`min-h-screen w-screen flex flex-col relative ${showSplash ? 'with-splash' : ''} app-background`}>
       {/* 啟動畫面 */}
       {showSplash && (
-        <div className="splash-screen">
+        <div className="splash-screen" style={{ backgroundColor: 'black', zIndex: 99999 }}>
           {/* 星空背景 */}
           <div className="splash-stars">
             {generateStars()}
