@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import Result from "./Result";
-import { askQuestionAPI, createChatHistoryAPI } from "./api";
+import { askQuestionAPI } from "./api";
 
 export default function AskQuestion() {
   const [question, setQuestion] = useState("");
@@ -23,11 +23,10 @@ export default function AskQuestion() {
 
   // 可用模型列表
   const availableModels = [
-    { value: "gpt-3.5-turbo", label: "GPT-3.5 Turbo" },
-    { value: "gpt-4", label: "GPT-4" },
-    { value: "gpt-4-turbo", label: "GPT-4 Turbo" },
     { value: "gpt-4o", label: "GPT-4o" },
-    { value: "gpt-4o-mini", label: "GPT-4o Mini" }
+    { value: "gpt-4o-mini", label: "GPT-4o-mini" },
+    { value: "gpt-4.1", label: "GPT-4.1" },
+    { value: "gpt-4.1-mini", label: "GPT-4.1 mini" },
   ];
 
   // 滾動引用（主要由Result組件處理滾動）
@@ -95,17 +94,7 @@ export default function AskQuestion() {
         )
       );
       
-      // 如果是真实的AI回答（不是错误消息），保存到历史记录
-      if (fileId && useApi && answer && !answer.includes("Not connected to AI")) {
-        try {
-          await createChatHistoryAPI(question, answer);
-          console.log('✅ Chat history saved successfully');
-        } catch (historyError) {
-          console.error('❌ Failed to save chat history:', historyError);
-          // 保存历史记录失败不应该影响用户体验，只记录错误即可
-        }
-      }
-      
+      // 注意：历史记录现在由后端自动保存，不需要前端手动保存
     } catch (error) {
       console.error('API call failed:', error);
       

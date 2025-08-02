@@ -25,12 +25,11 @@ class IAQKnowledgeVectorStore:
     def __init__(self, persist_path: str = None):
         self.persist_path = persist_path or str(settings.rag_data_dir / "chromadb")
         
-        # 初始化 ChromaDB 客户端
-        self.client = chromadb.PersistentClient(
-            path=self.persist_path,
-            settings=ChromaSettings(
-                anonymized_telemetry=False,
-                allow_reset=True
+        # 初始化 ChromaDB 客户端 (0.3.0 API)
+        self.client = chromadb.Client(
+            ChromaSettings(
+                chroma_db_impl="duckdb+parquet",
+                persist_directory=self.persist_path
             )
         )
         
@@ -43,7 +42,7 @@ class IAQKnowledgeVectorStore:
         # 加载惊喜模式库
         self.surprise_patterns = self._load_surprise_patterns()
     
-    def _initialize_collections(self) -> Dict[str, chromadb.Collection]:
+    def _initialize_collections(self) -> Dict[str, Any]:
         """初始化分层知识集合"""
         collections = {}
         

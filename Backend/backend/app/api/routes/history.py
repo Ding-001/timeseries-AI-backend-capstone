@@ -11,7 +11,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/history", tags=["history"])
+router = APIRouter(tags=["history"])
 
 
 # 响应模型
@@ -106,42 +106,6 @@ def get_chat_history(
         logger.error(f"Get chat history failed: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to retrieve chat history")
 
-@router.delete("/{chat_history_id}", response_model=DeleteResponse)
-def delete_chat_history(
-    chat_history_id: int, 
-    session: SessionDep, 
-    current_user: CurrentUser
-) -> Any:
-    """
-    删除单条聊天历史记录
-    """
-    try:
-        obj = session.get(ChatHistory, chat_history_id)
-        if not obj or obj.user_id != current_user.id:
-            raise HTTPException(
-                status_code=404, 
-                detail="Chat history not found or no permission"
-            )
-        
-        crud.delete_chat_history_by_id(
-            session=session, 
-            chat_history_id=chat_history_id
-        )
-        
-        logger.info(f"User {current_user.id} deleted chat history {chat_history_id}")
-        
-        return DeleteResponse(
-            message="Chat history deleted successfully",
-            deleted_count=1
-        )
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Delete chat history failed: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to delete chat history")
-
-
 class BatchDeleteRequest(BaseModel):
     history_ids: List[int] = Field(..., description="要删除的历史记录ID列表")
 
@@ -235,4 +199,40 @@ def clear_all_chat_history(
         raise
     except Exception as e:
         logger.error(f"Clear all chat history failed: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to clear all chat history") 
+        raise HTTPException(status_code=500, detail="Failed to clear all chat history")
+
+
+@router.delete("/{chat_history_id}", response_model=DeleteResponse)
+def delete_chat_history(
+    chat_history_id: int, 
+    session: SessionDep, 
+    current_user: CurrentUser
+) -> Any:
+    """
+    删除单条聊天历史记录
+    """
+    try:
+        obj = session.get(ChatHistory, chat_history_id)
+        if not obj or obj.user_id != current_user.id:
+            raise HTTPException(
+                status_code=404, 
+                detail="Chat history not found or no permission"
+            )
+        
+        crud.delete_chat_history_by_id(
+            session=session, 
+            chat_history_id=chat_history_id
+        )
+        
+        logger.info(f"User {current_user.id} deleted chat history {chat_history_id}")
+        
+        return DeleteResponse(
+            message="Chat history deleted successfully",
+            deleted_count=1
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Delete chat history failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete chat history")

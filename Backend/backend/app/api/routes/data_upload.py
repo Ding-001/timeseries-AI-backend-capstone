@@ -24,7 +24,7 @@ from model.chatbot_latest import get_answer
 
 from app.api.deps import get_current_user, get_db
 from app.models import User, IAQFact, IAQFactCreate, IAQFactV2, IAQFactV2Create
-from app.crud import create_iaq_facts_batch, create_iaq_facts_v2_batch, get_uploaded_file_by_hash, create_uploaded_file
+from app.crud import create_iaq_facts_batch, create_iaq_facts_v2_batch, get_uploaded_file_by_hash, create_uploaded_file, get_iaq_facts_v2_by_space, get_iaq_facts_v2_by_metric
 
 router = APIRouter()
 
@@ -440,17 +440,21 @@ async def get_sensor_data(
 
     try:
         if space:
-            data = get_iaq_facts_by_space(session=db, space=space, limit=limit)
+            data = get_iaq_facts_v2_by_space(session=db, space=space, limit=limit)
         elif metric:
-            data = get_iaq_facts_by_metric(
+            data = get_iaq_facts_v2_by_metric(
                 session=db, metric=metric, limit=limit)
         elif start_time and end_time:
-            data = get_iaq_facts_by_time_range(
-                session=db, start_time=start_time, end_time=end_time, limit=limit)
+            # 使用V2表进行时间范围查询
+            statement = select(IAQFactV2).where(
+                IAQFactV2.timeslot >= start_time,
+                IAQFactV2.timeslot <= end_time
+            ).limit(limit)
+            data = db.exec(statement).all()
         else:
             # 如果没有指定查询条件，返回最新的数据
-            statement = select(IAQFact).order_by(
-                IAQFact.ts.desc()).limit(limit)
+            statement = select(IAQFactV2).order_by(
+                IAQFactV2.timeslot.desc()).limit(limit)
             data = db.exec(statement).all()
 
         return {
@@ -459,13 +463,14 @@ async def get_sensor_data(
             "data": [
                 {
                     "id": item.id,
-                    "ts": item.ts.isoformat() if item.ts else None,
-                    "building": item.building,
-                    "space": item.space,
+                    "ts": item.timeslot.isoformat() if item.timeslot else None,
+                    "building": item.building_identifier,
+                    "space": item.space_identifier,
                     "level": item.level,
                     "metric": item.metric,
                     "value": float(item.value) if item.value else None,
                     "kafka_offset": item.kafka_offset,
+                    # "kafka_offset": None,
                     "created_at": item.created_at.isoformat() if item.created_at else None
                 }
                 for item in data
@@ -486,26 +491,26 @@ async def get_sensor_data_stats(
     from sqlmodel import select, func
 
     try:
-        # 总记录数
-        total_count = len(db.exec(select(IAQFact)).all())
+        # 总记录数 - 使用V2表
+        total_count = len(db.exec(select(IAQFactV2)).all())
 
-        # 按指标统计
+        # 按指标统计 - 使用V2表
         metric_stats = db.exec(
-            select(IAQFact.metric, func.count(IAQFact.ts))
-            .group_by(IAQFact.metric)
+            select(IAQFactV2.metric, func.count(IAQFactV2.timeslot))
+            .group_by(IAQFactV2.metric)
         ).all()
 
-        # 按空间统计
+        # 按空间统计 - 使用V2表
         space_stats = db.exec(
-            select(IAQFact.space, func.count(IAQFact.ts))
-            .group_by(IAQFact.space)
-            .order_by(func.count(IAQFact.ts).desc())
+            select(IAQFactV2.space_identifier, func.count(IAQFactV2.timeslot))
+            .group_by(IAQFactV2.space_identifier)
+            .order_by(func.count(IAQFactV2.timeslot).desc())
             .limit(10)
         ).all()
 
-        # 时间范围
+        # 时间范围 - 使用V2表
         time_range = db.exec(
-            select(func.min(IAQFact.ts), func.max(IAQFact.ts))
+            select(func.min(IAQFactV2.timeslot), func.max(IAQFactV2.timeslot))
         ).first()
 
         return {

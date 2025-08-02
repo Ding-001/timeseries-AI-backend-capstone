@@ -409,7 +409,7 @@ export const getChatHistoryAPI = async (page = 1, size = 20, search = null) => {
     params.append('search', search);
   }
   
-  const endpoint = `/history/history/?${params.toString()}`;
+  const endpoint = `/history/?${params.toString()}`;
   console.log('🔗 Calling history API:', {
     endpoint,
     fullUrl: `${API_BASE_URL}${endpoint}`,
@@ -428,7 +428,7 @@ export const createChatHistoryAPI = async (question, answer) => {
     answer: answer
   });
   
-  const endpoint = `/history/history/?${params.toString()}`;
+  const endpoint = `/history/?${params.toString()}`;
   
   return await apiCall(endpoint, {
     method: 'POST',
@@ -437,14 +437,14 @@ export const createChatHistoryAPI = async (question, answer) => {
 
 // 删除单条聊天历史记录
 export const deleteChatHistoryAPI = async (historyId) => {
-  return await apiCall(`/history/history/${historyId}`, {
+  return await apiCall(`/history/${historyId}`, {
     method: 'DELETE',
   });
 };
 
 // 批量删除聊天历史记录
 export const batchDeleteChatHistoryAPI = async (historyIds) => {
-  return await apiCall('/history/history/batch', {
+  return await apiCall('/history/batch', {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json',
@@ -464,7 +464,7 @@ export const clearAllChatHistoryAPI = async () => {
     throw new Error('Please login first');
   }
   
-  const endpoint = '/history/history/clear-all?confirm=true';
+  const endpoint = '/history/clear-all?confirm=true';
   console.log('🛣️ Clear all endpoint:', endpoint);
   
   return await apiCall(endpoint, {

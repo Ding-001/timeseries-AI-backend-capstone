@@ -68,7 +68,7 @@ Common room pattern:
 '''
 
 # 全局统一管理当前OpenAI模型
-OPENAI_CHAT_MODEL = "gpt-4o"
+OPENAI_CHAT_MODEL = "gpt-4o" # 默认模型 
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 
 
@@ -124,14 +124,20 @@ async def ask_question(
             }
             for h in history_list
         ]
+        # 使用前端传递的模型参数，如果没有则使用默认模型
+        selected_model = request.model if request.model else OPENAI_CHAT_MODEL
+        
+        # 记录前端传递的模型参数
+        logger.info(f"前端传递的model参数: {request.model}, 实际使用模型: {selected_model}")
+        
         # 0. 结合对话历史增强问题上下文
         enhanced_question = enhance_question_with_history(
             request.question, current_user.id, db)
         # 1. 用OpenAI LLM标准化指标名
         normalized_question = normalize_metrics_with_llm(
-            enhanced_question, model=OPENAI_CHAT_MODEL)
+            enhanced_question, model=selected_model)
         # 1. 意图分类，识别问题类型（查询/分析/预测/可视化）
-        intent = classify_intent(normalized_question, model=OPENAI_CHAT_MODEL)
+        intent = classify_intent(normalized_question, model=selected_model)
         print(intent)
         # 2.2 问题embedding & 3. rag检索（Qdrant向量数据库）
         rag_results = rag_retrieve(
@@ -154,7 +160,7 @@ async def ask_question(
                 schema = IAQ_FACT_SCHEMA
                 try:
                     sql = generate_sql(normalized_question,
-                                       schema, model=OPENAI_CHAT_MODEL)
+                                       schema, model=selected_model)
                     raw_sql_result = await execute_sql_async(sql)
                     data_for_visual = process_sql_result_timezone(
                         raw_sql_result) if raw_sql_result else None
@@ -181,7 +187,7 @@ async def ask_question(
             print("sql begin...")
             schema = IAQ_FACT_SCHEMA
             sql = generate_sql(normalized_question, schema,
-                               model=OPENAI_CHAT_MODEL)
+                               model=selected_model)
             raw_sql_result = await execute_sql_async(sql)  # 异步调用
             # 处理时区转换
             sql_result = process_sql_result_timezone(
@@ -218,7 +224,7 @@ async def ask_question(
                               predict_result, data_context, has_chart=has_chart)
 
         # 6. 调用chat completion接口生成详细自然语言回答
-        detailed_answer = get_final_answer(prompt, model=OPENAI_CHAT_MODEL)
+        detailed_answer = get_final_answer(prompt, model=selected_model)
 
         # 7. 如果option不为None，转为JSON字符串（None会变成null）
         option_json = json.dumps(option) if option is not None else None
@@ -228,7 +234,7 @@ async def ask_question(
             answer=detailed_answer,
             question=request.question,  # 返回原始问题
             timestamp=datetime.now().isoformat(),
-            model_used=OPENAI_CHAT_MODEL,
+            model_used=selected_model,
             option=option_json
         )
 
