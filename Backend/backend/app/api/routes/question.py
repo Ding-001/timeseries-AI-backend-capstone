@@ -12,6 +12,7 @@ from app.chat_core.generate_visualization import generate_visualization
 from app.chat_core.generate_sql import generate_sql
 from app.chat_core.classify_intent import classify_intent
 from app.chat_core.rag_retrieve import rag_retrieve
+from app.chat_core.predict_with_data import predict_iaq_with_historical_data
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
@@ -195,15 +196,25 @@ async def ask_question(
             print(f"Raw SQL result: {raw_sql_result}")
             print(f"Processed SQL result: {sql_result}")
         elif intent == "predict":
-            # 预测分支，调用IAQ预测服务
-            predict_result = {
-                "predictions": {
-                    "Temp": {"values": [23.05, 20.27, 25.98]},
-                    "CO2": {"values": [428.14, 408.95, 605.33]},
-                    "Humidity": {"values": [73.29, 63.10, 107.67]},
-                    "Occupancy": {"values": [2.55, 0.70, 23.49]}
+            # 预测分支，使用基于历史数据的预测
+            try:
+                predict_result = await predict_iaq_with_historical_data(
+                    question=normalized_question,
+                    model=selected_model
+                )
+                logger.info(f"预测完成: {predict_result.get('predictions', {}).keys()}")
+            except Exception as e:
+                logger.error(f"预测失败: {e}")
+                # 降级到默认预测
+                predict_result = {
+                    "predictions": {
+                        "Temp": {"values": [22.5, 23.1, 22.8, 23.5]},
+                        "CO2": {"values": [450, 480, 520, 490]},
+                        "Humidity": {"values": [55, 58, 62, 59]},
+                        "Occupancy": {"values": [12, 15, 18, 14]}
+                    },
+                    "error": f"预测服务暂时不可用，使用默认预测: {str(e)}"
                 }
-            }
         else:  # chat分支，处理聊天、对话摘要、知识问答等
             # 检查是否是对话摘要类请求
             summary_keywords = ['summary', 'summarize', 'recap',
