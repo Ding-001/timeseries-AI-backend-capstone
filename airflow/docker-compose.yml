@@ -6,7 +6,7 @@ x-airflow-common:
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
     AIRFLOW__CORE__FERNET_KEY: 'ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg='
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
@@ -15,6 +15,9 @@ x-airflow-common:
     AIRFLOW__CORE__DEFAULT_TIMEZONE: 'Australia/Sydney'
     AIRFLOW__LOGGING__LOGGING_LEVEL: 'INFO'
     AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
+    AIRFLOW__WEBSERVER__SECRET_KEY: "your-static-secret-key"
+    AIRFLOW__WEBSERVER__BASE_URL: http://airflow-webserver:8080
+
     PYTHONPATH: '/opt/airflow/dags:/opt/airflow/plugins'
   volumes:
     - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
@@ -48,14 +51,23 @@ services:
   airflow-webserver:
     <<: *airflow-common
     command: webserver
+    hostname: airflow-webserver
     ports:
-      - "8081:8080"
+      - "8083:8080"
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW_UID: 50000  
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
       interval: 10s
       timeout: 10s
       retries: 5
     restart: unless-stopped
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./checkpoints:/opt/airflow/checkpoints
+
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -64,12 +76,21 @@ services:
   airflow-scheduler:
     <<: *airflow-common
     command: scheduler
+    hostname: airflow-scheduler
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW_UID: 50000
     healthcheck:
       test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$$HOSTNAME\""]
       interval: 10s
       timeout: 10s
       retries: 5
     restart: unless-stopped
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./checkpoints:/opt/airflow/checkpoints
+
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -78,12 +99,21 @@ services:
   airflow-triggerer:
     <<: *airflow-common
     command: triggerer
+    hostname: airflow-triggerer
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW_UID: 50000
     healthcheck:
       test: ["CMD-SHELL", 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"']
       interval: 10s
       timeout: 10s
       retries: 5
     restart: unless-stopped
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./checkpoints:/opt/airflow/checkpoints
+
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -119,9 +149,12 @@ services:
       _AIRFLOW_WWW_USER_CREATE: 'true'
       _AIRFLOW_WWW_USER_USERNAME: admin
       _AIRFLOW_WWW_USER_PASSWORD: admin123
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW_UID: 50000
     user: "0:0"
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}:/sources
+      - ./logs:/opt/airflow/logs 
     depends_on:
       <<: *airflow-common-depends-on
 

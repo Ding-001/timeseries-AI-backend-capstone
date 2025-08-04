@@ -27,8 +27,13 @@ RUN mkdir -p /app/logs
 COPY etl_crontab /etc/cron.d/etl-cron
 
 # 设置cron权限
-RUN chmod 0644 /etc/cron.d/etl-cron \
-    && crontab /etc/cron.d/etl-cron
+RUN echo "# ETL定时任务配置" > /etc/cron.d/etl-cron && \
+    echo "0 * * * * root /usr/bin/python3 /app/transform/fact_to_wide.py >> /app/logs/etl_cron.log 2>&1" >> /etc/cron.d/etl-cron && \
+    echo "0 2 * * * root /usr/bin/python3 /app/initialize_base_data.py >> /app/logs/etl_stats.log 2>&1" >> /etc/cron.d/etl-cron && \
+    echo "0 3 * * * root /usr/bin/python3 /app/export_wide_table_auto.py >> /app/logs/etl_stats.log 2>&1" >> /etc/cron.d/etl-cron && \
+    echo "" >> /etc/cron.d/etl-cron && \
+    chmod 0644 /etc/cron.d/etl-cron && \
+    crontab /etc/cron.d/etl-cron
 
 # 创建启动脚本
 RUN echo '#!/bin/bash\n\

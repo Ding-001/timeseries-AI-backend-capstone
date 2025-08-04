@@ -39,7 +39,8 @@ def check_environment(**context):
     logger.info("🔍 检查环境配置...")
     
     # 检查项目根目录
-    project_root = "/opt/airflow/project_root"
+    project_root = "/opt/airflow"  # 改成 Airflow 默认工作目录
+
     if os.path.exists(project_root):
         logger.info(f"✅ 项目根目录存在: {project_root}")
         
