@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import { useNavigate } from "react-router-dom"
 import Sidebar from "./Sidebar"
 import { useUser } from "./UserContext"
@@ -11,8 +12,8 @@ export default function Booking() {
   const navigate = useNavigate()
   const { isDarkMode } = useUser()
 
-  const [selectedBuilding, setSelectedBuilding] = useState("C27")
-  const [selectedRoomCount, setSelectedRoomCount] = useState("4")
+  const [selectedBuilding, setSelectedBuilding] = useState("")
+  const [selectedFloor, setSelectedFloor] = useState("")
   const [showRooms, setShowRooms] = useState(false)
   const [selectedRoom, setSelectedRoom] = useState(null)
   const [hoveredRoom, setHoveredRoom] = useState(null)
@@ -20,38 +21,130 @@ export default function Booking() {
   const [animatedRooms, setAnimatedRooms] = useState(new Set())
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [availableBuildings, setAvailableBuildings] = useState([])
+  const [availableFloors, setAvailableFloors] = useState([])
+  const [dataInitialized, setDataInitialized] = useState(false)
+  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
+  const hoveredRoomRef = useRef(null)
 
-  const buildings = ["K17", "C27"]
-  const roomCounts = [1, 2, 3, 4, 5, 6, 7]
+  // 初始化可用建筑物和楼层数据
+  const initializeBuildingAndFloorData = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      
+      // 获取传感器数据统计信息
+      const statsResponse = await getSensorDataStatsAPI();
+      console.log("传感器数据统计:", statsResponse);
+      
+      if (statsResponse.total_records === 0) {
+        setError("No sensor data available. Please upload sensor data first.");
+        return;
+      }
+
+      // 获取传感器数据以分析可用的建筑物和楼层
+      const sensorResponse = await getSensorDataAPI({ limit: 1000 });
+      const sensorData = sensorResponse.data || [];
+      
+      if (sensorData.length === 0) {
+        setError("No sensor data returned from API.");
+        return;
+      }
+
+      // 提取唯一的建筑物和楼层
+      const buildingSet = new Set();
+      const floorSet = new Set();
+      
+      sensorData.forEach(item => {
+        if (item.building) {
+          buildingSet.add(item.building);
+        }
+        if (item.level) {
+          // 过滤掉明显是房间号的level（如LG02, LG03等）
+          const level = item.level;
+          // 只保留标准楼层格式：LG, G, L1, L2等，排除带数字后缀的房间号
+          if (level && /^(LG|G|L\d+)$/.test(level)) {
+            floorSet.add(level);
+          }
+        }
+      });
+
+      const buildings = Array.from(buildingSet).sort();
+      
+      // 自定义楼层排序：LG -> G -> L1 -> L2 -> ...
+      const floors = Array.from(floorSet).sort((a, b) => {
+        // LG (Lower Ground) 应该在最前面
+        if (a === 'LG' && b !== 'LG') return -1;
+        if (b === 'LG' && a !== 'LG') return 1;
+        
+        // G (Ground) 在LG之后
+        if (a === 'G' && b !== 'G' && b !== 'LG') return -1;
+        if (b === 'G' && a !== 'G' && a !== 'LG') return 1;
+        
+        // L开头的楼层按数字排序
+        if (a.startsWith('L') && b.startsWith('L')) {
+          const numA = parseInt(a.substring(1));
+          const numB = parseInt(b.substring(1));
+          return numA - numB;
+        }
+        
+        // 其他情况按字母排序
+        return a.localeCompare(b);
+      });
+      
+      console.log("可用建筑物:", buildings);
+      console.log("可用楼层:", floors);
+      
+      setAvailableBuildings(buildings);
+      setAvailableFloors(floors);
+      
+      // 设置默认选中第一个建筑物和楼层
+      if (buildings.length > 0 && !selectedBuilding) {
+        setSelectedBuilding(buildings[0]);
+      }
+      if (floors.length > 0 && !selectedFloor) {
+        setSelectedFloor(floors[0]);
+      }
+      
+      setDataInitialized(true);
+      
+    } catch (err) {
+      console.error("Failed to initialize building and floor data:", err);
+      setError(`Failed to load building and floor data: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // 从传感器数据生成房间数据
   const generateRoomDataFromSensor = async () => {
-    if (!showRooms) return;
+    if (!showRooms || !selectedBuilding || !selectedFloor) return;
     
     setLoading(true);
     setError("");
     
     try {
       // 获取原始传感器数据
-      const sensorResponse = await getSensorDataAPI({ limit: 500 });
+      const sensorResponse = await getSensorDataAPI({ limit: 1000 });
       const sensorData = sensorResponse.data || [];
       
       // 检查是否有有效的传感器数据
       if (sensorData.length === 0) {
-        // 获取统计信息来诊断问题
-        try {
-          const statsResponse = await getSensorDataStatsAPI();
-          console.log("传感器数据统计:", statsResponse);
-          
-          if (statsResponse.total_records === 0) {
-            setError("No sensor data in database. Please upload sensor data files through the Upload Data page first.");
-          } else {
-            setError(`Database has ${statsResponse.total_records} sensor records, but no data returned. Check API filters or data format.`);
-          }
-        } catch (statsError) {
-          console.error("Failed to get stats:", statsError);
-          setError("No sensor data available. Please upload sensor data first or check if the system is collecting data.");
-        }
+        setError("No sensor data available for the selected building and floor.");
+        setRoomData({});
+        setAnimatedRooms(new Set());
+        return;
+      }
+
+      // 过滤数据：只显示选中建筑物和楼层的数据
+      const filteredData = sensorData.filter(item => 
+        item.building === selectedBuilding && item.level === selectedFloor
+      );
+
+      console.log(`过滤后的数据 (建筑: ${selectedBuilding}, 楼层: ${selectedFloor}):`, filteredData);
+
+      if (filteredData.length === 0) {
+        setError(`No sensor data found for building "${selectedBuilding}" on floor "${selectedFloor}".`);
         setRoomData({});
         setAnimatedRooms(new Set());
         return;
@@ -59,7 +152,7 @@ export default function Booking() {
 
       // 按空间分组传感器数据
       const spaceData = {};
-      sensorData.forEach(item => {
+      filteredData.forEach(item => {
         if (item.space && item.building) {
           const spaceKey = item.space;
           if (!spaceData[spaceKey]) {
@@ -83,33 +176,21 @@ export default function Booking() {
       
       // 检查是否有可用的空间数据
       if (availableSpaces.length === 0) {
-        setError("No valid space data found in sensor readings. Please check the data format.");
+        setError(`No valid space data found for building "${selectedBuilding}" on floor "${selectedFloor}".`);
         setRoomData({});
         setAnimatedRooms(new Set());
         return;
       }
 
-      // 优先使用有数据的房间，按特定顺序排列
-      const preferredRooms = [
-        "K-C27-G02", "K-C27-G03", "K-C27-G07", "K-C27-G18",
-        "K-C27-106", "K-C27-107", "K-C27-108", "K-C27-109", "K-C27-110"
-      ];
+      // 按空间标识符排序，确保显示顺序一致
+      const orderedAvailableSpaces = availableSpaces.sort();
       
-      // 过滤出实际可用的房间，按优先顺序排列
-      const orderedAvailableSpaces = preferredRooms.filter(room => availableSpaces.includes(room))
-        .concat(availableSpaces.filter(room => !preferredRooms.includes(room)));
+      console.log(`找到 ${orderedAvailableSpaces.length} 个房间:`, orderedAvailableSpaces);
       
-      // 生成房间数据 - 只使用真实数据
+      // 生成房间数据 - 为每个可用空间创建房间
       const mockData = {};
       
-      for (let i = 1; i <= Number.parseInt(selectedRoomCount); i++) {
-        const spaceKey = orderedAvailableSpaces[i - 1];
-        
-        // 如果没有足够的真实空间数据，就不创建这个房间
-        if (!spaceKey) {
-          break;
-        }
-        
+      orderedAvailableSpaces.forEach((spaceKey, index) => {
         const space = spaceData[spaceKey];
         
         // 获取传感器数据，分别获取Temp1和Temp2
@@ -137,9 +218,9 @@ export default function Booking() {
         }
         
         // 从房间ID中提取显示编号
-        const displayNumber = spaceKey.replace("K-C27-", "");
+        const displayNumber = spaceKey.replace(/^.*-/, ""); // 提取最后一部分作为房间号
         
-        mockData[i] = {
+        mockData[spaceKey] = {
           id: spaceKey,
           number: displayNumber,
           temp1: typeof temp1 === 'number' ? temp1.toFixed(1) + "°C" : "No Sensor",
@@ -149,46 +230,23 @@ export default function Booking() {
           maxCapacity: 8,
           humidity: typeof humidity === 'number' ? Math.floor(humidity) + "%" : "No Sensor",
           status: status,
-          type: "Room", // 简化类型，因为我们没有这个真实数据
-          equipment: ["WiFi", "Air Conditioning"], // 基础设备
+          type: "Room",
+          equipment: ["WiFi", "Air Conditioning"],
           lastUpdated: space?.metrics?.Temp2?.timestamp || space?.metrics?.Temp1?.timestamp || space?.metrics?.Temperature?.timestamp || space?.metrics?.CO2?.timestamp || space?.metrics?.temperature?.timestamp || space?.metrics?.co2?.timestamp,
           building: space?.building || selectedBuilding,
-          level: space?.level || selectedBuilding
+          level: space?.level || selectedFloor
         };
-      }
-      
-      // 如果没有可用空间但用户想要显示房间，创建占位房间
-      if (Object.keys(mockData).length === 0 && Number.parseInt(selectedRoomCount) > 0) {
-        // 创建占位房间来显示"无数据"状态
-        for (let i = 1; i <= Number.parseInt(selectedRoomCount); i++) {
-          mockData[i] = {
-            id: `${selectedBuilding}-${i.toString().padStart(3, "0")}`,
-            number: i.toString().padStart(3, "0"),
-            temp1: "N/A",
-            temp2: "N/A",
-            co2: "N/A",
-            occupancy: "N/A",
-            maxCapacity: 8,
-            humidity: "N/A",
-            status: "no-data",
-            type: "Room",
-            equipment: [],
-            lastUpdated: null,
-            building: selectedBuilding,
-            level: selectedBuilding
-          };
-        }
-      }
+      });
       
       console.log('Generated room data:', mockData); // 调试日志
       setRoomData(mockData);
 
       // 简化房间动画效果
       setAnimatedRooms(new Set());
-      const roomCount = Object.keys(mockData).length;
-      for (let i = 1; i <= roomCount; i++) {
-        setAnimatedRooms((prev) => new Set([...prev, i]));
-      }
+      const roomKeys = Object.keys(mockData);
+      roomKeys.forEach(roomKey => {
+        setAnimatedRooms((prev) => new Set([...prev, roomKey]));
+      });
       
     } catch (err) {
       console.error("Failed to fetch sensor data:", err);
@@ -202,10 +260,17 @@ export default function Booking() {
     }
   };
 
+  // 初始化数据
+  useEffect(() => {
+    initializeBuildingAndFloorData();
+  }, []);
+
   // 生成房間數據
   useEffect(() => {
-    generateRoomDataFromSensor();
-  }, [showRooms, selectedBuilding, selectedRoomCount])
+    if (dataInitialized) {
+      generateRoomDataFromSensor();
+    }
+  }, [showRooms, selectedBuilding, selectedFloor, dataInitialized])
 
   const handleShowRooms = () => {
     setShowRooms(true)
@@ -219,8 +284,8 @@ export default function Booking() {
     setError("")
   }
 
-  const getRoomColor = (roomNumber) => {
-    const data = roomData[roomNumber]
+  const getRoomColor = (roomKey) => {
+    const data = roomData[roomKey]
     if (!data) return "bg-tech-cyan-400/40 border-tech-cyan-400 backdrop-blur-md"
 
     switch (data.status) {
@@ -275,60 +340,78 @@ export default function Booking() {
           <div className="flex-1 flex items-center justify-center p-8">
             <div className="w-full max-w-[900px] mx-auto px-16 py-20 tech-glass-card tech-border rounded-3xl shadow-tech-card">
               <h2 className="text-3xl font-semibold mb-16 text-center text-tech-cyan-400 tech-title">
-                Select Building and Room Configuration
+                Select Building and Floor
               </h2>
 
               <div className="space-y-12">
-                {/* 建筑選擇 */}
-                <div className="space-y-6">
-                  <label className="block text-xl font-semibold text-tech-cyan-400 mb-6">Building:</label>
-                  <div className="flex gap-8 justify-center">
-                    {buildings.map((building) => (
-                      <button
-                        key={building}
-                        onClick={() => setSelectedBuilding(building)}
-                        className={`px-12 py-6 rounded-xl text-lg font-semibold transition-all duration-300 min-w-[120px] ${
-                          selectedBuilding === building
-                            ? "tech-button tech-glow"
-                            : "tech-glass-card hover:bg-tech-cyan-400/20 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
-                        }`}
-                      >
-                        {building}
-                      </button>
-                    ))}
+                {loading && !dataInitialized && (
+                  <div className="text-center text-tech-cyan-400">
+                    Loading available buildings and floors...
                   </div>
-                </div>
+                )}
+                
+                {error && !dataInitialized && (
+                  <div className="text-center text-red-400 mb-4">
+                    {error}
+                  </div>
+                )}
 
-                {/* 房間數量選擇 */}
-                <div className="space-y-6">
-                  <label className="block text-xl font-semibold text-tech-cyan-400 mb-6">Number of Rooms:</label>
-                  <div className="grid grid-cols-4 gap-4 max-w-lg mx-auto">
-                    {roomCounts.map((count) => (
-                      <button
-                        key={count}
-                        onClick={() => setSelectedRoomCount(count.toString())}
-                        className={`px-6 py-4 rounded-xl text-lg font-semibold transition-all duration-300 min-w-[80px] ${
-                          selectedRoomCount === count.toString()
-                            ? "tech-button tech-glow"
-                            : "tech-glass-card hover:bg-tech-cyan-400/20 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
-                        }`}
-                      >
-                        {count}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {dataInitialized && (
+                  <>
+                    {/* 建筑選擇 */}
+                    <div className="space-y-6">
+                      <label className="block text-xl font-semibold text-tech-cyan-400 mb-6">Building:</label>
+                      <div className="flex gap-8 justify-center flex-wrap">
+                        {availableBuildings.map((building) => (
+                          <button
+                            key={building}
+                            onClick={() => setSelectedBuilding(building)}
+                            className={`px-12 py-6 rounded-xl text-lg font-semibold transition-all duration-300 min-w-[120px] ${
+                              selectedBuilding === building
+                                ? "tech-button tech-glow"
+                                : "tech-glass-card hover:bg-tech-cyan-400/20 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                            }`}
+                          >
+                            {building}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 楼层選擇 */}
+                    <div className="space-y-6">
+                      <label className="block text-xl font-semibold text-tech-cyan-400 mb-6">Floor:</label>
+                      <div className="flex gap-4 justify-center flex-wrap max-w-2xl mx-auto">
+                        {availableFloors.map((floor) => (
+                          <button
+                            key={floor}
+                            onClick={() => setSelectedFloor(floor)}
+                            className={`px-8 py-4 rounded-xl text-lg font-semibold transition-all duration-300 min-w-[100px] ${
+                              selectedFloor === floor
+                                ? "tech-button tech-glow"
+                                : "tech-glass-card hover:bg-tech-cyan-400/20 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
+                            }`}
+                          >
+                            {floor}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {/* 顯示房間按鈕 */}
-                <div className="flex justify-center mt-16">
-                  <button
-                    onClick={handleShowRooms}
-                    className="px-16 py-6 rounded-xl text-lg font-semibold tech-button min-w-[200px]"
-                    style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
-                  >
-                    Show the Room
-                  </button>
-                </div>
+                {dataInitialized && selectedBuilding && selectedFloor && (
+                  <div className="flex justify-center mt-16">
+                    <button
+                      onClick={handleShowRooms}
+                      className="px-16 py-6 rounded-xl text-lg font-semibold tech-button min-w-[200px]"
+                      style={{ fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}
+                    >
+                      Show Rooms on {selectedFloor}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -353,19 +436,18 @@ export default function Booking() {
         </div>
 
         {/* 建筑標題和刷新按钮 */}
-        <div className="px-8 pt-6 pb-2">
-          <div className="max-w-4xl mx-auto flex items-center justify-between">
+        <div className="px-8 pt-6 pb-2 tech-glass-card border-b border-tech-cyan-400/30">
+          <div className="max-w-4xl mx-auto flex items-center justify-between" style={{ paddingLeft: '24px', paddingRight: '24px' }}>
             <h2 className="text-2xl font-bold text-tech-cyan-400 text-center drop-shadow-lg">
-              Building {selectedBuilding} - Room Configuration
+              Building {selectedBuilding} - Floor {selectedFloor}
             </h2>
-            <div className="flex items-center gap-4">
-              <div className="text-sm text-white/70">
+            <div className="flex items-center justify-end">
+              <div className="text-sm text-white/70" style={{ marginRight: '32px' }}>
                 Rooms: {Object.keys(roomData).length} | 
-                Data Status: {Object.keys(roomData).length > 0 ? 
-                  Object.values(roomData).map(r => r.status).join(', ') : 'No Data'}
+                Building: {selectedBuilding} | Floor: {selectedFloor}
               </div>
               {error && (
-                <div className="text-yellow-400 text-sm">
+                <div className="text-yellow-400 text-sm" style={{ marginRight: '32px' }}>
                   {error}
                 </div>
               )}
@@ -373,12 +455,13 @@ export default function Booking() {
                 onClick={generateRoomDataFromSensor}
                 disabled={loading}
                 className="px-4 py-2 bg-tech-cyan-400 hover:bg-tech-cyan-500 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg text-sm font-medium text-black transition tech-glow hover:shadow-tech-cyan-400/50"
+                style={{ marginRight: '16px' }}
               >
                 {loading ? "Loading..." : "Refresh Data"}
               </button>
               <button
                 onClick={handleBack}
-                className="px-4 py-2 tech-glass-card hover:bg-tech-cyan-400/20 text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30 rounded-lg text-sm font-medium transition"
+                className="px-4 py-2 bg-tech-cyan-400/20 hover:bg-tech-cyan-400/30 text-white hover:text-tech-cyan-400 border border-tech-cyan-400/30 rounded-lg text-sm font-medium transition backdrop-blur-sm"
               >
                 Back
               </button>
@@ -390,13 +473,8 @@ export default function Booking() {
         <div className="flex-1 overflow-y-auto">
           <div className="flex items-center justify-center p-8 min-h-full">
             <div className="max-w-4xl mx-auto">
-              {/* 房间网格容器 - 添加圆角框和模糊背景 */}
-              <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 shadow-2xl"
-                   style={{
-                     backdropFilter: "blur(20px) saturate(180%)",
-                     WebkitBackdropFilter: "blur(20px) saturate(180%)",
-                     background: "rgba(255, 255, 255, 0.08)"
-                   }}>
+              {/* 房间网格容器 - 使用统一的tech-glass-card样式 */}
+              <div className="tech-glass-card rounded-3xl p-8 shadow-2xl">
                 {loading ? (
                   <div className="flex items-center justify-center py-20">
                     <div className="text-tech-cyan-400 text-lg">Loading sensor data...</div>
@@ -424,22 +502,46 @@ export default function Booking() {
                           : "grid-cols-4"
                     }`}
                   >
-                  {Object.keys(roomData).map((roomNumber) => {
-                    const room = roomData[roomNumber]
-                    const isHovered = hoveredRoom === roomNumber
-                    const isSelected = selectedRoom === roomNumber
-                    const isAnimated = animatedRooms.has(roomNumber)
+                  {Object.keys(roomData).map((roomKey, index) => {
+                    const room = roomData[roomKey]
+                    const isHovered = hoveredRoom === roomKey
+                    const isSelected = selectedRoom === roomKey
+                    const isAnimated = animatedRooms.has(roomKey)
+                    
+                    // 计算网格布局参数
+                    const totalRooms = Object.keys(roomData).length
+                    const cols = totalRooms <= 4 ? 2 : totalRooms <= 6 ? 3 : 4
+                    const currentRow = Math.floor(index / cols)
+                    const isFirstRow = currentRow === 0
 
                     return (
                       <div
-                        key={roomNumber}
-                        onClick={() => setSelectedRoom(selectedRoom === roomNumber ? null : roomNumber)}
-                        onMouseEnter={() => setHoveredRoom(roomNumber)}
-                        onMouseLeave={() => setHoveredRoom(null)}
+                        key={roomKey}
+                        ref={isHovered ? hoveredRoomRef : null}
+                        onClick={() => setSelectedRoom(selectedRoom === roomKey ? null : roomKey)}
+                        onMouseEnter={(e) => {
+                          setHoveredRoom(roomKey)
+                          const rect = e.currentTarget.getBoundingClientRect()
+                          const viewportHeight = window.innerHeight
+                          const spaceAbove = rect.top
+                          const spaceBelow = viewportHeight - rect.bottom
+                          
+                          // 智能定位：选择空间更大的一侧
+                          const showBelow = spaceAbove < 300 || spaceAbove < spaceBelow
+                          
+                          setTooltipPosition({
+                            x: rect.left + rect.width / 2,
+                            y: showBelow ? rect.bottom + 12 : rect.top - 12,
+                            showBelow
+                          })
+                        }}
+                        onMouseLeave={() => {
+                          setHoveredRoom(null)
+                        }}
                         className={`
                           relative w-48 h-48 cursor-pointer transition-all duration-300 
                           rounded-2xl border-2 backdrop-blur-sm flex flex-col items-center justify-center
-                          ${getRoomColor(roomNumber)}
+                          ${getRoomColor(roomKey)}
                           ${isHovered && !isSelected ? "scale-105 shadow-lg transform -translate-y-1" : ""}
                           ${isSelected ? "tech-glow transform -translate-y-1 scale-105" : ""}
                           opacity-100
@@ -452,7 +554,7 @@ export default function Booking() {
                                  WebkitBackdropFilter: "blur(12px) saturate(150%)",
                                  textShadow: "0 2px 4px rgba(0,0,0,0.5)"
                                }}>
-                            {room?.number || roomNumber.toString().padStart(2, "0")}
+                            {room?.number || roomKey}
                           </div>
                           {room && (
                             <div className="text-sm font-medium px-3 py-1 rounded-full backdrop-blur-md bg-white/30 text-white border border-white/20 shadow-md"
@@ -469,57 +571,7 @@ export default function Booking() {
                           </div>
                         </div>
 
-                        {/* 懸停提示框 */}
-                        {isHovered && room && (
-                          <div
-                            className="absolute left-1/2 transform -translate-x-1/2 z-50 animate-fade-in"
-                            style={{
-                              bottom: "100%",
-                              marginBottom: "12px",
-                            }}
-                          >
-                            <div
-                              className={`relative p-4 shadow-2xl border min-w-[240px] rounded-2xl ${
-                                isDarkMode ? "bg-gray-800 border-gray-600" : "bg-white border-gray-200"
-                              }`}
-                              style={{
-                                backdropFilter: "blur(24px) saturate(200%)",
-                                WebkitBackdropFilter: "blur(24px) saturate(200%)",
-                                background: isDarkMode ? "rgba(31, 41, 55, 0.98)" : "rgba(255, 255, 255, 0.98)",
-                              }}
-                            >
-                              <div className="text-sm font-bold text-tech-cyan-400 mb-2">Room {room.id}</div>
-                              <div className="text-xs space-y-1">
-                                <div className="flex justify-between">
-                                  <span className="text-gray-600 dark:text-gray-400">Type:</span>
-                                  <span className="text-gray-800 dark:text-gray-200 font-medium">{room.type}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-600 dark:text-gray-400">Temp 1:</span>
-                                  <span className="text-gray-800 dark:text-gray-200 font-medium">{room.temp1}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-600 dark:text-gray-400">Temp 2:</span>
-                                  <span className="text-gray-800 dark:text-gray-200 font-medium">{room.temp2}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-600 dark:text-gray-400">CO2:</span>
-                                  <span className="text-gray-800 dark:text-gray-200 font-medium">{room.co2}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-600 dark:text-gray-400">Occupancy:</span>
-                                  <span className="text-gray-800 dark:text-gray-200 font-medium">
-                                    {room.occupancy}/{room.maxCapacity}
-                                  </span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-600 dark:text-gray-400">Building:</span>
-                                  <span className="text-gray-800 dark:text-gray-200 font-medium">{room.building}</span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )}
+
                       </div>
                     )
                   })}
@@ -530,71 +582,89 @@ export default function Booking() {
           </div>
         </div>
 
-        {/* 選中房間的詳細資訊 - 加邊界 */}
-        {selectedRoom && roomData[selectedRoom] && (
-          <div className="border-t-2 border-tech-cyan-400/50 p-4 tech-glass-card shadow-lg">
-            <div className="max-w-4xl mx-auto border border-tech-cyan-400/30 rounded-2xl p-4 bg-tech-cyan-400/5">
-              <h3 className="text-lg font-semibold text-tech-cyan-400 mb-4 text-center">
-                Room Details - {roomData[selectedRoom].id}
-              </h3>
-              <div className="grid md:grid-cols-3 gap-4">
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Temp 1:</span>
-                    <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].temp1}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Temp 2:</span>
-                    <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].temp2}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">CO2 Level:</span>
-                    <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].co2}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Occupancy:</span>
-                    <span className="text-tech-cyan-400 font-semibold">
-                      {roomData[selectedRoom].occupancy}/{roomData[selectedRoom].maxCapacity}
-                    </span>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Humidity:</span>
-                    <span className="text-white/90">{roomData[selectedRoom].humidity}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Status:</span>
-                    <span className="text-white/90">{getStatusText(roomData[selectedRoom].status)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Type:</span>
-                    <span className="text-white/90">{roomData[selectedRoom].type}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Building:</span>
-                    <span className="text-white/90">{roomData[selectedRoom].building}</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-gray-600 dark:text-gray-400 mb-3">Equipment:</div>
-                  <div className="flex flex-wrap gap-2">
-                    {roomData[selectedRoom].equipment.map((eq, i) => (
-                      <span key={i} className="text-sm bg-tech-cyan-400/20 text-tech-cyan-400 px-3 py-1 rounded-lg">
-                        {eq}
-                      </span>
-                    ))}
-                  </div>
-                  {roomData[selectedRoom].lastUpdated && (
-                    <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-                      Last updated: {new Date(roomData[selectedRoom].lastUpdated).toLocaleString()}
+        {/* 選中房間的詳細資訊 - 完整动画支持 */}
+        <div className={`border-t-2 border-tech-cyan-400/50 tech-glass-card shadow-lg transition-all duration-500 ease-in-out overflow-hidden ${
+          selectedRoom && roomData[selectedRoom] 
+            ? 'max-h-[600px] opacity-100' 
+            : 'max-h-0 opacity-0'
+        }`}>
+          <div className={`transition-all duration-500 ease-in-out ${
+            selectedRoom && roomData[selectedRoom] 
+              ? 'transform translate-y-0 opacity-100' 
+              : 'transform -translate-y-8 opacity-0'
+          }`}>
+            {selectedRoom && roomData[selectedRoom] ? (
+              <div className="p-4">
+                <div className="max-w-4xl mx-auto rounded-2xl p-4" style={{ paddingLeft: '24px', paddingRight: '24px' }}>
+                  <h3 className="text-lg font-semibold text-tech-cyan-400 mb-4 text-center transition-all duration-300">
+                    Room Details - {roomData[selectedRoom].id}
+                  </h3>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Temp 1:</span>
+                        <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].temp1}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Temp 2:</span>
+                        <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].temp2}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">CO2 Level:</span>
+                        <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].co2}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Occupancy:</span>
+                        <span className="text-tech-cyan-400 font-semibold">
+                          {roomData[selectedRoom].occupancy === "No Sensor" ? "No Sensor" : `${roomData[selectedRoom].occupancy}/${roomData[selectedRoom].maxCapacity}`}
+                        </span>
+                      </div>
                     </div>
-                  )}
+                    <div className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Humidity:</span>
+                        <span className="text-white/90">{roomData[selectedRoom].humidity}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Status:</span>
+                        <span className="text-white/90">{getStatusText(roomData[selectedRoom].status)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Type:</span>
+                        <span className="text-white/90">{roomData[selectedRoom].type}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Building:</span>
+                        <span className="text-white/90">{roomData[selectedRoom].building}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-gray-600 dark:text-gray-400 mb-3">Equipment:</div>
+                      <div className="flex flex-wrap gap-2">
+                        {roomData[selectedRoom].equipment.map((eq, i) => (
+                          <span key={i} className="text-sm bg-tech-cyan-400/20 text-tech-cyan-400 px-3 py-1 rounded-lg">
+                            {eq}
+                          </span>
+                        ))}
+                      </div>
+                      {roomData[selectedRoom].lastUpdated && (
+                        <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                          Last updated: {new Date(roomData[selectedRoom].lastUpdated).toLocaleString()}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="p-4">
+                <div className="max-w-4xl mx-auto rounded-2xl p-4" style={{ paddingLeft: '24px', paddingRight: '24px' }}>
+                  {/* 占位内容，确保消失动画正常 */}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       <style jsx>{`
@@ -613,6 +683,56 @@ export default function Booking() {
         }
       `}</style>
       <Copyright />
+      
+      {/* Portal渲染的悬停提示框 - 统一样式 + 动画 */}
+      {typeof document !== 'undefined' && createPortal(
+        <div
+          className={`fixed pointer-events-none transition-all duration-300 ease-out ${
+            hoveredRoom && roomData[hoveredRoom] ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+          }`}
+          style={{
+            left: tooltipPosition.x,
+            top: tooltipPosition.y,
+            transform: tooltipPosition.showBelow ? 'translateX(-50%)' : 'translate(-50%, -100%)',
+            zIndex: 999999,
+          }}
+        >
+          {hoveredRoom && roomData[hoveredRoom] && (
+            <div className="tech-glass-card p-4 min-w-[240px] shadow-2xl" style={{ borderRadius: '0.75rem' }}>
+              <div className="text-sm font-bold text-tech-cyan-400 mb-3 drop-shadow-sm">Room {roomData[hoveredRoom].id}</div>
+              <div className="text-xs space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600 dark:text-gray-400">Type:</span>
+                  <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].type}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600 dark:text-gray-400">Temp 1:</span>
+                  <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].temp1}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600 dark:text-gray-400">Temp 2:</span>
+                  <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].temp2}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600 dark:text-gray-400">CO2:</span>
+                  <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].co2}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600 dark:text-gray-400">Occupancy:</span>
+                  <span className="text-gray-800 dark:text-gray-200 font-medium">
+                    {roomData[hoveredRoom].occupancy === "No Sensor" ? "No Sensor" : `${roomData[hoveredRoom].occupancy}/${roomData[hoveredRoom].maxCapacity}`}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600 dark:text-gray-400">Building:</span>
+                  <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].building}</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>,
+        document.body
+      )}
     </div>
   )
 }
