@@ -1,9 +1,10 @@
 /* AssistantWidget.css */
 .assistant-container {
     position: fixed;
-    bottom: 1rem;
-    right: 1rem;
     z-index: 9999;
+    width: fit-content;
+    height: fit-content;
+    pointer-events: none;
   }
   
   .assistant-dialog {
@@ -16,9 +17,11 @@
   
   .dialog-content {
     background: linear-gradient(to right, #06b6d4, #8b5cf6);
-    padding: 0.75rem;
-    border-radius: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
     box-shadow: 0 0 12px rgba(0,0,0,0.15);
+    white-space: nowrap;
+    font-size: 0.875rem;
   }
   
   .dialog-header {
@@ -30,34 +33,100 @@
   }
   
   .dialog-temp {
-    font-size: 1.75rem;
+    font-size: 1.25rem;
     font-weight: bold;
     color: #fff;
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
   }
   
   .dialog-arrow {
     position: absolute;
     top: 100%;
-    right: 1rem;
+    right: 50%;
+    transform: translateX(50%);
     width: 0;
     height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 8px solid #8b5cf6;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #8b5cf6;
   }
   
   .assistant-avatar {
-    width: 20rem;
-    height: 20rem;
+    width: 12rem;
+    height: 12rem;
     position: relative;
-    cursor: pointer;
+    cursor: default;
     transition: transform 0.2s ease;
     animation: bounce-slow 3s infinite ease-in-out;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  
+  /* 响应式尺寸调整 */
+  @media (max-width: 1024px) {
+    .assistant-avatar {
+      width: 10rem;
+      height: 10rem;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .assistant-avatar {
+      width: 8rem;
+      height: 8rem;
+    }
+  }
+  
+  @media (max-width: 640px) {
+    .assistant-avatar {
+      width: 7rem;
+      height: 7rem;
+    }
+    
+    .dialog-content {
+      font-size: 0.75rem;
+      padding: 0.4rem 0.6rem;
+    }
+    
+    .dialog-temp {
+      font-size: 1rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .assistant-avatar {
+      width: 6rem;
+      height: 6rem;
+    }
+  }
+  
+  .assistant-avatar.dragging {
+    animation: none;
   }
   
   .assistant-avatar.clicked {
     transform: scale(0.95);
+  }
+  
+  /* 点击区域掩码 - 精确控制可点击区域 */
+  .assistant-click-mask {
+    position: absolute;
+    width: 70%;
+    height: 70%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10;
+    pointer-events: auto;
   }
   
   .assistant-image {
@@ -65,7 +134,17 @@
     height: 100%;
     object-fit: contain;
     transition: all 0.5s;
-    filter: drop-shadow(0 0 20px rgba(0,0,0,0.2));
+    filter: drop-shadow(0 0 10px rgba(0,0,0,0.2));
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+    user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    pointer-events: none;
   }
   
   .assistant-glow {

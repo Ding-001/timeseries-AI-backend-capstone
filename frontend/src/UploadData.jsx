@@ -6,6 +6,7 @@ import Sidebar from "./Sidebar";
 import { useUser } from "./UserContext";
 import { uploadSensorData, getToken } from "./api";
 import DataPreviewTable from "./components/DataPreviewTable";
+import Copyright from "./Copyright";
 
 // Required fields for building sensor data (supporting both naming conventions)
 const REQUIRED_FIELDS = [
@@ -33,7 +34,9 @@ export default function UploadData() {
   const [sheetNames, setSheetNames] = useState([]); // 工作表名称列表
   const [selectedSheetIndex, setSelectedSheetIndex] = useState(0); // 当前选中的工作表
   const [isExcelFile, setIsExcelFile] = useState(false); // 是否是Excel文件
-  const [isSheetSelectorExpanded, setIsSheetSelectorExpanded] = useState(false); // 控制sheet选择器的展开/折叠
+  const [isSheetSelectorExpanded, setIsSheetSelectorExpanded] = useState(true); // 控制sheet选择器的展开/折叠，默认展开
+  const [isMultiLine, setIsMultiLine] = useState(false); // 按钮是否换行
+  const [hasInitialized, setHasInitialized] = useState(false); // 是否已初始化
   const { isDarkMode, setFileId, sidebarOpen } = useUser(); // 获取setFileId和sidebar状态
 
   // 清理之前的worker
@@ -77,12 +80,18 @@ export default function UploadData() {
         }
       });
 
-      // 根据是否换行来设置展开状态
-      if (isMultiLine && isSheetSelectorExpanded) {
-        // 如果按钮换行了且当前是展开状态，则折叠
-        setIsSheetSelectorExpanded(false);
-      } else if (!isMultiLine && !isSheetSelectorExpanded) {
-        // 如果按钮在一行且当前是折叠状态，则展开
+      // 更新换行状态
+      setIsMultiLine(isMultiLine);
+      
+      // 根据是否换行来自动调整展开状态
+      if (isMultiLine) {
+        // 如果按钮换行了，保持当前状态（用户可以手动控制）
+        if (!hasInitialized) {
+          setIsSheetSelectorExpanded(false);
+          setHasInitialized(true);
+        }
+      } else {
+        // 如果按钮在一行，自动展开显示所有按钮
         setIsSheetSelectorExpanded(true);
       }
     };
@@ -484,7 +493,7 @@ export default function UploadData() {
         {/* 科技感標題欄 - 固定在顶部 */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
-            CODE DANCE
+            Building Sensor Data Analysis System
           </span>
         </div>
 
@@ -525,12 +534,6 @@ export default function UploadData() {
               >
                 Excel
               </button>
-              <button 
-                className="tech-button px-[32px] py-[8px] font-bold opacity-50 cursor-not-allowed rounded-tech"
-                title="API integration coming soon"
-              >
-                Api
-              </button>
             </div>
             
             {/* 隱藏的 file input */}
@@ -547,13 +550,15 @@ export default function UploadData() {
               <div className="mb-[12px]" style={{marginLeft: '32px', marginRight: '32px'}}>
                 <div className="mb-[8px] font-medium text-tech-cyan-400 animate-fade-in flex items-center justify-between">
                   <span>Select Excel Sheet:</span>
-                  {/* 在所有屏幕上显示展开/折叠按钮 */}
-                  <button
-                    className="px-[12px] py-[4px] text-xs font-medium text-tech-cyan-400/60 border border-tech-cyan-400/30 rounded-tech hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 transition-all duration-200"
-                    onClick={() => setIsSheetSelectorExpanded(!isSheetSelectorExpanded)}
-                  >
-                    {isSheetSelectorExpanded ? 'Collapse' : 'Expand'} ({sheetNames[selectedSheetIndex]})
-                  </button>
+                  {/* 只在按钮换行时显示展开/折叠按钮 */}
+                  {isMultiLine && (
+                    <button
+                      className="px-[12px] py-[4px] text-xs font-medium text-tech-cyan-400/60 border border-tech-cyan-400/30 rounded-tech hover:text-tech-cyan-400 hover:border-tech-cyan-400/60 transition-all duration-200"
+                      onClick={() => setIsSheetSelectorExpanded(!isSheetSelectorExpanded)}
+                    >
+                      {isSheetSelectorExpanded ? 'Collapse' : 'Expand'} ({sheetNames[selectedSheetIndex]})
+                    </button>
+                  )}
                 </div>
                 {/* 使用grid和高度控制来避免折叠时的空白空间 */}
                 <div 
@@ -563,7 +568,7 @@ export default function UploadData() {
                   }}
                 >
                   <div className="overflow-hidden">
-                    <div ref={sheetButtonsContainerRef} className="flex gap-[12px] flex-wrap pb-[8px]">
+                    <div ref={sheetButtonsContainerRef} className="flex gap-[12px] flex-wrap pb-[8px] pt-[8px] px-[8px]">
                       {sheetNames.map((sheetName, index) => (
                         <button
                           key={index}
@@ -578,7 +583,7 @@ export default function UploadData() {
                           disabled={loading || showLoadingAnimation}
                           style={{
                             boxShadow: selectedSheetIndex === index 
-                              ? '0 0 20px rgba(6, 182, 212, 0.5)' 
+                              ? '0 0 10px rgba(6, 182, 212, 0.6), inset 0 0 15px rgba(6, 182, 212, 0.2)' 
                               : 'none'
                           }}
                         >
@@ -668,6 +673,7 @@ export default function UploadData() {
         </div>
         </div>
       </div>
+      <Copyright />
     </div>
   );
 }

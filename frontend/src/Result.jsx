@@ -17,14 +17,85 @@ export default function Result({
 }) {
   const { isDarkMode } = useUser();
   const chatContainerRef = useRef(null);
-  const [containerHeight, setContainerHeight] = useState(300);
+  const [containerHeight, setContainerHeight] = useState(400);
 
   // 解析图表配置的辅助函数
   const parseChartOption = (option) => {
     if (!option) return null;
     
     try {
-      return typeof option === 'string' ? JSON.parse(option) : option;
+      const parsedOption = typeof option === 'string' ? JSON.parse(option) : option;
+      
+      // 应用深色模式主题
+      if (isDarkMode && parsedOption) {
+        // 设置标题颜色
+        if (parsedOption.title) {
+          parsedOption.title.textStyle = {
+            ...parsedOption.title.textStyle,
+            color: '#ffffff'
+          };
+          if (parsedOption.title.subtextStyle) {
+            parsedOption.title.subtextStyle = {
+              ...parsedOption.title.subtextStyle,
+              color: '#cccccc'
+            };
+          }
+        }
+        
+        // 设置图例颜色
+        if (parsedOption.legend) {
+          parsedOption.legend.textStyle = {
+            ...parsedOption.legend.textStyle,
+            color: '#ffffff'
+          };
+        }
+        
+        // 设置坐标轴颜色
+        if (parsedOption.xAxis) {
+          const xAxis = Array.isArray(parsedOption.xAxis) ? parsedOption.xAxis : [parsedOption.xAxis];
+          xAxis.forEach(axis => {
+            if (axis) {
+              axis.axisLabel = { ...axis.axisLabel, color: '#cccccc' };
+              axis.axisLine = { ...axis.axisLine, lineStyle: { ...axis.axisLine?.lineStyle, color: '#666666' } };
+              axis.splitLine = { ...axis.splitLine, lineStyle: { ...axis.splitLine?.lineStyle, color: '#333333' } };
+              if (axis.name) {
+                axis.nameTextStyle = { ...axis.nameTextStyle, color: '#ffffff' };
+              }
+            }
+          });
+        }
+        
+        if (parsedOption.yAxis) {
+          const yAxis = Array.isArray(parsedOption.yAxis) ? parsedOption.yAxis : [parsedOption.yAxis];
+          yAxis.forEach(axis => {
+            if (axis) {
+              axis.axisLabel = { ...axis.axisLabel, color: '#cccccc' };
+              axis.axisLine = { ...axis.axisLine, lineStyle: { ...axis.axisLine?.lineStyle, color: '#666666' } };
+              axis.splitLine = { ...axis.splitLine, lineStyle: { ...axis.splitLine?.lineStyle, color: '#333333' } };
+              if (axis.name) {
+                axis.nameTextStyle = { ...axis.nameTextStyle, color: '#ffffff' };
+              }
+            }
+          });
+        }
+        
+        // 设置工具提示背景
+        if (parsedOption.tooltip) {
+          parsedOption.tooltip.backgroundColor = 'rgba(50, 50, 50, 0.9)';
+          parsedOption.tooltip.borderColor = '#666666';
+          parsedOption.tooltip.textStyle = {
+            ...parsedOption.tooltip.textStyle,
+            color: '#ffffff'
+          };
+        }
+        
+        // 设置网格背景（如果需要）
+        if (parsedOption.grid) {
+          parsedOption.grid.backgroundColor = 'transparent';
+        }
+      }
+      
+      return parsedOption;
     } catch (error) {
       console.error('Failed to parse chart option:', error);
       return null;
@@ -119,11 +190,11 @@ export default function Result({
   // 计算容器高度
   useEffect(() => {
     const calculateHeight = () => {
-      const baseHeight = 300;
+      const baseHeight = 400;
       const headerHeight = 80; // 标题区域高度
-      const inputAreaHeight = 100; // 底部输入区域高度
-      const perConversationHeight = 180; // 增加每个对话的预估高度
-      const padding = 40; // 内容区域的padding
+      const inputAreaHeight = 120; // 底部输入区域高度
+      const perConversationHeight = 500; // 大幅增加每个对话的预估高度，考虑到长文本和图片
+      const padding = 60; // 内容区域的padding
       
       const contentHeight = baseHeight + (conversations.length * perConversationHeight);
       const maxHeight = window.innerHeight - 150; // 减少与上下边界的距离
@@ -139,13 +210,13 @@ export default function Result({
   
   return (
     <div 
-      className={`result-backdrop w-full shadow-md rounded-tech ${isAnimating ? 'opacity-60 -translate-y-12 scale-98' : 'opacity-100 translate-y-0 scale-100'}`}
+      className={`result-backdrop w-full shadow-md rounded-tech ${isAnimating ? 'animating' : ''}`}
       style={{
         maxWidth: `${containerWidth}px`,
         height: `${containerHeight}px`,
-        minHeight: '300px',
+        minHeight: '400px',
         maxHeight: 'calc(100vh - 150px)',
-        transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
+        transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden'
