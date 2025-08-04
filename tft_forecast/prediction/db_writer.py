@@ -187,17 +187,21 @@ class PredictionDBWriter:
             # 3. 准备数据
             df_to_write = predictions_df.copy()
             
-            # 添加预测元数据 - 注释掉，因为当前表结构不包含这些字段
-            # df_to_write['prediction_date'] = prediction_date
-            # df_to_write['prediction_horizon_hours'] = prediction_horizon_hours
-            # df_to_write['source'] = 'TFT_prediction'
-            # df_to_write['created_at'] = datetime.now()
-            # df_to_write['updated_at'] = datetime.now()
+            # 添加预测元数据
+            df_to_write['prediction_date'] = prediction_date
+            df_to_write['prediction_horizon_hours'] = prediction_horizon_hours
+            df_to_write['source'] = 'TFT_prediction'
+            df_to_write['created_at'] = datetime.now()
+            df_to_write['updated_at'] = datetime.now()
             
-            # 临时方案：只保留基础字段以匹配当前表结构
+            # 确保包含所有必需字段
             expected_columns = ['timeslot', 'space_identifier', 'level', 'building_identifier', 
-                              'co2', 'temperature', 'humidity', 'occupancy']
-            df_to_write = df_to_write[expected_columns]
+                              'co2', 'temperature', 'humidity', 'occupancy', 'prediction_date', 
+                              'prediction_horizon_hours', 'source', 'created_at', 'updated_at']
+            
+            # 只保留存在的列
+            available_columns = [col for col in expected_columns if col in df_to_write.columns]
+            df_to_write = df_to_write[available_columns]
             
             # 调试信息：打印DataFrame列信息
             logger.info(f"📋 DataFrame形状: {df_to_write.shape}")

@@ -28,8 +28,8 @@ def generate_test_predictions():
     start_time = datetime.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
     time_points = pd.date_range(start_time, periods=48, freq='30min')
     
-    # 房间列表
-    rooms = ['K17-G01', 'K17-G02', 'K17-101', 'K17-102', 'K17-201']
+    # 房间列表 - 使用C27房间（与模型训练数据一致）
+    rooms = ['C27-G01', 'C27-G02', 'C27-101', 'C27-102', 'C27-201']
     
     # 生成预测数据
     predictions = []
@@ -56,8 +56,8 @@ def generate_test_predictions():
             prediction = {
                 'timeslot': time_point,
                 'space_identifier': room,
-                'level': 'G' if 'G' in room else str(int(room.split('-')[1][0])),
-                'building_identifier': 'K17',
+                'level': 'G' if 'G' in room else room.split('-')[2][0] if len(room.split('-')) > 2 else '1',
+                'building_identifier': 'C27',
                 'co2': round(base_co2, 2),
                 'temperature': round(base_temp, 2),
                 'humidity': round(base_humidity, 2),
