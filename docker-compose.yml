@@ -3,7 +3,7 @@ version: '3.8'
 services:
   # PostgreSQL数据库
   db:
-    image: postgres:17
+    image: postgres:13-alpine
     restart: always
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-app}"]
@@ -59,14 +59,14 @@ services:
   # 前端服务 (默认开发模式)
   frontend:
     build:
-      context: ./Frontend
+      context: ./frontend
       dockerfile: Dockerfile
       target: development
     restart: always
     depends_on:
       - backend
     volumes:
-      - ./Frontend:/app
+      - ./frontend:/app
       - /app/node_modules
     ports:
       - "5173:5173"
@@ -76,7 +76,7 @@ services:
   # 前端服务 (生产模式 - 可选)
   frontend-prod:
     build:
-      context: ./Frontend
+      context: ./frontend
       dockerfile: Dockerfile
       target: production
     restart: always
@@ -251,25 +251,49 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
-  # Apache Superset 数据可视化服务
+  # Redis缓存服务 (Superset需要)
+  redis:
+    image: redis:7
+    container_name: superset_cache
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # Apache Superset 数据可视化服务 - 简化版本
   superset:
-    build:
-      context: ./superset
-      dockerfile: Dockerfile
-    container_name: superset
-    restart: always
+    image: apache/superset:3.1.0
+    container_name: superset_app
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - 8088:8088
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "8088:8088"
     environment:
-      - SUPERSET_SECRET_KEY=${SUPERSET_SECRET_KEY:-your-secret-key-here}
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-changethis}@db:5432/${POSTGRES_DB:-app}
-      - SUPERSET_CONFIG_PATH=/app/pythonpath/superset_config.py
-      - SUPERSET_HOME=/app/superset_home
+      - SUPERSET_SECRET_KEY=your-secret-key-here
+      - DATABASE_URL=postgresql://postgres:changethis@db:5432/app
+      - OPENBLAS_NUM_THREADS=1
+      - OMP_NUM_THREADS=1
+      - MALLOC_ARENA_MAX=1
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
     volumes:
       - superset_data:/app/superset_home
+      - ./superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+    command: >
+      bash -c "
+        pip install psycopg2-binary prophet &&
+        superset db upgrade &&
+        superset fab create-admin --username admin --firstname Admin --lastname User --email admin@example.com --password admin || echo 'Admin exists' &&
+        superset init &&
+        superset run -h 0.0.0.0 -p 8088 --debugger
+      "
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8088/health"]
       interval: 30s
@@ -313,6 +337,7 @@ volumes:
   zookeeper_logs:
   qdrant_data:
   superset_data:
+  redis_data:
 
 networks:
   default:

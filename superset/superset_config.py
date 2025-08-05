@@ -72,8 +72,10 @@ SQLALCHEMY_ENGINE_OPTIONS = {
     'max_overflow': 0,
 }
 
-# 中文支持
+# 英文界面设置
 LANGUAGES = {
     'en': {'flag': 'us', 'name': 'English'},
-    'zh': {'flag': 'cn', 'name': 'Chinese'},
 }
+# 设置默认语言为英文
+BABEL_DEFAULT_LOCALE = 'en'
+BABEL_DEFAULT_TIMEZONE = 'UTC'
