@@ -69,7 +69,7 @@ Common room pattern:
 '''
 
 # 全局统一管理当前OpenAI模型
-OPENAI_CHAT_MODEL = "gpt-4o" # 默认模型 
+OPENAI_CHAT_MODEL = "gpt-4o"  # 默认模型
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 
 
@@ -127,10 +127,10 @@ async def ask_question(
         ]
         # 使用前端传递的模型参数，如果没有则使用默认模型
         selected_model = request.model if request.model else OPENAI_CHAT_MODEL
-        
+
         # 记录前端传递的模型参数
         logger.info(f"前端传递的model参数: {request.model}, 实际使用模型: {selected_model}")
-        
+
         # 0. 结合对话历史增强问题上下文
         enhanced_question = enhance_question_with_history(
             request.question, current_user.id, db)
@@ -189,6 +189,7 @@ async def ask_question(
             schema = IAQ_FACT_SCHEMA
             sql = generate_sql(normalized_question, schema,
                                model=selected_model)
+            print(f"SQL: {sql}")
             raw_sql_result = await execute_sql_async(sql)  # 异步调用
             # 处理时区转换
             sql_result = process_sql_result_timezone(
@@ -202,7 +203,8 @@ async def ask_question(
                     question=normalized_question,
                     model=selected_model
                 )
-                logger.info(f"预测完成: {predict_result.get('predictions', {}).keys()}")
+                logger.info(
+                    f"预测完成: {predict_result.get('predictions', {}).keys()}")
             except Exception as e:
                 logger.error(f"预测失败: {e}")
                 # 降级到默认预测

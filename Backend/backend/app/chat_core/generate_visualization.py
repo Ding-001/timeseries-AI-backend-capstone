@@ -24,6 +24,14 @@ def generate_visualization(
         openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         prompt = f"""
 You are a data visualization expert. Based on the following structured data and user requirement, choose the most appropriate chart type (bar, line, pie, scatter, etc.) and generate a valid ECharts option JSON for the chart.
+
+PERFORMANCE GUIDELINES:
+- Data has been pre-aggregated to hourly intervals for optimal performance
+- For time-series data, use line charts with proper time formatting
+- Limit data points to maximum 200 for smooth rendering
+- Use appropriate chart types: line for trends, bar for comparisons, pie for proportions
+
+CHART REQUIREMENTS:
 - The option must include: title, tooltip, legend, xAxis/yAxis (if applicable), and series with proper .name field.
 - If the user requests a specific chart type, follow the instruction.
 - If not, analyze the data and select the best chart type for clear and effective visualization.

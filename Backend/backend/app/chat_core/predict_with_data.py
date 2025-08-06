@@ -39,7 +39,7 @@ async def predict_iaq_with_historical_data(
     model: str = "gpt-4o"
 ) -> Dict[str, Any]:
     """
-    基于历史数据的IAQ预测主函数
+    基于历史数据的IAQ预测主函数 - 添加超时保护
 
     Args:
         question: 用户问题
@@ -62,8 +62,18 @@ async def predict_iaq_with_historical_data(
         # 3. 构建预测prompt
         prediction_prompt = build_prediction_prompt(question, historical_data)
 
-        # 4. 调用OpenAI生成预测
-        prediction_response = get_final_answer(prediction_prompt, model=model)
+        # 4. 调用OpenAI生成预测 - 添加超时保护
+        try:
+            import asyncio
+            # 将同步函数包装在异步执行器中
+            loop = asyncio.get_event_loop()
+            prediction_response = await asyncio.wait_for(
+                loop.run_in_executor(None, get_final_answer, prediction_prompt, model),
+                timeout=30.0  # 30秒超时
+            )
+        except asyncio.TimeoutError:
+            logger.error("OpenAI API调用超时，使用默认预测")
+            return generate_default_prediction(question)
 
         # 5. 解析预测结果
         predict_result = parse_prediction_response(
@@ -86,47 +96,53 @@ async def predict_iaq_with_historical_data(
 
 def analyze_prediction_question(question: str) -> tuple[Dict[str, str], List[str]]:
     """
-    分析预测问题，提取房间和指标信息
+    分析预测问题，提取房间和指标信息 - 添加错误处理
     """
-    room_info = {}
-    metrics_info = []
+    try:
+        room_info = {}
+        metrics_info = []
 
-    # 提取房间信息 - 更智能的提取
-    import re
+        # 提取房间信息 - 更智能的提取
+        import re
 
-    # 匹配K-C27-XXX格式的房间
-    room_pattern = r'K-C27-\d{3}'
-    room_match = re.search(room_pattern, question)
-    if room_match:
-        room_info["space_identifier"] = room_match.group()
-    else:
-        # 如果没有找到具体房间，使用默认房间
-        room_info["space_identifier"] = "K-C27-102"
+        # 匹配K-C27-XXX格式的房间
+        room_pattern = r'K-C27-\d{3}'
+        room_match = re.search(room_pattern, question)
+        if room_match:
+            room_info["space_identifier"] = room_match.group()
+        else:
+            # 如果没有找到具体房间，使用默认房间
+            room_info["space_identifier"] = "K-C27-102"
 
-    # 提取指标信息 - 英文关键词匹配
-    metric_keywords = {
-        "temp": "Temp",
-        "temperature": "Temp",
-        "co2": "CO2",
-        "carbon": "CO2",
-        "humidity": "Humidity",
-        "occupancy": "Occupancy",
-        "people": "Occupancy",
-        "count": "Occupancy"
-    }
+        # 提取指标信息 - 英文关键词匹配
+        metric_keywords = {
+            "temp": "Temp",
+            "temperature": "Temp",
+            "co2": "CO2",
+            "carbon": "CO2",
+            "humidity": "Humidity",
+            "occupancy": "Occupancy",
+            "people": "Occupancy",
+            "count": "Occupancy"
+        }
 
-    # 检查每个关键词
-    for keyword, metric in metric_keywords.items():
-        if keyword.lower() in question.lower():
-            if metric not in metrics_info:  # 避免重复
-                metrics_info.append(metric)
+        # 检查每个关键词
+        for keyword, metric in metric_keywords.items():
+            if keyword.lower() in question.lower():
+                if metric not in metrics_info:  # 避免重复
+                    metrics_info.append(metric)
 
-    # 如果没有指定指标，默认预测所有指标
-    if not metrics_info:
-        metrics_info = ["Temp", "CO2", "Humidity", "Occupancy"]
+        # 如果没有指定指标，默认预测所有指标
+        if not metrics_info:
+            metrics_info = ["Temp", "CO2", "Humidity", "Occupancy"]
 
-    logger.info(f"分析结果 - 房间: {room_info}, 指标: {metrics_info}")
-    return room_info, metrics_info
+        logger.info(f"分析结果 - 房间: {room_info}, 指标: {metrics_info}")
+        return room_info, metrics_info
+        
+    except Exception as e:
+        logger.error(f"分析预测问题失败: {str(e)}")
+        # 返回默认值
+        return {"space_identifier": "K-C27-102"}, ["Temp", "CO2", "Humidity", "Occupancy"]
 
 
 async def fetch_historical_data(
@@ -136,7 +152,7 @@ async def fetch_historical_data(
     model: str
 ) -> Optional[List[Dict]]:
     """
-    获取历史数据
+    获取历史数据 - 添加时间聚合优化
     """
     try:
         # 构建查询条件
@@ -147,25 +163,21 @@ async def fetch_historical_data(
         metrics_filter = " OR ".join(
             [f"metric = '{metric}'" for metric in metrics_info])
 
-        # sql_query = f"""
-        # SELECT metric, value, space_identifier, timeslot
-        # FROM iaq_fact_v2
-        # WHERE ({metrics_filter}) {space_filter}
-        # AND timeslot >= NOW() - INTERVAL '7 days'
-        # ORDER BY timeslot DESC, metric ASC
-        # LIMIT 200
-        # """
-
-        # 生成SQL查询 - 查询所有历史数据（因为使用的是用户上传的数据）
+        # 使用时间聚合查询 - 将15分钟数据聚合成每小时一条记录
         sql_query = f"""
-        SELECT metric, value, space_identifier, timeslot
+        SELECT 
+            metric,
+            AVG(value) as value,
+            space_identifier,
+            DATE_TRUNC('hour', timeslot) as timeslot
         FROM iaq_fact_v2 
         WHERE ({metrics_filter}) {space_filter}
-        ORDER BY timeslot DESC, metric ASC
-        LIMIT 200
+        GROUP BY metric, space_identifier, DATE_TRUNC('hour', timeslot)
+        ORDER BY DATE_TRUNC('hour', timeslot) DESC, metric ASC
+        LIMIT 72  -- 3天 × 24小时 = 72条记录
         """
 
-        logger.info(f"执行SQL查询: {sql_query}")
+        logger.info(f"执行聚合SQL查询: {sql_query}")
         logger.info(f"查询房间: {room_info.get('space_identifier', 'Unknown')}")
         logger.info(f"查询指标: {metrics_info}")
 
@@ -175,7 +187,7 @@ async def fetch_historical_data(
         if raw_result:
             # 处理时区
             processed_result = process_sql_result_timezone(raw_result)
-            logger.info(f"获取到 {len(processed_result)} 条历史数据")
+            logger.info(f"获取到 {len(processed_result)} 条聚合历史数据")
 
             # 按指标分组统计
             metrics_count = {}
@@ -184,7 +196,7 @@ async def fetch_historical_data(
                 if metric:
                     metrics_count[metric] = metrics_count.get(metric, 0) + 1
 
-            logger.info(f"各指标数据条数: {metrics_count}")
+            logger.info(f"各指标聚合数据条数: {metrics_count}")
             return processed_result
         else:
             logger.warning("SQL查询返回空结果")
@@ -197,7 +209,7 @@ async def fetch_historical_data(
 
 def build_prediction_prompt(question: str, historical_data: List[Dict]) -> str:
     """
-    基于历史数据构建预测prompt
+    基于历史数据构建预测prompt - 添加数据聚合优化
     """
     prompt_parts = [
         "You are a professional Indoor Air Quality (IAQ) prediction expert.",
@@ -208,7 +220,7 @@ def build_prediction_prompt(question: str, historical_data: List[Dict]) -> str:
         "=== Historical Data Analysis ==="
     ]
 
-    # 按指标分组数据
+    # 按指标分组数据并进行聚合分析
     metrics_data = {}
     for row in historical_data:
         metric = row.get('metric', '')
@@ -217,23 +229,54 @@ def build_prediction_prompt(question: str, historical_data: List[Dict]) -> str:
             metrics_data[metric] = []
         metrics_data[metric].append(value)
 
-    # 分析每个指标的历史数据
+    # 对每个指标的数据进行聚合分析
     for metric, values in metrics_data.items():
         if values:
+            # 数据聚合：如果数据点过多，进行采样
+            if len(values) > 100:
+                # 智能采样：保留开头、中间、结尾的数据点
+                sample_size = 100
+                step = len(values) // sample_size
+                sampled_values = []
+                for i in range(0, len(values), step):
+                    if len(sampled_values) < sample_size:
+                        sampled_values.append(values[i])
+                values = sampled_values
+                logger.info(f"📊 {metric} 数据聚合: {len(values)} 个采样点")
+
+            # 计算统计信息
             avg_value = sum(values) / len(values)
             max_value = max(values)
             min_value = min(values)
             recent_values = values[:5]  # 最近5个值
-
-            prompt_parts.extend([
-                f"{metric} Metric Analysis:",
-                f"  Average: {avg_value:.2f}",
-                f"  Maximum: {max_value:.2f}",
-                f"  Minimum: {min_value:.2f}",
-                f"  Recent values: {recent_values}",
-                f"  Data points: {len(values)}",
-                ""
-            ])
+            
+            # 添加时间趋势分析（如果数据点足够）
+            if len(values) >= 10:
+                # 计算趋势：最近10个值的平均值 vs 前10个值的平均值
+                recent_avg = sum(values[:10]) / 10
+                early_avg = sum(values[-10:]) / 10
+                trend = "increasing" if recent_avg > early_avg else "decreasing" if recent_avg < early_avg else "stable"
+                
+                prompt_parts.extend([
+                    f"{metric} Metric Analysis:",
+                    f"  Average: {avg_value:.2f}",
+                    f"  Maximum: {max_value:.2f}",
+                    f"  Minimum: {min_value:.2f}",
+                    f"  Recent values: {recent_values}",
+                    f"  Data points: {len(values)}",
+                    f"  Trend: {trend}",
+                    ""
+                ])
+            else:
+                prompt_parts.extend([
+                    f"{metric} Metric Analysis:",
+                    f"  Average: {avg_value:.2f}",
+                    f"  Maximum: {max_value:.2f}",
+                    f"  Minimum: {min_value:.2f}",
+                    f"  Recent values: {recent_values}",
+                    f"  Data points: {len(values)}",
+                    ""
+                ])
 
     # 添加预测指令
     prompt_parts.extend([
@@ -259,6 +302,7 @@ def build_prediction_prompt(question: str, historical_data: List[Dict]) -> str:
         "Important Notes:",
         "- ALWAYS show variations - never return stable values",
         "- Make predictions interesting and realistic for demonstration",
+        "- Consider the trend analysis in your predictions",
         "- Return only JSON format, no additional text"
     ])
 
@@ -310,7 +354,7 @@ def enhance_prediction_result(
     historical_data: List[Dict]
 ) -> Dict[str, Any]:
     """
-    增强预测结果，添加元数据
+    增强预测结果，添加元数据 - 添加数据质量检查
     """
     try:
         # 添加预测时间信息
@@ -320,6 +364,31 @@ def enhance_prediction_result(
         # 添加数据来源信息
         predict_result["data_source"] = "historical_data"
         predict_result["data_points"] = len(historical_data)
+
+        # 数据质量检查
+        if historical_data:
+            # 检查数据时间范围
+            timestamps = [row.get('timeslot') for row in historical_data if row.get('timeslot')]
+            if timestamps:
+                min_time = min(timestamps)
+                max_time = max(timestamps)
+                predict_result["data_time_range"] = {
+                    "start": min_time.isoformat() if hasattr(min_time, 'isoformat') else str(min_time),
+                    "end": max_time.isoformat() if hasattr(max_time, 'isoformat') else str(max_time)
+                }
+            
+            # 检查数据完整性
+            metrics_count = {}
+            for row in historical_data:
+                metric = row.get('metric', '')
+                if metric:
+                    metrics_count[metric] = metrics_count.get(metric, 0) + 1
+            
+            predict_result["data_quality"] = {
+                "total_records": len(historical_data),
+                "metrics_available": list(metrics_count.keys()),
+                "records_per_metric": metrics_count
+            }
 
         # 分析问题中的时间关键词
         time_keywords = {
@@ -338,6 +407,13 @@ def enhance_prediction_result(
         if historical_data:
             room = historical_data[0].get('space_identifier', 'Unknown')
             predict_result["target_room"] = room
+
+        # 添加聚合信息
+        predict_result["aggregation_info"] = {
+            "method": "hourly_aggregation",
+            "description": "15-minute data aggregated to hourly averages",
+            "benefit": "reduced data volume and improved performance"
+        }
 
         return predict_result
 
