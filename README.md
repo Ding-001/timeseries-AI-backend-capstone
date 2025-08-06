@@ -38,6 +38,7 @@ The application will be available at:
 - **Email Debug**: http://localhost:1080 (MailCatcher)
 - **Kafka UI**: http://localhost:8081 (Kafka management interface)
 - **Qdrant**: http://localhost:6333 (Vector database)
+- **Airflow**: http://localhost:8083
 
 
 ### Production Environment
