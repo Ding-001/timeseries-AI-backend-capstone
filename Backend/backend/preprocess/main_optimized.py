@@ -238,3 +238,106 @@ def merge_to_long_format(processed_data: dict) -> Optional[pd.DataFrame]:
 def preprocess_excel(file_path: str) -> pd.DataFrame:
     """向后兼容的接口，调用优化版本"""
     return preprocess_excel_optimized(file_path)
+
+def preprocess_csv(file_path: str) -> pd.DataFrame:
+    """CSV文件预处理函数，使用与Excel相同的逻辑"""
+    return preprocess_csv_optimized(file_path)
+
+def preprocess_csv_optimized(file_path: str) -> Optional[pd.DataFrame]:
+    """
+    优化版本的CSV预处理函数
+    - 使用与Excel相同的处理逻辑
+    - 支持多种编码格式
+    - 数据清洗和验证
+    """
+    print(f"🔄 开始处理CSV文件: {file_path}")
+    
+    try:
+        # 尝试不同的编码格式读取CSV
+        encodings = ['utf-8', 'gbk', 'latin-1']
+        df = None
+        
+        for encoding in encodings:
+            try:
+                df = pd.read_csv(file_path, encoding=encoding)
+                print(f"✅ 使用 {encoding} 编码成功读取CSV文件")
+                break
+            except UnicodeDecodeError:
+                continue
+            except Exception as e:
+                print(f"⚠️ 使用 {encoding} 编码读取失败: {e}")
+                continue
+        
+        if df is None:
+            print("❌ 无法读取CSV文件，尝试了所有编码格式")
+            return None
+            
+        if df.empty:
+            print("❌ CSV文件为空")
+            return None
+            
+        print(f"📊 原始CSV数据: {len(df)} 行, {len(df.columns)} 列")
+        print(f"📋 列名: {list(df.columns)}")
+        
+        # 数据清洗 - 使用与Excel相同的逻辑
+        df_clean = clean_csv_data_optimized(df)
+        
+        if df_clean is None or df_clean.empty:
+            print("❌ 清洗后数据为空")
+            return None
+            
+        print(f"✅ CSV预处理完成: {len(df_clean)} 条记录")
+        return df_clean
+        
+    except Exception as e:
+        print(f"❌ CSV文件处理失败: {e}")
+        return None
+
+def clean_csv_data_optimized(df: pd.DataFrame) -> Optional[pd.DataFrame]:
+    """CSV数据清洗，使用与Excel相同的逻辑"""
+    try:
+        df = df.copy()
+        
+        # 1. 删除完全空白的行和列
+        df = df.dropna(how='all')
+        df = df.dropna(axis=1, how='all')
+        
+        # 2. 标准化列名（保持与Excel处理一致）
+        df.columns = df.columns.str.strip()
+        
+        # 3. 时间列处理 - 与Excel处理保持一致
+        if "Timeslot" in df.columns:
+            try:
+                df["Timeslot"] = pd.to_datetime(df["Timeslot"], utc=True)
+                df["Timeslot"] = df["Timeslot"].dt.tz_convert("Australia/Sydney")
+            except Exception as e:
+                print(f"⚠️ 时间转换失败: {e}")
+                return None
+        
+        # 4. 数据清洗 - 使用与Excel相同的逻辑
+        df = clean_sheet_optimized(df, "CSV_Data")
+        
+        # 5. Level提取 - 使用与Excel相同的逻辑
+        if "SpaceIdentifier" in df.columns and "Level" not in df.columns:
+            df["Level"] = extract_level_optimized(df["SpaceIdentifier"])
+        
+        # 6. 列名标准化 - 确保与转换函数期望的格式一致
+        if "PropertyValue" in df.columns:
+            df = df.rename(columns={"PropertyValue": "Value"})
+        elif "Percentage Full" in df.columns:
+            df = df.rename(columns={"Percentage Full": "Value"})
+        
+        # 7. 如果没有Metric列，尝试从其他列推断或添加默认值
+        if "Metric" not in df.columns:
+            # 根据数据内容推断Metric类型
+            # 这里可以根据实际需求调整，或者让用户在上传时指定
+            df["Metric"] = "Unknown"
+        
+        # 8. 移除完全重复的行
+        df.drop_duplicates(inplace=True)
+        
+        return df
+        
+    except Exception as e:
+        print(f"❌ CSV数据清洗失败: {e}")
+        return None
