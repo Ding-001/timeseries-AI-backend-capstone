@@ -117,6 +117,7 @@ frontend/.nuxt
 # Temporary folders
 tmp/
 temp/
+.local/
 frontend/tmp/
 frontend/temp/
 backend/tmp/
