@@ -1,0 +1,22 @@
+{
+  "postgres": {
+    "host": "host.docker.internal",
+    "port": 5433,
+    "database": "app",
+    "user": "postgres",
+    "password": "postgres"
+  },
+  "hdfs": {
+    "namenode": "hdfs://host.docker.internal:19000",
+    "base_path": "/data/etl_archive"
+  },
+  "hive": {
+    "server": "host.docker.internal:10000",
+    "database": "etl_archive"
+  },
+  "sync": {
+    "batch_size": 10000,
+    "retry_times": 3,
+    "retry_delay": 300
+  }
+}
