@@ -18,9 +18,19 @@ export default function AssistantWidget() {
     return 192; // 12rem
   };
   
-  const [position, setPosition] = useState(() => {
+  // 计算默认位置
+  const getDefaultPosition = () => {
     const size = getElementSize();
-    return { x: window.innerWidth - size - 20, y: window.innerHeight - size - 20 };
+    return { 
+      x: window.innerWidth - size - 20, 
+      y: window.innerHeight - size - 20 
+    };
+  };
+  
+  const [position, setPosition] = useState(getDefaultPosition);
+  const [lastWindowSize, setLastWindowSize] = useState({
+    width: window.innerWidth,
+    height: window.innerHeight
   });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -70,6 +80,10 @@ export default function AssistantWidget() {
     setTimeout(() => setIsClicked(false), 200);
   };
 
+  const resetPosition = () => {
+    setPosition(getDefaultPosition());
+  };
+
   const handleMouseDown = (e) => {
     e.preventDefault();
     setIsDragging(true);
@@ -117,21 +131,45 @@ export default function AssistantWidget() {
   // 监听窗口大小变化，确保元素保持在屏幕内
   useEffect(() => {
     const handleResize = () => {
-      setPosition(prev => {
-        const elementSize = getElementSize();
-        const maxX = window.innerWidth - elementSize;
-        const maxY = window.innerHeight - elementSize;
-        
-        return {
-          x: Math.max(0, Math.min(prev.x, maxX)),
-          y: Math.max(0, Math.min(prev.y, maxY))
-        };
-      });
+      const currentWindowSize = {
+        width: window.innerWidth,
+        height: window.innerHeight
+      };
+      
+      // 计算窗口大小变化百分比
+      const widthChangePercent = Math.abs(currentWindowSize.width - lastWindowSize.width) / lastWindowSize.width;
+      const heightChangePercent = Math.abs(currentWindowSize.height - lastWindowSize.height) / lastWindowSize.height;
+      
+      // 如果窗口大小变化超过20%，重置到默认位置（比如F12开发者工具打开/关闭）
+      if (widthChangePercent > 0.2 || heightChangePercent > 0.2) {
+        setPosition(getDefaultPosition());
+      } else {
+        // 小幅度变化时，保持位置但确保在边界内
+        setPosition(prev => {
+          const elementSize = getElementSize();
+          const maxX = window.innerWidth - elementSize;
+          const maxY = window.innerHeight - elementSize;
+          
+          // 如果当前位置超出新的屏幕边界，重置到默认位置
+          if (prev.x > maxX || prev.y > maxY) {
+            return getDefaultPosition();
+          }
+          
+          // 否则保持在当前位置，但确保不超出边界
+          return {
+            x: Math.max(0, Math.min(prev.x, maxX)),
+            y: Math.max(0, Math.min(prev.y, maxY))
+          };
+        });
+      }
+      
+      // 更新上次窗口大小
+      setLastWindowSize(currentWindowSize);
     };
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [lastWindowSize]);
 
   // 如果未登录，不显示助手
   if (!isLoggedIn) {
@@ -177,9 +215,11 @@ export default function AssistantWidget() {
         <div
           className="assistant-click-mask"
           onClick={handleClick}
+          onDoubleClick={resetPosition}
           onMouseDown={handleMouseDown}
           onMouseEnter={() => !isDragging && setShowDialog(true)}
           onMouseLeave={() => setShowDialog(false)}
+          title="Click for weather info, double-click to reset position"
         />
       </div>
     </div>

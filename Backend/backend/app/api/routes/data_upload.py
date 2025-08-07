@@ -15,7 +15,7 @@ import requests
 import asyncio
 import subprocess
 from typing import List, Dict, Any
-from preprocess.main_optimized import preprocess_excel
+from preprocess.main_optimized import preprocess_excel, preprocess_csv
 from sqlalchemy import func
 import pytz
 import hashlib
@@ -328,99 +328,111 @@ async def upload_sensor_data(
 
     print(f"📁 开始处理文件: {file.filename} (大小: {file_size/1024/1024:.1f}MB)")
 
-    # 临时保存上传的 Excel 文件
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as tmp:
-        tmp.write(contents)
-        tmp_path = tmp.name
+    # 根据文件类型选择处理方式
+    is_csv = file.filename.endswith('.csv')
+    
+    if is_csv:
+        # 处理CSV文件
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".csv") as tmp:
+            tmp.write(contents)
+            tmp_path = tmp.name
 
-    try:
-        # 调用预处理函数
-        print("🔄 开始预处理Excel文件...")
-        df_clean = preprocess_excel(tmp_path)
-        if df_clean is None or df_clean.empty:
-            raise HTTPException(status_code=500, detail="Preprocessing failed, no valid data")
-
-        # 检查数据量
-        record_count = len(df_clean)
-        print(f"📊 预处理完成，共 {record_count} 条记录")
-        
-        # 大文件处理限制
-        MAX_RECORDS = 100000  # 10万条记录限制
-        if record_count > MAX_RECORDS:
-            raise HTTPException(
-                status_code=413,
-                detail=f"Too many records: {record_count}. Maximum allowed: {MAX_RECORDS}"
-            )
-
-        # 转换为IAQFactV2对象
-        print("🔄 开始转换数据为IAQFactV2格式...")
-        iaq_facts = convert_processed_data_to_iaq_facts_v2(df_clean)
-
-        if not iaq_facts:
-            raise HTTPException(status_code=400, detail="No valid data to store")
-
-        print(f"✅ 转换完成，共 {len(iaq_facts)} 条记录")
-
-        # 批量插入数据库
-        print("💾 开始批量插入数据库...")
-        insert_result = batch_insert_iaq_facts_v2_optimized(iaq_facts)
-
-        # 新文件写入uploaded_file表
-        uploaded_file = create_uploaded_file(db, file.filename, file_hash)
-        file_id = str(uploaded_file.id)
-
-        # 生成唯一 file_id 并保存数据摘要
-        data_summary = df_clean.head(10).to_csv(index=False)
-        os.makedirs("temp_data", exist_ok=True)
-        with open(f"temp_data/{file_id}.txt", "w", encoding="utf-8") as f:
-            f.write(data_summary)
-
-        print(f"🎉 处理完成! 成功插入 {insert_result['inserted']} 条记录")
-
-        # 自动触发ETL管道（长表→宽表）
-        etl_result = {"status": "skipped", "message": "No ETL trigger"}
-        if insert_result["inserted"] > 0 and len(df_clean) > 0:
-            # 尝试不同的列名变体
-            timeslot_col = None
-            for col in ['timeslot', 'Timeslot', 'timestamp', 'Timestamp']:
-                if col in df_clean.columns:
-                    timeslot_col = col
-                    break
-            
-            if timeslot_col:
-                min_timeslot = df_clean[timeslot_col].min()
-                max_timeslot = df_clean[timeslot_col].max()
-                etl_result = trigger_etl_pipeline(min_timeslot, max_timeslot)
-
-        return {
-            "message": "File uploaded and stored successfully",
-            "filename": file.filename,
-            "file_size_mb": f"{file_size/1024/1024:.1f}",
-            "rows": len(df_clean),
-            "columns": list(df_clean.columns),
-            "preview": df_clean.head(5).to_dict(),
-            "file_id": file_id,
-            "is_new_upload": True,
-            "database_insertion": {
-                "total_records": len(iaq_facts),
-                "inserted": insert_result["inserted"],
-                "errors": insert_result["errors"],
-                "success_rate": f"{(insert_result['inserted'] / len(iaq_facts) * 100):.1f}%" if len(iaq_facts) > 0 else "0%",
-                "processing_time": f"{insert_result.get('processing_time', 0):.2f}s"
-            },
-            "etl_pipeline": etl_result
-        }
-
-    except HTTPException:
-        raise  # 重新抛出HTTP异常
-    except Exception as e:
-        print(f"❌ 处理失败: {str(e)}")
-        raise HTTPException(status_code=400, detail=f"File processing failed: {str(e)}")
-    finally:
         try:
-            os.remove(tmp_path)
-        except:
-            pass
+            print("🔄 开始预处理CSV文件...")
+            df_clean = preprocess_csv(tmp_path)
+        finally:
+            try:
+                os.remove(tmp_path)
+            except:
+                pass
+    else:
+        # 处理Excel文件 - 保持原有逻辑不变
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as tmp:
+            tmp.write(contents)
+            tmp_path = tmp.name
+
+        try:
+            print("🔄 开始预处理Excel文件...")
+            df_clean = preprocess_excel(tmp_path)
+        finally:
+            try:
+                os.remove(tmp_path)
+            except:
+                pass
+
+    if df_clean is None or df_clean.empty:
+        raise HTTPException(status_code=500, detail="Preprocessing failed, no valid data")
+
+    # 检查数据量
+    record_count = len(df_clean)
+    print(f"📊 预处理完成，共 {record_count} 条记录")
+    
+    # 大文件处理限制
+    MAX_RECORDS = 100000  # 10万条记录限制
+    if record_count > MAX_RECORDS:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Too many records: {record_count}. Maximum allowed: {MAX_RECORDS}"
+        )
+
+    # 转换为IAQFactV2对象
+    print("🔄 开始转换数据为IAQFactV2格式...")
+    iaq_facts = convert_processed_data_to_iaq_facts_v2(df_clean)
+
+    if not iaq_facts:
+        raise HTTPException(status_code=400, detail="No valid data to store")
+
+    print(f"✅ 转换完成，共 {len(iaq_facts)} 条记录")
+
+    # 批量插入数据库
+    print("💾 开始批量插入数据库...")
+    insert_result = batch_insert_iaq_facts_v2_optimized(iaq_facts)
+
+    # 新文件写入uploaded_file表
+    uploaded_file = create_uploaded_file(db, file.filename, file_hash)
+    file_id = str(uploaded_file.id)
+
+    # 生成唯一 file_id 并保存数据摘要
+    data_summary = df_clean.head(10).to_csv(index=False)
+    os.makedirs("temp_data", exist_ok=True)
+    with open(f"temp_data/{file_id}.txt", "w", encoding="utf-8") as f:
+        f.write(data_summary)
+
+    print(f"🎉 处理完成! 成功插入 {insert_result['inserted']} 条记录")
+
+    # 自动触发ETL管道（长表→宽表）
+    etl_result = {"status": "skipped", "message": "No ETL trigger"}
+    if insert_result["inserted"] > 0 and len(df_clean) > 0:
+        # 尝试不同的列名变体
+        timeslot_col = None
+        for col in ['timeslot', 'Timeslot', 'timestamp', 'Timestamp']:
+            if col in df_clean.columns:
+                timeslot_col = col
+                break
+        
+        if timeslot_col:
+            min_timeslot = df_clean[timeslot_col].min()
+            max_timeslot = df_clean[timeslot_col].max()
+            etl_result = trigger_etl_pipeline(min_timeslot, max_timeslot)
+
+    return {
+        "message": "File uploaded and stored successfully",
+        "filename": file.filename,
+        "file_size_mb": f"{file_size/1024/1024:.1f}",
+        "rows": len(df_clean),
+        "columns": list(df_clean.columns),
+        "preview": df_clean.head(5).to_dict(),
+        "file_id": file_id,
+        "is_new_upload": True,
+        "database_insertion": {
+            "total_records": len(iaq_facts),
+            "inserted": insert_result["inserted"],
+            "errors": insert_result["errors"],
+            "success_rate": f"{(insert_result['inserted'] / len(iaq_facts) * 100):.1f}%" if len(iaq_facts) > 0 else "0%",
+            "processing_time": f"{insert_result.get('processing_time', 0):.2f}s"
+        },
+        "etl_pipeline": etl_result
+    }
 
 
 @router.get("/sensor-data")
