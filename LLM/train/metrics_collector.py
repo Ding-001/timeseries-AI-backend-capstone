@@ -63,7 +63,7 @@ class MetricsCollector:
         """记录每个epoch的指标"""
         epoch_metrics = {
             "epoch": epoch,
-            "train_loss": round(train_loss, 4),
+            "train_loss": round(train_loss, 4) if train_loss is not None else 0.0,
             "timestamp": time.time() - self.start_time if self.start_time else 0
         }
         
@@ -82,7 +82,8 @@ class MetricsCollector:
         
         self.metrics["training_history"].append(epoch_metrics)
         eval_str = f"{eval_loss:.4f}" if eval_loss is not None else "N/A"
-        print(f"📈 Step {step if step else 'N/A'}, Epoch {epoch:.2f}: Loss={train_loss:.4f}, Eval={eval_str}")
+        train_loss_str = f"{train_loss:.4f}" if train_loss is not None else "0.0000"
+        print(f"📈 Step {step if step else 'N/A'}, Epoch {epoch:.2f}: Loss={train_loss_str}, Eval={eval_str}")
         
     def test_generation_quality(self, model, tokenizer, test_questions=None):
         """测试生成质量"""
@@ -111,7 +112,7 @@ class MetricsCollector:
             # 生成回答
             with torch.no_grad():
                 outputs = model.generate(
-                    input_ids=inputs.input_ids,
+                    **inputs,
                     max_new_tokens=100,
                     temperature=0.7,
                     do_sample=True,

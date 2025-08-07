@@ -34,7 +34,7 @@ print("=" * 50)
 # 将第3行改为：
 client_direct = OpenAI(
     api_key="any-key",  # 随便填写
-    base_url="https://shows-trading-massage-motels.trycloudflare.com/v1"  # 新的隧道地址
+    base_url="https://else-ricky-image-plain.trycloudflare.com/v1"  # 新的隧道地址
 )
 
 # =============================================================================
@@ -144,7 +144,7 @@ modification_guide = """
        
        # 改为我们的服务
        - OPENAI_API_KEY=any-key-you-want
-       - OPENAI_BASE_URL=https://shows-trading-massage-motels.trycloudflare.com/v1
+       - OPENAI_BASE_URL=https://else-ricky-image-plain.trycloudflare.com/v1
 
 2️⃣ 直接修改方式：
    修改文件：Backend/backend/app/chat_core/openai_client.py
@@ -155,7 +155,7 @@ modification_guide = """
    改为：
    openai_client = OpenAI(
        api_key="any-key",
-       base_url="https://shows-trading-massage-motels.trycloudflare.com/v1"
+       base_url="https://else-ricky-image-plain.trycloudflare.com/v1"
    )
 
 3️⃣ 需要修改的模型名称：

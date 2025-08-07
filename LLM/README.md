@@ -58,7 +58,7 @@ cd /home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/L
 +--------------------------------------------------------------------------------------------+
 ```
 
-**团队成员使用地址**：`https://shows-trading-massage-motels.trycloudflare.com/v1`
+**团队成员使用地址**：`https://else-ricky-image-plain.trycloudflare.com/v1`
 
 ⚠️ **重要提醒**：Cloudflare隧道地址每次重启都会变化！使用前请联系部署者获取最新地址。
 
@@ -84,7 +84,7 @@ backend:
     
     # 改为我们的服务
     - OPENAI_API_KEY=any-key-you-want  # 随便填
-    - OPENAI_BASE_URL=https://shows-trading-massage-motels.trycloudflare.com/v1  # ⚠️ 联系部署者获取最新地址
+    - OPENAI_BASE_URL=https://else-ricky-image-plain.trycloudflare.com/v1  # ⚠️ 联系部署者获取最新地址
 ```
 
 ⚠️ **注意**：隧道地址会变化，需要联系部署者获取当前地址并更新此处。
@@ -102,7 +102,7 @@ openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 from openai import OpenAI
 openai_client = OpenAI(
     api_key="any-key",  # 随意填写
-    base_url=os.getenv("OPENAI_BASE_URL", "https://kitchen-eur-nodes-thomson.trycloudflare.com/v1")
+    base_url=os.getenv("OPENAI_BASE_URL", "https://else-ricky-image-plain.trycloudflare.com/v1")
 )
 ```
 
@@ -117,7 +117,7 @@ from openai import OpenAI
 # 使用我们的LLM服务
 openai_client = OpenAI(
     api_key="any-key",
-    base_url="https://shows-trading-massage-motels.trycloudflare.com/v1"  # ⚠️ 联系部署者获取最新地址
+    base_url="https://else-ricky-image-plain.trycloudflare.com/v1"  # ⚠️ 联系部署者获取最新地址
 )
 ```
 
@@ -142,12 +142,12 @@ python integration_example.py
 
 ```bash
 # 测试API是否可用（⚠️ 联系部署者获取最新地址）
-curl https://shows-trading-massage-motels.trycloudflare.com/v1/models
+curl https://else-ricky-image-plain.trycloudflare.com/v1/models
 
 # Python测试
 python -c "
 from openai import OpenAI
-client = OpenAI(api_key='test', base_url='https://shows-trading-massage-motels.trycloudflare.com/v1')
+client = OpenAI(api_key='test', base_url='https://else-ricky-image-plain.trycloudflare.com/v1')
 response = client.chat.completions.create(
     model='iaq-model',
     messages=[{'role': 'user', 'content': 'Hello'}]
@@ -255,7 +255,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key="test",
-    base_url="https://shows-trading-massage-motels.trycloudflare.com/v1"
+    base_url="https://else-ricky-image-plain.trycloudflare.com/v1"
 )
 
 response = client.chat.completions.create(

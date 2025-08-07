@@ -42,7 +42,7 @@ class MetricsCallback(TrainerCallback):
         if train_loss is not None or eval_loss is not None:
             self.metrics_collector.log_epoch_metrics(
                 epoch=state.epoch if state.epoch else 0,
-                train_loss=train_loss if train_loss is not None else 0,
+                train_loss=train_loss if train_loss is not None else 0.0,
                 eval_loss=eval_loss,
                 lr=lr,
                 gpu_memory_used=gpu_memory,
@@ -143,8 +143,8 @@ def train():
     
     # 加载数据集
     print("📁 加载数据集...")
-    train_dataset = SimpleDataset("iaq_dataset_train.jsonl", tokenizer)
-    eval_dataset = SimpleDataset("iaq_dataset_val.jsonl", tokenizer)
+    train_dataset = SimpleDataset("../data/merged_iaq_train.jsonl", tokenizer)
+    eval_dataset = SimpleDataset("../data/merged_iaq_val.jsonl", tokenizer)
     
     print(f"训练样本: {len(train_dataset)}")
     print(f"验证样本: {len(eval_dataset)}")
