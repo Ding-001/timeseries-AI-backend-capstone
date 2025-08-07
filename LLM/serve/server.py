@@ -86,7 +86,7 @@ def load_model():
         from peft import PeftModel
         
         # 直接加载训练好的完整模型
-        model_path = "../train/iaq_gptneo_model"
+        model_path = "../train/latest_model"  # 自动使用最新训练的模型
         
         print(f"加载训练好的GPT-Neo模型: {model_path}")
         
