@@ -1,0 +1,165 @@
+{"instruction": "What is the CO2 in room K-C27-108 at 2025-01-30 06:00:00?", "output": "The CO2 in room K-C27-108 at 2025-01-30 06:00:00 is 481.0.", "input": ""}
+{"instruction": "How variable is the Humidity in K-C27-108?", "output": "The Humidity in K-C27-108 has a standard deviation of 5.2, ranging from 51.9 to 80.2.", "input": ""}
+{"instruction": "Tell me the CO2 value for K-C27-G07 on 2025-03-01", "output": "The CO2 in room K-C27-G07 at 2025-03-01 09:00:00 is 404.5.", "input": ""}
+{"instruction": "Tell me the Occupancy value for K-C27-G18 on 2025-03-10", "output": "The Occupancy in room K-C27-G18 at 2025-03-10 06:30:00 is 50.0.", "input": ""}
+{"instruction": "What was the Humidity level in K-C27-G07 on January 17?", "output": "The Humidity in room K-C27-G07 at 2025-01-17 12:00:00 is 70.2.", "input": ""}
+{"instruction": "Check K-C27-G02 Temperature reading for 2025-04-02", "output": "The Temperature in room K-C27-G02 at 2025-04-02 01:30:00 is 22.7.", "input": ""}
+{"instruction": "What is the CO2 in room K-C27-G07 at 2025-01-20 08:30:00?", "output": "The CO2 in room K-C27-G07 at 2025-01-20 08:30:00 is 410.5.", "input": ""}
+{"instruction": "Tell me the Occupancy value for K-C27-106 on 2025-04-03", "output": "The Occupancy in room K-C27-106 at 2025-04-03 07:30:00 is 0.0.", "input": ""}
+{"instruction": "What is the Occupancy in room K-C27-G03 at 2025-01-31 10:00:00?", "output": "The Occupancy in room K-C27-G03 at 2025-01-31 10:00:00 is 0.0.", "input": ""}
+{"instruction": "Tell me the Occupancy value for K-C27-G02 on 2025-01-05", "output": "The Occupancy in room K-C27-G02 at 2025-01-05 13:30:00 is 0.0.", "input": ""}
+{"instruction": "How do K-C27-110 and K-C27-G03 compare in terms of Occupancy?", "output": "Comparing Occupancy: K-C27-110 averages 0.0 while K-C27-G03 averages 0.7, showing K-C27-110 is lower by 0.7 units.", "input": ""}
+{"instruction": "Show me Temperature data for K-C27-110 at 2025-02-06 20:30", "output": "The Temperature in room K-C27-110 at 2025-02-06 20:30:00 is 21.2.", "input": ""}
+{"instruction": "Tell me the Humidity value for K-C27-G02 on 2025-02-05", "output": "The Humidity in room K-C27-G02 at 2025-02-05 16:00:00 is 85.5.", "input": ""}
+{"instruction": "Check K-C27-G02 Temperature reading for 2025-01-16", "output": "The Temperature in room K-C27-G02 at 2025-01-16 16:00:00 is 22.5.", "input": ""}
+{"instruction": "What is the trend of Occupancy in room K-C27-G07?", "output": "The Occupancy in room K-C27-G07 shows a decreasing trend, from 0.0 to 0.0.", "input": ""}
+{"instruction": "Compare the CO2 between K-C27-106 and K-C27-G03", "output": "Room K-C27-106 has an average CO2 of 430.3, which is higher than room K-C27-G03's 429.6.", "input": ""}
+{"instruction": "Show me Humidity data for K-C27-G18 at 2025-02-22 07:00", "output": "The Humidity in room K-C27-G18 at 2025-02-22 07:00:00 is 74.0.", "input": ""}
+{"instruction": "What is the Humidity in room K-C27-G07 at 2025-01-14 12:30:00?", "output": "The Humidity in room K-C27-G07 at 2025-01-14 12:30:00 is 95.8.", "input": ""}
+{"instruction": "What is the Occupancy in room K-C27-106 at 2025-03-02 07:30:00?", "output": "The Occupancy in room K-C27-106 at 2025-03-02 07:30:00 is 0.0.", "input": ""}
+{"instruction": "Check K-C27-G18 CO2 reading for 2025-04-11", "output": "The CO2 in room K-C27-G18 at 2025-04-11 16:30:00 is 421.0.", "input": ""}
+{"instruction": "How do K-C27-106 and K-C27-107 compare in terms of Humidity?", "output": "Comparing Humidity: K-C27-106 averages 73.8 while K-C27-107 averages 75.5, showing K-C27-106 is lower by 1.7 units.", "input": ""}
+{"instruction": "Tell me the Humidity value for K-C27-107 on 2025-03-06", "output": "The Humidity in room K-C27-107 at 2025-03-06 19:30:00 is 78.1.", "input": ""}
+{"instruction": "Tell me the CO2 value for K-C27-G02 on 2025-03-29", "output": "The CO2 in room K-C27-G02 at 2025-03-29 22:00:00 is 404.5.", "input": ""}
+{"instruction": "Summarize Humidity statistics for K-C27-G18", "output": "Room K-C27-G18 Humidity statistics: Average 73.0, Range 37.9-89.4, Standard deviation 8.6.", "input": ""}
+{"instruction": "What is the Temperature in room K-C27-G18 at 2025-02-15 21:00:00?", "output": "The Temperature in room K-C27-G18 at 2025-02-15 21:00:00 is 24.3.", "input": ""}
+{"instruction": "Room K-C27-G18 Occupancy reading at 02:00?", "output": "The Occupancy in room K-C27-G18 at 2025-03-02 02:00:00 is 0.0.", "input": ""}
+{"instruction": "Room K-C27-110 CO2 reading at 18:00?", "output": "The CO2 in room K-C27-110 at 2025-01-21 18:00:00 is 413.0.", "input": ""}
+{"instruction": "What is the Occupancy in room K-C27-G03 at 2025-03-31 18:00:00?", "output": "The Occupancy in room K-C27-G03 at 2025-03-31 18:00:00 is 0.0.", "input": ""}
+{"instruction": "Which room has better Occupancy levels: K-C27-109 or K-C27-107?", "output": "Between K-C27-109 (avg: 0.0, max: 0.0) and K-C27-107 (avg: 0.0, max: 0.0), room K-C27-109 has better Occupancy levels.", "input": ""}
+{"instruction": "What might happen to Temperature in K-C27-110 next week?", "output": "Based on recent trends, Temperature in K-C27-110 may continue to increase. Recent average is 23.0 compared to overall average of 22.3.", "input": ""}
+{"instruction": "What is the Temperature in room K-C27-G07 at 2025-03-30 04:30:00?", "output": "The Temperature in room K-C27-G07 at 2025-03-30 04:30:00 is 24.6.", "input": ""}
+{"instruction": "Summarize Occupancy statistics for K-C27-106", "output": "Room K-C27-106 Occupancy statistics: Average 0.0, Range 0.0-0.0, Standard deviation 0.0.", "input": ""}
+{"instruction": "Predict CO2 levels in K-C27-108 at 0:00 tomorrow", "output": "Based on historical patterns, CO2 in K-C27-108 at 0:00 is likely to be around 436.9, which is the typical peak time.", "input": ""}
+{"instruction": "What are the max and min Humidity values in K-C27-G02?", "output": "In room K-C27-G02, the maximum Humidity is 93.8 and minimum is 44.7.", "input": ""}
+{"instruction": "Show me Occupancy data for K-C27-110 at 2025-03-11 19:00", "output": "The Occupancy in room K-C27-110 at 2025-03-11 19:00:00 is 0.0.", "input": ""}
+{"instruction": "Compare the Humidity between K-C27-G02 and K-C27-107", "output": "Room K-C27-G02 has an average Humidity of 73.3, which is lower than room K-C27-107's 75.5.", "input": ""}
+{"instruction": "What is the trend of Humidity in room K-C27-G03?", "output": "The Humidity in room K-C27-G03 shows a increasing trend, from 73.7 to 79.5.", "input": ""}
+{"instruction": "Summarize Temperature statistics for K-C27-G07", "output": "Room K-C27-G07 Temperature statistics: Average 23.5, Range 21.2-25.2, Standard deviation 0.9.", "input": ""}
+{"instruction": "Compare the Temperature between K-C27-G02 and K-C27-G03", "output": "Room K-C27-G02 has an average Temperature of 23.2, which is higher than room K-C27-G03's 22.6.", "input": ""}
+{"instruction": "Tell me the Occupancy value for K-C27-G07 on 2025-03-01", "output": "The Occupancy in room K-C27-G07 at 2025-03-01 20:00:00 is 0.0.", "input": ""}
+{"instruction": "What was the Occupancy pattern in K-C27-G02 during the monitoring period?", "output": "K-C27-G02 Occupancy pattern: Started at 0.0, averaged 12.5 in the middle period, and ended at 0.0.", "input": ""}
+{"instruction": "Tell me the CO2 value for K-C27-G07 on 2025-01-20", "output": "The CO2 in room K-C27-G07 at 2025-01-20 20:30:00 is 478.5.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-107 on 2025-03-19", "output": "The Temperature in room K-C27-107 at 2025-03-19 17:30:00 is 22.1.", "input": ""}
+{"instruction": "Check K-C27-107 CO2 reading for 2025-03-26", "output": "The CO2 in room K-C27-107 at 2025-03-26 11:30:00 is 417.0.", "input": ""}
+{"instruction": "How has Temperature changed over time in K-C27-G03?", "output": "Over time, Temperature in K-C27-G03 has decreasing by 1.4 units, from an early average of 23.7 to a recent average of 22.3.", "input": ""}
+{"instruction": "What is the average Humidity in room K-C27-G07?", "output": "The average Humidity in room K-C27-G07 is 78.2.", "input": ""}
+{"instruction": "Check K-C27-106 Humidity reading for 2025-02-19", "output": "The Humidity in room K-C27-106 at 2025-02-19 23:00:00 is 73.0.", "input": ""}
+{"instruction": "What was the Occupancy level in K-C27-107 on March 22?", "output": "The Occupancy in room K-C27-107 at 2025-03-22 16:30:00 is 0.0.", "input": ""}
+{"instruction": "Room K-C27-106 Occupancy reading at 21:00?", "output": "The Occupancy in room K-C27-106 at 2025-01-12 21:00:00 is 0.0.", "input": ""}
+{"instruction": "What was the Humidity pattern in K-C27-106 during the monitoring period?", "output": "K-C27-106 Humidity pattern: Started at 69.0, averaged 75.5 in the middle period, and ended at 71.1.", "input": ""}
+{"instruction": "Compare the Occupancy between K-C27-110 and K-C27-109", "output": "Room K-C27-110 has an average Occupancy of 0.0, which is lower than room K-C27-109's 0.0.", "input": ""}
+{"instruction": "What's the difference in Humidity between K-C27-109 and K-C27-110?", "output": "The Humidity difference between K-C27-109 and K-C27-110 is 3.3 units, with K-C27-109 having 72.8 and K-C27-110 having 76.1.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-G02 on 2025-02-24", "output": "The Temperature in room K-C27-G02 at 2025-02-24 22:30:00 is 23.8.", "input": ""}
+{"instruction": "Check K-C27-G18 CO2 reading for 2025-03-14", "output": "The CO2 in room K-C27-G18 at 2025-03-14 07:00:00 is 424.0.", "input": ""}
+{"instruction": "Show me CO2 data for K-C27-106 at 2025-02-07 06:30", "output": "The CO2 in room K-C27-106 at 2025-02-07 06:30:00 is 403.0.", "input": ""}
+{"instruction": "What can we expect for CO2 in K-C27-110 during off-peak hours?", "output": "During off-peak hours (around 14:00), CO2 in K-C27-110 typically drops to around 410.5.", "input": ""}
+{"instruction": "Check K-C27-108 Humidity reading for 2025-02-03", "output": "The Humidity in room K-C27-108 at 2025-02-03 01:00:00 is 69.8.", "input": ""}
+{"instruction": "Which room has better Temperature levels: K-C27-G07 or K-C27-109?", "output": "Between K-C27-G07 (avg: 23.5, max: 25.2) and K-C27-109 (avg: 23.1, max: 26.4), room K-C27-G07 has better Temperature levels.", "input": ""}
+{"instruction": "How do K-C27-108 and K-C27-G02 compare in terms of Temperature?", "output": "Comparing Temperature: K-C27-108 averages 23.0 while K-C27-G02 averages 23.2, showing K-C27-108 is lower by 0.3 units.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-G07 on 2025-02-25", "output": "The Temperature in room K-C27-G07 at 2025-02-25 15:30:00 is 22.4.", "input": ""}
+{"instruction": "What is the Temperature in room K-C27-110 at 2025-02-03 03:00:00?", "output": "The Temperature in room K-C27-110 at 2025-02-03 03:00:00 is 22.4.", "input": ""}
+{"instruction": "Compare the Humidity between K-C27-G02 and K-C27-G07", "output": "Room K-C27-G02 has an average Humidity of 73.3, which is lower than room K-C27-G07's 78.2.", "input": ""}
+{"instruction": "What's the difference in Occupancy between K-C27-106 and K-C27-G03?", "output": "The Occupancy difference between K-C27-106 and K-C27-G03 is 0.7 units, with K-C27-106 having 0.0 and K-C27-G03 having 0.7.", "input": ""}
+{"instruction": "Room K-C27-109 Occupancy reading at 08:00?", "output": "The Occupancy in room K-C27-109 at 2025-03-27 08:00:00 is 0.0.", "input": ""}
+{"instruction": "Room K-C27-108 Occupancy reading at 14:30?", "output": "The Occupancy in room K-C27-108 at 2025-01-17 14:30:00 is 0.0.", "input": ""}
+{"instruction": "Which room has better Occupancy levels: K-C27-G18 or K-C27-G02?", "output": "Between K-C27-G18 (avg: 5.3, max: 100.0) and K-C27-G02 (avg: 8.9, max: 100.0), room K-C27-G18 has better Occupancy levels.", "input": ""}
+{"instruction": "What are the max and min CO2 values in K-C27-109?", "output": "In room K-C27-109, the maximum CO2 is 530.0 and minimum is 388.0.", "input": ""}
+{"instruction": "What is the Temperature in room K-C27-109 at 2025-02-22 20:30:00?", "output": "The Temperature in room K-C27-109 at 2025-02-22 20:30:00 is 23.5.", "input": ""}
+{"instruction": "What is the Humidity in room K-C27-G03 at 2025-01-04 13:00:00?", "output": "The Humidity in room K-C27-G03 at 2025-01-04 13:00:00 is 73.2.", "input": ""}
+{"instruction": "Show me CO2 data for K-C27-G07 at 2025-03-08 08:00", "output": "The CO2 in room K-C27-G07 at 2025-03-08 08:00:00 is 405.5.", "input": ""}
+{"instruction": "What was the Occupancy pattern in K-C27-G18 during the monitoring period?", "output": "K-C27-G18 Occupancy pattern: Started at 0.0, averaged 4.8 in the middle period, and ended at 0.0.", "input": ""}
+{"instruction": "What was the Humidity level in K-C27-110 on March 31?", "output": "The Humidity in room K-C27-110 at 2025-03-31 03:30:00 is 77.4.", "input": ""}
+{"instruction": "What was the Temperature level in K-C27-108 on January 28?", "output": "The Temperature in room K-C27-108 at 2025-01-28 12:00:00 is 22.2.", "input": ""}
+{"instruction": "What is the trend of CO2 in room K-C27-G02?", "output": "The CO2 in room K-C27-G02 shows a increasing trend, from 410.6 to 419.2.", "input": ""}
+{"instruction": "What's the difference in Humidity between K-C27-110 and K-C27-G03?", "output": "The Humidity difference between K-C27-110 and K-C27-G03 is 9.6 units, with K-C27-110 having 76.1 and K-C27-G03 having 85.7.", "input": ""}
+{"instruction": "What was the Occupancy level in K-C27-108 on January 14?", "output": "The Occupancy in room K-C27-108 at 2025-01-14 18:00:00 is 0.0.", "input": ""}
+{"instruction": "Compare the Temperature between K-C27-G03 and K-C27-G02", "output": "Room K-C27-G03 has an average Temperature of 22.6, which is lower than room K-C27-G02's 23.2.", "input": ""}
+{"instruction": "How has CO2 changed over time in K-C27-109?", "output": "Over time, CO2 in K-C27-109 has increasing by 4.0 units, from an early average of 409.9 to a recent average of 413.9.", "input": ""}
+{"instruction": "Check K-C27-G02 Occupancy reading for 2025-03-23", "output": "The Occupancy in room K-C27-G02 at 2025-03-23 14:00:00 is 0.0.", "input": ""}
+{"instruction": "What is the average Occupancy in room K-C27-G07?", "output": "The average Occupancy in room K-C27-G07 is 4.4.", "input": ""}
+{"instruction": "What is the Occupancy in room K-C27-G18 at 2025-03-11 03:00:00?", "output": "The Occupancy in room K-C27-G18 at 2025-03-11 03:00:00 is 0.0.", "input": ""}
+{"instruction": "Check K-C27-107 Humidity reading for 2025-03-19", "output": "The Humidity in room K-C27-107 at 2025-03-19 17:00:00 is 76.5.", "input": ""}
+{"instruction": "What are the max and min Temperature values in K-C27-108?", "output": "In room K-C27-108, the maximum Temperature is 25.9 and minimum is 20.3.", "input": ""}
+{"instruction": "Room K-C27-G18 Occupancy reading at 10:00?", "output": "The Occupancy in room K-C27-G18 at 2025-03-07 10:00:00 is 0.0.", "input": ""}
+{"instruction": "Room K-C27-G03 Temperature reading at 13:30?", "output": "The Temperature in room K-C27-G03 at 2025-02-19 13:30:00 is 21.2.", "input": ""}
+{"instruction": "Tell me the Occupancy value for K-C27-110 on 2025-03-26", "output": "The Occupancy in room K-C27-110 at 2025-03-26 07:00:00 is 0.0.", "input": ""}
+{"instruction": "What is the Humidity in room K-C27-G07 at 2025-03-25 11:30:00?", "output": "The Humidity in room K-C27-G07 at 2025-03-25 11:30:00 is 85.2.", "input": ""}
+{"instruction": "What is the Temperature in room K-C27-G02 at 2025-03-23 18:30:00?", "output": "The Temperature in room K-C27-G02 at 2025-03-23 18:30:00 is 23.4.", "input": ""}
+{"instruction": "How has Temperature changed over time in K-C27-110?", "output": "Over time, Temperature in K-C27-110 has decreasing by 0.2 units, from an early average of 22.4 to a recent average of 22.2.", "input": ""}
+{"instruction": "Room K-C27-G02 Occupancy reading at 08:00?", "output": "The Occupancy in room K-C27-G02 at 2025-02-20 08:00:00 is 25.0.", "input": ""}
+{"instruction": "What might happen to Humidity in K-C27-106 next week?", "output": "Based on recent trends, Humidity in K-C27-106 may continue to decrease. Recent average is 70.8 compared to overall average of 73.8.", "input": ""}
+{"instruction": "What was the Occupancy level in K-C27-G02 on February 08?", "output": "The Occupancy in room K-C27-G02 at 2025-02-08 09:00:00 is 0.0.", "input": ""}
+{"instruction": "How has Temperature changed over time in K-C27-107?", "output": "Over time, Temperature in K-C27-107 has decreasing by 0.6 units, from an early average of 22.6 to a recent average of 22.0.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-108 on 2025-03-17", "output": "The Temperature in room K-C27-108 at 2025-03-17 00:30:00 is 23.9.", "input": ""}
+{"instruction": "What is the Humidity in room K-C27-G03 at 2025-03-10 17:00:00?", "output": "The Humidity in room K-C27-G03 at 2025-03-10 17:00:00 is 95.1.", "input": ""}
+{"instruction": "What was the Occupancy level in K-C27-G18 on April 03?", "output": "The Occupancy in room K-C27-G18 at 2025-04-03 06:00:00 is 100.0.", "input": ""}
+{"instruction": "Which room has better Temperature levels: K-C27-G02 or K-C27-G03?", "output": "Between K-C27-G02 (avg: 23.2, max: 25.7) and K-C27-G03 (avg: 22.6, max: 25.9), room K-C27-G02 has better Temperature levels.", "input": ""}
+{"instruction": "What is the average Humidity in room K-C27-G02?", "output": "The average Humidity in room K-C27-G02 is 73.3.", "input": ""}
+{"instruction": "Compare the Occupancy between K-C27-110 and K-C27-109", "output": "Room K-C27-110 has an average Occupancy of 0.0, which is lower than room K-C27-109's 0.0.", "input": ""}
+{"instruction": "Room K-C27-G07 Occupancy reading at 02:30?", "output": "The Occupancy in room K-C27-G07 at 2025-03-09 02:30:00 is 0.0.", "input": ""}
+{"instruction": "What was the Humidity pattern in K-C27-110 during the monitoring period?", "output": "K-C27-110 Humidity pattern: Started at 67.5, averaged 78.9 in the middle period, and ended at 71.7.", "input": ""}
+{"instruction": "Room K-C27-107 Temperature reading at 06:00?", "output": "The Temperature in room K-C27-107 at 2025-02-12 06:00:00 is 22.1.", "input": ""}
+{"instruction": "What was the CO2 pattern in K-C27-G07 during the monitoring period?", "output": "K-C27-G07 CO2 pattern: Started at 406.3, averaged 458.6 in the middle period, and ended at 411.3.", "input": ""}
+{"instruction": "Compare the CO2 between K-C27-108 and K-C27-110", "output": "Room K-C27-108 has an average CO2 of 422.8, which is higher than room K-C27-110's 417.7.", "input": ""}
+{"instruction": "What was the CO2 pattern in K-C27-G18 during the monitoring period?", "output": "K-C27-G18 CO2 pattern: Started at 407.9, averaged 430.8 in the middle period, and ended at 523.4.", "input": ""}
+{"instruction": "What's the difference in Humidity between K-C27-G07 and K-C27-108?", "output": "The Humidity difference between K-C27-G07 and K-C27-108 is 5.7 units, with K-C27-G07 having 78.2 and K-C27-108 having 72.6.", "input": ""}
+{"instruction": "What was the Humidity level in K-C27-110 on April 04?", "output": "The Humidity in room K-C27-110 at 2025-04-04 02:00:00 is 69.1.", "input": ""}
+{"instruction": "What is the Humidity in room K-C27-G18 at 2025-03-11 13:00:00?", "output": "The Humidity in room K-C27-G18 at 2025-03-11 13:00:00 is 82.8.", "input": ""}
+{"instruction": "Show me CO2 data for K-C27-G07 at 2025-01-18 10:00", "output": "The CO2 in room K-C27-G07 at 2025-01-18 10:00:00 is 409.5.", "input": ""}
+{"instruction": "Show me Humidity data for K-C27-110 at 2025-02-26 13:30", "output": "The Humidity in room K-C27-110 at 2025-02-26 13:30:00 is 90.6.", "input": ""}
+{"instruction": "What is the trend of CO2 in room K-C27-109?", "output": "The CO2 in room K-C27-109 shows a increasing trend, from 409.9 to 413.9.", "input": ""}
+{"instruction": "How do K-C27-G07 and K-C27-G03 compare in terms of Temperature?", "output": "Comparing Temperature: K-C27-G07 averages 23.5 while K-C27-G03 averages 22.6, showing K-C27-G07 is higher by 0.9 units.", "input": ""}
+{"instruction": "Tell me the Humidity value for K-C27-G02 on 2025-03-19", "output": "The Humidity in room K-C27-G02 at 2025-03-19 00:30:00 is 64.1.", "input": ""}
+{"instruction": "Show me Humidity data for K-C27-110 at 2025-03-28 14:00", "output": "The Humidity in room K-C27-110 at 2025-03-28 14:00:00 is 79.8.", "input": ""}
+{"instruction": "Compare the CO2 between K-C27-G03 and K-C27-108", "output": "Room K-C27-G03 has an average CO2 of 429.6, which is higher than room K-C27-108's 422.8.", "input": ""}
+{"instruction": "Which room has better Occupancy levels: K-C27-G18 or K-C27-G02?", "output": "Between K-C27-G18 (avg: 5.3, max: 100.0) and K-C27-G02 (avg: 8.9, max: 100.0), room K-C27-G18 has better Occupancy levels.", "input": ""}
+{"instruction": "What is the Occupancy in room K-C27-108 at 2025-04-10 02:00:00?", "output": "The Occupancy in room K-C27-108 at 2025-04-10 02:00:00 is 0.0.", "input": ""}
+{"instruction": "Tell me the CO2 value for K-C27-107 on 2025-02-16", "output": "The CO2 in room K-C27-107 at 2025-02-16 20:30:00 is 467.0.", "input": ""}
+{"instruction": "Summarize Occupancy statistics for K-C27-G02", "output": "Room K-C27-G02 Occupancy statistics: Average 8.9, Range 0.0-100.0, Standard deviation 24.6.", "input": ""}
+{"instruction": "Tell me the Humidity value for K-C27-G07 on 2025-02-14", "output": "The Humidity in room K-C27-G07 at 2025-02-14 11:00:00 is 96.8.", "input": ""}
+{"instruction": "Check K-C27-G18 CO2 reading for 2025-02-15", "output": "The CO2 in room K-C27-G18 at 2025-02-15 22:30:00 is 398.5.", "input": ""}
+{"instruction": "Check K-C27-G18 Humidity reading for 2025-02-17", "output": "The Humidity in room K-C27-G18 at 2025-02-17 03:30:00 is 49.6.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-110 on 2025-02-22", "output": "The Temperature in room K-C27-110 at 2025-02-22 14:00:00 is 22.2.", "input": ""}
+{"instruction": "What are the max and min Humidity values in K-C27-110?", "output": "In room K-C27-110, the maximum Humidity is 92.6 and minimum is 41.0.", "input": ""}
+{"instruction": "Which room has better Occupancy levels: K-C27-107 or K-C27-108?", "output": "Between K-C27-107 (avg: 0.0, max: 0.0) and K-C27-108 (avg: 0.0, max: 0.0), room K-C27-107 has better Occupancy levels.", "input": ""}
+{"instruction": "How do K-C27-G07 and K-C27-106 compare in terms of Occupancy?", "output": "Comparing Occupancy: K-C27-G07 averages 4.4 while K-C27-106 averages 0.0, showing K-C27-G07 is higher by 4.4 units.", "input": ""}
+{"instruction": "Room K-C27-109 Occupancy reading at 11:00?", "output": "The Occupancy in room K-C27-109 at 2025-02-19 11:00:00 is 0.0.", "input": ""}
+{"instruction": "What is the trend of Occupancy in room K-C27-108?", "output": "The Occupancy in room K-C27-108 shows a decreasing trend, from 0.0 to 0.0.", "input": ""}
+{"instruction": "Room K-C27-106 Humidity reading at 09:00?", "output": "The Humidity in room K-C27-106 at 2025-03-19 09:00:00 is 72.8.", "input": ""}
+{"instruction": "What was the Occupancy level in K-C27-G18 on March 18?", "output": "The Occupancy in room K-C27-G18 at 2025-03-18 16:00:00 is 0.0.", "input": ""}
+{"instruction": "How do K-C27-108 and K-C27-106 compare in terms of Occupancy?", "output": "Comparing Occupancy: K-C27-108 averages 0.0 while K-C27-106 averages 0.0, showing K-C27-108 is lower by 0.0 units.", "input": ""}
+{"instruction": "How do K-C27-107 and K-C27-109 compare in terms of Humidity?", "output": "Comparing Humidity: K-C27-107 averages 75.5 while K-C27-109 averages 72.8, showing K-C27-107 is higher by 2.7 units.", "input": ""}
+{"instruction": "What are the max and min Temperature values in K-C27-110?", "output": "In room K-C27-110, the maximum Temperature is 24.7 and minimum is 19.7.", "input": ""}
+{"instruction": "What is the CO2 in room K-C27-G02 at 2025-03-15 02:30:00?", "output": "The CO2 in room K-C27-G02 at 2025-03-15 02:30:00 is 426.5.", "input": ""}
+{"instruction": "Which room has better Humidity levels: K-C27-107 or K-C27-G18?", "output": "Between K-C27-107 (avg: 75.5, max: 88.5) and K-C27-G18 (avg: 73.0, max: 89.4), room K-C27-107 has better Humidity levels.", "input": ""}
+{"instruction": "What is the CO2 in room K-C27-109 at 2025-03-08 03:00:00?", "output": "The CO2 in room K-C27-109 at 2025-03-08 03:00:00 is 403.5.", "input": ""}
+{"instruction": "Which room has better Temperature levels: K-C27-107 or K-C27-G03?", "output": "Between K-C27-107 (avg: 22.3, max: 24.2) and K-C27-G03 (avg: 22.6, max: 25.9), room K-C27-107 has better Temperature levels.", "input": ""}
+{"instruction": "How do K-C27-G03 and K-C27-106 compare in terms of Temperature?", "output": "Comparing Temperature: K-C27-G03 averages 22.6 while K-C27-106 averages 23.0, showing K-C27-G03 is lower by 0.4 units.", "input": ""}
+{"instruction": "Show me Temperature data for K-C27-108 at 2025-04-05 23:00", "output": "The Temperature in room K-C27-108 at 2025-04-05 23:00:00 is 22.8.", "input": ""}
+{"instruction": "Tell me the Humidity value for K-C27-109 on 2025-04-10", "output": "The Humidity in room K-C27-109 at 2025-04-10 19:30:00 is 67.6.", "input": ""}
+{"instruction": "Check K-C27-110 Temperature reading for 2025-04-04", "output": "The Temperature in room K-C27-110 at 2025-04-04 08:30:00 is 21.7.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-G07 on 2025-01-22", "output": "The Temperature in room K-C27-G07 at 2025-01-22 16:00:00 is 23.1.", "input": ""}
+{"instruction": "Which room has better CO2 levels: K-C27-G07 or K-C27-110?", "output": "Between K-C27-G07 (avg: 449.5, max: 1032.0) and K-C27-110 (avg: 417.7, max: 613.0), room K-C27-110 has better CO2 levels.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-108 on 2025-01-16", "output": "The Temperature in room K-C27-108 at 2025-01-16 05:30:00 is 23.2.", "input": ""}
+{"instruction": "Show me Temperature data for K-C27-G03 at 2025-02-24 04:30", "output": "The Temperature in room K-C27-G03 at 2025-02-24 04:30:00 is 24.0.", "input": ""}
+{"instruction": "Show me Occupancy data for K-C27-109 at 2025-03-15 11:30", "output": "The Occupancy in room K-C27-109 at 2025-03-15 11:30:00 is 0.0.", "input": ""}
+{"instruction": "Tell me the Temperature value for K-C27-G02 on 2025-03-14", "output": "The Temperature in room K-C27-G02 at 2025-03-14 12:00:00 is 23.3.", "input": ""}
+{"instruction": "What is the Temperature in room K-C27-G18 at 2025-01-26 19:00:00?", "output": "The Temperature in room K-C27-G18 at 2025-01-26 19:00:00 is 25.0.", "input": ""}
+{"instruction": "Predict CO2 levels in K-C27-107 at 21:00 tomorrow", "output": "Based on historical patterns, CO2 in K-C27-107 at 21:00 is likely to be around 448.7, which is the typical peak time.", "input": ""}
+{"instruction": "What's the difference in Temperature between K-C27-110 and K-C27-G07?", "output": "The Temperature difference between K-C27-110 and K-C27-G07 is 1.2 units, with K-C27-110 having 22.3 and K-C27-G07 having 23.5.", "input": ""}
+{"instruction": "Show me Humidity data for K-C27-110 at 2025-03-10 07:30", "output": "The Humidity in room K-C27-110 at 2025-03-10 07:30:00 is 79.1.", "input": ""}
+{"instruction": "Show me Occupancy data for K-C27-107 at 2025-03-30 17:00", "output": "The Occupancy in room K-C27-107 at 2025-03-30 17:00:00 is 0.0.", "input": ""}
+{"instruction": "What was the CO2 level in K-C27-G18 on March 21?", "output": "The CO2 in room K-C27-G18 at 2025-03-21 07:00:00 is 418.0.", "input": ""}
+{"instruction": "Room K-C27-G18 Humidity reading at 15:00?", "output": "The Humidity in room K-C27-G18 at 2025-02-08 15:00:00 is 76.0.", "input": ""}
+{"instruction": "Room K-C27-106 Occupancy reading at 19:30?", "output": "The Occupancy in room K-C27-106 at 2025-03-18 19:30:00 is 0.0.", "input": ""}
+{"instruction": "Summarize CO2 statistics for K-C27-109", "output": "Room K-C27-109 CO2 statistics: Average 413.2, Range 388.0-530.0, Standard deviation 13.3.", "input": ""}
+{"instruction": "What is the CO2 in room K-C27-107 at 2025-04-05 02:00:00?", "output": "The CO2 in room K-C27-107 at 2025-04-05 02:00:00 is 410.0.", "input": ""}
+{"instruction": "Check K-C27-G03 Temperature reading for 2025-03-05", "output": "The Temperature in room K-C27-G03 at 2025-03-05 01:30:00 is 22.4.", "input": ""}
+{"instruction": "What might happen to Humidity in K-C27-107 next week?", "output": "Based on recent trends, Humidity in K-C27-107 may continue to decrease. Recent average is 71.1 compared to overall average of 75.5.", "input": ""}
+{"instruction": "Show me Temperature data for K-C27-110 at 2025-02-24 01:00", "output": "The Temperature in room K-C27-110 at 2025-02-24 01:00:00 is 23.2.", "input": ""}
+{"instruction": "Which room has better Occupancy levels: K-C27-106 or K-C27-107?", "output": "Between K-C27-106 (avg: 0.0, max: 0.0) and K-C27-107 (avg: 0.0, max: 0.0), room K-C27-106 has better Occupancy levels.", "input": ""}
+{"instruction": "Tell me the Humidity value for K-C27-G03 on 2025-04-06", "output": "The Humidity in room K-C27-G03 at 2025-04-06 13:00:00 is 56.4.", "input": ""}
+{"instruction": "What was the Temperature level in K-C27-109 on March 14?", "output": "The Temperature in room K-C27-109 at 2025-03-14 06:30:00 is 23.0.", "input": ""}
+{"instruction": "What is the trend of Humidity in room K-C27-110?", "output": "The Humidity in room K-C27-110 shows a increasing trend, from 67.5 to 71.7.", "input": ""}
+{"instruction": "Show me Humidity data for K-C27-106 at 2025-01-24 07:00", "output": "The Humidity in room K-C27-106 at 2025-01-24 07:00:00 is 71.4.", "input": ""}

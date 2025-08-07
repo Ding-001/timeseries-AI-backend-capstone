@@ -1,46 +1,62 @@
+#!/usr/bin/env python3
 """
-测试API端点
+测试IAQ LLM API
 """
+import requests
+import json
 
-import asyncio
-import sys
-import os
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-async def test_analysis_api():
-    """测试分析API"""
-    print("🔧 Testing Analysis API...")
+def test_api():
+    """测试API功能"""
+    base_url = "http://localhost:8090"
     
+    print("🧪 测试IAQ LLM API...")
+    
+    # 1. 测试健康检查
     try:
-        from app.api.analysis import AnalysisRequest, get_insight_engine
-        
-        engine = get_insight_engine()
-        
-        # 模拟API请求
-        request = AnalysisRequest(data={
-            "temperature": [22.0, 23.5, 24.1, 25.0],
-            "co2": [450, 600, 750, 900],
-            "humidity": [45, 50, 55, 60],
-            "occupancy": [10, 15, 20, 25]
-        })
-        
-        print(f"  Request data: {len(request.data)} parameters")
-        
-        # 直接调用引擎
-        insights = await engine.generate_deep_insights(request.data)
-        print(f"  ✅ Generated {len(insights)} insights")
-        
-        for insight in insights:
-            print(f"    - {insight.title}: {insight.confidence_score:.2f}")
-        
-        print("🎉 API components working!")
-        return True
-        
+        response = requests.get(f"{base_url}/health", timeout=5)
+        print(f"✅ 健康检查: {response.json()}")
     except Exception as e:
-        print(f"❌ API test failed: {e}")
-        return False
+        print(f"❌ 健康检查失败: {e}")
+        return
+    
+    # 2. 测试模型列表
+    try:
+        response = requests.get(f"{base_url}/v1/models", timeout=5)
+        print(f"✅ 模型列表: {response.json()}")
+    except Exception as e:
+        print(f"❌ 模型列表失败: {e}")
+    
+    # 3. 测试聊天补全
+    try:
+        payload = {
+            "model": "iaq-model",
+            "messages": [
+                {"role": "user", "content": "What is the CO2 level in room K-C27-106?"}
+            ],
+            "temperature": 0.7,
+            "max_tokens": 100
+        }
+        
+        response = requests.post(
+            f"{base_url}/v1/chat/completions",
+            json=payload,
+            timeout=30
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            message = result['choices'][0]['message']['content']
+            print(f"✅ 聊天测试成功:")
+            print(f"   问题: What is the CO2 level in room K-C27-106?")
+            print(f"   回答: {message}")
+            print(f"   用量: {result['usage']}")
+        else:
+            print(f"❌ 聊天测试失败: {response.status_code} - {response.text}")
+    
+    except Exception as e:
+        print(f"❌ 聊天测试异常: {e}")
+    
+    print("\n🎯 API测试完成！")
 
 if __name__ == "__main__":
-    success = asyncio.run(test_analysis_api())
-    sys.exit(0 if success else 1)
+    test_api()
