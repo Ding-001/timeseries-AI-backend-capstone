@@ -490,13 +490,6 @@ export default function UserSetting() {
                 >
                   Change Password
                 </button>
-                <button 
-                  onClick={() => setShowPasswordReset(true)}
-                  disabled={!currentUser || displayUserInfo.name === "Not logged in"}
-                  className="tech-glass-card hover:bg-tech-cyan-400/20 disabled:bg-gray-400/20 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
-                >
-                  Forgot Password?
-                </button>
               </div>
             </div>
             
