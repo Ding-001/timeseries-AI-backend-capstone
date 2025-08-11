@@ -6,22 +6,25 @@ from app import crud
 
 def enhance_question_with_history(current_question: str, user_id: str, db_session, n_recent: int = 3, k_qdrant: int = 3, model: str = "gpt-4o") -> str:
     """
-    用最近N条short_answer和Qdrant top-k相关Q&A增强当前问题。
+    enhance current question with recent N short_answer and Qdrant top-k related Q&A
     """
     if is_independent_question(current_question, model=model):
         return current_question
-    # 1. 获取数据库最近N条short_answer
+
+    # get recent N short_answer from database
     recent_history = crud.get_chat_history_by_user(
         session=db_session, user_id=user_id, skip=0, limit=n_recent)
     recent_context = "\n".join([
         f"Q: {h.question}\nA: {h.short_answer or h.answer}" for h in recent_history if h.short_answer or h.answer
     ])
-    # 2. Qdrant检索top-k相关Q&A
+
+    # qdrant retrieve top-k related Q&A
     similar_qa = retrieve_similar_qa(current_question, top_k=k_qdrant)
     qdrant_context = "\n".join([
         f"Q: {qa['question']}\nA: {qa['answer']}" for qa in similar_qa
     ])
-    # 3. 拼接prompt让LLM重写问题
+
+    # build prompt to openai llm
     context = ""
     if recent_context:
         context += f"Recent conversation:\n{recent_context}\n\n"
@@ -53,8 +56,8 @@ Instructions:
 
 def is_independent_question(question: str, model: str = "gpt-4o") -> bool:
     """
-    用LLM判断问题是否为独立性问题。
-    返回True表示独立性问题，False表示需要上下文。
+    use llm to determine if the question is independent
+    return True if the question is independent, False if it needs context
     """
     prompt = f"""
 You are a binary classifier. Determine whether the following question can be fully understood and answered without referring to any prior conversation.

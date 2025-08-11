@@ -1,83 +1,84 @@
-# 时区转换工具函数
+# timezone conversion utils
 
 import datetime
 from typing import List, Dict, Any, Optional
 import pytz
 
+
 def convert_utc_to_sydney(utc_dt: datetime.datetime) -> datetime.datetime:
     """
-    将UTC时间转换为悉尼时间
-    
+    convert UTC time to Sydney time
+
     Args:
-        utc_dt: UTC时间的datetime对象
-        
+        utc_dt: UTC time datetime object
+
     Returns:
-        转换后的悉尼时间datetime对象
+        converted Sydney time datetime object
     """
     if utc_dt is None:
         return None
-    
-    # 设置时区信息
+
+    # set timezone information
     sydney_tz = pytz.timezone('Australia/Sydney')
     utc_tz = pytz.UTC
-    
-    # 如果输入的datetime没有时区信息，假设它是UTC
+
+    # if the input datetime has no timezone information, assume it is UTC
     if utc_dt.tzinfo is None:
         utc_dt = utc_tz.localize(utc_dt)
     elif utc_dt.tzinfo != utc_tz:
-        # 如果有其他时区信息，先转换为UTC
+        # if there is other timezone information, convert to UTC first
         utc_dt = utc_dt.astimezone(utc_tz)
-    
-    # 转换为悉尼时间
+
+    # convert to Sydney time
     sydney_dt = utc_dt.astimezone(sydney_tz)
     return sydney_dt
 
 
 def format_sydney_time(sydney_dt: datetime.datetime) -> str:
     """
-    将悉尼时间格式化为用户友好的字符串
-    
+    format Sydney time to user-friendly string
+
     Args:
-        sydney_dt: 悉尼时间的datetime对象
-        
+        sydney_dt: Sydney time datetime object
+
     Returns:
-        格式化的时间字符串
+        formatted time string
     """
     if sydney_dt is None:
         return "N/A"
-    
-    # 格式化为: 2025-01-01 00:15:00 AEDT
+
+    # format to: 2025-01-01 00:15:00 AEDT
     return sydney_dt.strftime('%Y-%m-%d %H:%M:%S %Z')
 
 
 def process_sql_result_timezone(sql_result: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
-    处理SQL查询结果，将所有时间字段转换为悉尼时间
-    
+    process SQL query results, convert all time fields to Sydney time
+
     Args:
-        sql_result: SQL查询结果列表
-        
+        sql_result: SQL query results list
+
     Returns:
-        处理后的结果列表，时间字段转换为悉尼时间字符串
+        processed results list, time fields converted to Sydney time string
     """
     if not sql_result:
         return sql_result
-    
+
     processed_result = []
-    
+
     for row in sql_result:
         processed_row = {}
-        
+
         for key, value in row.items():
-            # 检查是否为时间字段
+            # check if it is a time field
             if key in ['ts', 'created_at', 'timeslot'] and isinstance(value, datetime.datetime):
-                # 转换为悉尼时间并格式化为字符串
+                # convert to Sydney time and format to string
                 sydney_time = convert_utc_to_sydney(value)
                 processed_row[key] = format_sydney_time(sydney_time)
             else:
-                # 非时间字段保持原样
+                # non-time fields remain the same
                 processed_row[key] = value
-        
+
         processed_result.append(processed_row)
-    
+
     return processed_result

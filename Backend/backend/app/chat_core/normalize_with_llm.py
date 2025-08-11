@@ -1,19 +1,21 @@
 import os
 from app.chat_core.openai_client import openai_client
 
+
 def normalize_metrics_with_llm(question: str, model: str = "gpt-4o") -> str:
     """
-    用OpenAI LLM标准化指标名
-    model: 指定OpenAI模型名
+    normalize metrics with openai llm
+    model: OpenAI model name
     """
-    # 快速检查是否包含可能的传感器指标关键词
-    metric_keywords = ['co2', 'humidity', 'temp', 'temperature', 'occupancy', '二氧化碳', '湿度', '温度', '占用']
-    has_metrics = any(keyword in question.lower() for keyword in metric_keywords)
-    
-    # 如果没有传感器相关关键词，直接返回原问题
+    # check if contains possible sensor metrics keywords
+    metric_keywords = ['co2', 'humidity', 'temp', 'temperature', 'occupancy']
+    has_metrics = any(keyword in question.lower()
+                      for keyword in metric_keywords)
+
+    # if no metrics keywords, return original question
     if not has_metrics:
         return question
-    
+
     prompt = f"Only standardize sensor metric names to: CO2, Humidity, Temp1, Temp2, Occupancy. If no sensor metrics mentioned, return the original question unchanged.\n\nOriginal: {question}"
     response = openai_client.chat.completions.create(
         model=model,

@@ -49,4 +49,4 @@ for i, (data, instruction) in enumerate(cases, 1):
     if option:
         print(json.dumps(option, indent=2, ensure_ascii=False))
     else:
-        print("❌ Failed to generate ECharts option") 
+        print("Failed to generate ECharts option") 

@@ -1,6 +1,4 @@
-# 本文件对应需求：
-# 5. prompt拼装给OpenAI llm
-# - 原始问题+rag检索内容+sql结果（如有）
+# build prompt for openai llm
 
 from typing import Optional
 
@@ -13,22 +11,22 @@ def build_prompt(
     has_chart: bool = False
 ) -> str:
     """
-    构建用于 OpenAI LLM 的 prompt 内容
+    build prompt for openai llm
     """
-    # 判定是否是chat类对话
+    # check if this is a chat only conversation
     is_chat_only = sql_result is None and predict_result is None
 
-    # 角色设定（统一版本）
+    # role description
     role_desc = "You are an IAQ assistant. Answer based on current data. When appropriate, refer to previous context or user history."
 
     prompt_parts = [role_desc, "", f"User question: {question}", ""]
 
-    # 提前提取可用字段（用于分析提示）
+    # extract available fields
     available_fields = set()
     if sql_result and len(sql_result) > 0 and isinstance(sql_result[0], dict):
         available_fields = set(sql_result[0].keys())
 
-    # 1. 添加 SQL 查询结果
+    # add sql result
     if sql_result:
         prompt_parts.append("=== PRIMARY DATA SOURCE (Most Important) ===")
         prompt_parts.append("Current query results (ONLY use these fields):")
@@ -63,7 +61,7 @@ def build_prompt(
                 f"... and {len(sql_result) - display_limit} more rows")
         prompt_parts.append("")
 
-    # 2. 添加预测结果（如果有）
+    # add prediction result
     if predict_result:
         prompt_parts.append("Prediction result:")
         if "error" in predict_result:
@@ -93,12 +91,12 @@ def build_prompt(
                     ])
             prompt_parts.append("")
 
-    # 3. 添加上下文数据
+    # add data context
     if data_context:
         prompt_parts.append(f"Other context: {data_context}")
         prompt_parts.append("")
 
-    # 4. 添加指令（Instructions）
+    # add instructions
     instructions = []
 
     if is_chat_only:
@@ -121,7 +119,7 @@ def build_prompt(
             "- Use English with proper units (ppm, °C, %)"
         ]
 
-        # 加入基于字段的 IAQ 分析建议
+        # add iaq analysis suggestions
         if 'value' in available_fields and 'metric' in available_fields:
             instructions.append(
                 "- IAQ guidance: CO2 <400ppm (excellent), 400-1000ppm (good), >1000ppm (poor)"
@@ -139,7 +137,7 @@ def build_prompt(
     prompt_parts.append("")
     prompt_parts.extend(instructions)
 
-    # 5. 图表提醒（如果有图）
+    # add chart reminder
     if has_chart:
         prompt_parts.append("")
         prompt_parts.append(
@@ -147,39 +145,3 @@ def build_prompt(
         )
 
     return "\n".join(prompt_parts)
-
-
-# 示例用法
-if __name__ == "__main__":
-    # 测试prompt拼装
-    question = "A101房间的CO2浓度怎么样？"
-
-    # 模拟RAG结果
-    rag_results = [
-        {
-            "score": 0.95,
-            "payload": {
-                "content": "CO2浓度是室内空气质量的重要指标，正常范围应该在400-1000ppm之间。"
-            }
-        },
-        {
-            "score": 0.87,
-            "payload": {
-                "content": "A101房间位于建筑东侧，通风条件良好。"
-            }
-        }
-    ]
-
-    # 模拟SQL结果
-    sql_result = [
-        {"id": 1, "ts": "2024-01-01T10:00:00", "building": "Building1", "space": "A101", "level": "L1",
-            "metric": "CO2", "value": 450.5, "kafka_offset": 100, "created_at": "2024-01-01T10:01:00"},
-        {"id": 2, "ts": "2024-01-01T11:00:00", "building": "Building1", "space": "A101", "level": "L1",
-            "metric": "CO2", "value": 460.2, "kafka_offset": 101, "created_at": "2024-01-01T11:01:00"}
-    ]
-
-    prompt = build_prompt(question, rag_results, sql_result)
-    print("生成的prompt:")
-    print("=" * 50)
-    print(prompt)
-    print("=" * 50)

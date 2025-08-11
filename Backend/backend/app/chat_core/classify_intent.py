@@ -1,21 +1,19 @@
-# 本文件对应需求：
-# 2.1 意图分类，识别问题类型（查询？分析？预测？）
-# - 关键词/llm/模型分类器等方法
+# classify intent (analysis, prediction, visualization, chat)
+
 import os
 from openai import OpenAI
 
-# 模块级只实例化一次
 openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 def classify_intent(question: str, model: str = "gpt-4o") -> str:
     """
-    智能意图分类：基于语义理解
-    只分析增强后的问题本身，不再依赖 conversation_history
+    classify intent based on semantic understanding
+    only analyze the question itself, not depend on conversation_history
     """
     q = question.lower().strip()
 
-    # --- 关键词早停（全英文） ---
+    # keywords stop
     greet = {'hi', 'hello', 'hey', 'thanks',
              'thank you', 'goodbye', 'bye', 'ok', 'okay'}
     if q in greet:
@@ -34,7 +32,7 @@ def classify_intent(question: str, model: str = "gpt-4o") -> str:
     if any(k in q for k in future_kw):
         return "predict"
 
-    # --- LLM 分类 ---
+    # llm classify
     system_prompt = (
         "You are an IAQ intent classifier.\n"
         "Return ONLY one of: sql, predict, visualize, chat.\n"
@@ -58,17 +56,3 @@ def classify_intent(question: str, model: str = "gpt-4o") -> str:
     )
     intent = resp.choices[0].message.content.strip().lower()
     return intent if intent in {"sql", "predict", "visualize", "chat"} else "chat"
-
-
-# 示例用法
-if __name__ == "__main__":
-    test_questions = [
-        "What is the average CO2 in A101 last week?",
-        "Predict the temperature trend for A102 next week.",
-        "What is IAQ?",
-        "Draw a line chart of CO2 in K-C27-101"
-    ]
-    for q in test_questions:
-        print(f"问题: {q}")
-        print(f"意图: {classify_intent(q)}")
-        print("-" * 30)

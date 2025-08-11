@@ -1,50 +1,45 @@
 import pandas as pd
 import os
-from openai import OpenAI  # 新版用法
+from openai import OpenAI
 from qdrant_client.http import models
 from app.chat_core.qdrant_utils import get_qdrant_client, create_collection
 
-# 顶部统一管理
 EMBEDDING_MODEL = "text-embedding-3-small"
 
 
 def aggregate_to_hourly(df: pd.DataFrame) -> pd.DataFrame:
     """
-    将15分钟粒度的长表数据聚合为1小时粒度，按时间、房间、属性分组，取每小时的均值。
-    输入df需包含列：ts, space, metric, value
-    返回聚合后的DataFrame，ts为每小时整点。
+    aggregate 15-minute long table data to 1-hour granularity, group by time, room, metric, and take the average of each hour
+    input df must contain columns: ts, space, metric, value
+    return aggregated DataFrame, ts is the hour
     """
     df = df.copy()
-    # 确保ts为datetime类型
+    # ensure ts is datetime type
     df['ts'] = pd.to_datetime(df['ts'])
-    # 将ts向下取整到小时
+    # round ts down to hour
     df['ts_hour'] = df['ts'].dt.floor('H')
-    # 按小时、房间、属性分组聚合
+    # group by time, room, metric and take the average of each hour
     agg_df = df.groupby(['ts_hour', 'space', 'metric'],
                         as_index=False)['value'].mean()
-    # 重命名ts_hour为ts
+    # rename ts_hour to ts
     agg_df = agg_df.rename(columns={'ts_hour': 'ts'})
-    return agg_df
 
-# 示例用法：
-# df = pd.read_csv('your_long_table.csv')
-# hourly_df = aggregate_to_hourly(df)
-# hourly_df.to_csv('hourly_long_table.csv', index=False)
+    return agg_df
 
 
 try:
-    # 1. 读取数据（CSV 文件必须包含 text 列，room 和 ts 可选）
-    df = pd.read_csv("./test_data.csv")  # ← 请确保路径正确
+    # 1. read data (csv file must contain text column, room and ts are optional)
+    df = pd.read_csv("./test_data.csv")
 
-    # 2. 连接 Qdrant 并创建 collection
+    # 2. connect qdrant and create collection
     qdrant_client = get_qdrant_client()
     create_collection(
-        qdrant_client, collection_name="iaq_data", vector_size=1536)  # 1536是text-embedding-3-small的向量长度
+        qdrant_client, collection_name="iaq_data", vector_size=1536)  # 1536 is the vector length of text-embedding-3-small
 
-    # 3. 初始化新版 OpenAI 客户端
+    # 3. initialize new openai client
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-    # 4. 定义嵌入函数（注意 input 是 list）
+    # 4. define embedding function (input is list)
 
     def get_embedding(text):
         response = openai_client.embeddings.create(
@@ -53,19 +48,19 @@ try:
         )
         return response.data[0].embedding
 
-    # 5. 构造要写入 Qdrant 的点
+    # 5. construct points to write to qdrant
     points = []
     for idx, row in df.iterrows():
         text = str(row['text'])
         embedding = get_embedding(text)
-        
-        # 构建metadata，room和ts为可选
+
+        # build metadata, room and ts are optional
         metadata = {"text": text}
         if 'room' in df.columns:
             metadata["room"] = str(row['room'])
         if 'ts' in df.columns:
             metadata["ts"] = str(row['ts'])
-        
+
         points.append(
             models.PointStruct(
                 id=idx,
@@ -74,17 +69,15 @@ try:
             )
         )
 
-    # 6. 写入 Qdrant
+    # 6. write to qdrant
     qdrant_client.upsert(
         collection_name="iaq_data",
         points=points
     )
 
-    print("✅ 数据已写入 Qdrant！")
-
-    # 7. 查询当前 Qdrant 数据量
+    # 7. query qdrant data count
     count = qdrant_client.count(collection_name="iaq_data", exact=True).count
-    print(f"Qdrant 当前数据量: {count}")
+    print(f"qdrant current data count: {count}")
 
 except Exception as e:
-    print(f"❌ 发生错误: {e}")
+    print(f"error: {e}")

@@ -1,14 +1,15 @@
-# 本文件对应需求：
-# 4. sql查询分析数据
-# - 问题涉及数值，调用llm自动生成sql
-# - prompt中带上表结构，确保llm生成语法正确的sql
+# generate sql
 
 import os
 from openai import OpenAI
 
 
 def generate_sql(question: str, schema: str, model: str = "gpt-4o") -> str:
+    """
+    generate sql based on question and schema
+    """
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
     prompt = f"""
     Generate PostgreSQL SELECT for IAQ analysis. Return only SQL.
 
@@ -44,24 +45,3 @@ def generate_sql(question: str, schema: str, model: str = "gpt-4o") -> str:
         temperature=0,
     )
     return response.choices[0].message.content.strip()
-
-
-# 示例用法
-if __name__ == "__main__":
-    schema = '''
-Table name: iaq_fact_v2
-Fields:
-- id: SERIAL (primary key, auto-increment)
-- timeslot: TIMESTAMP NOT NULL (UTC time, timezone-naive, accurate to the second; indexed)
-- space_identifier: VARCHAR(50) NOT NULL (space identifier like 'K-C27-101' or 'K-C27-G01'; indexed)
-- level: VARCHAR(10) (level identifier: LG=lower ground, G=ground, L1=1st floor, L2=2nd floor, etc.)
-- building_identifier: VARCHAR(50) (building identifier; can be NULL)
-- metric: VARCHAR(50) NOT NULL (exact values: 'CO2', 'Humidity', 'Temp1', 'Temp2', 'Occupancy'; indexed)
-- value: DECIMAL(10,2) (measurement value)
-- kafka_offset: BIGINT (Kafka message offset; can be NULL)
-- source: VARCHAR(50) DEFAULT 'kafka' (data source)
-- created_at: TIMESTAMP DEFAULT CURRENT_TIMESTAMP (insertion timestamp)
-- updated_at: TIMESTAMP DEFAULT CURRENT_TIMESTAMP (update timestamp)
-'''
-    question = "A101最近一周的CO2均值是多少？"
-    print(generate_sql(question, schema))
