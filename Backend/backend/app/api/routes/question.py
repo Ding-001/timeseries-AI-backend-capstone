@@ -28,18 +28,16 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# 移除全局对话历史相关内容
-# conversation_history = []
-MAX_HISTORY_SIZE = 10  # 最多保留10轮对话
+MAX_HISTORY_SIZE = 10  # at most store 10 turns' conversations
 
-# 初始化QA存储collection（启动时执行一次）
+# init qa collection
 try:
     create_qa_collection()
     logger.info("QA pairs collection initialized successfully")
 except Exception as e:
     logger.warning(f"Failed to initialize QA collection: {e}")
 
-# 全局表结构常量
+# table schema
 IAQ_FACT_SCHEMA = '''
 Table name: iaq_fact_v2
 
@@ -68,15 +66,15 @@ Common room pattern:
 - space_identifier follows 'K-C27-XXX', where XXX is the room number
 '''
 
-# 全局统一管理当前OpenAI模型
-OPENAI_CHAT_MODEL = "gpt-4o"  # 默认模型
+# current openai models
+OPENAI_CHAT_MODEL = "gpt-4o"  # default model is gpt-4o
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 
 
 class QuestionRequest(BaseModel):
-    question: str = Field(..., description="用户要提问的问题")
-    file_id: int = Field(..., description="上传数据后返回的唯一文件ID")
-    model: Optional[str] = Field(None, description="要使用的AI模型 (可选)")
+    question: str = Field(..., description="user's question")
+    file_id: int = Field(..., description="file id after uploading data")
+    model: Optional[str] = Field(None, description="model to use (optional)")
 
 
 class QuestionResponse(BaseModel):
@@ -84,7 +82,7 @@ class QuestionResponse(BaseModel):
     question: str
     timestamp: str
     model_used: str
-    option: Optional[str] = None  # 新增
+    option: Optional[str] = None  # for visualization
 
 
 @router.post("/ask", response_model=QuestionResponse)
@@ -95,21 +93,21 @@ async def ask_question(
     db: Session = Depends(get_db)
 ):
     """
-    智能问答主流程：
-    1. 用户提问，前端ask
-    2. 后端ask处理
-        - 2.0 对话历史增强（根据历史Q&A增强当前问题上下文）
-        - 2.1 意图分类，识别问题类型（查询/分析/预测）
-        - 2.2 问题embedding
-    3. rag检索（Qdrant向量数据库）
-    4. sql查询分析数据（如需要）
-    5. prompt拼装给OpenAI llm
-    6. 调用chat completion接口生成自然语言回答
-    7. 记录本轮Q&A到对话历史
-    8. 返回前端
+    Q&A:
+    1. user ask a question (frontend)
+    2. backend ask router
+        2.1 enhance question with history (history q&a, qdrant)
+        2.2 classify intent (analysis, prediction, visualization, chat)
+        2.3 question embedding
+    3. rad retrieve (qdrant)
+    4. sql query (if needed)
+    5. build prompt to openai llm
+    6. generate answer with openai llm
+    7. record q&a to history
+    8. return answer to frontend
     """
     try:
-        # 每次请求时从数据库获取当前用户最近N条历史
+        # get history q&a from database
         history_list = crud.get_chat_history_by_user(
             session=db,
             user_id=current_user.id,
@@ -121,34 +119,38 @@ async def ask_question(
                 "question": h.question,
                 "answer": h.answer,
                 "timestamp": h.created_at.isoformat()
-                # 可根据需要加更多字段
             }
             for h in history_list
         ]
-        # 使用前端传递的模型参数，如果没有则使用默认模型
+        # get model from frontend, if not provided, use default model
         selected_model = request.model if request.model else OPENAI_CHAT_MODEL
+        # log the model
+        logger.info(
+            f"provided model: {request.model}, actual used model: {selected_model}")
 
-        # 记录前端传递的模型参数
-        logger.info(f"前端传递的model参数: {request.model}, 实际使用模型: {selected_model}")
-
-        # 0. 结合对话历史增强问题上下文
+        # enhance question with history
         enhanced_question = enhance_question_with_history(
             request.question, current_user.id, db)
-        # 1. 用OpenAI LLM标准化指标名
+
+        # normalize metrics with openai
         normalized_question = normalize_metrics_with_llm(
             enhanced_question, model=selected_model)
-        # 1. 意图分类，识别问题类型（查询/分析/预测/可视化）
+
+        # classify intent (analysis, prediction, visualization, chat)
         intent = classify_intent(normalized_question, model=selected_model)
-        print(intent)
-        # 2.2 问题embedding & 3. rag检索（Qdrant向量数据库）
+        logger.info(f"intent: {intent}")
+
+        # question embedding and rag retrieve (qdrant)
         rag_results = rag_retrieve(
             normalized_question, model=OPENAI_EMBEDDING_MODEL)
-        # 统一初始化
+
+        # init
         data_context = ""
         sql_result = None
         predict_result = None  # type: Any
-        option = None  # 新增
-        # visualize分支
+        option = None
+
+        # visualize
         if intent == "visualize":
             def is_query_like(question: str) -> bool:
                 keywords = [
