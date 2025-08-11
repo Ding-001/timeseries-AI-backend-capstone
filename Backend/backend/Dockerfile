@@ -31,6 +31,7 @@ COPY ./pyproject.toml ./uv.lock ./alembic.ini /app/
 COPY ./app /app/app
 COPY ./model /app/model
 COPY ./preprocess /app/preprocess
+COPY ./tests /app/tests
 # Sync the project
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync
