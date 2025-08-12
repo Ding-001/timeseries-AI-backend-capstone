@@ -1,16 +1,16 @@
--- 修复Hive表定义，支持CSV格式
+-- Fix Hive table definitions to support CSV format
 USE etl_archive;
 
--- 删除现有的Parquet表
+-- Delete existing Parquet tables
 DROP TABLE IF EXISTS iaq_fact_archive;
 DROP TABLE IF EXISTS iaq_wide_archive;
 DROP TABLE IF EXISTS iaq_predictions_archive;
 DROP TABLE IF EXISTS electricity_fact_archive;
 DROP TABLE IF EXISTS etl_job_log_archive;
 
--- 重新创建为CSV格式的表
+-- Recreate as CSV format tables
 
--- 1. IAQ事实表 (CSV格式)
+-- 1. IAQ fact table (CSV format)
 CREATE EXTERNAL TABLE iaq_fact_archive (
     id BIGINT,
     timeslot TIMESTAMP,
@@ -31,7 +31,7 @@ STORED AS TEXTFILE
 LOCATION 'hdfs://namenode:9000/data/etl_archive/iaq_fact/'
 TBLPROPERTIES ("skip.header.line.count"="1");
 
--- 2. IAQ宽表 (CSV格式)  
+-- 2. IAQ wide table (CSV format)  
 CREATE EXTERNAL TABLE iaq_wide_archive (
     id BIGINT,
     timeslot TIMESTAMP,
@@ -80,7 +80,7 @@ STORED AS TEXTFILE
 LOCATION 'hdfs://namenode:9000/data/etl_archive/iaq_wide/'
 TBLPROPERTIES ("skip.header.line.count"="1");
 
--- 3. IAQ预测表 (CSV格式)
+-- 3. IAQ predictions table (CSV format)
 CREATE EXTERNAL TABLE iaq_predictions_archive (
     id BIGINT,
     prediction_date TIMESTAMP,
@@ -132,7 +132,7 @@ STORED AS TEXTFILE
 LOCATION 'hdfs://namenode:9000/data/etl_archive/iaq_predictions/'
 TBLPROPERTIES ("skip.header.line.count"="1");
 
--- 4. ETL作业日志 (CSV格式)
+-- 4. ETL job log (CSV format)
 CREATE EXTERNAL TABLE etl_job_log_archive (
     id BIGINT,
     job_name STRING,
@@ -152,7 +152,7 @@ STORED AS TEXTFILE
 LOCATION 'hdfs://namenode:9000/data/etl_archive/etl_job_log/'
 TBLPROPERTIES ("skip.header.line.count"="1");
 
--- 重新添加分区
+-- Re-add partitions
 ALTER TABLE iaq_fact_archive ADD PARTITION (year=2024, month=12) LOCATION '/data/etl_archive/iaq_fact/year=2024/month=12';
 ALTER TABLE iaq_wide_archive ADD PARTITION (year=2024, month=12) LOCATION '/data/etl_archive/iaq_wide/year=2024/month=12';
 ALTER TABLE iaq_predictions_archive ADD PARTITION (year=2024, month=12) LOCATION '/data/etl_archive/iaq_predictions/year=2024/month=12';
