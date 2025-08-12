@@ -23,20 +23,20 @@ logger = logging.getLogger(__name__)
 
 def main():
     """主函数：运行测试集评估"""
-    print("🚀 开始独立测试集评估...")
+    print("Starting independent test evaluation...")
     print("=" * 60)
     
     try:
         # 1. 初始化评估管理器
         manager = EvaluationManager()
-        print("✅ 评估管理器初始化完成")
+        print("Evaluation manager initialized")
         
         # 2. 加载模型
         model_path = "checkpoints/best_model.ckpt"
         print(f"📁 加载模型: {model_path}")
         model = TemporalFusionTransformer.load_from_checkpoint(model_path)
         model.eval()
-        print("✅ 模型加载成功")
+        print("Model loaded successfully")
         
         # 3. 加载测试数据集（优先使用真正的测试集）
         test_dataset_path = "checkpoints/test_dataset.pkl"
@@ -52,7 +52,7 @@ def main():
         with open(dataset_path, 'rb') as f:
             test_dataset = pickle.load(f)
         
-        print(f"✅ 数据集加载成功，样本数: {len(test_dataset)}")
+        print(f"Dataset loaded successfully, sample count: {len(test_dataset)}")
         
         # 4. 执行评估（包含反标准化）
         evaluation_results = manager.evaluate_with_denormalization(
@@ -69,7 +69,7 @@ def main():
         
         # 6. 显示总结
         print("\\n" + "=" * 60)
-        print("✅ 测试集评估完成！")
+        print("Test evaluation completed!")
         print("=" * 60)
         
         print(f"\\n📊 性能摘要:")

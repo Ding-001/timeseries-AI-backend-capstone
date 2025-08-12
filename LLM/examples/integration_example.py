@@ -1,58 +1,58 @@
 #!/usr/bin/env python3
 """
-集成示例：如何在现有后端中使用本地部署的IAQ LLM
+Integration example: How to use locally deployed IAQ LLM in existing backend
 
-这个文件演示了如何将现有后端从OpenAI API切换到本地部署的模型，
-保持完全相同的代码逻辑，只修改API地址。
+This file demonstrates how to switch existing backend from OpenAI API to locally deployed model,
+maintaining exactly the same code logic, only modifying the API address.
 """
 import os
 from openai import OpenAI
 
 # =============================================================================
-# 方案1：环境变量配置（推荐）
+# Option 1: Environment variable configuration (Recommended)
 # =============================================================================
-print("🌟 方案1：环境变量配置")
+print("Option 1: Environment variable configuration")
 print("=" * 50)
 
-# 在docker-compose.yml或.env文件中设置：
+# Set in docker-compose.yml or .env file:
 # OPENAI_API_KEY=any-key-you-want
 # OPENAI_BASE_URL=https://shows-trading-massage-motels.trycloudflare.com/v1
 
-# 原有代码完全不用改：
+# Original code doesn't need to change at all:
 client_env = OpenAI(
     api_key=os.getenv("OPENAI_API_KEY", "test-key"),
     base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 )
 
 # =============================================================================
-# 方案2：直接修改现有文件（最简单）
+# Option 2: Direct modification of existing files (Simplest)
 # =============================================================================
-print("\n🔧 方案2：直接修改现有文件")
+print("\nOption 2: Direct modification of existing files")
 print("=" * 50)
 
-# 在 Backend/backend/app/chat_core/openai_client.py 中：
-# 将第3行改为：
+# In Backend/backend/app/chat_core/openai_client.py:
+# Change line 3 to:
 client_direct = OpenAI(
-    api_key="any-key",  # 随便填写
-    base_url="https://else-ricky-image-plain.trycloudflare.com/v1"  # 新的隧道地址
+    api_key="any-key",  # Fill in anything
+    base_url="https://else-ricky-image-plain.trycloudflare.com/v1"  # New tunnel address
 )
 
 # =============================================================================
-# 方案3：模拟现有后端的调用方式
+# Option 3: Simulate existing backend calling methods
 # =============================================================================
-print("\n🎯 方案3：完全兼容现有后端")
+print("\nOption 3: Fully compatible with existing backend")
 print("=" * 50)
 
 def test_existing_backend_style():
     """
-    模拟现有后端中的调用方式
-    这些代码与后端中的逻辑完全一致
+    Simulate calling methods in existing backend
+    These codes are exactly the same as the logic in the backend
     """
     
-    # 1. 模拟 classify_intent.py 的调用
-    print("\n📋 测试意图分类...")
+    # 1. Simulate classify_intent.py call
+    print("\nTesting intent classification...")
     def classify_intent_demo(question: str, model: str = "iaq-model") -> str:
-        """与后端 classify_intent.py 相同的逻辑"""
+        """Same logic as backend classify_intent.py"""
         system_prompt = (
             "You are an IAQ intent classifier.\\n"
             "Return ONLY one of: sql, predict, visualize, chat.\\n"
@@ -68,9 +68,9 @@ def test_existing_backend_style():
             {"role": "user", "content": question}
         ]
         
-        # 使用本地模型（与原代码逻辑完全相同）
+        # Use local model (exactly the same as original code logic)
         resp = client_direct.chat.completions.create(
-            model=model,  # 这里改为 "iaq-model"
+            model=model,  # Change to "iaq-model" here
             messages=messages,
             max_tokens=5,
             temperature=0
@@ -78,16 +78,16 @@ def test_existing_backend_style():
         intent = resp.choices[0].message.content.strip().lower()
         return intent if intent in {"sql", "predict", "visualize", "chat"} else "chat"
     
-    # 测试意图分类
+    # Test intent classification
     test_question = "What is the average CO2 in room K-C27-106?"
     intent = classify_intent_demo(test_question)
-    print(f"   问题: {test_question}")
-    print(f"   意图: {intent}")
+    print(f"   Question: {test_question}")
+    print(f"   Intent: {intent}")
     
-    # 2. 模拟 generate_sql.py 的调用
-    print("\\n🔍 测试SQL生成...")
+    # 2. Simulate generate_sql.py call
+    print("\nTesting SQL generation...")
     def generate_sql_demo(question: str, schema: str, model: str = "iaq-model") -> str:
-        """与后端 generate_sql.py 相同的逻辑"""
+        """Same logic as backend generate_sql.py"""
         prompt = f"""
         Generate PostgreSQL SELECT for IAQ analysis. Return only SQL.
         
@@ -101,20 +101,20 @@ def test_existing_backend_style():
         """
         
         response = client_direct.chat.completions.create(
-            model=model,  # 这里改为 "iaq-model"
+            model=model,  # Change to "iaq-model" here
             messages=[{"role": "user", "content": prompt}],
             max_tokens=200,
             temperature=0,
         )
         return response.choices[0].message.content.strip()
     
-    # 测试SQL生成
+    # Test SQL generation
     schema = "iaq_fact_v2(space_identifier, metric, value, timeslot)"
     sql = generate_sql_demo(test_question, schema)
-    print(f"   生成SQL: {sql}")
+    print(f"   Generated SQL: {sql}")
     
-    # 3. 测试普通对话
-    print("\\n💬 测试IAQ专业对话...")
+    # 3. Test normal conversation
+    print("\nTesting IAQ professional conversation...")
     response = client_direct.chat.completions.create(
         model="iaq-model",
         messages=[
@@ -123,81 +123,81 @@ def test_existing_backend_style():
         max_tokens=100,
         temperature=0.7
     )
-    print(f"   回答: {response.choices[0].message.content}")
+    print(f"   Answer: {response.choices[0].message.content}")
 
 # =============================================================================
-# 具体的修改指南
+# Specific modification guide
 # =============================================================================
-print("\\n📝 具体修改指南")
+print("\nSpecific modification guide")
 print("=" * 50)
 
 modification_guide = """
-🎯 后端文件修改指南：
+Backend file modification guide:
 
-1️⃣ 环境变量方式（推荐）：
-   在 docker-compose.yml 中找到 backend 服务，修改环境变量：
+1. Environment variable method (Recommended):
+   In docker-compose.yml, find the backend service, modify environment variables:
    
    backend:
      environment:
-       # 注释掉原来的
+       # Comment out the original
        # - OPENAI_API_KEY=${OPENAI_API_KEY}
        
-       # 改为我们的服务
+       # Change to our service
        - OPENAI_API_KEY=any-key-you-want
        - OPENAI_BASE_URL=https://else-ricky-image-plain.trycloudflare.com/v1
 
-2️⃣ 直接修改方式：
-   修改文件：Backend/backend/app/chat_core/openai_client.py
+2. Direct modification method:
+   Modify file: Backend/backend/app/chat_core/openai_client.py
    
-   原代码：
+   Original code:
    openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
    
-   改为：
+   Change to:
    openai_client = OpenAI(
        api_key="any-key",
        base_url="https://else-ricky-image-plain.trycloudflare.com/v1"
    )
 
-3️⃣ 需要修改的模型名称：
-   所有调用中的模型名称改为 "iaq-model"：
+3. Model names that need to be modified:
+   All model names in calls should be changed to "iaq-model":
    - classify_intent.py: model="iaq-model" 
    - generate_sql.py: model="iaq-model"
-   - 其他文件中的 gpt-4o 都改为 iaq-model
+   - Other files with gpt-4o should all be changed to iaq-model
 
-✅ 修改后的优势：
-   - 完全免费，无API费用
-   - 针对IAQ数据优化
-   - 响应速度更快（本地推理）
-   - 数据隐私更安全（不发送到OpenAI）
+Advantages after modification:
+   - Completely free, no API costs
+   - Optimized for IAQ data
+   - Faster response (local inference)
+   - More secure data privacy (not sent to OpenAI)
 """
 
 print(modification_guide)
 
 # =============================================================================
-# 测试连接
+# Test connection
 # =============================================================================
-print("\\n🧪 测试连接")
+print("\nTesting connection")
 print("=" * 50)
 
 try:
-    # 测试健康检查
+    # Test health check
     import requests
     health_response = requests.get("http://localhost:8090/health", timeout=5)
-    print(f"✅ 本地服务状态: {health_response.json()}")
+    print(f"Local service status: {health_response.json()}")
     
-    # 测试API调用
+    # Test API call
     test_response = client_direct.chat.completions.create(
         model="iaq-model",
         messages=[{"role": "user", "content": "Hello, are you working?"}],
         max_tokens=50
     )
-    print(f"✅ API调用成功: {test_response.choices[0].message.content[:100]}...")
+    print(f"API call successful: {test_response.choices[0].message.content[:100]}...")
     
-    print("\\n🎉 集成准备就绪！你的伙伴可以按照上述指南修改后端代码")
+    print("\nIntegration ready! Your partner can modify the backend code according to the above guide")
     
 except Exception as e:
-    print(f"❌ 连接失败: {e}")
-    print("请确保API服务正在运行：python serve/server.py")
+    print(f"Connection failed: {e}")
+    print("Please ensure API service is running: python serve/server.py")
 
 if __name__ == "__main__":
     test_existing_backend_style()

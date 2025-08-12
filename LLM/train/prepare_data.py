@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-准备IAQ数据用于模型微调
-将CSV数据转换为指令微调格式
+Prepare IAQ data for model fine-tuning
+Convert CSV data to instruction fine-tuning format
 """
 import pandas as pd
 import json
@@ -13,13 +13,13 @@ class IAQDataProcessor:
     def __init__(self, csv_path: str):
         self.df = pd.read_csv(csv_path)
         self.df['Timeslot'] = pd.to_datetime(self.df['Timeslot'])
-        print(f"加载数据: {len(self.df)} 行")
+        print(f"Loading data: {len(self.df)} rows")
         
     def generate_qa_pairs(self) -> List[Dict]:
         """生成问答对"""
         qa_pairs = []
         
-        # 1. 当前值查询 - 适中数量，快速训练
+        # 1. 当前值查询 - 适量，快速训练
         for _ in range(1000):
             row = self.df.sample(1).iloc[0]
             question = random.choice([
@@ -37,7 +37,7 @@ class IAQDataProcessor:
         rooms = self.df['SpaceIdentifier'].unique()
         metrics = self.df['Metric'].unique()
         
-        for room in rooms:  # 使用所有房间，不只是前5个
+        for room in rooms:  # Use all rooms, not just first 5
             for metric in metrics:
                 room_data = self.df[(self.df['SpaceIdentifier'] == room) & (self.df['Metric'] == metric)]
                 if len(room_data) > 0:
@@ -55,7 +55,7 @@ class IAQDataProcessor:
                         "instruction": f"What are the max and min {metric} values in {room}?",
                         "output": f"In room {room}, the maximum {metric} is {max_val:.1f} and minimum is {min_val:.1f}."
                     })
-                    # 新增统计问题
+                    # 新的统计问题
                     qa_pairs.append({
                         "instruction": f"How variable is the {metric} in {room}?",
                         "output": f"The {metric} in {room} has a standard deviation of {std_val:.1f}, ranging from {min_val:.1f} to {max_val:.1f}."
@@ -65,8 +65,8 @@ class IAQDataProcessor:
                         "output": f"Room {room} {metric} statistics: Average {avg_val:.1f}, Range {min_val:.1f}-{max_val:.1f}, Standard deviation {std_val:.1f}."
                     })
         
-        # 3. 比较分析 - 适中数量
-        for _ in range(300):  # 控制在300个
+        # 3. 比较分析 - 适量
+        for _ in range(300):  # 控制在300
             two_rooms = random.sample(list(rooms), 2)
             metric = random.choice(list(metrics))
             room1_data = self.df[(self.df['SpaceIdentifier'] == two_rooms[0]) & (self.df['Metric'] == metric)]
@@ -98,7 +98,7 @@ class IAQDataProcessor:
                         "instruction": f"What's the difference in {metric} between {two_rooms[0]} and {two_rooms[1]}?",
                         "output": f"The {metric} difference between {two_rooms[0]} and {two_rooms[1]} is {diff:.1f} units, with {two_rooms[0]} having {avg1:.1f} and {two_rooms[1]} having {avg2:.1f}."
                     })
-                else:  # difference
+                else:  # 差异
                     qa_pairs.append({
                         "instruction": f"How do {two_rooms[0]} and {two_rooms[1]} compare in terms of {metric}?",
                         "output": f"Comparing {metric}: {two_rooms[0]} averages {avg1:.1f} while {two_rooms[1]} averages {avg2:.1f}, showing {two_rooms[0]} is {comparison} by {diff:.1f} units."
@@ -150,7 +150,7 @@ class IAQDataProcessor:
         for room in rooms[:5]:  # 选择几个房间
             for metric in metrics:
                 room_data = self.df[(self.df['SpaceIdentifier'] == room) & (self.df['Metric'] == metric)]
-                if len(room_data) > 100:  # 足够数据才预测
+                if len(room_data) > 100:  # 有足够数据进行预测
                     # 时间模式预测
                     hourly_avg = room_data.groupby(room_data['Timeslot'].dt.hour)['Value'].mean()
                     if len(hourly_avg) > 5:
@@ -208,7 +208,7 @@ class IAQDataProcessor:
                     "output": f"Room {room} comfort analysis: " + ", ".join(comfort_status)
                 })
         
-        print(f"生成了 {len(qa_pairs)} 个问答对")
+        print(f"Generated {len(qa_pairs)} question-answer pairs")
         return qa_pairs
     
     def save_dataset(self, output_path: str):
@@ -218,12 +218,12 @@ class IAQDataProcessor:
         # Alpaca格式
         with open(output_path, 'w', encoding='utf-8') as f:
             for qa in qa_pairs:
-                qa['input'] = ""  # Alpaca格式需要input字段
+                qa['input'] = ""  # Alpaca格式需要输入字段
                 f.write(json.dumps(qa, ensure_ascii=False) + '\n')
         
-        print(f"数据集已保存到: {output_path}")
+        print(f"Dataset saved to: {output_path}")
         
-        # 划分训练集和验证集
+        # 分割训练和验证集
         random.shuffle(qa_pairs)
         split_idx = int(len(qa_pairs) * 0.9)
         train_data = qa_pairs[:split_idx]
@@ -240,8 +240,8 @@ class IAQDataProcessor:
             for qa in val_data:
                 f.write(json.dumps(qa, ensure_ascii=False) + '\n')
         
-        print(f"训练集: {len(train_data)} 样本 -> {train_path}")
-        print(f"验证集: {len(val_data)} 样本 -> {val_path}")
+        print(f"Training set: {len(train_data)} samples -> {train_path}")
+        print(f"Validation set: {len(val_data)} samples -> {val_path}")
 
 if __name__ == "__main__":
     processor = IAQDataProcessor(

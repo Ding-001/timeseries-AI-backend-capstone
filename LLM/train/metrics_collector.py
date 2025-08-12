@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-训练指标收集器
-用于收集和保存模型训练的各种指标，供PPT展示使用
+Training Metrics Collector
+Used to collect and save various metrics during model training, for PPT presentation use
 """
 import json
 import time
@@ -29,10 +29,10 @@ class MetricsCollector:
         self.start_time = None
         
     def start_training(self, model, tokenizer, train_dataset, eval_dataset):
-        """开始训练时记录初始信息"""
+        """Record initial information when training starts"""
         self.start_time = time.time()
         
-        # 基本信息
+        # Basic information
         self.metrics["training_info"] = {
             "start_time": datetime.now().isoformat(),
             "model_name": "GPT-Neo 1.3B + QLoRA",
@@ -41,7 +41,7 @@ class MetricsCollector:
             "device": str(next(model.parameters()).device)
         }
         
-        # 模型参数统计
+        # Model parameter statistics
         total_params = sum(p.numel() for p in model.parameters())
         trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
         
@@ -49,18 +49,18 @@ class MetricsCollector:
             "total_parameters": total_params,
             "trainable_parameters": trainable_params,
             "trainable_percentage": round(trainable_params / total_params * 100, 2),
-            "model_size_mb": round(total_params * 4 / 1024 / 1024, 2)  # 假设float32
+            "model_size_mb": round(total_params * 4 / 1024 / 1024, 2)  # Assume float32
         }
         
-        # GPU信息
+        # GPU information
         if torch.cuda.is_available():
             gpu_memory = torch.cuda.get_device_properties(0).total_memory / 1024**3
             self.metrics["technical_specs"]["gpu_memory_gb"] = round(gpu_memory, 2)
         
-        print(f"📊 指标收集器已启动，输出目录: {self.output_dir}")
+        print(f"Metrics collector started, output directory: {self.output_dir}")
         
     def log_epoch_metrics(self, epoch, train_loss, eval_loss=None, lr=None, gpu_memory_used=None, step=None):
-        """记录每个epoch的指标"""
+        """Record metrics for each epoch"""
         epoch_metrics = {
             "epoch": epoch,
             "train_loss": round(train_loss, 4) if train_loss is not None else 0.0,
@@ -83,10 +83,10 @@ class MetricsCollector:
         self.metrics["training_history"].append(epoch_metrics)
         eval_str = f"{eval_loss:.4f}" if eval_loss is not None else "N/A"
         train_loss_str = f"{train_loss:.4f}" if train_loss is not None else "0.0000"
-        print(f"📈 Step {step if step else 'N/A'}, Epoch {epoch:.2f}: Loss={train_loss_str}, Eval={eval_str}")
+        print(f"Step {step if step else 'N/A'}, Epoch {epoch:.2f}: Loss={train_loss_str}, Eval={eval_str}")
         
     def test_generation_quality(self, model, tokenizer, test_questions=None):
-        """测试生成质量"""
+        """Test generation quality"""
         if test_questions is None:
             test_questions = [
                 "What is the CO2 level in room K-C27-106?",
@@ -101,7 +101,7 @@ class MetricsCollector:
         for question in test_questions:
             start_time = time.time()
             
-            # 格式化输入
+            # Format input
             prompt = f"Question: {question}\nAnswer:"
             inputs = tokenizer(prompt, return_tensors="pt")
             if hasattr(model, 'device'):
@@ -109,7 +109,7 @@ class MetricsCollector:
             elif torch.cuda.is_available():
                 inputs = {k: v.cuda() for k, v in inputs.items()}
             
-            # 生成回答
+            # Generate answer
             with torch.no_grad():
                 outputs = model.generate(
                     **inputs,
@@ -119,7 +119,7 @@ class MetricsCollector:
                     pad_token_id=tokenizer.eos_token_id
                 )
             
-            # 解码回答
+            # Decode answer
             response = tokenizer.decode(outputs[0][len(inputs.input_ids[0]):], skip_special_tokens=True)
             generation_time = time.time() - start_time
             tokens_generated = len(outputs[0]) - len(inputs.input_ids[0])
@@ -134,7 +134,7 @@ class MetricsCollector:
         return generation_results
         
     def compare_models(self, base_responses, finetuned_responses):
-        """比较基础模型和微调后模型的回答质量"""
+        """Compare answer quality between base model and fine-tuned model"""
         comparison = []
         
         for base, finetuned in zip(base_responses, finetuned_responses):
@@ -144,7 +144,7 @@ class MetricsCollector:
                 "finetuned_model_response": finetuned["response"],
                 "base_tokens_per_second": base["tokens_per_second"],
                 "finetuned_tokens_per_second": finetuned["tokens_per_second"],
-                "improvement": "更专业的IAQ回答" if "CO2" in finetuned["response"] or "temperature" in finetuned["response"].lower() else "回答相似"
+                "improvement": "More professional IAQ answers" if "CO2" in finetuned["response"] or "temperature" in finetuned["response"].lower() else "Similar answers"
             })
         
         self.metrics["model_comparison"] = {
@@ -155,41 +155,41 @@ class MetricsCollector:
         }
         
     def finish_training(self):
-        """训练结束时保存所有指标"""
+        """Save all metrics when training ends"""
         if self.start_time:
             total_time = time.time() - self.start_time
             self.metrics["training_info"]["total_training_time_minutes"] = round(total_time / 60, 2)
             self.metrics["training_info"]["end_time"] = datetime.now().isoformat()
         
-        # 保存JSON格式（详细数据）
+        # Save JSON format (detailed data)
         json_file = self.output_dir / "training_metrics.json"
         with open(json_file, 'w', encoding='utf-8') as f:
             json.dump(self.metrics, f, indent=2, ensure_ascii=False)
         
-        # 保存CSV格式（训练历史）
+        # Save CSV format (training history)
         if self.metrics["training_history"]:
             csv_file = self.output_dir / "training_history.csv"
             with open(csv_file, 'w', newline='', encoding='utf-8') as f:
-                # 收集所有可能的字段
+                # Collect all possible fields
                 all_fieldnames = set()
                 for record in self.metrics["training_history"]:
                     all_fieldnames.update(record.keys())
                 
-                fieldnames = sorted(all_fieldnames)  # 确保字段顺序一致
+                fieldnames = sorted(all_fieldnames)  # Ensure consistent field order
                 writer = csv.DictWriter(f, fieldnames=fieldnames)
                 writer.writeheader()
                 writer.writerows(self.metrics["training_history"])
         
-        # 生成训练曲线图
+        # Generate training curve plots
         self.plot_training_curves()
         
-        # 生成简要报告
+        # Generate summary report
         self.generate_summary_report()
         
-        print(f"📊 训练指标已保存到: {self.output_dir}")
+        print(f"Training metrics saved to: {self.output_dir}")
         
     def plot_training_curves(self):
-        """生成训练曲线图"""
+        """Generate training curve plots"""
         if not self.metrics["training_history"]:
             return
         
@@ -199,7 +199,7 @@ class MetricsCollector:
         
         plt.figure(figsize=(12, 4))
         
-        # 训练损失曲线
+        # Training loss curve
         plt.subplot(1, 2, 1)
         plt.plot(epochs, train_losses, 'b-', label='Training Loss')
         if "eval_loss" in history[0]:
@@ -211,7 +211,7 @@ class MetricsCollector:
         plt.legend()
         plt.grid(True)
         
-        # 困惑度曲线
+        # Perplexity curve
         plt.subplot(1, 2, 2)
         if "perplexity" in history[0]:
             perplexities = [h.get("perplexity", 0) for h in history]
@@ -227,37 +227,37 @@ class MetricsCollector:
         plt.close()
         
     def generate_summary_report(self):
-        """生成简要报告（用于PPT）"""
+        """Generate summary report (for PPT)"""
         report_lines = []
         
-        report_lines.append("# IAQ LLM 训练报告")
-        report_lines.append(f"训练时间: {self.metrics['training_info'].get('start_time', 'Unknown')}")
+        report_lines.append("# IAQ LLM Training Report")
+        report_lines.append(f"Training Time: {self.metrics['training_info'].get('start_time', 'Unknown')}")
         report_lines.append("")
         
-        # 技术规格
+        # Technical Specifications
         specs = self.metrics["technical_specs"]
-        report_lines.append("## 技术指标")
-        report_lines.append(f"- 模型参数总量: {specs.get('total_parameters', 0):,}")
-        report_lines.append(f"- 可训练参数: {specs.get('trainable_parameters', 0):,} ({specs.get('trainable_percentage', 0)}%)")
-        report_lines.append(f"- 训练数据量: {self.metrics['training_info'].get('training_samples', 0)} 样本")
+        report_lines.append("## Technical Specifications")
+        report_lines.append(f"- Total Parameters: {specs.get('total_parameters', 0):,}")
+        report_lines.append(f"- Trainable Parameters: {specs.get('trainable_parameters', 0):,} ({specs.get('trainable_percentage', 0)}%)")
+        report_lines.append(f"- Training Data Size: {self.metrics['training_info'].get('training_samples', 0)} samples")
         report_lines.append("")
         
-        # 训练结果
+        # Training Results
         if self.metrics["training_history"]:
             first_epoch = self.metrics["training_history"][0]
             last_epoch = self.metrics["training_history"][-1]
             
-            report_lines.append("## 训练效果")
-            report_lines.append(f"- 初始损失: {first_epoch['train_loss']:.4f}")
-            report_lines.append(f"- 最终损失: {last_epoch['train_loss']:.4f}")
-            report_lines.append(f"- 损失降低: {((first_epoch['train_loss'] - last_epoch['train_loss']) / first_epoch['train_loss'] * 100):.1f}%")
+            report_lines.append("## Training Effectiveness")
+            report_lines.append(f"- Initial Loss: {first_epoch['train_loss']:.4f}")
+            report_lines.append(f"- Final Loss: {last_epoch['train_loss']:.4f}")
+            report_lines.append(f"- Loss Reduction: {((first_epoch['train_loss'] - last_epoch['train_loss']) / first_epoch['train_loss'] * 100):.1f}%")
             
             if "perplexity" in last_epoch:
-                report_lines.append(f"- 最终困惑度: {last_epoch['perplexity']:.2f}")
+                report_lines.append(f"- Final Perplexity: {last_epoch['perplexity']:.2f}")
             
-        report_lines.append(f"- 总训练时间: {self.metrics['training_info'].get('total_training_time_minutes', 0):.1f} 分钟")
+        report_lines.append(f"- Total Training Time: {self.metrics['training_info'].get('total_training_time_minutes', 0):.1f} minutes")
         
-        # 保存报告
+        # Save report
         report_file = self.output_dir / "training_summary.md"
         with open(report_file, 'w', encoding='utf-8') as f:
             f.write('\n'.join(report_lines))

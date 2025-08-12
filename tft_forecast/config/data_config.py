@@ -1,44 +1,44 @@
 """
-数据处理配置文件
-基于PostgreSQL宽表的特征配置
+Data processing configuration file
+Feature configuration based on PostgreSQL wide table
 """
 
 import os
 
-# 特征配置 - 基于iaq_wide_v2表的39个字段
+# Feature config - based on 39 fields in iaq_wide_v2 table
 FEATURE_CONFIG = {
-    # 目标变量 (4个)
+    # Target variables (4 vars)
     "target_columns": ["co2", "temperature", "humidity", "occupancy"],
     
-    # 时间特征 (作为known_reals - 预测时已知)
+    # Time features (as known_reals - known during prediction)
     "time_features": [
         "hour", "minute", "day_of_week", "is_weekend"
     ],
     
-    # 学术日历特征 (作为known_categoricals - 预测时已知)
+    # Academic calendar features (as known_categoricals - known during prediction)
     "academic_features": [
         "academic_term",        # term1/term2/summer/break
         "academic_event",       # exam/study_break/normal
     ],
     
-    # 节假日特征 (作为known_categoricals - 预测时已知)
+    # Holiday features (as known_categoricals - known during prediction)
     "holiday_features": [
-        "is_public_holiday",    # boolean转为categorical
-        "is_nsw_school_holiday", # boolean转为categorical
+        "is_public_holiday",    # boolean to categorical
+        "is_nsw_school_holiday", # boolean to categorical
     ],
     
-    # 天气特征 (作为known_reals - 预测时可通过天气预报获得)
+    # Weather features (as known_reals - available through weather forecast)
     "weather_features": [
         "outdoor_temperature", "outdoor_humidity", "outdoor_co2",
         "wind_speed", "atmospheric_pressure", "uv_index"
     ],
     
-    # 静态特征 (不随时间变化)
+    # Static features (don't change over time)
     "static_features": [
         "space_identifier", "level", "building_identifier"
     ],
     
-    # 可选的衍生特征
+    # Optional derived features
     "derived_features": [
         "temp_indoor_outdoor_diff",
         "humidity_indoor_outdoor_diff", 
@@ -46,7 +46,7 @@ FEATURE_CONFIG = {
     ]
 }
 
-# 数据库配置
+# Database configuration
 DATABASE_CONFIG = {
     "host": os.getenv("POSTGRES_SERVER", "localhost"),
     "port": int(os.getenv("POSTGRES_PORT", 5432)),
@@ -57,13 +57,13 @@ DATABASE_CONFIG = {
     "prediction_table": "iaq_predictions_v2"
 }
 
-# 数据质量检查配置
+# Data quality check configuration
 QUALITY_CONFIG = {
-    "missing_threshold": 0.05,  # 缺失值比例阈值
-    "outlier_method": "iqr",    # 异常值检测方法
-    "outlier_threshold": 3.0,   # 异常值阈值
+    "missing_threshold": 0.05,  # Missing value ratio threshold
+    "outlier_method": "iqr",    # Outlier detection method
+    "outlier_threshold": 3.0,   # Outlier threshold
     
-    # 数据范围检查
+    # Data range check
     "value_ranges": {
         "co2": (300, 2000),
         "temperature": (15, 30),
@@ -71,7 +71,7 @@ QUALITY_CONFIG = {
         "occupancy": (0, 100)
     },
     
-    # 时间连续性检查
-    "time_gap_threshold": 2,    # 允许的最大时间间隔(小时)
-    "min_sequence_length": 1440, # 最小序列长度(小时)
+    # Time continuity check
+    "time_gap_threshold": 2,    # max allowed time gap (hours)
+    "min_sequence_length": 1440, # min sequence length (hours)
 }

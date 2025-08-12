@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-测试真实系统 - 使用实际预测数据和真实质量检查
+Test real system - using actual prediction data and real quality checks
 """
 
 import sys
@@ -12,7 +12,7 @@ import psycopg2
 from datetime import datetime
 import logging
 
-# 导入各个模块
+# Import modules
 sys.path.append('prediction')
 sys.path.append('monitoring')
 
@@ -23,11 +23,11 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def load_real_predictions() -> pd.DataFrame:
-    """从数据库加载真实预测数据"""
-    logger.info("📊 从数据库加载真实预测数据...")
+    """Load real prediction data from database"""
+    logger.info("Loading real prediction data from database...")
     
     try:
-        # 数据库连接
+        # Database connection
         conn = psycopg2.connect(
             host="localhost",
             port=5433,
@@ -36,7 +36,7 @@ def load_real_predictions() -> pd.DataFrame:
             password="password"
         )
         
-        # 查询预测数据
+        # Query prediction data
         query = """
         SELECT timestamp, room_id, co2, temperature, humidity, occupancy
         FROM iaq_predictions_v2 
@@ -46,19 +46,19 @@ def load_real_predictions() -> pd.DataFrame:
         df = pd.read_sql(query, conn)
         conn.close()
         
-        logger.info(f"✅ 成功加载 {len(df)} 条真实预测数据")
+        logger.info(f"Successfully loaded {len(df)} real prediction records")
         logger.info(f"   时间范围: {df['timestamp'].min()} 到 {df['timestamp'].max()}")
         logger.info(f"   房间数量: {df['room_id'].nunique()}")
         
         return df
         
     except Exception as e:
-        logger.error(f"❌ 加载预测数据失败: {str(e)}")
+        logger.error(f"Failed to load prediction data: {str(e)}")
         return pd.DataFrame()
 
 def load_historical_data() -> pd.DataFrame:
     """从数据库加载历史数据用于对比"""
-    logger.info("📈 从数据库加载历史数据...")
+    logger.info("Loading historical data from database...")
     
     try:
         conn = psycopg2.connect(
@@ -85,7 +85,7 @@ def load_historical_data() -> pd.DataFrame:
         # 重命名列以匹配预测数据格式
         df['timestamp'] = pd.to_datetime(df['timestamp'])
         
-        logger.info(f"✅ 成功加载 {len(df)} 条历史数据")
+        logger.info(f"Successfully loaded {len(df)} historical records")
         if len(df) > 0:
             logger.info(f"   时间范围: {df['timestamp'].min()} 到 {df['timestamp'].max()}")
             logger.info(f"   房间数量: {df['room_id'].nunique()}")
@@ -93,19 +93,19 @@ def load_historical_data() -> pd.DataFrame:
         return df
         
     except Exception as e:
-        logger.error(f"❌ 加载历史数据失败: {str(e)}")
+        logger.error(f"Failed to load historical data: {str(e)}")
         return pd.DataFrame()
 
 def test_real_quality_check():
     """测试真实预测数据的质量检查"""
     logger.info("=" * 60)
-    logger.info("🔍 测试真实预测数据质量检查")
+    logger.info("Testing real prediction data quality check")
     logger.info("=" * 60)
     
     # 加载真实预测数据
     predictions = load_real_predictions()
     if predictions.empty:
-        logger.error("❌ 无法加载预测数据，测试中止")
+        logger.error("Unable to load prediction data, test aborted")
         return False
     
     # 加载历史数据
@@ -148,34 +148,34 @@ def test_real_quality_check():
         f.write(report)
     
     # 输出结果摘要
-    logger.info("🎯 真实数据质量检查结果:")
-    logger.info(f"   检查通过: {'✅ 是' if quality_result.passed else '❌ 否'}")
-    logger.info(f"   可信度评分: {quality_result.confidence_score:.1f}/100")
-    logger.info(f"   警告数量: {len(quality_result.warnings)}")
-    logger.info(f"   错误数量: {len(quality_result.errors)}")
-    logger.info(f"   业务违规: {len(quality_result.business_rule_violations)}")
-    logger.info(f"   预测记录数: {len(predictions)}")
+    logger.info("Real data quality check results:")
+    logger.info(f"   Check passed: {'Yes' if quality_result.passed else 'No'}")
+    logger.info(f"   Confidence score: {quality_result.confidence_score:.1f}/100")
+    logger.info(f"   Warning count: {len(quality_result.warnings)}")
+    logger.info(f"   Error count: {len(quality_result.errors)}")
+    logger.info(f"   Business rule violations: {len(quality_result.business_rule_violations)}")
+    logger.info(f"   Prediction records: {len(predictions)}")
     
     # 显示前几个警告
     if quality_result.warnings:
-        logger.info("⚠️ 主要警告:")
+        logger.info("Main warnings:")
         for warning in quality_result.warnings[:3]:
             logger.info(f"   - {warning}")
     
     # 显示业务规则违规
     if quality_result.business_rule_violations:
-        logger.info("🚨 业务规则违规:")
+        logger.info("Business rule violations:")
         for violation in quality_result.business_rule_violations:
             logger.info(f"   - {violation}")
     
-    logger.info(f"📁 结果已保存到: {output_dir}/")
+    logger.info(f"Results saved to: {output_dir}/")
     
     return quality_result
 
 def test_real_model_management():
     """测试真实模型管理"""
     logger.info("=" * 60)
-    logger.info("🏗️ 测试真实模型管理")
+    logger.info("Testing real model management")
     logger.info("=" * 60)
     
     manager = ModelManager()
@@ -203,52 +203,52 @@ def test_real_model_management():
     # 获取最佳模型
     best_model = manager.get_best_model()
     
-    logger.info("🎯 模型管理结果:")
-    logger.info(f"   注册版本: {version}")
-    logger.info(f"   总模型数: {len(all_models)}")
-    logger.info(f"   最佳模型: {best_model['version'] if best_model else 'N/A'}")
-    logger.info(f"   最佳MAPE: {best_model['metrics']['overall_mape']:.2f}%" if best_model else 'N/A')
+    logger.info("Model management results:")
+    logger.info(f"   Registered version: {version}")
+    logger.info(f"   Total models: {len(all_models)}")
+    logger.info(f"   Best model: {best_model['version'] if best_model else 'N/A'}")
+    logger.info(f"   Best MAPE: {best_model['metrics']['overall_mape']:.2f}%" if best_model else 'N/A')
     
     return best_model
 
 def analyze_prediction_patterns(predictions: pd.DataFrame):
     """分析预测数据的模式"""
     logger.info("=" * 60)
-    logger.info("📊 分析预测数据模式")
+    logger.info("Analyzing prediction data patterns")
     logger.info("=" * 60)
     
     if predictions.empty:
-        logger.warning("❌ 无预测数据可分析")
+        logger.warning("No prediction data to analyze")
         return
     
     # 基本统计
-    logger.info("📈 基本统计信息:")
+    logger.info("Basic statistics:")
     for col in ['co2', 'temperature', 'humidity', 'occupancy']:
         if col in predictions.columns:
             data = predictions[col].dropna()
             logger.info(f"   {col}:")
-            logger.info(f"     均值: {data.mean():.2f}")
-            logger.info(f"     标准差: {data.std():.2f}")
-            logger.info(f"     范围: {data.min():.2f} - {data.max():.2f}")
+            logger.info(f"     Mean: {data.mean():.2f}")
+            logger.info(f"     Std: {data.std():.2f}")
+            logger.info(f"     Range: {data.min():.2f} - {data.max():.2f}")
     
     # 房间分析
-    logger.info("🏠 房间分析:")
+    logger.info("Room analysis:")
     for room_id in sorted(predictions['room_id'].unique()):
         room_data = predictions[predictions['room_id'] == room_id]
-        logger.info(f"   房间 {room_id}: {len(room_data)} 条记录")
+        logger.info(f"   Room {room_id}: {len(room_data)} records")
         
         # 舒适度分析
         if 'co2' in room_data.columns and 'temperature' in room_data.columns:
             co2_comfort = (room_data['co2'] <= 800).sum() / len(room_data) * 100
             temp_comfort = ((room_data['temperature'] >= 20) & 
                           (room_data['temperature'] <= 26)).sum() / len(room_data) * 100
-            logger.info(f"     CO2舒适度: {co2_comfort:.1f}%")
-            logger.info(f"     温度舒适度: {temp_comfort:.1f}%")
+            logger.info(f"     CO2 comfort: {co2_comfort:.1f}%")
+            logger.info(f"     Temperature comfort: {temp_comfort:.1f}%")
 
 def main():
     """主测试函数"""
-    logger.info("🚀 开始真实系统测试")
-    logger.info("测试时间: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    logger.info("Starting real system test")
+    logger.info("Test time: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     logger.info("=" * 60)
     
     results = {}
@@ -265,7 +265,7 @@ def main():
         else:
             results['quality_check'] = {'success': False}
     except Exception as e:
-        logger.error(f"❌ 质量检查测试失败: {str(e)}")
+        logger.error(f"Quality check test failed: {str(e)}")
         results['quality_check'] = {'success': False, 'error': str(e)}
     
     # 2. 测试模型管理
@@ -276,7 +276,7 @@ def main():
             'best_model_mape': best_model['metrics']['overall_mape'] if best_model else None
         }
     except Exception as e:
-        logger.error(f"❌ 模型管理测试失败: {str(e)}")
+        logger.error(f"Model management test failed: {str(e)}")
         results['model_management'] = {'success': False, 'error': str(e)}
     
     # 3. 分析预测模式
@@ -288,30 +288,30 @@ def main():
         else:
             results['pattern_analysis'] = {'success': False, 'reason': 'no_data'}
     except Exception as e:
-        logger.error(f"❌ 模式分析失败: {str(e)}")
+        logger.error(f"Pattern analysis failed: {str(e)}")
         results['pattern_analysis'] = {'success': False, 'error': str(e)}
     
     # 输出总结
     logger.info("=" * 60)
-    logger.info("🎯 真实系统测试总结")
+    logger.info("Real system test summary")
     logger.info("=" * 60)
     
     success_count = sum(1 for r in results.values() if r.get('success', False))
     total_count = len(results)
     
     for test_name, result in results.items():
-        status = "✅" if result.get('success', False) else "❌"
+        status = "Pass" if result.get('success', False) else "Fail"
         logger.info(f"{status} {test_name}")
     
-    logger.info(f"\n总体结果: {success_count}/{total_count} 测试通过")
+    logger.info(f"\nOverall result: {success_count}/{total_count} tests passed")
     
     if results.get('quality_check', {}).get('success'):
         qc = results['quality_check']
-        logger.info(f"质量检查可信度: {qc.get('confidence_score', 0):.1f}/100")
+        logger.info(f"Quality check confidence: {qc.get('confidence_score', 0):.1f}/100")
     
     if results.get('model_management', {}).get('success'):
         mm = results['model_management']
-        logger.info(f"最佳模型MAPE: {mm.get('best_model_mape', 0):.2f}%")
+        logger.info(f"Best model MAPE: {mm.get('best_model_mape', 0):.2f}%")
     
     return results
 

@@ -37,13 +37,13 @@ class TFTDenormalizer:
             self.target_names = dataset.target_names
             self.group_names = dataset.group_ids
             
-            print(f"✅ 加载标准化器成功")
-            print(f"   目标变量: {self.target_names}")
-            print(f"   分组变量: {self.group_names}")
-            print(f"   标准化器数量: {len(self.target_normalizer.normalizers)}")
+            print(f"Normalizer loaded successfully")
+            print(f"   Target variables: {self.target_names}")
+            print(f"   Group variables: {self.group_names}")
+            print(f"   Normalizer count: {len(self.target_normalizer.normalizers)}")
             
         except Exception as e:
-            print(f"❌ 加载标准化器失败: {e}")
+            print(f"Failed to load normalizer: {e}")
             raise
     
     def denormalize_with_groups(
@@ -100,7 +100,7 @@ class TFTDenormalizer:
                         y_denormalized[sample_idx, target_idx] = standardized_value
                         
                 except Exception as e:
-                    print(f"⚠️ 反标准化 {target_name} 组 {group_id} 失败: {e}")
+                    print(f"WARNING Denormalization failed for {target_name} group {group_id}: {e}")
                     # 保持原值
                     y_denormalized[sample_idx, target_idx] = standardized_value
         
@@ -119,7 +119,7 @@ class TFTDenormalizer:
         if self.target_normalizer is None:
             raise ValueError("标准化器未加载")
         
-        print("⚠️ 使用简化反标准化方法（统计近似）")
+        print("WARNING Using simplified denormalization method (statistical approximation)")
         
         # 使用经验的反标准化参数（基于IAQ数据的典型范围）
         typical_ranges = {
@@ -157,50 +157,50 @@ class TFTDenormalizer:
         groups: Optional[np.ndarray] = None
     ) -> Tuple[np.ndarray, np.ndarray]:
         """
-        反标准化预测值和真实值
+        Denormalize predicted values and true values
         
         Args:
-            y_pred_standardized: 标准化的预测值
-            y_true_standardized: 标准化的真实值  
-            groups: 组ID（可选）
+            y_pred_standardized: Standardized predicted values
+            y_true_standardized: Standardized true values  
+            groups: Group IDs (optional)
             
         Returns:
             (y_pred_denormalized, y_true_denormalized)
         """
-        print(f"🔄 开始反标准化...")
-        print(f"   输入形状: pred={y_pred_standardized.shape}, true={y_true_standardized.shape}")
+        print(f"Starting denormalization...")
+        print(f"   Input shapes: pred={y_pred_standardized.shape}, true={y_true_standardized.shape}")
         
         if groups is not None:
-            print(f"   使用groups信息: {groups.shape}")
+            print(f"   Using groups information: {groups.shape}")
             try:
                 y_pred_denorm = self.denormalize_with_groups(y_pred_standardized, groups)
                 y_true_denorm = self.denormalize_with_groups(y_true_standardized, groups)
-                print("✅ 使用groups的反标准化成功")
+                print("Denormalization with groups successful")
                 return y_pred_denorm, y_true_denorm
             except Exception as e:
-                print(f"⚠️ groups反标准化失败: {e}")
-                print("   fallback到简化方法...")
+                print(f"Warning: groups denormalization failed: {e}")
+                print("   Fallback to simplified method...")
         
-        # 使用简化方法
+        # Use simplified method
         try:
             y_pred_denorm = self.simple_denormalize(y_pred_standardized)
             y_true_denorm = self.simple_denormalize(y_true_standardized)
-            print("✅ 简化反标准化成功")
+            print("Simplified denormalization successful")
             return y_pred_denorm, y_true_denorm
         except Exception as e:
-            print(f"❌ 简化反标准化也失败: {e}")
-            print("   返回标准化值")
+            print(f"Error: Simplified denormalization also failed: {e}")
+            print("   Returning standardized values")
             return y_pred_standardized, y_true_standardized
 
 
 def test_denormalizer():
-    """测试反标准化器"""
-    print("🧪 测试反标准化器...")
+    """Test denormalizer"""
+    print("Testing denormalizer...")
     
     try:
         denormalizer = TFTDenormalizer()
         
-        # 创建测试数据
+        # Create test data
         test_pred = np.array([
             [1.0, 0.5, -0.8, 0.1],
             [1.2, -0.3, 0.6, 0.0],
@@ -210,22 +210,22 @@ def test_denormalizer():
             [1.1, -0.2, 0.7, -0.1],
         ])
         
-        print(f"\\n测试数据:")
-        print(f"  预测值: {test_pred}")
-        print(f"  真实值: {test_true}")
+        print(f"\\nTest data:")
+        print(f"  Predicted values: {test_pred}")
+        print(f"  True values: {test_true}")
         
-        # 测试简化反标准化
+        # Test simplified denormalization
         pred_denorm, true_denorm = denormalizer.denormalize(test_pred, test_true)
         
-        print(f"\\n反标准化结果:")
-        print(f"  预测值: {pred_denorm}")
-        print(f"  真实值: {true_denorm}")
+        print(f"\\nDenormalization results:")
+        print(f"  Predicted values: {pred_denorm}")
+        print(f"  True values: {true_denorm}")
         
-        print("✅ 测试成功")
+        print("Test successful")
         return True
         
     except Exception as e:
-        print(f"❌ 测试失败: {e}")
+        print(f"Test failed: {e}")
         return False
 
 

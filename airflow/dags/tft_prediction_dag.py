@@ -295,29 +295,29 @@ def check_and_alert(**context):
         # CPUcheck
         cpu_usage = psutil.cpu_percent(interval=1)
         if cpu_usage > 90:
-            alert = {'level': 'critical', 'message': f'CPU使用率过高: {cpu_usage}%'}
+            alert = {'level': 'critical', 'message': f'CPU usage too high: {cpu_usage}%'}
             alerts.append(alert)
             critical_alerts.append(alert)
         elif cpu_usage > 80:
             alerts.append(
-                {'level': 'warning', 'message': f'CPU使用率较高: {cpu_usage}%'})
+                {'level': 'warning', 'message': f'CPU usage high: {cpu_usage}%'})
 
         # memory check
         memory = psutil.virtual_memory()
         if memory.percent > 95:
             alert = {'level': 'critical',
-                     'message': f'内存使用率过高: {memory.percent}%'}
+                     'message': f'Memory usage too high: {memory.percent}%'}
             alerts.append(alert)
             critical_alerts.append(alert)
         elif memory.percent > 85:
             alerts.append(
-                {'level': 'warning', 'message': f'内存使用率较高: {memory.percent}%'})
+                {'level': 'warning', 'message': f'Memory usage high: {memory.percent}%'})
 
         # disk check
         disk = psutil.disk_usage('/')
         if disk.percent > 95:
             alert = {'level': 'critical',
-                     'message': f'磁盘使用率过高: {disk.percent}%'}
+                     'message': f'Disk usage too high: {disk.percent}%'}
             alerts.append(alert)
             critical_alerts.append(alert)
 
@@ -539,7 +539,7 @@ task_notify_success = PythonOperator(
 # 9. backup task: Bash command execute prediction (if Python task failed)
 task_backup_prediction = BashOperator(
     task_id='backup_prediction_bash',
-    bash_command='echo "成功"',
+    bash_command='echo "Success"',
     dag=dag
 )
 

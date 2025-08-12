@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-评估管理器 - 统一管理训练和测试评估结果的保存和组织
-处理反标准化、文件组织和结果一致性
+Evaluation Manager - Unified management of training and testing evaluation results saving and organization
+Handles denormalization, file organization and result consistency
 """
 
 import os
@@ -23,14 +23,14 @@ from evaluation.denormalizer import TFTDenormalizer
 
 
 class EvaluationManager:
-    """统一管理训练和测试评估的类"""
+    """Class for unified management of training and testing evaluation"""
     
     def __init__(self, base_dir: str = "."):
         """
-        初始化评估管理器
+        Initialize evaluation manager
         
         Args:
-            base_dir: 项目根目录
+            base_dir: Project root directory
         """
         self.base_dir = Path(base_dir)
         self.evaluation_dir = self.base_dir / "evaluation"
@@ -54,7 +54,7 @@ class EvaluationManager:
             
             return target_normalizer, categorical_encoders
         except Exception as e:
-            print(f"⚠️ 无法加载标准化器: {e}")
+            print(f"Unable to load normalizer: {e}")
             return None, None
     
     def evaluate_with_denormalization(
@@ -74,7 +74,7 @@ class EvaluationManager:
         Returns:
             评估结果字典
         """
-        print(f"📊 开始{evaluation_type}集评估（包含反标准化）...")
+        print(f"Starting {evaluation_type} evaluation (including denormalization)...")
         
         # 创建数据加载器
         test_dataloader = test_dataset.to_dataloader(train=False, batch_size=64, num_workers=0)
@@ -108,7 +108,7 @@ class EvaluationManager:
         
         try:
             denormalizer = TFTDenormalizer()
-            print("   ✅ 加载反标准化器成功，执行反标准化...")
+            print("   Successfully loaded denormalizer, executing denormalization...")
             
             # 调整数据格式
             batch_size, pred_length, num_targets = y_true_standardized.shape
@@ -127,10 +127,10 @@ class EvaluationManager:
                     all_groups.append(groups_expanded)
                 
                 groups_flat = torch.cat(all_groups, dim=0).cpu().numpy()
-                print(f"   ✅ 获取到groups信息: {groups_flat.shape}")
+                print(f"   Successfully obtained groups information: {groups_flat.shape}")
                 
             except Exception as e:
-                print(f"   ⚠️ 无法获取groups信息: {e}")
+                print(f"   Unable to obtain groups information: {e}")
                 groups_flat = None
             
             # 执行反标准化
@@ -148,8 +148,8 @@ class EvaluationManager:
             )
                 
         except Exception as e:
-            print(f"   ⚠️ 反标准化过程失败: {e}")
-            print("   使用标准化值进行评估...")
+            print(f"   Denormalization process failed: {e}")
+            print("   Using normalized values for evaluation...")
             evaluation_results = self._calculate_metrics(
                 y_true_standardized, y_pred_standardized, target_names, "标准化"
             )
@@ -216,8 +216,8 @@ class EvaluationManager:
             evaluation_results['overall_rmse'] = float(np.mean(rmse_scores))
             evaluation_results['overall_mape'] = float(np.mean(mape_scores))
             
-            print(f"📈 整体{value_type}性能:")
-            print(f"   平均MAE: {evaluation_results['overall_mae']:.4f}")
+            print(f"Overall {value_type} performance:")
+            print(f"   Average MAE: {evaluation_results['overall_mae']:.4f}")
             print(f"   平均RMSE: {evaluation_results['overall_rmse']:.4f}")
             print(f"   平均MAPE: {evaluation_results['overall_mape']:.2f}%")
         
@@ -271,8 +271,8 @@ class EvaluationManager:
         # 更新training_info.json
         self._update_training_info(evaluation_results, evaluation_type, training_session_id)
         
-        print(f"💾 评估结果已保存:")
-        print(f"   📄 JSON: {json_path}")
+        print(f"Evaluation results saved:")
+        print(f"   JSON: {json_path}")
         print(f"   📋 报告: {report_path}")
         
         return str(json_path), str(report_path)
@@ -316,13 +316,13 @@ class EvaluationManager:
             overall_mape = evaluation_results.get('overall_mape', float('inf'))
             
             if overall_mape < 5:
-                f.write("✅ 模型性能优秀 (MAPE < 5%)\\n")
+                f.write("Model performance excellent (MAPE < 5%)\\n")
             elif overall_mape < 10:
-                f.write("✅ 模型性能良好 (MAPE < 10%)\\n")
+                f.write("Model performance good (MAPE < 10%)\\n")
             elif overall_mape < 20:
-                f.write("⚠️ 模型性能一般 (MAPE < 20%)\\n")
+                f.write("Model performance average (MAPE < 20%)\\n")
             else:
-                f.write("❌ 模型性能需要优化 (MAPE > 20%)\\n")
+                f.write("Model performance needs optimization (MAPE > 20%)\\n")
             
             f.write(f"\\n反标准化状态: {'已执行' if evaluation_results.get('has_denormalization') else '未执行'}\\n")
             
@@ -382,6 +382,6 @@ class EvaluationManager:
 if __name__ == "__main__":
     # 测试代码
     manager = EvaluationManager()
-    print("✅ 评估管理器已初始化")
-    print(f"   评估目录: {manager.evaluation_dir}")
+    print("Evaluation manager initialized")
+    print(f"   Evaluation directory: {manager.evaluation_dir}")
     print(f"   训练目录: {manager.training_dir}")

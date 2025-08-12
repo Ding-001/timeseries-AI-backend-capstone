@@ -420,7 +420,7 @@ validation time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 status: not promoted ({promotion_decision})
 
 performance comparison:
-- 当前MAPE: {comparison_result.get('current_mape', 'N/A')}%
+- Current MAPE: {comparison_result.get('current_mape', 'N/A')}%
 - Shadow MAPE: {comparison_result.get('shadow_mape', 'N/A')}%
 
 keep using current production model.

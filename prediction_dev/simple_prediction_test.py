@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-简化的预测测试脚本
-用于测试 TFT 预测功能和数据库写入
+Simplified prediction test script
+For testing TFT prediction functionality and database writing
 """
 
 import os
@@ -11,18 +11,18 @@ import numpy as np
 from datetime import datetime, timedelta
 import logging
 
-# 添加项目路径
+# Add project path
 sys.path.append(os.path.dirname(__file__))
 
 from prediction.db_writer import PredictionDBWriter
 
-# 配置日志
+# Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def generate_test_predictions():
-    """生成测试预测数据"""
-    logger.info("生成测试预测数据...")
+    """Generate test prediction data"""
+    logger.info("Generating test prediction data...")
     
     # 创建时间序列（未来24小时，每30分钟一个点）
     start_time = datetime.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)

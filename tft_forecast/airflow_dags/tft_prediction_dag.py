@@ -1,6 +1,6 @@
 """
-TFT预测系统 Airflow DAG
-负责自动化预测任务的调度和执行
+TFT prediction system Airflow DAG
+Responsible for scheduling and executing automated prediction tasks
 """
 
 from datetime import datetime, timedelta
@@ -15,13 +15,13 @@ import os
 import sys
 import json
 
-# 添加项目路径
+# Add project path
 TFT_PROJECT_PATH = Variable.get("TFT_PROJECT_PATH", default_var="/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/tft_forecast")
 sys.path.append(TFT_PROJECT_PATH)
 
 logger = logging.getLogger(__name__)
 
-# DAG默认参数
+# DAG default parameters
 default_args = {
     'owner': 'tft-team',
     'depends_on_past': False,
@@ -31,22 +31,22 @@ default_args = {
     'retries': 2,
     'retry_delay': timedelta(minutes=5),
     'execution_timeout': timedelta(hours=2),
-    'email': ['admin@yourcompany.com']  # 配置实际邮箱
+    'email': ['admin@yourcompany.com']  # configure actual email
 }
 
-# 创建DAG
+# Create DAG
 dag = DAG(
     'tft_prediction_pipeline',
     default_args=default_args,
-    description='TFT室内空气质量预测流水线',
-    schedule_interval=timedelta(hours=2),  # 每2小时运行一次
+    description='TFT indoor air quality prediction pipeline',
+    schedule_interval=timedelta(hours=2),  # run every 2 hours
     catchup=False,
     max_active_runs=1,
     tags=['tft', 'prediction', 'iaq', 'ml']
 )
 
 def check_system_health(**context):
-    """检查系统健康状态"""
+    """Check system health status"""
     try:
         from monitoring.system_monitor import SystemMonitor
         

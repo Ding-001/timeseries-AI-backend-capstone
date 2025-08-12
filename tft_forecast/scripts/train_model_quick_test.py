@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 def quick_test_training():
     """快速测试训练"""
-    logger.info("🚀 开始TFT快速测试训练")
+    logger.info("Starting TFT quick test training")
     
     # 获取测试配置
     model_config = get_test_model_config()
@@ -58,7 +58,7 @@ def quick_test_training():
     
     try:
         # 1. 数据加载和预处理
-        logger.info("📊 加载数据...")
+        logger.info("Loading data...")
         loader = IAQDataLoader()
         
         # 使用较少的训练数据
@@ -86,7 +86,7 @@ def quick_test_training():
         logger.info(f"   特征工程完成: {df_processed.shape[1]} 个特征")
         
         # 3. 创建时间序列数据集
-        logger.info("📈 创建时间序列数据集...")
+        logger.info("Creating time series dataset...")
         
         target_columns = data_config['target_columns']
         
@@ -133,7 +133,7 @@ def quick_test_training():
             num_workers=0
         )
         
-        logger.info("✅ 数据加载器创建完成")
+        logger.info("Data loader creation completed")
         
         # 5. 创建和训练模型
         logger.info("🧠 创建TFT模型...")
@@ -154,7 +154,7 @@ def quick_test_training():
         logger.info(f"   模型参数数量: {sum(p.numel() for p in tft.parameters())}")
         
         # 6. 配置训练器
-        logger.info("⚡ 配置训练器...")
+        logger.info("Configuring trainer...")
         
         trainer = pl.Trainer(
             max_epochs=training_config['max_epochs'],
@@ -242,20 +242,20 @@ def main():
         report = quick_test_training()
         
         print("\n" + "="*60)
-        print("🎉 TFT快速测试训练完成!")
+        print("TFT quick test training completed!")
         print("="*60)
-        print(f"训练时长: {report['duration_minutes']:.1f} 分钟")
-        print(f"验证损失: {report['final_val_loss']:.6f}")
-        print(f"模型参数: {report['model_parameters']:,}")
-        print(f"数据样本: {report['training_samples']} 训练 + {report['validation_samples']} 验证")
-        print(f"模型文件: {report['model_path']}")
-        print("\n下一步: 运行预测测试验证端到端流程")
+        print(f"Training duration: {report['duration_minutes']:.1f} minutes")
+        print(f"Validation loss: {report['final_val_loss']:.6f}")
+        print(f"Model parameters: {report['model_parameters']:,}")
+        print(f"Data samples: {report['training_samples']} training + {report['validation_samples']} validation")
+        print(f"Model file: {report['model_path']}")
+        print("\nNext step: Run prediction test to verify end-to-end process")
         print("="*60)
         
         return True
         
     except Exception as e:
-        print(f"\n❌ 快速测试失败: {e}")
+        print(f"\nQuick test failed: {e}")
         return False
 
 if __name__ == "__main__":

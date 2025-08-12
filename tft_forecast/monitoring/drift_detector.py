@@ -88,7 +88,7 @@ class DataDriftDetector:
             DriftDetectionResult: 漂移检测结果
         """
         try:
-            self.logger.info("开始数据漂移检测...")
+            self.logger.info("Starting data drift detection...")
             
             # 准备基线统计信息
             if baseline_data is not None:
@@ -142,7 +142,7 @@ class DataDriftDetector:
                 detailed_analysis=detailed_analysis
             )
             
-            self.logger.info(f"漂移检测完成，漂移分数: {drift_score:.1f}")
+            self.logger.info(f"Drift detection completed, drift score: {drift_score:.1f}")
             return result
             
         except Exception as e:
@@ -410,7 +410,7 @@ class DataDriftDetector:
         if 'co2' in drift_features:
             recommendations.append("💨 CO2数据发生漂移，检查通风系统或传感器")
         if 'temperature' in drift_features:
-            recommendations.append("🌡️ 温度数据发生漂移，检查HVAC系统或传感器")
+            recommendations.append("Temperature data drift detected, check HVAC system or sensors")
         if 'humidity' in drift_features:
             recommendations.append("💧 湿度数据发生漂移，检查湿度控制系统或传感器")
         if 'occupancy' in drift_features:
@@ -504,19 +504,19 @@ class DataDriftDetector:
         report.append("")
         
         if result.drift_features:
-            report.append("🎯 漂移特征:")
+            report.append("Drift features:")
             for feature in result.drift_features:
                 report.append(f"  - {feature}")
             report.append("")
         
         if result.recommendations:
-            report.append("💡 建议措施:")
+            report.append("Recommended actions:")
             for rec in result.recommendations:
                 report.append(f"  {rec}")
             report.append("")
         
         # 详细统计测试结果
-        report.append("📊 统计检验详情:")
+        report.append("Statistical test details:")
         for feature, tests in result.statistical_tests.items():
             report.append(f"\n{feature.upper()}:")
             for test_name, test_result in tests.items():

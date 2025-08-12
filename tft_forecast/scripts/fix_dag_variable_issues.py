@@ -21,13 +21,13 @@ def fix_dag_variable_issues():
         "tft_shadow_deployment_dag.py"
     ]
     
-    print("开始修复DAG文件中的Variable.get()问题...")
+    print("Starting to fix Variable.get() issues in DAG files...")
     print("=" * 50)
     
     for dag_file in dag_files:
         file_path = dag_dir / dag_file
         if not file_path.exists():
-            print(f"❌ 文件不存在: {dag_file}")
+            print(f"File does not exist: {dag_file}")
             continue
             
         print(f"\n处理文件: {dag_file}")
@@ -39,7 +39,7 @@ def fix_dag_variable_issues():
         backup_path = file_path.with_suffix('.py.backup')
         with open(backup_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        print(f"  ✅ 创建备份: {backup_path.name}")
+        print(f"  Created backup: {backup_path.name}")
         
         # 修复方案1: 对于tft_model_lifecycle_dag.py，移除重复的导入和定义
         if dag_file == "tft_model_lifecycle_dag.py":
@@ -50,7 +50,7 @@ def fix_dag_variable_issues():
                 content,
                 count=1
             )
-            print("  ✅ 移除重复的Variable.get()调用")
+            print("  Removed duplicate Variable.get() calls")
         
         # 修复方案2: 对于其他文件，替换Variable.get()为os.environ.get()
         else:

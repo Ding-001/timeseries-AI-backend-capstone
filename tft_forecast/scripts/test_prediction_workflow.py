@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 def test_prediction_workflow():
     """测试完整预测工作流程"""
-    logger.info("🔮 开始预测流程完整性验证")
+    logger.info("Starting prediction workflow validation")
     
     workflow_report = {
         'test_type': 'prediction_workflow_test',
@@ -43,14 +43,14 @@ def test_prediction_workflow():
                     'target_variables': predictor.training_dataset.target_names
                 }
             }
-            logger.info("   ✅ 预测器初始化成功")
+            logger.info("   Predictor initialized successfully")
             
         except Exception as e:
             workflow_report['steps']['predictor_init'] = {
                 'success': False,
                 'error': str(e)
             }
-            logger.error(f"   ❌ 预测器初始化失败: {e}")
+            logger.error(f"   Predictor initialization failed: {e}")
             return workflow_report
         
         # Step 2: 测试数据准备
@@ -68,7 +68,7 @@ def test_prediction_workflow():
                 }
             }
             
-            logger.info(f"   ✅ 数据准备成功: {prediction_data.shape}")
+            logger.info(f"   Data preparation successful: {prediction_data.shape}")
             logger.info(f"   时间范围: {workflow_report['steps']['data_preparation']['time_range']['min']} 到 {workflow_report['steps']['data_preparation']['time_range']['max']}")
             
         except Exception as e:
@@ -76,7 +76,7 @@ def test_prediction_workflow():
                 'success': False,
                 'error': str(e)
             }
-            logger.error(f"   ❌ 数据准备失败: {e}")
+            logger.error(f"   Data preparation failed: {e}")
             return workflow_report
         
         # Step 3: 测试模型预测
@@ -95,7 +95,7 @@ def test_prediction_workflow():
                 }
             }
             
-            logger.info(f"   ✅ 模型预测成功: {predictions.shape}")
+            logger.info(f"   Model prediction successful: {predictions.shape}")
             logger.info(f"   预测目标: {workflow_report['steps']['model_prediction']['target_columns']}")
             
         except Exception as e:

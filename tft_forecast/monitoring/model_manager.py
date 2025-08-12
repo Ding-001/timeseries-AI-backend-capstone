@@ -1,5 +1,5 @@
 """
-模型管理模块 - 简化版本
+Model Management Module - Simplified Version
 """
 
 import os
@@ -12,27 +12,27 @@ import logging
 logger = logging.getLogger(__name__)
 
 class ModelManager:
-    """模型版本管理器"""
+    """Model version manager"""
     
     def __init__(self, models_dir: str = "models"):
         self.models_dir = models_dir
         os.makedirs(models_dir, exist_ok=True)
         
     def register_model(self, model_path: str, metrics: Dict, version: str = None) -> str:
-        """注册新模型版本"""
+        """Register new model version"""
         if version is None:
             version = datetime.now().strftime('%Y%m%d_%H%M%S')
         
-        # 创建版本目录
+        # Create version directory
         version_dir = os.path.join(self.models_dir, version)
         os.makedirs(version_dir, exist_ok=True)
         
-        # 复制模型文件
+        # Copy model files
         model_filename = os.path.basename(model_path)
         new_model_path = os.path.join(version_dir, model_filename)
         shutil.copy2(model_path, new_model_path)
         
-        # 保存元数据
+        # Save metadata
         metadata = {
             'version': version,
             'created_at': datetime.now().isoformat(),
@@ -45,11 +45,11 @@ class ModelManager:
         with open(metadata_path, 'w') as f:
             json.dump(metadata, f, indent=2)
         
-        logger.info(f"模型版本 {version} 已注册")
+        logger.info(f"Model version {version} registered")
         return version
     
     def list_models(self) -> List[Dict]:
-        """列出所有模型版本"""
+        """List all model versions"""
         models = []
         for version_dir in os.listdir(self.models_dir):
             metadata_path = os.path.join(self.models_dir, version_dir, 'metadata.json')
@@ -61,7 +61,7 @@ class ModelManager:
         return sorted(models, key=lambda x: x['created_at'], reverse=True)
     
     def get_best_model(self, metric: str = 'overall_mape') -> Optional[Dict]:
-        """获取最佳模型"""
+        """Get best model"""
         models = self.list_models()
         if not models:
             return None
@@ -70,10 +70,10 @@ class ModelManager:
         return best_model
 
 if __name__ == "__main__":
-    # 测试模型管理器
+    # Test model manager
     manager = ModelManager()
     
-    # 模拟注册模型
+    # Simulate model registration
     test_metrics = {
         'overall_mape': 14.07,
         'co2_mape': 24.01,
@@ -81,13 +81,13 @@ if __name__ == "__main__":
     }
     
     version = manager.register_model("checkpoints/best_model.ckpt", test_metrics)
-    print(f"注册模型版本: {version}")
+    print(f"Registered model version: {version}")
     
-    # 列出模型
+    # List models
     models = manager.list_models()
-    print(f"找到 {len(models)} 个模型版本")
+    print(f"Found {len(models)} model versions")
     
-    # 获取最佳模型
+    # Get best model
     best = manager.get_best_model()
     if best:
-        print(f"最佳模型: {best['version']}, MAPE: {best['metrics']['overall_mape']}")
+        print(f"Best model: {best['version']}, MAPE: {best['metrics']['overall_mape']}")

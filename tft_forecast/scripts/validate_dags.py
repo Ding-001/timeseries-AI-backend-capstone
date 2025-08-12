@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-简单的DAG语法验证脚本，不依赖Airflow运行时环境
+Simple DAG syntax validation script, does not depend on Airflow runtime environment
 """
 
 import ast
@@ -9,25 +9,25 @@ import os
 from pathlib import Path
 
 def validate_python_syntax(file_path):
-    """验证Python文件的语法"""
+    """Validate Python file syntax"""
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             source = f.read()
         
-        # 编译检查语法
+        # Compile and check syntax
         ast.parse(source)
         return True, None
     except SyntaxError as e:
-        return False, f"语法错误: {e}"
+        return False, f"Syntax error: {e}"
     except Exception as e:
-        return False, f"其他错误: {e}"
+        return False, f"Other error: {e}"
 
 def main():
-    """主函数"""
-    # DAG文件路径
+    """Main function"""
+    # DAG file path
     dag_dir = Path("/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/airflow/dags")
     
-    # 要验证的DAG文件
+    # DAG files to validate
     dag_files = [
         "tft_prediction_dag.py",
         "tft_training_dag.py", 
@@ -36,7 +36,7 @@ def main():
         "tft_maintenance_dag.py"
     ]
     
-    print("开始验证DAG文件语法...")
+    print("Starting DAG file syntax validation...")
     print("=" * 50)
     
     all_valid = True
@@ -45,21 +45,21 @@ def main():
         file_path = dag_dir / dag_file
         if file_path.exists():
             valid, error = validate_python_syntax(file_path)
-            status = "✅ 通过" if valid else "❌ 失败"
+            status = "PASS" if valid else "FAIL"
             print(f"{dag_file}: {status}")
             if error:
-                print(f"  错误详情: {error}")
+                print(f"  Error details: {error}")
                 all_valid = False
         else:
-            print(f"{dag_file}: ⚠️ 文件不存在")
+            print(f"{dag_file}: WARNING - File does not exist")
             all_valid = False
     
     print("=" * 50)
     if all_valid:
-        print("🎉 所有DAG文件语法验证通过!")
+        print("All DAG files syntax validation passed!")
         return 0
     else:
-        print("❌ 存在语法错误或缺失文件")
+        print("Syntax errors or missing files exist")
         return 1
 
 if __name__ == "__main__":

@@ -24,10 +24,10 @@ class IAQFactV2(Base):
     value = Column(DECIMAL(10, 2), comment="测量值")
     
     # ETL元数据
-    kafka_offset = Column(BigInteger, comment="Kafka消息偏移量")
-    source = Column(String(50), default="kafka", comment="数据来源")
-    created_at = Column(DateTime, default=func.now(), comment="创建时间")
-    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), comment="更新时间")
+    kafka_offset = Column(BigInteger, comment="Kafka message offset")
+    source = Column(String(50), default="kafka", comment="Data source")
+    created_at = Column(DateTime, default=func.now(), comment="Creation time")
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), comment="Update time")
     
     # 索引和约束
     __table_args__ = (
@@ -97,9 +97,9 @@ class IAQWideV2(Base):
     occupancy_category = Column(String(20), comment="占用分类")
     
     # ETL元数据
-    source = Column(String(50), default="etl", comment="数据来源")
-    created_at = Column(DateTime, default=func.now(), comment="创建时间")
-    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), comment="更新时间")
+    source = Column(String(50), default="etl", comment="Data source")
+    created_at = Column(DateTime, default=func.now(), comment="Creation time")
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), comment="Update time")
     
     # 唯一约束和索引
     __table_args__ = (

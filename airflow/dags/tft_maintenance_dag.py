@@ -416,7 +416,7 @@ task_summary = PythonOperator(
 # 8. disk space check (Bash task)
 task_disk_check = BashOperator(
     task_id='check_disk_space',
-    bash_command='df -h && echo "磁盘空间检查完成"',
+    bash_command='df -h && echo "Disk space check completed"',
     dag=dag
 )
 

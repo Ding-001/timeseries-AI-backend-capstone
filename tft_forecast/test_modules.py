@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-模块测试脚本 - 逐个测试各模块是否工作正常
+Module test script - Test each module individually to ensure proper functionality
 """
 
 import sys
@@ -11,7 +11,7 @@ from datetime import datetime
 def test_quality_checker():
     """测试质量检查器"""
     print("=" * 50)
-    print("测试质量检查器...")
+    print("Testing quality checker...")
     try:
         sys.path.append('prediction')
         from prediction.quality_checker import PredictionQualityChecker, BusinessRules
@@ -36,22 +36,22 @@ def test_quality_checker():
         # 执行检查
         result = checker.check_prediction_quality(test_data)
         
-        print(f"✅ 质量检查器测试通过")
-        print(f"   - 检查通过: {'是' if result.passed else '否'}")
-        print(f"   - 可信度评分: {result.confidence_score:.1f}")
-        print(f"   - 警告数量: {len(result.warnings)}")
+        print(f"Quality checker test passed")
+        print(f"   - Check passed: {'Yes' if result.passed else 'No'}")
+        print(f"   - Confidence score: {result.confidence_score:.1f}")
+        print(f"   - Warning count: {len(result.warnings)}")
         
         return True
         
     except Exception as e:
-        print(f"❌ 质量检查器测试失败: {str(e)}")
+        print(f"Quality checker test failed: {str(e)}")
         print(traceback.format_exc())
         return False
 
 def test_model_manager():
     """测试模型管理器"""
     print("=" * 50)
-    print("测试模型管理器...")
+    print("Testing model manager...")
     try:
         sys.path.append('monitoring')
         from monitoring.model_manager import ModelManager
@@ -79,10 +79,10 @@ def test_model_manager():
         # 获取最佳模型
         best = manager.get_best_model()
         
-        print(f"✅ 模型管理器测试通过")
-        print(f"   - 注册版本: {version}")
-        print(f"   - 模型数量: {len(models)}")
-        print(f"   - 最佳模型MAPE: {best['metrics']['overall_mape'] if best else 'N/A'}")
+        print(f"Model manager test passed")
+        print(f"   - Registered version: {version}")
+        print(f"   - Model count: {len(models)}")
+        print(f"   - Best model MAPE: {best['metrics']['overall_mape'] if best else 'N/A'}")
         
         # 清理测试文件
         os.remove(test_model_path)
@@ -93,24 +93,24 @@ def test_model_manager():
         return True
         
     except Exception as e:
-        print(f"❌ 模型管理器测试失败: {str(e)}")
+        print(f"Model manager test failed: {str(e)}")
         print(traceback.format_exc())
         return False
 
 def test_drift_detector():
     """测试漂移检测器"""
     print("=" * 50)
-    print("测试漂移检测器...")
+    print("Testing drift detector...")
     try:
         # 检查依赖
         import pandas as pd
         import numpy as np
         from scipy import stats
         
-        print("✅ 漂移检测器依赖正常")
-        print("   - pandas: 可用")
-        print("   - numpy: 可用") 
-        print("   - scipy: 可用")
+        print("Drift detector dependencies normal")
+        print("   - pandas: available")
+        print("   - numpy: available") 
+        print("   - scipy: available")
         
         # 简单功能测试
         data = pd.DataFrame({
@@ -126,19 +126,19 @@ def test_drift_detector():
         mean_co2 = data['co2'].mean()
         std_co2 = data['co2'].std()
         
-        print(f"   - 数据统计计算正常: CO2均值={mean_co2:.1f}, 标准差={std_co2:.1f}")
+        print(f"   - Data statistics calculation normal: CO2 mean={mean_co2:.1f}, std={std_co2:.1f}")
         
         return True
         
     except Exception as e:
-        print(f"❌ 漂移检测器测试失败: {str(e)}")
+        print(f"Drift detector test failed: {str(e)}")
         print(traceback.format_exc())
         return False
 
 def test_config_loading():
     """测试配置加载"""
     print("=" * 50)
-    print("测试配置加载...")
+    print("Testing config loading...")
     try:
         import json
         
@@ -147,25 +147,25 @@ def test_config_loading():
             with open(config_path, 'r') as f:
                 config = json.load(f)
             
-            print("✅ 配置文件加载成功")
-            print(f"   - 模型路径: {config.get('model_path', 'N/A')}")
-            print(f"   - 质量阈值: {config.get('quality_threshold', 'N/A')}")
-            print(f"   - 业务规则: {len(config.get('business_rules', {}))} 项")
+            print("Config file loaded successfully")
+            print(f"   - Model path: {config.get('model_path', 'N/A')}")
+            print(f"   - Quality threshold: {config.get('quality_threshold', 'N/A')}")
+            print(f"   - Business rules: {len(config.get('business_rules', {}))} items")
             
             return True
         else:
-            print(f"❌ 配置文件不存在: {config_path}")
+            print(f"Config file does not exist: {config_path}")
             return False
             
     except Exception as e:
-        print(f"❌ 配置加载失败: {str(e)}")
+        print(f"Config loading failed: {str(e)}")
         print(traceback.format_exc())
         return False
 
 def test_file_structure():
     """测试文件结构"""
     print("=" * 50)
-    print("测试文件结构...")
+    print("Testing file structure...")
     
     required_files = [
         "prediction/quality_checker.py",
@@ -183,12 +183,12 @@ def test_file_structure():
         else:
             missing_files.append(file_path)
     
-    print(f"✅ 文件检查完成")
-    print(f"   - 存在文件: {len(existing_files)}/{len(required_files)}")
-    print(f"   - 缺失文件: {len(missing_files)}")
+    print(f"File check completed")
+    print(f"   - Existing files: {len(existing_files)}/{len(required_files)}")
+    print(f"   - Missing files: {len(missing_files)}")
     
     if missing_files:
-        print("   缺失的文件:")
+        print("   Missing files:")
         for file_path in missing_files:
             print(f"     - {file_path}")
     
@@ -203,22 +203,22 @@ def test_file_structure():
         if os.path.exists(dir_path):
             existing_dirs.append(dir_path)
     
-    print(f"   - 存在目录: {len(existing_dirs)}/{len(required_dirs)}")
+    print(f"   - Existing directories: {len(existing_dirs)}/{len(required_dirs)}")
     
     return len(missing_files) == 0
 
 def main():
     """主测试函数"""
-    print("TFT预测系统模块测试")
-    print("测试时间:", datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    print("TFT prediction system module test")
+    print("Test time:", datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     print()
     
     tests = [
-        ("文件结构", test_file_structure),
-        ("配置加载", test_config_loading),
-        ("质量检查器", test_quality_checker),
-        ("模型管理器", test_model_manager),
-        ("漂移检测器", test_drift_detector),
+        ("File Structure", test_file_structure),
+        ("Config Loading", test_config_loading),
+        ("Quality Checker", test_quality_checker),
+        ("Model Manager", test_model_manager),
+        ("Drift Detector", test_drift_detector),
     ]
     
     results = {}
@@ -228,31 +228,31 @@ def main():
             result = test_func()
             results[test_name] = result
         except Exception as e:
-            print(f"❌ {test_name} 测试异常: {str(e)}")
+            print(f"{test_name} test exception: {str(e)}")
             results[test_name] = False
         print()
     
     # 输出总结
     print("=" * 50)
-    print("测试总结")
+    print("Test Summary")
     print("=" * 50)
     
     passed = 0
     total = len(results)
     
     for test_name, result in results.items():
-        status = "✅ 通过" if result else "❌ 失败"
+        status = "Pass" if result else "Fail"
         print(f"{status} {test_name}")
         if result:
             passed += 1
     
     print()
-    print(f"总体结果: {passed}/{total} 测试通过")
+    print(f"Overall result: {passed}/{total} tests passed")
     
     if passed == total:
-        print("🎉 所有测试通过！系统准备就绪")
+        print("All tests passed! System ready")
     else:
-        print("⚠️  部分测试失败，需要修复后再使用")
+        print("Some tests failed, need to fix before use")
     
     return passed == total
 

@@ -1,6 +1,6 @@
 """
-运维工具集
-提供TFT预测系统的运维操作和维护工具
+Operations toolkit
+Provides operational and maintenance tools for TFT prediction system
 """
 
 import os
@@ -16,7 +16,7 @@ import psutil
 import psycopg2
 import pandas as pd
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from monitoring.system_monitor import SystemMonitor
@@ -26,19 +26,19 @@ from prediction.predictor import TFTPredictor
 logger = logging.getLogger(__name__)
 
 class SystemBackup:
-    """系统备份工具"""
+    """System backup tool"""
     
     def __init__(self, backup_dir: str = "backups"):
         self.backup_dir = Path(backup_dir)
         self.backup_dir.mkdir(exist_ok=True)
         
     def backup_models(self) -> str:
-        """备份模型文件"""
+        """Backup model files"""
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         backup_path = self.backup_dir / f"models_backup_{timestamp}"
         backup_path.mkdir(exist_ok=True)
         
-        # 备份模型相关文件
+        # Backup model-related files
         model_files = [
             "checkpoints/best_model.ckpt",
             "checkpoints/training_dataset.pkl", 
@@ -52,7 +52,7 @@ class SystemBackup:
                 shutil.copy2(file_path, dest_path)
                 backed_up_files.append(file_path)
         
-        # 创建备份清单
+        # Create backup manifest
         manifest = {
             'backup_time': timestamp,
             'backed_up_files': backed_up_files,
@@ -62,30 +62,30 @@ class SystemBackup:
         with open(backup_path / "backup_manifest.json", 'w') as f:
             json.dump(manifest, f, indent=2)
         
-        logger.info(f"模型备份完成: {backup_path}")
+        logger.info(f"Model backup completed: {backup_path}")
         return str(backup_path)
     
     def backup_database(self, db_config: Dict) -> str:
-        """备份数据库（仅备份预测表）"""
+        """Backup database (only prediction tables)"""
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         backup_path = self.backup_dir / f"db_backup_{timestamp}"
         backup_path.mkdir(exist_ok=True)
         
         try:
-            # 连接数据库并导出预测表
+            # Connect to database and export prediction tables
             conn = psycopg2.connect(**db_config)
             
-            # 导出预测表数据
+            # Export prediction table data
             tables = ['iaq_predictions_v2']
             for table in tables:
                 df = pd.read_sql(f"SELECT * FROM {table}", conn)
                 csv_path = backup_path / f"{table}.csv"
                 df.to_csv(csv_path, index=False)
-                logger.info(f"导出表 {table}: {len(df)} 条记录")
+                logger.info(f"Exported table {table}: {len(df)} records")
             
             conn.close()
             
-            # 创建备份清单
+            # Create backup manifest
             manifest = {
                 'backup_time': timestamp,
                 'database_config': {k: v for k, v in db_config.items() if k != 'password'},
@@ -96,15 +96,15 @@ class SystemBackup:
             with open(backup_path / "db_manifest.json", 'w') as f:
                 json.dump(manifest, f, indent=2)
             
-            logger.info(f"数据库备份完成: {backup_path}")
+            logger.info(f"Database backup completed: {backup_path}")
             return str(backup_path)
             
         except Exception as e:
-            logger.error(f"数据库备份失败: {e}")
+            logger.error(f"Database backup failed: {e}")
             raise
     
     def list_backups(self) -> List[Dict]:
-        """列出所有备份"""
+        """List all backups"""
         backups = []
         
         for backup_dir in self.backup_dir.glob("*_backup_*"):
@@ -119,13 +119,13 @@ class SystemBackup:
         return sorted(backups, key=lambda x: x['backup_time'], reverse=True)
 
 class SystemCleaner:
-    """系统清理工具"""
+    """System cleanup tool"""
     
     def __init__(self):
         self.temp_dirs = ["monitoring_data", "logs", "temp"]
     
     def clean_old_logs(self, days: int = 7) -> Dict[str, Any]:
-        """清理旧日志文件"""
+        """Clean old log files"""
         cutoff_time = datetime.now() - timedelta(days=days)
         cleaned_files = []
         total_size = 0
@@ -150,14 +150,14 @@ class SystemCleaner:
         }
     
     def clean_old_backups(self, keep_count: int = 5) -> Dict[str, Any]:
-        """保留最新的N个备份，清理其他"""
+        """Keep the latest N backups, clean others"""
         backup_tool = SystemBackup()
         backups = backup_tool.list_backups()
         
         if len(backups) <= keep_count:
-            return {'message': f'当前备份数量 ({len(backups)}) 不超过保留数量 ({keep_count})'}
+            return {'message': f'Current backup count ({len(backups)}) does not exceed retention count ({keep_count})'}
         
-        # 按类型分组并保留最新的几个
+        # Group by type and keep the latest ones
         model_backups = [b for b in backups if b.get('type') == 'model']
         db_backups = [b for b in backups if b.get('type') == 'database']
         
@@ -178,7 +178,7 @@ class SystemCleaner:
         }
     
     def clean_temp_files(self) -> Dict[str, Any]:
-        """清理临时文件"""
+        """Clean temporary files"""
         cleaned_files = []
         total_size = 0
         
@@ -198,23 +198,23 @@ class SystemCleaner:
         }
 
 class SystemDiagnostics:
-    """系统诊断工具"""
+    """System diagnostics tool"""
     
     def __init__(self, db_config: Dict):
         self.db_config = db_config
     
     def check_system_requirements(self) -> Dict[str, Any]:
-        """检查系统要求"""
+        """Check system requirements"""
         results = {}
         
-        # Python版本检查
+        # Python version check
         python_version = sys.version
         results['python_version'] = {
             'version': python_version,
             'ok': sys.version_info >= (3, 8)
         }
         
-        # 必要包检查
+        # Required packages check
         required_packages = [
             'torch', 'pytorch_forecasting', 'pandas', 'numpy',
             'psycopg2', 'psutil', 'scikit-learn'
@@ -230,7 +230,7 @@ class SystemDiagnostics:
         
         results['packages'] = package_status
         
-        # 系统资源检查
+        # System resources check
         memory = psutil.virtual_memory()
         disk = psutil.disk_usage('/')
         
@@ -245,10 +245,10 @@ class SystemDiagnostics:
         return results
     
     def check_model_integrity(self) -> Dict[str, Any]:
-        """检查模型完整性"""
+        """Check model integrity"""
         results = {}
         
-        # 检查必要文件
+        # Check required files
         required_files = [
             "checkpoints/best_model.ckpt",
             "checkpoints/training_dataset.pkl",
@@ -269,7 +269,7 @@ class SystemDiagnostics:
         
         results['files'] = file_status
         
-        # 尝试加载模型
+        # Try to load model
         try:
             from pytorch_forecasting import TemporalFusionTransformer
             model = TemporalFusionTransformer.load_from_checkpoint("checkpoints/best_model.ckpt")
@@ -280,15 +280,15 @@ class SystemDiagnostics:
         return results
     
     def check_database_connectivity(self) -> Dict[str, Any]:
-        """检查数据库连接性"""
+        """Check database connectivity"""
         results = {}
         
         try:
-            # 基本连接测试
+            # Basic connection test
             conn = psycopg2.connect(**self.db_config)
             cur = conn.cursor()
             
-            # 检查表存在性
+            # Check table existence
             cur.execute("""
                 SELECT table_name 
                 FROM information_schema.tables 
@@ -297,7 +297,7 @@ class SystemDiagnostics:
             """)
             tables = [row[0] for row in cur.fetchall()]
             
-            # 检查数据量
+            # Check data volume
             table_counts = {}
             for table in tables:
                 cur.execute(f"SELECT COUNT(*) FROM {table}")
@@ -323,7 +323,7 @@ class SystemDiagnostics:
         return results
     
     def run_comprehensive_diagnosis(self) -> Dict[str, Any]:
-        """运行综合诊断"""
+        """Run comprehensive diagnosis"""
         return {
             'diagnosis_time': datetime.now().isoformat(),
             'system_requirements': self.check_system_requirements(),
@@ -332,7 +332,7 @@ class SystemDiagnostics:
         }
 
 class OpsToolkit:
-    """运维工具集主类"""
+    """Main operations toolkit class"""
     
     def __init__(self, db_config: Dict):
         self.db_config = db_config
@@ -343,7 +343,7 @@ class OpsToolkit:
         self.alert_manager = AlertManager()
     
     def health_check(self) -> Dict[str, Any]:
-        """系统健康检查"""
+        """System health check"""
         health = self.system_monitor.check_system_health()
         performance = self.system_monitor.measure_prediction_performance()
         
@@ -371,33 +371,33 @@ class OpsToolkit:
         }
     
     def maintenance_routine(self, full_cleanup: bool = False) -> Dict[str, Any]:
-        """运维维护例程"""
+        """Operations maintenance routine"""
         results = {
             'maintenance_time': datetime.now().isoformat(),
             'operations': {}
         }
         
         try:
-            # 1. 健康检查
+            # 1. Health check
             results['operations']['health_check'] = self.health_check()
             
-            # 2. 清理旧日志
+            # 2. Clean old logs
             if full_cleanup:
                 results['operations']['log_cleanup'] = self.cleaner.clean_old_logs(days=7)
             else:
                 results['operations']['log_cleanup'] = self.cleaner.clean_old_logs(days=30)
             
-            # 3. 清理临时文件
+            # 3. Clean temporary files
             results['operations']['temp_cleanup'] = self.cleaner.clean_temp_files()
             
-            # 4. 清理旧备份（仅完整清理时）
+            # 4. Clean old backups (only during full cleanup)
             if full_cleanup:
                 results['operations']['backup_cleanup'] = self.cleaner.clean_old_backups(keep_count=3)
             
-            # 5. 系统诊断
+            # 5. System diagnostics
             results['operations']['diagnostics'] = self.diagnostics.run_comprehensive_diagnosis()
             
-            # 6. 清理过期警报
+            # 6. Clean expired alerts
             self.alert_manager.cleanup_old_alerts()
             results['operations']['alert_cleanup'] = {
                 'total_alerts_remaining': len(self.alert_manager.alerts)
@@ -408,57 +408,57 @@ class OpsToolkit:
         except Exception as e:
             results['success'] = False
             results['error'] = str(e)
-            logger.error(f"维护例程失败: {e}")
+            logger.error(f"Maintenance routine failed: {e}")
         
         return results
     
     def emergency_restart(self) -> Dict[str, Any]:
-        """紧急重启程序"""
+        """Emergency restart procedure"""
         results = {
             'restart_time': datetime.now().isoformat(),
             'operations': []
         }
         
         try:
-            # 1. 备份当前状态
+            # 1. Backup current state
             model_backup = self.backup_tool.backup_models()
-            results['operations'].append(f"模型备份: {model_backup}")
+            results['operations'].append(f"Model backup: {model_backup}")
             
-            # 2. 清理资源
+            # 2. Clean resources
             cleanup_result = self.cleaner.clean_temp_files()
-            results['operations'].append(f"清理临时文件: {cleanup_result['cleaned_files_count']}个")
+            results['operations'].append(f"Cleaned temp files: {cleanup_result['cleaned_files_count']} files")
             
-            # 3. 检查系统状态
+            # 3. Check system status
             health = self.health_check()
-            results['operations'].append(f"系统健康: {'正常' if health['overall_healthy'] else '异常'}")
+            results['operations'].append(f"System health: {'Normal' if health['overall_healthy'] else 'Abnormal'}")
             
             results['success'] = True
-            results['message'] = "紧急重启准备完成，建议手动重启服务"
+            results['message'] = "Emergency restart preparation completed, recommend manual service restart"
             
         except Exception as e:
             results['success'] = False
             results['error'] = str(e)
-            logger.error(f"紧急重启失败: {e}")
+            logger.error(f"Emergency restart failed: {e}")
         
         return results
     
     def run_prediction_test(self) -> Dict[str, Any]:
-        """运行预测测试"""
+        """Run prediction test"""
         results = {
             'test_time': datetime.now().isoformat()
         }
         
         try:
-            # 创建预测器并运行测试
+            # Create predictor and run test
             predictor = TFTPredictor()
             success = predictor.predict_and_save()
             
             results['prediction_test'] = {
                 'success': success,
-                'message': '预测测试完成' if success else '预测测试失败'
+                'message': 'Prediction test completed' if success else 'Prediction test failed'
             }
             
-            # 检查预测结果
+            # Check prediction results
             if success:
                 conn = psycopg2.connect(**self.db_config)
                 cur = conn.cursor()
@@ -477,65 +477,65 @@ class OpsToolkit:
         return results
     
     def generate_ops_report(self) -> str:
-        """生成运维报告"""
-        # 执行维护例程
+        """Generate operations report"""
+        # Execute maintenance routine
         maintenance_result = self.maintenance_routine()
         
-        # 生成报告
+        # Generate report
         report_lines = []
         report_lines.append("=" * 80)
-        report_lines.append("TFT预测系统运维报告")
+        report_lines.append("TFT Prediction System Operations Report")
         report_lines.append("=" * 80)
-        report_lines.append(f"报告时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        report_lines.append(f"Report time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         report_lines.append("")
         
-        # 系统健康状态
+        # System health status
         health = maintenance_result['operations']['health_check']
-        report_lines.append("🏥 系统健康状态:")
-        report_lines.append(f"  总体状态: {'🟢 健康' if health['overall_healthy'] else '🔴 异常'}")
-        report_lines.append(f"  CPU使用率: {health['system_health']['cpu_usage']:.1f}%")
-        report_lines.append(f"  内存使用率: {health['system_health']['memory_usage']:.1f}%")
-        report_lines.append(f"  磁盘使用率: {health['system_health']['disk_usage']:.1f}%")
+        report_lines.append("System Health Status:")
+        report_lines.append(f"  Overall status: {'HEALTHY' if health['overall_healthy'] else 'ABNORMAL'}")
+        report_lines.append(f"  CPU usage: {health['system_health']['cpu_usage']:.1f}%")
+        report_lines.append(f"  Memory usage: {health['system_health']['memory_usage']:.1f}%")
+        report_lines.append(f"  Disk usage: {health['system_health']['disk_usage']:.1f}%")
         report_lines.append("")
         
-        # 性能指标
+        # Performance metrics
         perf = health['performance']
-        report_lines.append("⚡ 性能指标:")
-        report_lines.append(f"  预测延迟: {perf['prediction_latency']:.2f}秒")
-        report_lines.append(f"  数据库查询: {perf['database_query_time']:.2f}秒")
-        report_lines.append(f"  模型推理: {perf['model_inference_time']:.2f}秒")
+        report_lines.append("Performance metrics:")
+        report_lines.append(f"  Prediction latency: {perf['prediction_latency']:.2f} seconds")
+        report_lines.append(f"  Database query time: {perf['database_query_time']:.2f} seconds")
+        report_lines.append(f"  Model inference time: {perf['model_inference_time']:.2f} seconds")
         report_lines.append("")
         
-        # 清理操作结果
+        # Cleanup operation results
         if 'log_cleanup' in maintenance_result['operations']:
             cleanup = maintenance_result['operations']['log_cleanup']
-            report_lines.append("🧹 清理操作:")
-            report_lines.append(f"  清理日志文件: {cleanup['cleaned_files_count']}个")
-            report_lines.append(f"  释放空间: {cleanup['total_size_mb']:.2f}MB")
+            report_lines.append("Cleanup operations:")
+            report_lines.append(f"  Cleaned log files: {cleanup['cleaned_files_count']} files")
+            report_lines.append(f"  Freed space: {cleanup['total_size_mb']:.2f}MB")
         
         if 'temp_cleanup' in maintenance_result['operations']:
             temp_cleanup = maintenance_result['operations']['temp_cleanup']
-            report_lines.append(f"  清理临时文件: {temp_cleanup['cleaned_files_count']}个")
+            report_lines.append(f"  Cleaned temp files: {temp_cleanup['cleaned_files_count']} files")
         report_lines.append("")
         
-        # 系统诊断
+        # System diagnostics
         diag = maintenance_result['operations']['diagnostics']
-        report_lines.append("🔍 系统诊断:")
-        report_lines.append(f"  Python版本: {'✅' if diag['system_requirements']['python_version']['ok'] else '❌'}")
-        report_lines.append(f"  模型加载: {'✅' if diag['model_integrity']['model_loading']['success'] else '❌'}")
-        report_lines.append(f"  数据库连接: {'✅' if diag['database_connectivity']['connection']['success'] else '❌'}")
+        report_lines.append("System diagnostics:")
+        report_lines.append(f"  Python version: {'OK' if diag['system_requirements']['python_version']['ok'] else 'ERROR'}")
+        report_lines.append(f"  Model loading: {'OK' if diag['model_integrity']['model_loading']['success'] else 'ERROR'}")
+        report_lines.append(f"  Database connection: {'OK' if diag['database_connectivity']['connection']['success'] else 'ERROR'}")
         report_lines.append("")
         
-        # 警报状态
+        # Alert status
         alerts = health['alerts']
-        report_lines.append("🚨 警报状态:")
-        report_lines.append(f"  总警报数: {alerts['total_alerts']}")
-        report_lines.append(f"  活跃警报: {alerts['active_alerts']}")
+        report_lines.append("Alert Status:")
+        report_lines.append(f"  Total alerts: {alerts['total_alerts']}")
+        report_lines.append(f"  Active alerts: {alerts['active_alerts']}")
         report_lines.append("")
         
         report_lines.append("=" * 80)
         
-        # 保存报告
+        # Save report
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         report_file = f"monitoring_data/ops_report_{timestamp}.txt"
         os.makedirs("monitoring_data", exist_ok=True)
@@ -544,24 +544,24 @@ class OpsToolkit:
         with open(report_file, 'w', encoding='utf-8') as f:
             f.write(report_content)
         
-        logger.info(f"运维报告已保存: {report_file}")
+        logger.info(f"Operations report saved: {report_file}")
         return report_content
 
-# 命令行工具
+# Command line tool
 def main():
-    """命令行主函数"""
+    """Command line main function"""
     import argparse
     
-    parser = argparse.ArgumentParser(description="TFT预测系统运维工具")
+    parser = argparse.ArgumentParser(description="TFT prediction system operations tool")
     parser.add_argument('command', choices=[
         'health', 'maintenance', 'cleanup', 'backup', 'diagnosis', 
         'restart', 'test', 'report'
-    ], help='运维命令')
-    parser.add_argument('--full', action='store_true', help='完整操作模式')
+    ], help='Operations command')
+    parser.add_argument('--full', action='store_true', help='Full operation mode')
     
     args = parser.parse_args()
     
-    # 数据库配置
+    # Database configuration
     db_config = {
         'host': 'localhost',
         'port': 5433,
@@ -570,7 +570,7 @@ def main():
         'password': 'changethis'
     }
     
-    # 创建运维工具
+    # Create operations tool
     ops = OpsToolkit(db_config)
     
     if args.command == 'health':

@@ -36,15 +36,15 @@ if TFT_PROJECT_PATH not in sys.path:
         
         # 查找TFT_PROJECT_PATH的定义位置
         if 'TFT_PROJECT_PATH = Variable.get("TFT_PROJECT_PATH"' in content:
-            print(f"  ✅ {dag_file} 已包含路径设置")
+            print(f"  {dag_file} already contains path setup")
         else:
-            print(f"  ⚠️ {dag_file} 缺少路径设置")
+            print(f"  WARNING {dag_file} missing path setup")
         
         # 检查是否有错误处理
         if '# 错误处理: 确保在Airflow环境外也能正常导入' in content:
-            print(f"  ✅ {dag_file} 已包含错误处理")
+            print(f"  {dag_file} already contains error handling")
         else:
-            print(f"  📝 为 {dag_file} 添加错误处理")
+            print(f"  Adding error handling for {dag_file}")
             
             # 找到sys.path.append的位置，在其前添加错误处理
             lines = content.split('\n')
@@ -64,7 +64,7 @@ if TFT_PROJECT_PATH not in sys.path:
                 with open(dag_file, 'w', encoding='utf-8') as f:
                     f.write('\n'.join(new_lines))
                 
-                print(f"  ✅ 已为 {dag_file} 添加错误处理")
+                print(f"  Error handling added for {dag_file}")
 
 def check_import_issues():
     """检查具体的导入问题"""

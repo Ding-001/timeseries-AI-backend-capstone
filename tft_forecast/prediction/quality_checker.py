@@ -1,11 +1,11 @@
 """
-预测质量检查和业务规则验证模块
+Prediction quality checking and business rule validation module
 
-该模块负责：
-1. 验证预测结果的数据质量
-2. 应用业务规则检查
-3. 检测异常值和不合理的预测
-4. 提供预测可信度评估
+This module is responsible for:
+1. Validating prediction result data quality
+2. Applying business rule checks
+3. Detecting outliers and unreasonable predictions
+4. Providing prediction confidence assessment
 """
 
 import pandas as pd
@@ -131,12 +131,12 @@ class PredictionQualityChecker:
             )
             
         except Exception as e:
-            self.logger.error(f"预测质量检查过程中发生错误: {str(e)}")
+            self.logger.error(f"Error occurred during prediction quality check: {str(e)}")
             return QualityCheckResult(
                 passed=False,
                 confidence_score=0.0,
                 warnings=[],
-                errors=[f"质量检查系统错误: {str(e)}"],
+                errors=[f"Quality check system error: {str(e)}"],
                 business_rule_violations=[],
                 quality_metrics={}
             )
@@ -151,7 +151,7 @@ class PredictionQualityChecker:
         
         if missing_columns:
             result['passed'] = False
-            result['errors'].append(f"缺少必需列: {missing_columns}")
+            result['errors'].append(f"Missing required columns: {missing_columns}")
         
         # 检查空值
         null_counts = predictions.isnull().sum()
@@ -162,7 +162,7 @@ class PredictionQualityChecker:
         result['metrics']['total_predictions'] = len(predictions)
         
         if null_percentage > 5:  # 超过5%的空值
-            result['errors'].append(f"空值比例过高: {null_percentage:.2f}%")
+            result['errors'].append(f"Too many null values: {null_percentage:.2f}%")
             result['passed'] = False
         
         # 检查数据类型
@@ -171,7 +171,7 @@ class PredictionQualityChecker:
                 try:
                     predictions['timestamp'] = pd.to_datetime(predictions['timestamp'])
                 except:
-                    result['errors'].append("timestamp列无法转换为datetime类型")
+                    result['errors'].append("Cannot convert timestamp column to datetime type")
                     result['passed'] = False
         
         return result
@@ -201,7 +201,7 @@ class PredictionQualityChecker:
                 
                 if out_of_range_pct > 1:  # 超过1%的数据超出合理范围
                     result['violations'].append(
-                        f"{column}有{out_of_range_pct:.1f}%的预测值超出合理范围 "
+                        f"{column} has {out_of_range_pct:.1f}% predictions outside reasonable range "
                         f"[{min_val}, {max_val}]，实际范围: [{col_data.min():.2f}, {col_data.max():.2f}]"
                     )
                     result['passed'] = False
@@ -244,8 +244,8 @@ class PredictionQualityChecker:
                             
                             if max_hourly_change > max_change:
                                 result['warnings'].append(
-                                    f"房间{room_id}的{column}变化率过快: "
-                                    f"{max_hourly_change:.2f}/h (限制: {max_change}/h)"
+                                    f"Room {room_id} {column} change rate too fast: "
+                                    f"{max_hourly_change:.2f}/h (limit: {max_change}/h)"
                                 )
         
         return result
@@ -274,12 +274,12 @@ class PredictionQualityChecker:
                     # 检查均值偏差
                     if abs(pred_mean - hist_mean) > 2 * hist_std:
                         result['warnings'].append(
-                            f"{column}预测均值偏离历史均值过多: "
-                            f"历史={hist_mean:.2f}, 预测={pred_mean:.2f}"
+                            f"{column} predicted mean deviates too much from historical mean: "
+                            f"Historical={hist_mean:.2f}, Predicted={pred_mean:.2f}"
                         )
         
         except Exception as e:
-            result['warnings'].append(f"趋势一致性检查出错: {str(e)}")
+            result['warnings'].append(f"Trend consistency check error: {str(e)}")
         
         return result
     
@@ -295,7 +295,7 @@ class PredictionQualityChecker:
             result['metrics']['temperature_comfort_percentage'] = comfort_temp_pct
             
             if comfort_temp_pct < 80:  # 低于80%的时间达到舒适温度
-                result['warnings'].append(f"温度舒适度较低: 仅{comfort_temp_pct:.1f}%的时间在舒适范围内")
+                result['warnings'].append(f"Low temperature comfort: only {comfort_temp_pct:.1f}% of time in comfort range")
         
         # 湿度舒适度
         if 'humidity' in predictions.columns:
@@ -305,7 +305,7 @@ class PredictionQualityChecker:
             result['metrics']['humidity_comfort_percentage'] = comfort_humid_pct
             
             if comfort_humid_pct < 70:  # 低于70%的时间达到舒适湿度
-                result['warnings'].append(f"湿度舒适度较低: 仅{comfort_humid_pct:.1f}%的时间在舒适范围内")
+                result['warnings'].append(f"Low humidity comfort: only {comfort_humid_pct:.1f}% of time in comfort range")
         
         # CO2舒适度
         if 'co2' in predictions.columns:
@@ -314,7 +314,7 @@ class PredictionQualityChecker:
             result['metrics']['co2_comfort_percentage'] = comfort_co2_pct
             
             if comfort_co2_pct < 70:  # 低于70%的时间CO2达标
-                result['warnings'].append(f"CO2水平较高: 仅{comfort_co2_pct:.1f}%的时间低于{self.business_rules.comfort_co2_threshold}ppm")
+                result['warnings'].append(f"High CO2 levels: only {comfort_co2_pct:.1f}% of time below {self.business_rules.comfort_co2_threshold}ppm")
         
         return result
     
@@ -338,15 +338,15 @@ class PredictionQualityChecker:
                 # 简单的季节性检查（北半球）
                 if current_month in [12, 1, 2]:  # 冬季
                     if temp_mean > 25:
-                        result['warnings'].append(f"冬季预测温度偏高: 平均{temp_mean:.1f}°C")
+                        result['warnings'].append(f"Winter predicted temperature too high: average {temp_mean:.1f}°C")
                 elif current_month in [6, 7, 8]:  # 夏季
                     if temp_mean < 20:
-                        result['warnings'].append(f"夏季预测温度偏低: 平均{temp_mean:.1f}°C")
+                        result['warnings'].append(f"Summer predicted temperature too low: average {temp_mean:.1f}°C")
                 
                 result['metrics']['seasonal_temperature_reasonableness'] = temp_mean
         
         except Exception as e:
-            result['warnings'].append(f"季节性检查出错: {str(e)}")
+            result['warnings'].append(f"Seasonal check error: {str(e)}")
         
         return result
     
@@ -391,33 +391,33 @@ class PredictionQualityChecker:
         """生成质量检查报告"""
         report = []
         report.append("="*60)
-        report.append("预测质量检查报告")
+        report.append("Prediction Quality Check Report")
         report.append("="*60)
-        report.append(f"检查时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-        report.append(f"检查结果: {'✅ 通过' if check_result.passed else '❌ 未通过'}")
-        report.append(f"可信度评分: {check_result.confidence_score:.1f}/100")
+        report.append(f"Check time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        report.append(f"Check result: {'PASSED' if check_result.passed else 'FAILED'}")
+        report.append(f"Confidence score: {check_result.confidence_score:.1f}/100")
         report.append("")
         
         if check_result.errors:
-            report.append("🔴 错误:")
+            report.append("FAILED Errors:")
             for error in check_result.errors:
                 report.append(f"  - {error}")
             report.append("")
         
         if check_result.business_rule_violations:
-            report.append("⚠️ 业务规则违反:")
+            report.append("Business rule violations:")
             for violation in check_result.business_rule_violations:
                 report.append(f"  - {violation}")
             report.append("")
         
         if check_result.warnings:
-            report.append("🟡 警告:")
+            report.append("WARNING messages:")
             for warning in check_result.warnings:
                 report.append(f"  - {warning}")
             report.append("")
         
         if check_result.quality_metrics:
-            report.append("📊 质量指标:")
+            report.append("Quality metrics:")
             for metric, value in check_result.quality_metrics.items():
                 if isinstance(value, float):
                     report.append(f"  - {metric}: {value:.3f}")

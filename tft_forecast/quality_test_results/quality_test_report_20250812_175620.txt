@@ -1,0 +1,56 @@
+============================================================
+预测质量检查报告
+============================================================
+检查时间: 2025-08-12 17:56:20
+检查结果: ❌ 未通过
+可信度评分: 0.0/100
+
+⚠️ 业务规则违反:
+  - co2有1.0%的预测值超出合理范围 [300, 1500]，实际范围: [334.60, 5000.00]
+  - humidity有4.0%的预测值超出合理范围 [25, 75]，实际范围: [5.00, 75.65]
+
+🟡 警告:
+  - 房间3的co2变化率过快: 8390.40/h (限制: 200/h)
+  - 房间3的temperature变化率过快: 56.26/h (限制: 5/h)
+  - 房间3的humidity变化率过快: 86.00/h (限制: 20/h)
+  - 房间1的co2变化率过快: 333.62/h (限制: 200/h)
+  - 房间1的temperature变化率过快: 5.40/h (限制: 5/h)
+  - 房间1的humidity变化率过快: 32.89/h (限制: 20/h)
+  - 房间1的occupancy变化率过快: 6.81/h (限制: 5/h)
+  - 房间2的co2变化率过快: 560.94/h (限制: 200/h)
+  - 房间2的temperature变化率过快: 14.79/h (限制: 5/h)
+  - 房间2的humidity变化率过快: 47.50/h (限制: 20/h)
+
+📊 质量指标:
+  - null_percentage: 0.500
+  - total_predictions: 100
+  - co2_out_of_range_pct: 1.031
+  - co2_min: 334.598
+  - co2_max: 5000.000
+  - temperature_out_of_range_pct: 1.000
+  - temperature_min: 17.748
+  - temperature_max: 50.000
+  - humidity_out_of_range_pct: 4.000
+  - humidity_min: 5.000
+  - humidity_max: 75.654
+  - occupancy_out_of_range_pct: 1.000
+  - occupancy_min: 1.070
+  - occupancy_max: 15.000
+  - co2_max_hourly_change_room_3: 8390.398
+  - temperature_max_hourly_change_room_3: 56.256
+  - humidity_max_hourly_change_room_3: 85.998
+  - occupancy_max_hourly_change_room_3: 2.725
+  - co2_max_hourly_change_room_1: 333.616
+  - temperature_max_hourly_change_room_1: 5.403
+  - humidity_max_hourly_change_room_1: 32.892
+  - occupancy_max_hourly_change_room_1: 6.809
+  - co2_max_hourly_change_room_2: 560.936
+  - temperature_max_hourly_change_room_2: 14.789
+  - humidity_max_hourly_change_room_2: 47.498
+  - occupancy_max_hourly_change_room_2: 1.881
+  - temperature_comfort_percentage: 87.000
+  - humidity_comfort_percentage: 91.000
+  - co2_comfort_percentage: 78.351
+  - seasonal_temperature_reasonableness: 22.855
+
+============================================================

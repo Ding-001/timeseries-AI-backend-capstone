@@ -43,7 +43,7 @@ def test_api(question, expected_keywords=None):
         return {"passed": False, "answer": f"Error: {e}", "time": "N/A", "score": "0"}
 
 def run_tests():
-    print("🧪 IAQ LLM Quick Test")
+    print("IAQ LLM Quick Test")
     print("=" * 40)
     
     # Test cases: [question, expected_keywords]
@@ -120,7 +120,7 @@ def run_tests():
         print(f"\n{i}. {question}")
         result = test_api(question, keywords)
         
-        status = "✅ PASS" if result["passed"] else "❌ FAIL"
+        status = "PASS" if result["passed"] else "FAIL"
         print(f"   {status} | Time: {result['time']} | Score: {result['score']}")
         print(f"   Answer: {result['answer'][:80]}{'...' if len(result['answer']) > 80 else ''}")
         
@@ -128,7 +128,7 @@ def run_tests():
             passed += 1
     
     print(f"\n{'='*40}")
-    print(f"📊 RESULTS: {passed}/{total} tests passed ({passed/total:.1%})")
+    print(f"RESULTS: {passed}/{total} tests passed ({passed/total:.1%})")
     
     # Save simple report
     with open("test_results.md", "w") as f:
@@ -139,14 +139,14 @@ def run_tests():
         f.write("## Test Details\n\n")
         for i, (question, keywords) in enumerate(tests, 1):
             result = test_api(question, keywords)
-            status = "✅ PASS" if result["passed"] else "❌ FAIL"
+            status = "PASS" if result["passed"] else "FAIL"
             f.write(f"### {i}. {question}\n")
             f.write(f"- **Status**: {status}\n")
             f.write(f"- **Response Time**: {result['time']}\n")
             f.write(f"- **Keyword Score**: {result['score']}\n")
             f.write(f"- **Answer**: {result['answer']}\n\n")
     
-    print("📄 Report saved to: test_results.md")
+    print("Report saved to: test_results.md")
 
 if __name__ == "__main__":
     run_tests()

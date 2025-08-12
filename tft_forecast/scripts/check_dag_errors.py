@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-检查DAG导入错误的脚本
+Script to check DAG import errors
 """
 
 import os
@@ -9,7 +9,7 @@ import importlib.util
 import traceback
 
 def check_dag_imports():
-    """检查DAG文件的导入问题"""
+    """Check DAG file import issues"""
     dag_dir = "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/airflow/dags"
     
     dag_files = [
@@ -24,7 +24,7 @@ def check_dag_imports():
     
     for dag_file in dag_files:
         dag_path = os.path.join(dag_dir, dag_file)
-        print(f"\n🔍 检查 {dag_file}...")
+        print(f"\nChecking {dag_file}...")
         
         try:
             # 尝试加载DAG模块
@@ -41,10 +41,10 @@ def check_dag_imports():
             # 检查是否有dag对象
             if hasattr(module, 'dag'):
                 dag = module.dag
-                print(f"  ✅ DAG加载成功: {dag.dag_id}")
+                print(f"  DAG loaded successfully: {dag.dag_id}")
                 print(f"  📅 调度: {dag.schedule_interval}")
-                print(f"  📝 描述: {dag.description}")
-                print(f"  🏷️ 标签: {dag.tags}")
+                print(f"  Description: {dag.description}")
+                print(f"  Tags: {dag.tags}")
                 
                 # 检查任务
                 tasks = list(dag.tasks)
@@ -61,7 +61,7 @@ def check_dag_imports():
                     'task_count': len(tasks)
                 }
             else:
-                print(f"  ❌ 未找到dag对象")
+                print(f"  DAG object not found")
                 results[dag_file] = {
                     'status': 'error',
                     'error': '未找到dag对象'
@@ -71,7 +71,7 @@ def check_dag_imports():
             sys.path = original_path
             
         except Exception as e:
-            print(f"  ❌ 导入失败: {e}")
+            print(f"  Import failed: {e}")
             print(f"  📜 详细错误:")
             traceback.print_exc()
             

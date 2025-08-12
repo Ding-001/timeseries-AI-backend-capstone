@@ -11,7 +11,7 @@
 
 import sys
 import os
-# 添加项目根目录到Python路径
+# Add project root directory to Python path
 project_root = os.path.dirname(os.path.dirname(__file__))
 sys.path.insert(0, project_root)
 
@@ -23,7 +23,7 @@ import logging
 from prediction.prediction_pipeline import PredictionPipeline
 from prediction.quality_checker import BusinessRules
 
-# 配置日志
+# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -130,17 +130,17 @@ def run_single_prediction(args, config):
     logger.info("预测任务执行结果")
     logger.info("=" * 60)
     
-    print(f"预测执行状态: {'✅ 成功' if result['prediction_successful'] else '❌ 失败'}")
-    print(f"质量检查状态: {'✅ 通过' if result['quality_check_passed'] else '❌ 未通过'}")
+    print(f"Prediction execution status: {'SUCCESS' if result['prediction_successful'] else 'FAILED'}")
+    print(f"Quality check status: {'PASSED' if result['quality_check_passed'] else 'FAILED'}")
     
     if result['quality_result']:
-        print(f"可信度评分: {result['quality_result'].confidence_score:.1f}/100")
+        print(f"Confidence score: {result['quality_result'].confidence_score:.1f}/100")
         
         if result['quality_result'].warnings:
-            print(f"警告数量: {len(result['quality_result'].warnings)}")
+            print(f"Warning count: {len(result['quality_result'].warnings)}")
         
         if result['quality_result'].errors:
-            print(f"错误数量: {len(result['quality_result'].errors)}")
+            print(f"Error count: {len(result['quality_result'].errors)}")
     
     if result['predictions'] is not None:
         print(f"生成预测记录数: {len(result['predictions'])}")
@@ -220,7 +220,7 @@ def run_batch_prediction(args, config):
     # 显示失败的批次
     failed_batches = [r for r in results if not r['prediction_successful']]
     if failed_batches:
-        print(f"\n❌ 失败的批次: {len(failed_batches)}")
+        print(f"\nFailed batches: {len(failed_batches)}")
         for batch in failed_batches[:3]:  # 只显示前3个
             print(f"  批次 {batch['batch_index']}: {batch.get('errors', ['未知错误'])[0]}")
     

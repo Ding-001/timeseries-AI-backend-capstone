@@ -1,0 +1,30 @@
+[run]
+source = .
+omit = 
+    tests/*
+    */tests/*
+    */__pycache__/*
+    */venv_tft/*
+    setup.py
+    */site-packages/*
+    scripts/automation_manager.py
+    scripts/fix_*.py
+    scripts/check_*.py
+    scripts/validate_*.py
+    scripts/setup_*.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    if self.debug:
+    if settings.DEBUG
+    raise AssertionError
+    raise NotImplementedError
+    if 0:
+    if __name__ == .__main__.:
+    class .*\bProtocol.*\):
+    @(abc\.)?abstractmethod
+
+[html]
+directory = htmlcov

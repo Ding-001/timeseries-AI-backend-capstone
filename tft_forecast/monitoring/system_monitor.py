@@ -1,6 +1,6 @@
 """
-系统监控模块
-负责TFT预测系统的实时监控和健康检查
+System monitoring module
+Responsible for real-time monitoring and health checks of TFT prediction system
 """
 
 import time
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class SystemHealth:
-    """系统健康状态"""
+    """System health status"""
     overall_healthy: bool
     timestamp: datetime
     cpu_usage: float
@@ -36,15 +36,15 @@ class SystemHealth:
 
 @dataclass
 class PerformanceMetrics:
-    """性能指标"""
-    prediction_latency: float  # 预测延迟（秒）
-    database_query_time: float  # 数据库查询时间
-    model_inference_time: float  # 模型推理时间
-    memory_peak: float  # 内存峰值使用
-    prediction_accuracy: Optional[float]  # 预测准确度（如果有实际值对比）
+    """Performance metrics"""
+    prediction_latency: float  # prediction latency (seconds)
+    database_query_time: float  # database query time
+    model_inference_time: float  # model inference time
+    memory_peak: float  # peak memory usage
+    prediction_accuracy: Optional[float]  # prediction accuracy (if actual values available for comparison)
 
 class SystemMonitor:
-    """系统监控器"""
+    """System monitor"""
     
     def __init__(self, db_config: Dict, thresholds: Optional[Dict] = None):
         self.db_config = db_config
@@ -144,7 +144,7 @@ class SystemMonitor:
             conn.close()
             return True
         except Exception as e:
-            self.logger.error(f"数据库连接检查失败: {e}")
+            self.logger.error(f"Database connection check failed: {e}")
             return False
     
     def _check_model_status(self) -> bool:
@@ -158,17 +158,17 @@ class SystemMonitor:
             
             for file_path in model_files:
                 if not os.path.exists(file_path):
-                    self.logger.warning(f"模型文件缺失: {file_path}")
+                    self.logger.warning(f"Model file missing: {file_path}")
                     return False
                 
                 # 检查文件大小（避免空文件）
                 if os.path.getsize(file_path) < 1024:  # 小于1KB
-                    self.logger.warning(f"模型文件异常小: {file_path}")
+                    self.logger.warning(f"Model file unusually small: {file_path}")
                     return False
             
             return True
         except Exception as e:
-            self.logger.error(f"模型状态检查失败: {e}")
+            self.logger.error(f"Model status check failed: {e}")
             return False
     
     def _check_prediction_status(self) -> tuple[bool, Optional[datetime]]:
@@ -197,7 +197,7 @@ class SystemMonitor:
             return True, last_prediction
             
         except Exception as e:
-            self.logger.error(f"预测状态检查失败: {e}")
+            self.logger.error(f"Prediction status check failed: {e}")
             return False, None
     
     def measure_prediction_performance(self) -> PerformanceMetrics:
@@ -242,7 +242,7 @@ class SystemMonitor:
             )
             
         except Exception as e:
-            self.logger.error(f"性能测量失败: {e}")
+            self.logger.error(f"Performance measurement failed: {e}")
             return PerformanceMetrics(
                 prediction_latency=999.0,
                 database_query_time=999.0,
@@ -323,7 +323,7 @@ class SystemMonitor:
             }
             
         except Exception as e:
-            self.logger.error(f"预测质量检查失败: {e}")
+            self.logger.error(f"Prediction quality check failed: {e}")
             return {'status': 'error', 'message': str(e)}
     
     def generate_monitoring_report(self) -> str:
@@ -347,7 +347,7 @@ class SystemMonitor:
         report.append("")
         
         # 系统资源
-        report.append("📊 系统资源:")
+        report.append("System resources:")
         report.append(f"  CPU使用率: {health.cpu_usage:.1f}%")
         report.append(f"  内存使用率: {health.memory_usage:.1f}%")
         report.append(f"  磁盘使用率: {health.disk_usage:.1f}%")
@@ -355,15 +355,15 @@ class SystemMonitor:
         
         # 服务状态
         report.append("🔧 服务状态:")
-        report.append(f"  数据库: {'✅ 正常' if health.database_status else '❌ 异常'}")
-        report.append(f"  模型文件: {'✅ 正常' if health.model_status else '❌ 异常'}")
-        report.append(f"  预测数据: {'✅ 正常' if health.prediction_status else '❌ 异常'}")
+        report.append(f"  Database: {'Normal' if health.database_status else 'Abnormal'}")
+        report.append(f"  Model files: {'Normal' if health.model_status else 'Abnormal'}")
+        report.append(f"  Prediction data: {'Normal' if health.prediction_status else 'Abnormal'}")
         if health.last_prediction_time:
             report.append(f"  最新预测: {health.last_prediction_time.strftime('%Y-%m-%d %H:%M:%S')}")
         report.append("")
         
         # 性能指标
-        report.append("⚡ 性能指标:")
+        report.append("Performance metrics:")
         report.append(f"  预测延迟: {performance.prediction_latency:.2f}秒")
         report.append(f"  数据库查询: {performance.database_query_time:.2f}秒")
         report.append(f"  模型推理: {performance.model_inference_time:.2f}秒")
@@ -372,13 +372,13 @@ class SystemMonitor:
         
         # 预测质量
         if quality['status'] == 'healthy':
-            report.append("✅ 预测质量: 正常")
+            report.append("Prediction quality: Normal")
         elif quality['status'] == 'issues':
-            report.append("⚠️ 预测质量: 发现问题")
+            report.append("WARNING Prediction quality: Issues found")
             for issue in quality['quality_issues']:
                 report.append(f"  - {issue}")
         else:
-            report.append("❌ 预测质量: 检查失败")
+            report.append("Prediction quality: Check failed")
         report.append("")
         
         # 告警信息
@@ -389,7 +389,7 @@ class SystemMonitor:
             report.append("")
         
         if health.warnings:
-            report.append("⚠️ 警告信息:")
+            report.append("WARNING messages:")
             for warning in health.warnings:
                 report.append(f"  - {warning}")
             report.append("")
@@ -436,10 +436,10 @@ class SystemMonitor:
             with open(json_file, 'w', encoding='utf-8') as f:
                 json.dump(monitoring_data, f, ensure_ascii=False, indent=2)
             
-            self.logger.info(f"监控数据已保存到: {json_file}")
+            self.logger.info(f"Monitoring data saved to: {json_file}")
             
         except Exception as e:
-            self.logger.error(f"保存监控数据失败: {e}")
+            self.logger.error(f"Failed to save monitoring data: {e}")
 
 # 使用示例
 if __name__ == "__main__":

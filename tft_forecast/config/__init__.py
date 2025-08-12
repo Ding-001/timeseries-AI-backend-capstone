@@ -1,3 +1,3 @@
 """
-TFT预测系统配置模块
+TFT Prediction System Configuration Module
 """
