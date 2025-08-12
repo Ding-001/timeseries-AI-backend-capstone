@@ -62,8 +62,8 @@ docker-compose logs -f [service-name]
 # View all service statuses
 docker-compose ps
 
-# Start with ETL profile (includes ETL service)
-docker-compose --profile etl up -d
+# Frontend test runner (optional)
+docker-compose --profile test run --rm frontend-test
 
 # Restart a specific service
 docker-compose restart [service-name]
@@ -72,7 +72,6 @@ docker-compose restart [service-name]
 ### Default Account for Login
 - **Account**: admin@example.com
 - **Password**: secret
-- Write in /docker-compose.yml/environment:
 
 
 ## Project Overview
@@ -96,7 +95,7 @@ This full-stack application enables building managers to upload time-series sens
 
 ## Features
 
-### ✅ Current Implementation
+### Current Implementation
 - **User Authentication** - JWT-based login/registration with role management
 - **File Upload System** - CSV/Excel support with intelligent validation
 - **Data Processing** - Multi-process parallel processing with floor/room splitting
@@ -109,59 +108,80 @@ This full-stack application enables building managers to upload time-series sens
 - **Vector Database** - Qdrant for semantic search and RAG capabilities
 - **Data Pipeline** - Automated ETL processes with cron scheduling
 
-### 🚧 Planned Features
-- Enhanced LLM integration for conversational analytics
-- Advanced time-series forecasting algorithms
-- Real-time dashboard with live sensor data
-- Multi-building support and comparative analytics
-- Mobile application development
+### Final Deliverables Summary
+- Production-ready Docker setup (dev, prod, and optional Airflow profile)
+- Robust testing for frontend with coverage gates and documented strategy
+- End-to-end data flow: ingestion → storage → processing → forecasting → query interface
+- Clear operational docs (this README) and defaults for quick start
+
+### Future Enhancements (Optional)
+- Deeper LLM integration for conversational analytics
+- Additional time-series models and ensemble strategies
+- Real-time dashboard widgets fed by Kafka streams
+- Multi-building analytics and comparisons
+- Mobile-friendly interface
 
 ## Tech Stack
 
 **Frontend**: React, Vite, Tailwind CSS, React Router  
-**Backend**: FastAPI, SQLAlchemy, PostgreSQL, Pandas, PyTorch Lightning  
-**Streaming**: Apache Kafka, Zookeeper  
+**Frontend Testing**: Vitest, React Testing Library, jsdom, @vitest/coverage-v8  
+**Backend**: FastAPI, SQLAlchemy, Alembic, Uvicorn, Pydantic, Pandas, PyTorch Lightning  
+**Database**: PostgreSQL (main DB: 17)  
+**Streaming & Messaging**: Apache Kafka (7.4.x), Zookeeper  
+**Orchestration**: Apache Airflow (Docker Compose profile `airflow`), Cron (ETL)  
+**Visualization/BI**: Apache Superset, Redis (cache for Superset)  
 **Machine Learning**: TFT (Temporal Fusion Transformer), scikit-learn  
 **Vector Database**: Qdrant  
 **DevOps**: Docker, Docker Compose, Nginx  
-**Tools**: Adminer, MailCatcher, Pytest, Ruff, Kafka UI
+**Developer Tools**: Adminer, MailCatcher, Kafka UI, ESLint (frontend), Ruff & Pytest (backend)  
+**Optional LLM**: OpenAI API (configurable)
 
 ## Project Structure
 
 ```
 capstone-project-25t2-9900-f16a-bread2/
-├── frontend/                    # React application
-│   ├── src/
-│   │   ├── App.jsx             # Main component
-│   │   ├── Login.jsx           # Authentication
-│   │   ├── UploadData.jsx      # File upload
-│   │   ├── AskQuestion.jsx     # Query interface
-│   │   ├── Result.jsx          # Results display
-│   │   └── components/         # Reusable components
-│   └── package.json
+├── frontend/                    # React app (Vite, RTL tests)
+│   └── src/
+│       ├── App.jsx
+│       ├── Login.jsx
+│       ├── UploadData.jsx
+│       ├── AskQuestion.jsx
+│       └── components/
 ├── Backend/                     # FastAPI backend
-│   ├── backend/
-│   │   ├── app/
-│   │   │   ├── api/routes/     # API endpoints
-│   │   │   ├── core/           # Configuration
-│   │   │   ├── models.py       # Database models
-│   │   │   └── vectorstore/    # RAG and SQL generation
-│   │   ├── preprocess/         # Data processing
-│   │   ├── kafka_consumer.py   # Kafka data consumer
-│   │   └── etl_wide.py         # ETL for wide table
+│   └── backend/
+│       ├── app/
+│       │   ├── alembic/
+│       │   ├── api/
+│       │   ├── chat_core/
+│       │   ├── core/
+│       │   ├── services/
+│       │   ├── crud.py
+│       │   ├── etl_wide.py
+│       │   └── kafka_consumer.py
+│       ├── model/
+│       │   └── chatbot_latest.py
+│       ├── preprocess/
+│       └── tests/
+├── airflow/                     # Airflow DAGs and configs (also integrated via compose profile)
+│   ├── dags/
+│   ├── scripts/
 │   └── docker-compose.yml
-├── sensor_sim/                  # Sensor data simulator
-│   ├── simulator.py            # Main simulation logic
-│   ├── kafka_producer.py       # Kafka message producer
-│   └── config.yaml             # Configuration
-├── data/                        # Data and ML models
-│   ├── data_preprocessing/     # Data preparation scripts
-│   ├── prediction/             # ML prediction pipeline
-│   │   ├── train/              # Training scripts
-│   │   ├── serve/              # Model serving
-│   │   └── evaluation/         # Model evaluation
-│   └── MODEL_PERFORMANCE_ANALYSIS.md
-└── docker-compose.yml          # Main orchestration
+├── ETL/                         # ETL pipeline (extract/transform/load, utils)
+├── big_data/                    # Hadoop/Hive integration and Airflow DAGs
+├── data/                        # Datasets and ML artifacts
+│   ├── data_preprocessing/
+│   ├── prediction/
+│   └── TFT_data/
+├── tft_forecast/                # TFT training/prediction with Airflow workflows
+├── prediction_dev/              # Dev models, serving assets, and Docker
+├── LLM/                         # LLM serving and training
+├── superset/                    # Superset docker and configs
+├── sensor_sim/                  # Sensor simulator
+│   ├── config.yaml
+│   └── data_loader.py
+├── tools/                       # Utility scripts (Kafka, etc.)
+├── docker-compose.yml           # Main orchestration (profiles: prod, test, airflow, etl)
+└── README.md
 ```
 
 ## Docker Services
@@ -170,6 +190,8 @@ capstone-project-25t2-9900-f16a-bread2/
 - **Frontend**: React application
   - Development: Vite dev server with hot reload (port 5173)
   - Production: Nginx with gzip compression and caching (port 3000)
+  - Testing: Vitest + React Testing Library via `frontend-test` service
+- **Airflow**: Scheduler, webserver (port 8083), triggerer, and Postgres (enabled by default)
 - **Backend**: FastAPI application with automatic API documentation
   - Health checks at `/api/v1/utils/health-check/`
   - File upload and processing endpoints
@@ -190,6 +212,51 @@ capstone-project-25t2-9900-f16a-bread2/
 
 ### Development Tools
 - **MailCatcher**: Email debugging during development (port 1080)
+
+## Frontend Testing (Vitest + React Testing Library)
+
+The frontend testing uses Vitest + React Testing Library and is configured under `frontend`.
+
+### Run frontend tests via Docker
+- Option A: dedicated compose service (long-term)
+  ```bash
+  docker-compose --profile test run --rm frontend-test
+  ```
+  This runs `npm ci && npm run test:run` in a clean Node container. Coverage is exported to `frontend/coverage`.
+
+- Option B: inside the running frontend container (dev mode)
+  ```bash
+  docker-compose exec frontend npm run test:run
+  ```
+  Note: `frontend-prod` is Nginx-only and cannot run tests.
+
+- Option C: disposable container (no compose dependency)
+  ```bash
+  docker run --rm -v "${PWD}/frontend:/app" -w /app node:18-alpine sh -lc "npm ci && npm run test:run"
+  ```
+
+### Run tests locally
+```bash
+cd frontend
+npm install
+npm run test:run
+```
+
+### Coverage and scope
+- Unit/integration tests cover:
+  - `src/api.js`: token handling, login/register, connectivity checks, ask API happy/sad using fetch mocks
+  - `src/ProtectedRoute.jsx`: guard redirect and allow
+  - `src/UserContext.jsx`: theme/sidebar toggles, login/logout flow
+  - `src/components/DataPreviewTable.jsx`: empty/processing/table rendering
+  - `src/Login.jsx`: validation and successful login flow (mocked backend)
+
+- E2E (optional):
+  - Not included in CI yet. If added (Playwright/Cypress), it will depend on a live backend. Document alternatives if external failures occur.
+
+- Coverage report:
+  - Generated by v8 to `frontend/coverage` (lcov + html)
+  - Threshold gates: lines/statements/functions >= 50%, branches >= 40% (see `vite.config.js`).
+  - Open `frontend/coverage/index.html` for HTML report (include screenshots in your PDF if needed).
 
 ## Environment Configuration
 
@@ -333,32 +400,27 @@ ports:
 2. Check `VITE_API_URL` configuration
 3. Verify CORS settings
 
-## Development Status
+## Project Status
 
-### ✅ Completed
+### Completed
 - Full-stack architecture with React frontend and FastAPI backend
-- User authentication with JWT security
-- File upload system with CSV/Excel support
-- Advanced data preprocessing with parallel processing
-- Docker containerisation with development/production environments
-- Database design with PostgreSQL and migrations
-- API documentation and testing framework
-- Real-time data streaming with Kafka
-- Machine Learning model (TFT) for IAQ predictions
-- Vector database integration with Qdrant
-- Natural language to SQL conversion
-- Automated ETL pipeline
+- Authentication (JWT), role-aware routes
+- CSV/Excel upload with client-side validation and preview
+- Data processing and ETL (batch + streaming via Kafka)
+- Docker compose for dev/prod; optional Airflow integration
+- PostgreSQL schema with migrations; Adminer for DB access
+- ML (TFT) pipeline and prediction endpoints
+- Vector search with Qdrant
+- Frontend automated tests with coverage thresholds and Docker runnable
 
-### 🚧 In Progress
-- Enhanced LLM integration for conversational analytics
-- Frontend UI/UX improvements
-- Performance optimization for large datasets
+### Known Limitations
+- E2E tests are not integrated in CI (documented alternatives provided)
+- Some heavy CSS (DataGrid) may log harmless parse warnings in jsdom
 
-### 📋 Planned
-- Multi-tenant support
-- Advanced visualization dashboard
-- Mobile application
-- Cloud deployment optimization
+### Roadmap (nice-to-have)
+- Multi-tenant support and RBAC expansion
+- Advanced visualization dashboards
+- Cloud-native deployment optimisations
 
 ## Contributing
 
