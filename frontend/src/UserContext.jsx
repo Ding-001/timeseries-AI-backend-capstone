@@ -11,12 +11,12 @@ export const useUser = () => {
   return context;
 };
 
-export const UserProvider = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState(null);
+export const UserProvider = ({ children, initialUser = null, initialDarkMode = true }) => {
+  const [currentUser, setCurrentUser] = useState(initialUser);
   const [accounts, setAccounts] = useState([]);
   
 
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(initialDarkMode);
 
 
   const [sidebarOpen, setSidebarOpen] = useState(false);

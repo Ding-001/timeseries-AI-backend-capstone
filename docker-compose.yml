@@ -89,6 +89,19 @@ services:
     profiles:
       - prod
 
+  # 前端单元测试服务（Vitest + RTL）
+  frontend-test:
+    image: node:18-alpine
+    profiles:
+      - test
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -lc "npm ci && npm run test:run"
+    # 可选：设置 CI 环境以确保非交互模式
+    environment:
+      - CI=true
+
   # Zookeeper (Kafka dependency)
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.0

@@ -170,6 +170,7 @@ capstone-project-25t2-9900-f16a-bread2/
 - **Frontend**: React application
   - Development: Vite dev server with hot reload (port 5173)
   - Production: Nginx with gzip compression and caching (port 3000)
+  - Testing: Vitest + React Testing Library via `frontend-test` service
 - **Backend**: FastAPI application with automatic API documentation
   - Health checks at `/api/v1/utils/health-check/`
   - File upload and processing endpoints
@@ -190,6 +191,74 @@ capstone-project-25t2-9900-f16a-bread2/
 
 ### Development Tools
 - **MailCatcher**: Email debugging during development (port 1080)
+
+## Frontend Testing (Vitest + React Testing Library)
+
+本项目前端测试采用 Vitest + React Testing Library，已在 `frontend` 完成配置（`vite.config.js`、`src/test/setupTests.js`、测试脚本）。
+
+### 通过 Docker 运行测试（推荐）
+
+- 方式一：使用 compose 专用测试服务（长期推荐）
+
+  在 `docker-compose.yml` 中我们新增了 `frontend-test` 服务（Profile: `test`）。执行：
+  ```bash
+  # 仅运行前端测试服务
+  docker-compose --profile test run --rm frontend-test
+  ```
+  该命令会在干净的 Node 容器中执行 `npm ci && npm run test:run`，并在结束后退出，覆盖率报告输出在 `frontend/coverage`。
+
+- 方式二：在前端 Node 容器内执行
+
+  如果你已启动 `frontend`（开发模式）的 Node 容器，可以直接：
+  ```bash
+  docker-compose exec frontend npm run test:run
+  ```
+  注意：生产镜像（Nginx）中没有 Node 环境，不能在 `frontend-prod` 中运行测试。
+
+- 方式三：临时容器（无依赖 compose）
+
+  ```bash
+  docker run --rm -v "${PWD}/frontend:/app" -w /app node:18-alpine sh -lc "npm ci && npm run test:run"
+  ```
+
+### 直接在本机运行（非 Docker）
+
+```bash
+cd frontend
+npm install
+npm run test:run
+```
+
+### 测试范围与策略
+
+- 单元与集成测试覆盖：
+  - `src/api.js`：token 管理、登录/注册、连接检测、提问 API 的正反例，均采用 `fetch` mock。
+  - `src/ProtectedRoute.jsx`：未认证重定向、已认证放行。
+  - `src/UserContext.jsx`：主题切换、登录/登出状态流。
+  - `src/components/DataPreviewTable.jsx`：空态、处理态、表格渲染与计数展示。
+  - `src/Login.jsx`：基础表单校验与成功登录流程（mock 后端）。
+
+- 端到端（E2E）说明：
+  - 目前未纳入 CI；若将来接入 E2E（如 Playwright/Cypress），会依赖真实后端。若因外部依赖不稳定导致失败，将在 README 说明原因与替代方案。
+
+- 覆盖率报告：
+  - 通过 v8 生成，默认输出在 `frontend/coverage`（包含 `lcov` 与 `html`）。
+  - 当前阈值（gate）：`lines/statements/functions >= 50%`，`branches >= 40%`（见 `vite.config.js`）。
+  - 当前一次测试示例（可能随提交变化）：
+    - 总体：Lines ~14.15%，Branches ~70.18%，Functions ~52.74%，Statements ~14.15%
+    - 关键模块：
+      - `api.js` Lines ~59.73%
+      - `ProtectedRoute.jsx` Lines 100%
+      - `UserContext.jsx` Lines ~84.05%
+      - `DataPreviewTable.jsx` Lines ~83.9%
+      - `Login.jsx` Lines ~46.21%
+  - 可在 `frontend/coverage/index.html` 打开 HTML 覆盖率报告并截图纳入安装/测试 PDF。
+
+### E2E（可选）
+- 若后续引入 E2E（建议 Playwright/Cypress），可提供：
+  - Docker 化运行脚本（临时 node 镜像安装 + 执行）
+  - 与后端联动的端到端用例（鉴权、上传、预测、历史）
+- 如暂不做 E2E，请在提交 PDF/README 说明原因（CI 资源或时间限制）与替代验证方式（端到端手测步骤、后端 mock）。
 
 ## Environment Configuration
 
