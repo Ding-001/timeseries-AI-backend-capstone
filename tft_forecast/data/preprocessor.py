@@ -1,6 +1,6 @@
 """
-数据预处理器
-处理数据清洗、特征工程、标准化等TFT训练前的预处理步骤
+Data Preprocessor
+Handles data cleaning, feature engineering, normalization and other preprocessing steps before TFT training
 """
 
 import pandas as pd
@@ -14,81 +14,81 @@ import pickle
 import sys
 import os
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config.data_config import FEATURE_CONFIG, QUALITY_CONFIG
 from pytorch_forecasting.data import TimeSeriesDataSet
 from pytorch_forecasting.data.encoders import NaNLabelEncoder
 
-# 设置日志
+# Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class IAQDataPreprocessor:
-    """IAQ数据预处理器 - 为TFT模型准备数据"""
+    """IAQ Data Preprocessor - Prepares data for TFT model"""
     
     def __init__(self, config: Dict[str, Any] = None):
         """
-        初始化数据预处理器
+        Initialize data preprocessor
         
         Args:
-            config: 预处理配置
+            config: Preprocessing configuration
         """
         self.config = config or QUALITY_CONFIG
         self.feature_config = FEATURE_CONFIG
         
-        # 初始化编码器和缩放器
+        # Initialize encoders and scalers
         self.scalers = {}
         self.label_encoders = {}
         self.imputers = {}
         self.is_fitted = False
         
-        logger.info("✅ 数据预处理器初始化完成")
+        logger.info("Data preprocessor initialized successfully")
     
     def fit_transform(self, df: pd.DataFrame) -> pd.DataFrame:
         """
-        拟合预处理器并转换数据
+        Fit preprocessor and transform data
         
         Args:
-            df: 原始数据框
+            df: Original dataframe
             
         Returns:
-            pd.DataFrame: 预处理后的数据框
+            pd.DataFrame: Preprocessed dataframe
         """
-        logger.info("🔄 开始拟合和转换数据...")
+        logger.info("Starting to fit and transform data...")
         
-        # 1. 数据清洗
+        # 1. Data cleaning
         df_cleaned = self._clean_data(df.copy())
         
-        # 2. 特征工程
+        # 2. Feature engineering
         df_engineered = self._engineer_features(df_cleaned)
         
-        # 3. 处理缺失值
+        # 3. Handle missing values
         df_imputed = self._handle_missing_values(df_engineered, fit=True)
         
-        # 4. 编码分类变量
+        # 4. Encode categorical variables
         df_encoded = self._encode_categorical_features(df_imputed, fit=True)
         
-        # 5. 标准化数值特征
+        # 5. Scale numerical features
         df_scaled = self._scale_numerical_features(df_encoded, fit=True)
         
-        # 6. 创建时间序列索引
+        # 6. Create time series index
         df_final = self._create_time_series_index(df_scaled)
         
-        # 7. 验证输出格式
+        # 7. Validate output format
         df_validated = self._validate_output_format(df_final)
         
         self.is_fitted = True
-        logger.info("✅ 数据预处理完成")
-        logger.info(f"   输入形状: {df.shape}")
-        logger.info(f"   输出形状: {df_validated.shape}")
+        logger.info("Data preprocessing completed")
+        logger.info(f"   Input shape: {df.shape}")
+        logger.info(f"   Output shape: {df_validated.shape}")
         
         return df_validated
     
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         """
-        使用已拟合的预处理器转换新数据
+        Transform new data using fitted preprocessor
         
         Args:
             df: 原始数据框
@@ -97,9 +97,9 @@ class IAQDataPreprocessor:
             pd.DataFrame: 预处理后的数据框
         """
         if not self.is_fitted:
-            raise ValueError("预处理器未拟合，请先调用fit_transform")
+            raise ValueError("Preprocessor not fitted, please call fit_transform first")
         
-        logger.info("🔄 转换新数据...")
+        logger.info("Transforming new data...")
         
         # 使用相同的预处理步骤，但不重新拟合
         df_cleaned = self._clean_data(df.copy())
@@ -110,15 +110,15 @@ class IAQDataPreprocessor:
         df_final = self._create_time_series_index(df_scaled)
         df_validated = self._validate_output_format(df_final)
         
-        logger.info(f"✅ 新数据转换完成: {df_validated.shape}")
+        logger.info(f"New data transformation completed: {df_validated.shape}")
         
         return df_validated
     
     def _clean_data(self, df: pd.DataFrame) -> pd.DataFrame:
-        """数据清洗"""
-        logger.info("🧹 执行数据清洗...")
+        """Data cleaning"""
+        logger.info("Performing data cleaning...")
         
-        # 1. 去除重复记录
+        # 1. Remove duplicate records
         initial_count = len(df)
         df = df.drop_duplicates(subset=['timeslot', 'space_identifier'])
         removed_duplicates = initial_count - len(df)
@@ -135,12 +135,12 @@ class IAQDataPreprocessor:
         # 4. 排序
         df = df.sort_values(['space_identifier', 'timeslot']).reset_index(drop=True)
         
-        logger.info(f"✅ 数据清洗完成: {df.shape}")
+        logger.info(f"Data cleaning completed: {df.shape}")
         return df
     
     def _handle_outliers(self, df: pd.DataFrame) -> pd.DataFrame:
-        """处理异常值"""
-        logger.info("🔍 处理异常值...")
+        """Handle outliers"""
+        logger.info("Handling outliers...")
         
         outlier_count = 0
         target_columns = self.feature_config['target_columns']
@@ -169,10 +169,10 @@ class IAQDataPreprocessor:
         return df
     
     def _engineer_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """特征工程"""
-        logger.info("⚙️ 执行特征工程...")
+        """Feature engineering"""
+        logger.info("Performing feature engineering...")
         
-        # 1. 时间特征（如果还没有）
+        # 1. Time features (if not already present)
         if 'hour' not in df.columns:
             df['hour'] = df['timeslot'].dt.hour
         if 'minute' not in df.columns:
@@ -197,17 +197,17 @@ class IAQDataPreprocessor:
                 if 'co2' in df.columns and 'outdoor_co2' in df.columns:
                     df['co2_indoor_outdoor_diff'] = df['co2'] - df['outdoor_co2']
         
-        # 3. 滞后特征（可选）
+        # 3. Lag features (optional)
         df = self._create_lag_features(df)
         
-        logger.info(f"✅ 特征工程完成: {df.shape}")
+        logger.info(f"Feature engineering completed: {df.shape}")
         return df
     
     def _create_lag_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建滞后特征"""
-        # 为关键目标变量创建1小时和2小时滞后特征
+        """Create lag features"""
+        # Create 1-hour and 2-hour lag features for key target variables
         lag_columns = ['co2', 'temperature', 'humidity']
-        lag_periods = [2, 4]  # 1小时和2小时（30分钟间隔）
+        lag_periods = [2, 4]  # 1 hour and 2 hours (30-minute intervals)
         
         for room in df['space_identifier'].unique():
             room_mask = df['space_identifier'] == room
@@ -222,10 +222,10 @@ class IAQDataPreprocessor:
         return df
     
     def _handle_missing_values(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
-        """处理缺失值"""
-        logger.info("🔧 处理缺失值...")
+        """Handle missing values"""
+        logger.info("Handling missing values...")
         
-        # 分别处理数值和分类特征
+        # Handle numerical and categorical features separately
         numerical_features = (
             self.feature_config['target_columns'] + 
             self.feature_config['time_features'] + 
@@ -278,48 +278,48 @@ class IAQDataPreprocessor:
                     if feature in self.imputers:
                         df[feature] = self.imputers[feature].transform(df[[feature]]).flatten()
         
-        # 处理特征工程生成的特征中的NaN值
+        # Handle NaN values in features generated by feature engineering
         df = self._handle_engineered_features_nan(df, fit)
         
-        logger.info("✅ 缺失值处理完成")
+        logger.info("Missing values handling completed")
         return df
     
     def _handle_engineered_features_nan(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
-        """处理特征工程生成的特征中的NaN值"""
-        logger.info("🔧 处理工程化特征中的NaN值...")
+        """Handle NaN values in features generated by feature engineering"""
+        logger.info("Handling NaN values in engineered features...")
         
-        # 识别特征工程生成的特征
+        # Identify features generated by feature engineering
         engineered_features = []
         
-        # 滞后特征
+        # Lag features
         lag_features = [col for col in df.columns if 'lag' in col]
         engineered_features.extend(lag_features)
         
-        # 差分特征
+        # Difference features
         diff_features = [col for col in df.columns if 'diff' in col]
         engineered_features.extend(diff_features)
         
-        # 变化率特征
+        # Rate of change features
         pct_change_features = [col for col in df.columns if 'pct_change' in col]
         engineered_features.extend(pct_change_features)
         
-        # 滚动统计特征（可能在序列开始时有NaN）
+        # Rolling statistics features (may have NaN at beginning of series)
         rolling_features = [col for col in df.columns if 'rolling' in col]
         engineered_features.extend(rolling_features)
         
-        # 统计特征
+        # Statistical features
         stats_features = [col for col in df.columns if any(stat in col for stat in ['skew', 'kurt', 'cv'])]
         engineered_features.extend(stats_features)
         
-        # 去重
+        # Remove duplicates
         engineered_features = list(set(engineered_features))
         
-        # 按房间处理每个特征的NaN值
+        # Handle NaN values for each feature by room
         for feature in engineered_features:
             if feature in df.columns and df[feature].dtype in ['float64', 'int64']:
                 missing_count = df[feature].isnull().sum()
                 if missing_count > 0:
-                    logger.info(f"   处理特征 {feature} 的 {missing_count} 个NaN值")
+                    logger.info(f"   Processing {missing_count} NaN values for feature {feature}")
                     
                     # 按房间分组处理
                     for room in df['space_identifier'].unique():
@@ -379,15 +379,15 @@ class IAQDataPreprocessor:
                 
                 # 检查是否还有NaN
                 if df[col].isnull().any():
-                    logger.warning(f"   最终清理列 {col} 中的NaN值")
+                    logger.warning(f"   Final cleanup of NaN values in column {col}")
                     df[col] = df[col].fillna(0)
         
-        logger.info(f"✅ 工程化特征NaN值处理完成")
+        logger.info(f"Engineered features NaN handling completed")
         return df
     
     def _encode_categorical_features(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
-        """编码分类特征"""
-        logger.info("🏷️ 编码分类特征...")
+        """Encode categorical features"""
+        logger.info("Encoding categorical features...")
         
         categorical_features = (
             self.feature_config['academic_features'] +
@@ -416,12 +416,12 @@ class IAQDataPreprocessor:
                         
                         df[feature] = self.label_encoders[feature].transform(df[feature])
         
-        logger.info("✅ 分类特征编码完成")
+        logger.info("Categorical features encoding completed")
         return df
     
     def _scale_numerical_features(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
-        """标准化数值特征"""
-        logger.info("📏 标准化数值特征...")
+        """Scale numerical features"""
+        logger.info("Scaling numerical features...")
         
         numerical_features = (
             self.feature_config['target_columns'] + 
@@ -440,44 +440,44 @@ class IAQDataPreprocessor:
                     if feature in self.scalers:
                         df[feature] = self.scalers[feature].transform(df[[feature]]).flatten()
         
-        logger.info("✅ 数值特征标准化完成")
+        logger.info("Numerical features scaling completed")
         return df
     
     def _create_time_series_index(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建时间序列索引"""
-        logger.info("🕒 创建时间序列索引...")
+        """Create time series index"""
+        logger.info("Creating time series index...")
         
-        # 创建全局连续的时间索引（所有房间共享）
-        # 首先按时间排序
+        # Create global continuous time index (shared by all rooms)
+        # First sort by time
         df = df.sort_values('timeslot').reset_index(drop=True)
         
-        # 找到全局最小时间
+        # Find global minimum time
         min_time = df['timeslot'].min()
         
-        # 创建全局连续的time_idx
+        # Create global continuous time_idx
         df['time_idx'] = (
             (df['timeslot'] - min_time).dt.total_seconds() / 1800
         ).astype(int)
         
-        logger.info(f"✅ 时间序列索引创建完成")
-        logger.info(f"   全局time_idx范围: {df['time_idx'].min()} 到 {df['time_idx'].max()}")
-        logger.info(f"   唯一时间点数量: {df['time_idx'].nunique()}")
+        logger.info(f"Time series index creation completed")
+        logger.info(f"   Global time_idx range: {df['time_idx'].min()} to {df['time_idx'].max()}")
+        logger.info(f"   Number of unique time points: {df['time_idx'].nunique()}")
         
-        # 检查每个房间的数据完整性
+        # Check data completeness for each room
         for room in df['space_identifier'].unique():
             room_data = df[df['space_identifier'] == room]
             room_time_range = room_data['time_idx'].max() - room_data['time_idx'].min() + 1
             actual_points = len(room_data)
             coverage = actual_points / room_time_range * 100
-            logger.info(f"   房间 {room}: {actual_points}个数据点, 覆盖率: {coverage:.1f}%")
+            logger.info(f"   Room {room}: {actual_points} data points, coverage: {coverage:.1f}%")
         
         return df
     
     def _validate_output_format(self, df: pd.DataFrame) -> pd.DataFrame:
-        """验证输出格式"""
-        logger.info("✅ 验证输出格式...")
+        """Validate output format"""
+        logger.info("Validating output format...")
         
-        # 检查必需列
+        # Check required columns
         required_columns = ['timeslot', 'space_identifier', 'time_idx']
         required_columns.extend(self.feature_config['target_columns'])
         
@@ -511,13 +511,13 @@ class IAQDataPreprocessor:
             if col in df.columns:
                 df[col] = df[col].astype(str)
         
-        logger.info(f"✅ 格式验证完成: {df.shape}")
+        logger.info(f"Format validation completed: {df.shape}")
         return df
     
     def create_pytorch_dataset(self, df: pd.DataFrame, max_encoder_length: int, 
                               max_prediction_length: int) -> TimeSeriesDataSet:
         """
-        创建PyTorch Forecasting数据集
+        Create PyTorch Forecasting dataset
         
         Args:
             df: 预处理后的数据框
@@ -525,11 +525,11 @@ class IAQDataPreprocessor:
             max_prediction_length: 预测最大长度
             
         Returns:
-            TimeSeriesDataSet: PyTorch Forecasting数据集
+            TimeSeriesDataSet: PyTorch Forecasting dataset
         """
-        logger.info("📊 创建PyTorch Forecasting数据集...")
+        logger.info("Creating PyTorch Forecasting dataset...")
         
-        # 定义特征类型
+        # Define feature types
         static_categoricals = [col for col in self.feature_config['static_features'] 
                               if col in df.columns]
         
@@ -551,7 +551,7 @@ class IAQDataPreprocessor:
             if col in df.columns
         ]
         
-        # 创建数据集
+        # Create dataset
         dataset = TimeSeriesDataSet(
             df,
             time_idx="time_idx",
@@ -575,16 +575,16 @@ class IAQDataPreprocessor:
             }
         )
         
-        logger.info("✅ PyTorch Forecasting数据集创建完成")
-        logger.info(f"   编码器长度: {max_encoder_length}")
-        logger.info(f"   预测长度: {max_prediction_length}")
-        logger.info(f"   时间序列数量: {df['space_identifier'].nunique()}")
+        logger.info("PyTorch Forecasting dataset creation completed")
+        logger.info(f"   Encoder length: {max_encoder_length}")
+        logger.info(f"   Prediction length: {max_prediction_length}")
+        logger.info(f"   Number of time series: {df['space_identifier'].nunique()}")
         
         return dataset
     
     def save_preprocessor(self, filepath: str):
-        """保存预处理器"""
-        logger.info(f"💾 保存预处理器到: {filepath}")
+        """Save preprocessor"""
+        logger.info(f"Saving preprocessor to: {filepath}")
         
         preprocessor_data = {
             'scalers': self.scalers,
@@ -598,11 +598,11 @@ class IAQDataPreprocessor:
         with open(filepath, 'wb') as f:
             pickle.dump(preprocessor_data, f)
         
-        logger.info("✅ 预处理器保存完成")
+        logger.info("Preprocessor saved successfully")
     
     def load_preprocessor(self, filepath: str):
         """加载预处理器"""
-        logger.info(f"📁 加载预处理器从: {filepath}")
+        logger.info(f"Loading preprocessor from: {filepath}")
         
         with open(filepath, 'rb') as f:
             preprocessor_data = pickle.load(f)
@@ -614,51 +614,51 @@ class IAQDataPreprocessor:
         self.config = preprocessor_data['config']
         self.feature_config = preprocessor_data['feature_config']
         
-        logger.info("✅ 预处理器加载完成")
+        logger.info("Preprocessor loading completed")
 
 def main():
-    """测试数据预处理器"""
-    print("=== 数据预处理器测试 ===")
+    """Test data preprocessor"""
+    print("=== Data Preprocessor Test ===")
     
-    # 导入数据加载器
+    # Import data loader
     from data_loader import IAQDataLoader
     
-    # 加载测试数据 - 使用90天数据（按照todo.md规定）
+    # Load test data - use 90 days data (as specified in todo.md)
     loader = IAQDataLoader()
-    df = loader.load_data(days=90)  # 使用90天历史数据进行训练
+    df = loader.load_data(days=90)  # Use 90 days historical data for training
     
-    # 创建预处理器
+    # Create preprocessor
     preprocessor = IAQDataPreprocessor()
     
-    # 拟合和转换数据
+    # Fit and transform data
     df_processed = preprocessor.fit_transform(df)
     
-    print(f"\n📊 预处理结果:")
-    print(f"   原始数据形状: {df.shape}")
-    print(f"   处理后形状: {df_processed.shape}")
-    print(f"   特征列: {list(df_processed.columns)}")
+    print(f"\nPreprocessing results:")
+    print(f"   Original data shape: {df.shape}")
+    print(f"   Processed data shape: {df_processed.shape}")
+    print(f"   Feature columns: {list(df_processed.columns)}")
     
-    # 检查缺失值
+    # Check missing values
     missing_values = df_processed.isnull().sum()
     if missing_values.sum() > 0:
-        print(f"\n⚠️ 仍有缺失值:")
+        print(f"\nWarning: Still have missing values:")
         for col, count in missing_values[missing_values > 0].items():
             print(f"   {col}: {count}")
     else:
-        print("\n✅ 无缺失值")
+        print("\nNo missing values")
     
-    # 创建PyTorch数据集测试（暂时跳过，由于numpy版本兼容问题）
+    # Create PyTorch dataset test (temporarily skipped due to numpy version compatibility issues)
     try:
         dataset = preprocessor.create_pytorch_dataset(
             df_processed, 
             max_encoder_length=168, 
             max_prediction_length=72
         )
-        print(f"\n✅ PyTorch数据集创建成功")
-        print(f"   数据集长度: {len(dataset)}")
+        print(f"\nPyTorch dataset created successfully")
+        print(f"   Dataset length: {len(dataset)}")
     except Exception as e:
-        print(f"\n⚠️ PyTorch数据集创建跳过（numpy版本兼容问题）: {e}")
-        print("   数据预处理器核心功能正常工作")
+        print(f"\nWarning: PyTorch dataset creation skipped (numpy version compatibility issue): {e}")
+        print("   Data preprocessor core functions work normally")
 
 if __name__ == "__main__":
     main()

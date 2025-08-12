@@ -73,9 +73,9 @@ def create_datasets(train_df, val_df, data_info, max_encoder_length=168, max_pre
     time_varying_known_reals = data_info["time_features"]
     time_varying_known_categoricals = data_info["categorical_features"]
     
-    print(f"目标变量: {target_columns}")
-    print(f"时变实数特征: {time_varying_known_reals}")
-    print(f"时变分类特征: {time_varying_known_categoricals}")
+    print(f"Target variables: {target_columns}")
+    print(f"Time-varying real features: {time_varying_known_reals}")
+    print(f"Time-varying categorical features: {time_varying_known_categoricals}")
     
     # 数据清理：确保没有无限值或NaN
     for col in target_columns:
@@ -111,8 +111,8 @@ def create_datasets(train_df, val_df, data_info, max_encoder_length=168, max_pre
         allow_missing_timesteps=True,
     )
     
-    print(f"训练数据集创建完成")
-    print(f"  样本数: {len(training)}")
+    print(f"Training dataset creation completed")
+    print(f"  Sample count: {len(training)}")
     print(f"  目标数量: {len(target_columns)}")
     
     # 创建验证数据集
@@ -283,12 +283,12 @@ def main():
         val_check_interval=1.0,  # 每个epoch验证一次
     )
     
-    print(f"\n开始训练...")
-    print(f"最大轮数: {args.max_epochs}")
-    print(f"设备: {trainer.accelerator}")
-    print(f"目标变量: {data_info['target_columns']}")
+    print(f"\nStarting training...")
+    print(f"Max epochs: {args.max_epochs}")
+    print(f"Device: {trainer.accelerator}")
+    print(f"Target variables: {data_info['target_columns']}")
     
-    # 开始训练
+    # Start training
     try:
         trainer.fit(
             model,
@@ -296,16 +296,16 @@ def main():
             val_dataloaders=val_dataloader
         )
         
-        print(f"\n训练完成!")
+        print(f"\nTraining completed!")
         
-        # 保存最佳模型
+        # Save best model
         best_model_path = models_dir / "best_multi.ckpt"
         if trainer.checkpoint_callback.best_model_path:
             import shutil
             shutil.copy2(trainer.checkpoint_callback.best_model_path, best_model_path)
-            print(f"最佳模型已保存到: {best_model_path}")
+            print(f"Best model saved to: {best_model_path}")
         
-        # 保存训练配置
+        # Save training configuration
         config_info = {
             "args": vars(args),
             "data_info": data_info,

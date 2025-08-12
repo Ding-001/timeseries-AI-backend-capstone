@@ -41,7 +41,7 @@ class IAQDataLoader:
         # 合并所有特征列
         self.all_features = self._get_all_feature_columns()
         
-        logger.info(f"✅ IAQ数据加载器初始化完成")
+        logger.info(f"IAQ data loader initialized successfully")
         logger.info(f"   数据库: {self.db_config['host']}:{self.db_config['port']}/{self.db_config['database']}")
         logger.info(f"   表名: {self.db_config['table_name']}")
         logger.info(f"   特征数量: {len(self.all_features)}")
@@ -115,7 +115,7 @@ class IAQDataLoader:
                 # 最近N天数据足够，使用最近N天
                 where_clause = f"WHERE timeslot >= NOW() - INTERVAL '{days} days'"
                 description = f"最近{days}天 (数据量: {recent_count})"
-                logger.info(f"   ✅ 最近{days}天数据充足: {recent_count} 条记录")
+                logger.info(f"   Recent {days} days data sufficient: {recent_count} records")
             else:
                 # 最近N天数据不足，使用数据库全部范围
                 time_range_query = f"""
@@ -131,13 +131,13 @@ class IAQDataLoader:
                 
                 where_clause = f"WHERE timeslot >= '{time_info['min_time']}' AND timeslot <= '{time_info['max_time']}'"
                 description = f"全部数据范围 {time_info['min_time']} 到 {time_info['max_time']} (数据量: {time_info['total_count']})"
-                logger.info(f"   ⚠️ 最近{days}天数据不足 ({recent_count} < {min_records_threshold})，使用全部数据范围")
-                logger.info(f"   📊 全部数据: {time_info['total_count']} 条记录")
+                logger.info(f"   WARNING Recent {days} days data insufficient ({recent_count} < {min_records_threshold}), using full data range")
+                logger.info(f"   Total data: {time_info['total_count']} records")
             
             return where_clause, description
             
         except Exception as e:
-            logger.error(f"❌ 智能时间范围选择失败: {e}")
+            logger.error(f"Smart time range selection failed: {e}")
             # 回退到简单的最近N天查询
             where_clause = f"WHERE timeslot >= NOW() - INTERVAL '{days} days'"
             description = f"最近{days}天 (回退模式)"
@@ -279,56 +279,56 @@ class IAQDataLoader:
             return info
             
         except Exception as e:
-            logger.error(f"❌ 获取数据信息失败: {e}")
+            logger.error(f"Failed to get data information: {e}")
             raise
     
     def test_connection(self) -> bool:
-        """测试数据库连接"""
+        """Test database connection"""
         try:
             with self.engine.connect() as connection:
                 result = pd.read_sql_query(text("SELECT 1 as test"), connection)
-            logger.info("✅ 数据库连接测试成功")
+            logger.info("Database connection test successful")
             return True
         except Exception as e:
-            logger.error(f"❌ 数据库连接测试失败: {e}")
+            logger.error(f"Database connection test failed: {e}")
             return False
 
 def main():
-    """测试数据加载器"""
-    print("=== IAQ数据加载器测试 ===")
+    """Test data loader"""
+    print("=== IAQ Data Loader Test ===")
     
-    # 创建数据加载器
+    # Create data loader
     loader = IAQDataLoader()
     
-    # 测试连接
+    # Test connection
     if not loader.test_connection():
-        print("❌ 数据库连接失败，请检查配置")
+        print("Database connection failed, please check configuration")
         return
     
-    # 获取数据信息
+    # Get data information
     data_info = loader.get_data_info()
     
-    # 加载少量数据测试
-    print("\\n📊 加载最近3天数据测试...")
+    # Load small amount of data for testing
+    print("\\nLoading last 3 days data test...")
     try:
         df = loader.load_data(days=3)
-        print(f"✅ 测试数据加载成功: {df.shape}")
-        print(f"   列名: {list(df.columns)}")
-        print(f"   数据预览:")
+        print(f"Test data loading successful: {df.shape}")
+        print(f"   Column names: {list(df.columns)}")
+        print(f"   Data preview:")
         print(df.head())
         
-        # 检查数据质量
-        print(f"\\n🔍 数据质量检查:")
-        print(f"   缺失值:")
+        # Check data quality
+        print(f"\\nData quality check:")
+        print(f"   Missing values:")
         missing = df.isnull().sum()
         for col, count in missing[missing > 0].items():
             print(f"     {col}: {count}")
         
         if missing.sum() == 0:
-            print("   ✅ 无缺失值")
+            print("   No missing values")
         
     except Exception as e:
-        print(f"❌ 测试失败: {e}")
+        print(f"Test failed: {e}")
 
 if __name__ == "__main__":
     main()

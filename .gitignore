@@ -79,6 +79,19 @@ backend/.coverage
 backend/coverage.xml
 backend/nosetests.xml
 
+# Python cache files (global)
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.coverage
+coverage.xml
+nosetests.xml
+htmlcov/
+
 # Global node_modules (if any)
 node_modules
 

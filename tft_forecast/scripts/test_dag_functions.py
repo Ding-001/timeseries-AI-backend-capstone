@@ -1,32 +1,32 @@
 #!/usr/bin/env python3
 """
-测试DAG中的函数是否能正常工作（不依赖Airflow环境）
+Test whether functions in DAG work normally (does not depend on Airflow environment)
 """
 
 import sys
 import os
 from pathlib import Path
 
-# 添加项目路径
+# Add project path
 project_path = Path("/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/tft_forecast")
 sys.path.append(str(project_path))
 
 def test_basic_imports():
-    """测试基本的模块导入"""
-    print("测试基本模块导入...")
+    """Test basic module import"""
+    print("Testing basic module import...")
     
     try:
         import psutil
-        print("✅ psutil导入成功")
+        print("psutil import successful")
     except ImportError as e:
-        print(f"❌ psutil导入失败: {e}")
+        print(f"psutil import failed: {e}")
         return False
     
     try:
         import psycopg2
-        print("✅ psycopg2导入成功")
+        print("psycopg2 import successful")
     except ImportError as e:
-        print(f"❌ psycopg2导入失败: {e}")
+        print(f"psycopg2 import failed: {e}")
         return False
     
     return True
@@ -38,23 +38,23 @@ def test_project_imports():
     # 测试数据加载器
     try:
         from data.data_loader import IAQDataLoader
-        print("✅ IAQDataLoader导入成功")
+        print("IAQDataLoader import successful")
     except Exception as e:
-        print(f"❌ IAQDataLoader导入失败: {e}")
+        print(f"IAQDataLoader import failed: {e}")
     
     # 测试预测器
     try:
         from prediction.predictor import TFTPredictor
-        print("✅ TFTPredictor导入成功")
+        print("TFTPredictor import successful")
     except Exception as e:
-        print(f"❌ TFTPredictor导入失败: {e}")
+        print(f"TFTPredictor import failed: {e}")
     
     # 测试质量检查器
     try:
         from prediction.quality_checker import PredictionQualityChecker
-        print("✅ PredictionQualityChecker导入成功")
+        print("PredictionQualityChecker import successful")
     except Exception as e:
-        print(f"❌ PredictionQualityChecker导入失败: {e}")
+        print(f"PredictionQualityChecker import failed: {e}")
     
     return True
 
@@ -80,11 +80,11 @@ def test_database_connection():
         result = cur.fetchone()
         conn.close()
         
-        print("✅ 数据库连接成功")
+        print("Database connection successful")
         return True
         
     except Exception as e:
-        print(f"❌ 数据库连接失败: {e}")
+        print(f"Database connection failed: {e}")
         return False
 
 def test_simplified_system_check():
@@ -96,20 +96,20 @@ def test_simplified_system_check():
         
         # CPU检查
         cpu_usage = psutil.cpu_percent(interval=1)
-        print(f"✅ CPU使用率: {cpu_usage}%")
+        print(f"CPU usage: {cpu_usage}%")
         
         # 内存检查
         memory = psutil.virtual_memory()
-        print(f"✅ 内存使用率: {memory.percent}%")
+        print(f"Memory usage: {memory.percent}%")
         
         # 磁盘检查
         disk = psutil.disk_usage('/')
-        print(f"✅ 磁盘使用率: {disk.percent}%")
+        print(f"Disk usage: {disk.percent}%")
         
         return True
         
     except Exception as e:
-        print(f"❌ 系统检查失败: {e}")
+        print(f"System check failed: {e}")
         return False
 
 def test_model_file_existence():
@@ -118,10 +118,10 @@ def test_model_file_existence():
     
     model_file = project_path / "checkpoints" / "best_model.ckpt"
     if model_file.exists():
-        print(f"✅ 模型文件存在: {model_file}")
+        print(f"Model file exists: {model_file}")
         return True
     else:
-        print(f"❌ 模型文件不存在: {model_file}")
+        print(f"Model file does not exist: {model_file}")
         return False
 
 def main():
@@ -147,10 +147,10 @@ def main():
     print(f"通过: {passed}/{total}")
     
     if passed == total:
-        print("🎉 所有测试通过! DAG功能应该可以正常运行")
+        print("All tests passed! DAG functions should work normally")
         return 0
     else:
-        print("⚠️ 部分测试失败，但核心功能应该仍可工作")
+        print("WARNING Some tests failed, but core functions should still work")
         return 1
 
 if __name__ == "__main__":

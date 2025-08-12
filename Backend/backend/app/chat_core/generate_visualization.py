@@ -6,19 +6,20 @@ import json
 
 logger = logging.getLogger(__name__)
 
+
 def generate_visualization(
     data: List[Dict[str, Any]],
     user_instruction: str = "Generate an ECharts option JSON for a simple bar chart based on the data.",
     model: str = "gpt-4o"
 ) -> Optional[dict]:
     """
-    用GPT-4o生成完整的ECharts option配置，包含title、tooltip、legend、series.name等，前端可直接setOption渲染。
+    generate visualization option with openai llm
     Args:
-        data: 结构化数据（list of dicts）
-        user_instruction: 用户可选的可视化需求
-        model: OpenAI模型名
+        data: structured data (list of dicts)
+        user_instruction: user optional visualization requirement
+        model: OpenAI model name
     Returns:
-        ECharts option对象，解析失败返回None
+        ECharts option object, return None if parsing fails
     """
     try:
         openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
@@ -53,9 +54,9 @@ CHART REQUIREMENTS:
             max_tokens=1000,
             temperature=0
         )
-        # 尝试提取 JSON
+        # extract JSON
         content = response.choices[0].message.content.strip()
-        # 去除代码块标记（如有）
+        # remove code block marker (if any)
         if content.startswith("```json"):
             content = content[7:]
         if content.startswith("```"):
@@ -63,17 +64,22 @@ CHART REQUIREMENTS:
         content = content.strip('`\n ')
         try:
             option = json.loads(content)
-            # 检查option是否包含关键字段
+            # check if option contains required fields
             required_keys = ["title", "tooltip", "legend", "series"]
             if all(k in option for k in required_keys):
                 logger.info("ECharts option generated successfully.")
+
                 return option
             else:
-                logger.warning(f"ECharts option缺少关键字段: {option.keys()}")
+                logger.warning(
+                    f"ECharts option missing required fields: {option.keys()}")
+
                 return None
         except Exception as e:
             logger.error(f"Failed to parse JSON: {e}\nContent: {content}")
+
             return None
     except Exception as e:
         logger.error(f"Failed to generate chart option with GPT-4o: {e}")
-        return None 
+
+        return None

@@ -1,49 +1,57 @@
 """
-全新的简化预测API - 避免模块缓存问题
-使用直接数据库连接，无依赖注入
+New simplified prediction API - avoiding module caching issues
+Using direct database connection, no dependency injection
 """
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
+import logging
 from fastapi import APIRouter, Query
 from sqlalchemy import create_engine, text
 from app.core.config import settings
 
 router = APIRouter(prefix="/forecast", tags=["forecast"])
 
+# configure logger
+logger = logging.getLogger(__name__)
+
+
 @router.get("/test")
 async def test_connection():
-    """测试API连接"""
+    """Test API connection"""
     return {"status": "ok", "message": "New forecast API is working", "timestamp": datetime.now().isoformat()}
+
 
 @router.get("/hourly")
 async def get_hourly_forecast(
-    hours_ahead: int = Query(default=1, ge=1, le=24, description="获取未来几小时的预测数据")
+    hours_ahead: int = Query(
+        default=1, ge=1, le=24, description="Get forecast data for the next few hours")
 ):
     """
-    获取预测数据 - 简化版，使用直接数据库连接
+    Get forecast data - simplified version, using direct database connection
     """
     try:
-        # 直接创建数据库连接
+        # create database connection directly
         engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
-        
+
         with engine.connect() as conn:
-            # 1. 获取预测数据时间范围
-            time_result = conn.execute(text("SELECT MIN(timeslot), MAX(timeslot) FROM iaq_predictions_v2"))
+            # 1. get prediction data time range
+            time_result = conn.execute(
+                text("SELECT MIN(timeslot), MAX(timeslot) FROM iaq_predictions_v2"))
             time_range = time_result.fetchone()
-            
+
             if not time_range or not time_range[0]:
                 return {
                     "status": "error",
                     "message": "No prediction data available"
                 }
-            
+
             min_time, max_time = time_range
             start_time = min_time
             end_time = min(min_time + timedelta(hours=hours_ahead), max_time)
-            
-            print(f"🔍 查询时间范围: {start_time} 到 {end_time}")
-            
-            # 2. 查询预测数据
+
+            logger.info(f"Query time range: {start_time} to {end_time}")
+
+            # 2. query prediction data
             query = text("""
             SELECT 
                 timeslot,
@@ -58,12 +66,13 @@ async def get_hourly_forecast(
             WHERE timeslot >= :start_time AND timeslot < :end_time
             ORDER BY level, space_identifier, timeslot
             """)
-            
-            result = conn.execute(query, {"start_time": start_time, "end_time": end_time})
+
+            result = conn.execute(
+                query, {"start_time": start_time, "end_time": end_time})
             results = result.fetchall()
-            
-            print(f"🔍 查询结果: {len(results)} 条记录")
-            
+
+            logger.info(f"Query results: {len(results)} records")
+
             if not results:
                 return {
                     "status": "error",
@@ -76,33 +85,33 @@ async def get_hourly_forecast(
                         "data_end": max_time.isoformat()
                     }
                 }
-            
-            # 3. 处理数据 - 按楼层和房间组织
+
+            # 3. process data - organize by floor and room
             floors_data = {}
-            
+
             for row in results:
                 timeslot, space_id, level, building, co2, temp, humidity, occupancy = row
-                
-                # 处理楼层
+
+                # process floor
                 floor_key = level or "Unknown"
                 if floor_key not in floors_data:
                     floors_data[floor_key] = {}
-                
-                # 处理房间
+
+                # process room
                 if space_id not in floors_data[floor_key]:
                     floors_data[floor_key][space_id] = []
-                
-                # 添加预测数据点
+
+                # add prediction data point
                 floors_data[floor_key][space_id].append({
                     "room_id": space_id,
                     "co2": float(co2) if co2 is not None else None,
-                    "temperature": float(temp) if temp is not None else None,  
+                    "temperature": float(temp) if temp is not None else None,
                     "humidity": float(humidity) if humidity is not None else None,
                     "occupancy": float(occupancy) if occupancy is not None else None,
                     "timestamp": timeslot.isoformat()
                 })
-            
-            # 4. 构建最终响应
+
+            # 4. build final response
             response_floors = []
             for floor_id, rooms in floors_data.items():
                 floor_rooms = []
@@ -111,15 +120,15 @@ async def get_hourly_forecast(
                         "room_id": room_id,
                         "forecast_count": len(forecasts),
                         "forecasts": forecasts,
-                        "anomalies": []  # 简化版暂不包含异常检测
+                        "anomalies": []  # simplified version doesn't include anomaly detection
                     })
-                
+
                 response_floors.append({
                     "floor_id": floor_id,
                     "room_count": len(floor_rooms),
                     "rooms": floor_rooms
                 })
-            
+
             return {
                 "status": "success",
                 "total_floors": len(response_floors),
@@ -130,47 +139,54 @@ async def get_hourly_forecast(
                     "end": end_time.isoformat()
                 },
                 "data_range": {
-                    "start": min_time.isoformat(), 
+                    "start": min_time.isoformat(),
                     "end": max_time.isoformat()
                 },
                 "floors": response_floors
             }
-        
+
     except Exception as e:
         import traceback
         error_detail = traceback.format_exc()
-        print(f"❌ API异常: {str(e)}")
-        print(error_detail)
-        
+        logger.error(f"API exception: {str(e)}")
+        logger.debug(f"Full traceback: {error_detail}")
+
         return {
             "status": "error",
             "message": str(e),
-            "traceback": error_detail.split('\n')[-3:-1]  # 只返回关键错误信息
+            # only return key error information
+            "traceback": error_detail.split('\n')[-3:-1]
         }
+
 
 @router.get("/data-info")
 async def get_data_info():
-    """获取预测数据基本信息"""
+    """Get basic information about prediction data"""
     try:
         engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
-        
+
         with engine.connect() as conn:
-            # 基本统计
-            result = conn.execute(text("SELECT COUNT(*) FROM iaq_predictions_v2"))
+            # basic statistics
+            result = conn.execute(
+                text("SELECT COUNT(*) FROM iaq_predictions_v2"))
             total_count = result.fetchone()[0]
-            
-            # 时间范围
-            result = conn.execute(text("SELECT MIN(timeslot), MAX(timeslot) FROM iaq_predictions_v2"))
+
+            # time range
+            result = conn.execute(
+                text("SELECT MIN(timeslot), MAX(timeslot) FROM iaq_predictions_v2"))
             time_range = result.fetchone()
-            
-            # 房间统计
-            result = conn.execute(text("SELECT COUNT(DISTINCT space_identifier) FROM iaq_predictions_v2"))
+
+            # room statistics
+            result = conn.execute(
+                text("SELECT COUNT(DISTINCT space_identifier) FROM iaq_predictions_v2"))
             room_count = result.fetchone()[0]
-            
-            # 楼层统计
-            result = conn.execute(text("SELECT level, COUNT(DISTINCT space_identifier) as room_count FROM iaq_predictions_v2 GROUP BY level ORDER BY level"))
-            floor_stats = [{"floor": row[0], "rooms": row[1]} for row in result.fetchall()]
-            
+
+            # floor statistics
+            result = conn.execute(text(
+                "SELECT level, COUNT(DISTINCT space_identifier) as room_count FROM iaq_predictions_v2 GROUP BY level ORDER BY level"))
+            floor_stats = [{"floor": row[0], "rooms": row[1]}
+                           for row in result.fetchall()]
+
             return {
                 "status": "success",
                 "total_records": total_count,
@@ -182,9 +198,9 @@ async def get_data_info():
                 "floor_statistics": floor_stats,
                 "current_time": datetime.now().isoformat()
             }
-    
+
     except Exception as e:
         return {
-            "status": "error", 
+            "status": "error",
             "message": str(e)
         }

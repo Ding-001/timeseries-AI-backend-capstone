@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-TFT预测器模块
-负责加载模型和生成预测结果
+TFT Predictor Module
+Responsible for loading model and generating prediction results
 """
 
 import os
@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional, Tuple
 from pytorch_forecasting import TemporalFusionTransformer, TimeSeriesDataSet
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from data.data_loader import IAQDataLoader
@@ -25,14 +25,14 @@ from prediction.db_writer import PredictionDBWriter
 logger = logging.getLogger(__name__)
 
 class TFTPredictor:
-    """TFT预测器"""
+    """TFT Predictor"""
     
     def __init__(self, model_path: str = "checkpoints/best_model.ckpt"):
         """
-        初始化预测器
+        Initialize predictor
         
         Args:
-            model_path: 模型权重文件路径
+            model_path: Model weights file path
         """
         self.model_path = model_path
         self.training_dataset_path = "checkpoints/training_dataset.pkl"
@@ -42,112 +42,112 @@ class TFTPredictor:
         self.training_dataset = None
         self.validation_dataset = None
         
-        logger.info("🤖 TFT预测器初始化...")
+        logger.info("Initializing TFT predictor...")
         
-        # 加载模型和数据集
+        # Load model and datasets
         self._load_model_and_datasets()
         
-        logger.info("✅ TFT预测器初始化完成")
+        logger.info("TFT predictor initialization completed")
     
     def _load_model_and_datasets(self):
-        """加载模型和数据集"""
+        """Load model and datasets"""
         try:
-            # 1. 加载训练数据集（包含normalizer）
-            logger.info(f"📁 加载训练数据集: {self.training_dataset_path}")
+            # 1. Load training dataset (including normalizer)
+            logger.info(f"Loading training dataset: {self.training_dataset_path}")
             with open(self.training_dataset_path, 'rb') as f:
                 self.training_dataset = pickle.load(f)
-            logger.info(f"✅ 训练数据集加载成功")
+            logger.info(f"Training dataset loaded successfully")
             
-            # 2. 加载验证数据集
-            logger.info(f"📁 加载验证数据集: {self.validation_dataset_path}")
+            # 2. Load validation dataset
+            logger.info(f"Loading validation dataset: {self.validation_dataset_path}")
             with open(self.validation_dataset_path, 'rb') as f:
                 self.validation_dataset = pickle.load(f)
-            logger.info(f"✅ 验证数据集加载成功")
+            logger.info(f"Validation dataset loaded successfully")
             
-            # 3. 加载模型
-            logger.info(f"🧠 加载TFT模型: {self.model_path}")
+            # 3. Load model
+            logger.info(f"Loading TFT model: {self.model_path}")
             self.model = TemporalFusionTransformer.load_from_checkpoint(self.model_path)
-            self.model.eval()  # 设置为评估模式
-            logger.info(f"✅ TFT模型加载成功")
+            self.model.eval()  # Set to evaluation mode
+            logger.info(f"TFT model loaded successfully")
             
-            # 4. 打印模型信息
-            logger.info(f"📊 模型信息:")
-            logger.info(f"   编码器长度: {self.training_dataset.max_encoder_length}")
-            logger.info(f"   预测长度: {self.training_dataset.max_prediction_length}")
-            logger.info(f"   目标变量: {self.training_dataset.target_names}")
-            logger.info(f"   训练样本数: {len(self.training_dataset)}")
+            # 4. Print model info
+            logger.info(f"Model info:")
+            logger.info(f"   Encoder length: {self.training_dataset.max_encoder_length}")
+            logger.info(f"   Prediction length: {self.training_dataset.max_prediction_length}")
+            logger.info(f"   Target variables: {self.training_dataset.target_names}")
+            logger.info(f"   Training samples: {len(self.training_dataset)}")
             
         except Exception as e:
-            logger.error(f"❌ 加载模型/数据集失败: {e}")
+            logger.error(f"Failed to load model/datasets: {e}")
             raise
     
     def prepare_prediction_data(self, hours_of_history: int = 48) -> pd.DataFrame:
         """
-        准备预测用的历史数据
-        智能选择策略：优先最近14天，不足时选择历史14天窗口
+        Prepare historical data for prediction
+        Smart selection strategy: prioritize recent 14 days, select historical 14-day window if insufficient
         
         Args:
-            hours_of_history: 需要的历史数据小时数（参数保留兼容性，实际按编码器长度）
+            hours_of_history: Required historical data hours (parameter retained for compatibility, actual by encoder length)
         
         Returns:
-            pd.DataFrame: 预处理后的历史数据
+            pd.DataFrame: preprocessed historical data
         """
-        encoder_days = self.training_dataset.max_encoder_length // 24  # 14天
-        logger.info(f"📊 准备预测数据 (需要: {encoder_days}天历史数据)...")
+        encoder_days = self.training_dataset.max_encoder_length // 24  # 14 days
+        logger.info(f"Preparing prediction data (need: {encoder_days} days historical data)...")
         
         try:
             loader = IAQDataLoader()
             
-            # 1. 获取数据库最新时间和数据概况
+            # 1. Get database latest time and data overview
             data_info = loader.get_data_info()
             latest_time = data_info['time_range']['max_time']
             earliest_time = data_info['time_range']['min_time']
-            logger.info(f"   📅 数据库时间范围: {earliest_time} 到 {latest_time}")
+            logger.info(f"   Database time range: {earliest_time} to {latest_time}")
             
-            # 2. 智能选择时间窗口
+            # 2. Smart select time window
             df = self._select_optimal_time_window(loader, latest_time, earliest_time, encoder_days)
             
-            logger.info(f"   ✅ 选中数据: {len(df)} 条记录")
-            logger.info(f"   📅 实际时间范围: {df['timeslot'].min()} 到 {df['timeslot'].max()}")
+            logger.info(f"   Selected data: {len(df)} records")
+            logger.info(f"   Actual time range: {df['timeslot'].min()} to {df['timeslot'].max()}")
             
-            # 3. 数据预处理（与训练时相同的pipeline）
+            # 3. Data preprocessing (same pipeline as training)
             preprocessor = IAQDataPreprocessor()
             df_processed = preprocessor.fit_transform(df)
             
-            # 3. 添加周期性特征（与训练时完全相同）
+            # 3. Add cyclical features (exactly same as training)
             df_processed['hour_sin'] = np.sin(2 * np.pi * df_processed['hour'] / 24)
             df_processed['hour_cos'] = np.cos(2 * np.pi * df_processed['hour'] / 24)
             df_processed['day_of_week_sin'] = np.sin(2 * np.pi * df_processed['day_of_week'] / 7)
             df_processed['day_of_week_cos'] = np.cos(2 * np.pi * df_processed['day_of_week'] / 7)
             
-            # 4. 为occupancy添加微小噪声（与训练时相同）
+            # 4. Add small noise to occupancy (same as training)
             np.random.seed(42)
             df_processed['occupancy'] = df_processed['occupancy'] + np.random.normal(0, 0.001, len(df_processed))
             
-            logger.info(f"   预处理后: {len(df_processed)} 条记录")
-            logger.info(f"   时间范围: {df_processed['timeslot'].min()} 到 {df_processed['timeslot'].max()}")
-            logger.info(f"   房间数量: {df_processed['space_identifier'].nunique()}")
+            logger.info(f"   After preprocessing: {len(df_processed)} records")
+            logger.info(f"   Time range: {df_processed['timeslot'].min()} to {df_processed['timeslot'].max()}")
+            logger.info(f"   Room count: {df_processed['space_identifier'].nunique()}")
             
             return df_processed
             
         except Exception as e:
-            logger.error(f"❌ 准备预测数据失败: {e}")
+            logger.error(f"Failed to prepare prediction data: {e}")
             raise
     
     def _select_optimal_time_window(self, loader, latest_time, earliest_time, encoder_days):
         """
-        智能选择最优时间窗口
-        策略：优先最近14天，不足时向前滑动寻找最佳14天窗口
+        Smart select optimal time window
+        Strategy: prefer recent 14 days, slide forward to find best 14-day window if insufficient
         """
         from datetime import datetime, timedelta
         
-        # 计算需要的最小记录数（考虑9个房间，每天48个记录点）
-        min_records_needed = encoder_days * 48 * 9 * 0.8  # 容忍20%缺失
+        # Calculate minimum required records (considering 9 rooms, 48 records per day)
+        min_records_needed = encoder_days * 48 * 9 * 0.8  # tolerate 20% missing
         
-        # 策略1：尝试最近14天
+        # Strategy 1: try recent 14 days
         recent_end = latest_time
         recent_start = recent_end - timedelta(days=encoder_days)
-        logger.info(f"   🎯 策略1: 尝试最近{encoder_days}天 ({recent_start} 到 {recent_end})")
+        logger.info(f"   Strategy 1: trying recent {encoder_days} days ({recent_start} to {recent_end})")
         
         try:
             df_recent = loader.load_data(
@@ -156,30 +156,30 @@ class TFTPredictor:
             )
             
             if len(df_recent) >= min_records_needed:
-                logger.info(f"   ✅ 最近{encoder_days}天数据充足: {len(df_recent)}条记录")
+                logger.info(f"   Recent {encoder_days} days data sufficient: {len(df_recent)} records")
                 return df_recent
             else:
-                logger.info(f"   ⚠️ 最近{encoder_days}天数据不足: {len(df_recent)}条 < {min_records_needed:.0f}条")
+                logger.info(f"   Recent {encoder_days} days data insufficient: {len(df_recent)} records < {min_records_needed:.0f} records")
         except Exception as e:
-            logger.warning(f"   ❌ 最近{encoder_days}天查询失败: {e}")
+            logger.warning(f"   Recent {encoder_days} days query failed: {e}")
         
-        # 策略2：向前滑动寻找最佳14天窗口
-        logger.info(f"   🔍 策略2: 向前滑动寻找最佳{encoder_days}天窗口")
+        # Strategy 2: slide forward to find best 14-day window
+        logger.info(f"   Strategy 2: sliding forward to find best {encoder_days}-day window")
         
-        # 从最新时间开始，每次向前移动3天，寻找数据充足的窗口
+        # Start from latest time, move forward 3 days each time to find data-sufficient window
         slide_days = 3
-        max_slides = 10  # 最多向前滑动30天
+        max_slides = 10  # max slide forward 30 days
         
         for slide in range(max_slides):
             window_end = latest_time - timedelta(days=slide * slide_days)
             window_start = window_end - timedelta(days=encoder_days)
             
-            # 确保不超出数据库范围
+            # Ensure window doesn't exceed database range
             if window_start < earliest_time:
-                logger.warning(f"   ⚠️ 窗口超出数据库范围，停止搜索")
+                logger.warning(f"   Window exceeds database range, stopping search")
                 break
             
-            logger.info(f"   🔍 尝试窗口{slide+1}: {window_start} 到 {window_end}")
+            logger.info(f"   Trying window {slide+1}: {window_start} to {window_end}")
             
             try:
                 df_window = loader.load_data(
@@ -188,36 +188,36 @@ class TFTPredictor:
                 )
                 
                 if len(df_window) >= min_records_needed:
-                    logger.info(f"   ✅ 找到合适窗口: {len(df_window)}条记录")
+                    logger.info(f"   Found suitable window: {len(df_window)} records")
                     return df_window
                 else:
-                    logger.info(f"   ⚠️ 窗口{slide+1}数据不足: {len(df_window)}条")
+                    logger.info(f"   Window {slide+1} data insufficient: {len(df_window)} records")
                     
             except Exception as e:
-                logger.warning(f"   ❌ 窗口{slide+1}查询失败: {e}")
+                logger.warning(f"   Window {slide+1} query failed: {e}")
                 continue
         
-        # 策略3：回退到全量数据（最后手段）
-        logger.info(f"   🚨 策略3: 回退到全量数据")
+        # Strategy 3: fallback to full data (last resort)
+        logger.info(f"   Strategy 3: fallback to full data")
         df_all = loader.load_data()
-        logger.info(f"   ✅ 使用全量数据: {len(df_all)}条记录")
+        logger.info(f"   Using full data: {len(df_all)} records")
         return df_all
     
     def make_predictions(self, prediction_data: pd.DataFrame) -> pd.DataFrame:
         """
-        执行预测
+        Execute predictions
         
         Args:
-            prediction_data: 预处理后的历史数据
+            prediction_data: preprocessed historical data
         
         Returns:
-            pd.DataFrame: 预测结果
+            pd.DataFrame: prediction results
         """
-        logger.info("🔮 开始执行预测...")
+        logger.info("Starting prediction execution...")
         
         try:
-            # 1. 创建预测数据集
-            logger.info("📋 创建预测数据集...")
+            # 1. Create prediction dataset
+            logger.info("Creating prediction dataset...")
             prediction_dataset = TimeSeriesDataSet.from_dataset(
                 self.training_dataset,
                 prediction_data,
@@ -225,63 +225,63 @@ class TFTPredictor:
                 stop_randomization=True
             )
             
-            # 2. 创建数据加载器
+            # 2. Create data loader
             prediction_dataloader = prediction_dataset.to_dataloader(
                 train=False,
                 batch_size=64,
                 num_workers=0
             )
             
-            logger.info(f"   预测数据集大小: {len(prediction_dataset)}")
+            logger.info(f"   Prediction dataset size: {len(prediction_dataset)}")
             
-            # 3. 执行预测
-            logger.info("🧠 模型推理中...")
+            # 3. Execute predictions
+            logger.info("Model inference in progress...")
             with torch.no_grad():
                 predictions = self.model.predict(prediction_dataloader, mode="prediction")
             
-            # 4. 解码预测结果
-            logger.info("🔄 解码预测结果...")
+            # 4. Decode prediction results
+            logger.info("Decoding prediction results...")
             decoded_predictions = self._decode_predictions(predictions, prediction_dataset)
             
-            logger.info(f"✅ 预测完成，生成 {len(decoded_predictions)} 条预测记录")
+            logger.info(f"Prediction complete, generated {len(decoded_predictions)} prediction records")
             
             return decoded_predictions
             
         except Exception as e:
-            logger.error(f"❌ 预测执行失败: {e}")
+            logger.error(f"Prediction execution failed: {e}")
             raise
     
     def _decode_predictions(self, predictions: torch.Tensor, prediction_dataset: TimeSeriesDataSet) -> pd.DataFrame:
         """
-        解码预测结果并反标准化
+        Decode prediction results and denormalize
         
         Args:
-            predictions: 模型原始预测结果
-            prediction_dataset: 预测数据集
+            predictions: model raw prediction results
+            prediction_dataset: prediction dataset
         
         Returns:
-            pd.DataFrame: 解码后的预测结果
+            pd.DataFrame: decoded prediction results
         """
-        logger.info("🔍 解码和反标准化预测结果...")
+        logger.info("Decoding and denormalizing prediction results...")
         
         try:
-            # 获取目标变量名称
+            # Get target variable names
             target_names = self.training_dataset.target_names
-            logger.info(f"   目标变量: {target_names}")
+            logger.info(f"   Target variables: {target_names}")
             
-            # 检查predictions的类型和形状
+            # Check predictions type and shape
             if isinstance(predictions, list):
-                # 如果是列表，转换为tensor
+                # If it's a list, convert to tensor
                 predictions = torch.stack(predictions) if len(predictions) > 0 else torch.empty(0)
             
-            # 确保是tensor
+            # Ensure it's a tensor
             if not isinstance(predictions, torch.Tensor):
-                raise ValueError(f"预期得到torch.Tensor，但得到 {type(predictions)}")
+                raise ValueError(f"Expected torch.Tensor, but got {type(predictions)}")
             
-            logger.info(f"   预测类型: {type(predictions)}")
-            logger.info(f"   预测形状: {predictions.shape}")
+            logger.info(f"   Prediction type: {type(predictions)}")
+            logger.info(f"   Prediction shape: {predictions.shape}")
             
-            # 处理实际的输出格式
+            # Handle actual output format
             if len(predictions.shape) == 3:
                 # 实际格式: [num_targets, batch_size, pred_length]
                 num_targets, batch_size, pred_length = predictions.shape
@@ -358,12 +358,12 @@ class TFTPredictor:
                 if col in predictions_df.columns:
                     predictions_df = predictions_df.drop(columns=[col])
             
-            logger.info(f"✅ 解码完成，生成 {len(predictions_df)} 条记录")
+            logger.info(f"Decoding completed, generated {len(predictions_df)} records")
             
             return predictions_df
             
         except Exception as e:
-            logger.error(f"❌ 解码预测结果失败: {e}")
+            logger.error(f"Failed to decode prediction results: {e}")
             raise
     
     def _convert_time_idx_to_timeslot(self, predictions_df: pd.DataFrame) -> pd.DataFrame:
@@ -434,7 +434,7 @@ class TFTPredictor:
         Returns:
             bool: 是否成功
         """
-        logger.info("🚀 开始端到端预测流程...")
+        logger.info("Starting end-to-end prediction pipeline...")
         
         try:
             # 1. 准备预测数据
@@ -455,13 +455,13 @@ class TFTPredictor:
             )
             
             if success:
-                logger.info("✅ 端到端预测流程完成")
+                logger.info("End-to-end prediction pipeline completed")
                 
                 # 显示预测摘要
                 summary = db_writer.get_prediction_summary()
                 if summary:
                     basic_stats = summary.get('basic_stats', {})
-                    logger.info(f"📊 预测结果摘要:")
+                    logger.info(f"Prediction results summary:")
                     logger.info(f"   总记录数: {basic_stats.get('total_records', 0)}")
                     logger.info(f"   房间数量: {basic_stats.get('unique_spaces', 0)}")
                     logger.info(f"   预测时间范围: {basic_stats.get('earliest_prediction')} 到 {basic_stats.get('latest_prediction')}")
@@ -469,7 +469,7 @@ class TFTPredictor:
             return success
             
         except Exception as e:
-            logger.error(f"❌ 端到端预测流程失败: {e}")
+            logger.error(f"End-to-end prediction pipeline failed: {e}")
             return False
 
 # 测试函数
@@ -480,10 +480,10 @@ def test_predictor():
     try:
         predictor = TFTPredictor()
         success = predictor.predict_and_save()
-        print(f"预测测试: {'成功' if success else '失败'}")
+        print(f"Prediction test: {'successful' if success else 'failed'}")
         
     except Exception as e:
-        print(f"预测器测试失败: {e}")
+        print(f"Predictor test failed: {e}")
 
 if __name__ == "__main__":
     test_predictor()

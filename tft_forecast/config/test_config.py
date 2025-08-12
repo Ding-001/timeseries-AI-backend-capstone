@@ -1,26 +1,26 @@
 """
-快速测试配置
-用于验证Airflow DAG流程的小参数配置
+Quick test configuration
+Small parameter configuration for validating Airflow DAG workflows
 """
 
-# 快速测试的模型配置
+# Quick test model configuration
 QUICK_TEST_MODEL_CONFIG = {
-    "max_encoder_length": 48,      # 2天历史 (48小时) - 原来336小时
-    "max_prediction_length": 24,   # 1天预测 (24小时) - 原来168小时  
-    "hidden_size": 32,             # 隐藏层大小减小 - 原来128
-    "attention_head_size": 4,      # 注意力头数减少 - 原来8
+    "max_encoder_length": 48,      # 2 days history (48 hours) - originally 336 hours
+    "max_prediction_length": 24,   # 1 day prediction (24 hours) - originally 168 hours  
+    "hidden_size": 32,             # Hidden layer size reduced - originally 128
+    "attention_head_size": 4,      # Attention head count reduced - originally 8
     "dropout": 0.1,
-    "learning_rate": 5e-4,         # 学习率稍微提高以加快收敛
-    "batch_size": 16,              # 批处理大小减小 - 原来64
+    "learning_rate": 5e-4,         # Learning rate slightly increased for faster convergence
+    "batch_size": 16,              # Batch size reduced - originally 64
     "loss_function": "QuantileLoss",
-    "output_size": [7, 7, 7, 7],   # 保持不变
+    "output_size": [7, 7, 7, 7],   # Keep unchanged
 }
 
-# 快速测试的训练配置
+# Quick test training configuration
 QUICK_TEST_TRAINING_CONFIG = {
-    "max_epochs": 5,               # 最大轮数大幅减少 - 原来50
-    "early_stopping_patience": 3,  # 早停耐心减少 - 原来10
-    "reduce_lr_patience": 2,       # 学习率减少耐心 - 原来4
+    "max_epochs": 5,               # Maximum epochs greatly reduced - originally 50
+    "early_stopping_patience": 3,  # Early stopping patience reduced - originally 10
+    "reduce_lr_patience": 2,       # Learning rate reduction patience - originally 4
     "gradient_clip_val": 0.1,
     "precision": 32,
     "optimizer": "AdamW",
@@ -29,31 +29,31 @@ QUICK_TEST_TRAINING_CONFIG = {
     "enable_model_summary": True,
 }
 
-# 快速测试的数据配置
+# Quick test data configuration
 QUICK_TEST_DATA_CONFIG = {
-    "train_days": 30,              # 训练数据天数减少 - 原来90天
-    "validation_split": 0.2,       # 验证集比例
-    "test_split": 0.1,             # 测试集比例
-    "min_encoder_length": 24,      # 最小编码器长度 - 原来168
+    "train_days": 30,              # Training data days reduced - originally 90 days
+    "validation_split": 0.2,       # Validation set proportion
+    "test_split": 0.1,             # Test set proportion
+    "min_encoder_length": 24,      # Minimum encoder length - originally 168
     "target_columns": ["co2", "temperature", "humidity", "occupancy"],
 }
 
-# 快速测试的预测配置  
+# Quick test prediction configuration  
 QUICK_TEST_PREDICTION_CONFIG = {
-    "prediction_interval_minutes": 10,  # 预测间隔 - 原来120分钟
-    "history_hours": 48,                # 历史数据小时数 - 原来336小时
+    "prediction_interval_minutes": 10,  # Prediction interval - originally 120 minutes
+    "history_hours": 48,                # Historical data hours - originally 336 hours
     "enable_quality_check": True,
     "enable_db_write": True,
     "clear_existing": True,
 }
 
-# 快速测试的Airflow配置
+# Quick test Airflow configuration
 QUICK_TEST_AIRFLOW_CONFIG = {
-    "training_schedule": None,           # 手动触发训练DAG
-    "prediction_schedule": "*/10 * * * *",  # 每10分钟运行预测DAG
-    "maintenance_schedule": "0 */4 * * *",   # 每4小时运行维护DAG
-    "shadow_timeout_minutes": 30,       # Shadow部署超时时间
-    "lifecycle_timeout_hours": 2,       # 生命周期超时时间
+    "training_schedule": None,           # Manually trigger training DAG
+    "prediction_schedule": "*/10 * * * *",  # Run prediction DAG every 10 minutes
+    "maintenance_schedule": "0 */4 * * *",   # Run maintenance DAG every 4 hours
+    "shadow_timeout_minutes": 30,       # Shadow deployment timeout
+    "lifecycle_timeout_hours": 2,       # Lifecycle timeout
 }
 
 # 用于测试的环境变量
@@ -84,9 +84,9 @@ def apply_test_config():
     for key, value in TEST_ENVIRONMENT_VARS.items():
         os.environ[key] = str(value)
     
-    print("快速测试配置已应用")
-    print("配置概要:")
-    print(f"- 编码器长度: {QUICK_TEST_MODEL_CONFIG['max_encoder_length']}小时")
+    print("Quick test configuration applied")
+    print("Configuration summary:")
+    print(f"- Encoder length: {QUICK_TEST_MODEL_CONFIG['max_encoder_length']} hours")
     print(f"- 预测长度: {QUICK_TEST_MODEL_CONFIG['max_prediction_length']}小时") 
     print(f"- 最大轮数: {QUICK_TEST_TRAINING_CONFIG['max_epochs']}")
     print(f"- 批处理大小: {QUICK_TEST_MODEL_CONFIG['batch_size']}")
@@ -115,7 +115,7 @@ def print_config_comparison():
     """打印配置对比"""
     print("\n快速测试配置对比:")
     print("=" * 60)
-    print(f"{'参数':<12} {'生产配置':<12} {'测试配置':<12} {'加速倍数':<12}")
+    print(f"{'Parameter':<12} {'Production':<12} {'Test':<12} {'Speedup':<12}")
     print("-" * 60)
     
     for i, param in enumerate(CONFIG_COMPARISON["parameter"]):
@@ -125,8 +125,8 @@ def print_config_comparison():
         print(f"{param:<12} {prod:<12} {test:<12} {speedup}x")
     
     print("=" * 60)
-    print("预计训练时间: 生产14小时 → 测试15-30分钟")
-    print("预计总验证时间: 生产6小时 → 测试1小时")
+    print("Estimated training time: Production 14 hours → Test 15-30 minutes")
+    print("Estimated total validation time: Production 6 hours → Test 1 hour")
 
 if __name__ == "__main__":
     print_config_comparison()

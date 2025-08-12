@@ -1,6 +1,6 @@
 """
-TFT模型生命周期管理 DAG
-协调训练→Shadow部署→验证→提升的完整流程
+TFT Model Lifecycle Management DAG
+Coordinates the complete process of training → shadow deployment → validation → promotion
 """
 
 from datetime import datetime, timedelta
@@ -13,24 +13,24 @@ import logging
 import os
 import sys
 
-# 添加项目路径 - 使用相对路径确保团队协作
+# add project path - use relative paths for team collaboration
 import os
 import sys
 from pathlib import Path
 
-# 获取当前DAG文件的目录
+# get current DAG file directory
 dag_dir = Path(__file__).resolve().parent
-# 向上两级找到项目根目录，然后定位到tft_forecast
+# go up two levels to find project root, then locate tft_forecast
 project_root = dag_dir.parent.parent
 tft_project_path = project_root / "tft_forecast"
 
-# 添加到Python路径
+# add to Python path
 if str(tft_project_path) not in sys.path:
     sys.path.append(str(tft_project_path))
 
 logger = logging.getLogger(__name__)
 
-# DAG默认参数
+# DAG default arguments
 default_args = {
     'owner': 'tft-team',
     'depends_on_past': False,
@@ -43,51 +43,54 @@ default_args = {
     'email': ['admin@yourcompany.com']
 }
 
-# 创建DAG
+# create DAG
 dag = DAG(
     'tft_model_lifecycle',
     default_args=default_args,
-    description='TFT模型完整生命周期管理',
-    schedule_interval='0 2 * * 0',  # 每周日凌晨2点运行
+    description='TFT model lifecycle management',
+    schedule_interval='0 2 * * 0',  # run every Sunday at 2 AM
     catchup=False,
     max_active_runs=1,
     tags=['tft', 'lifecycle', 'orchestration']
 )
 
+
 def initialize_lifecycle(**context):
-    """初始化生命周期管理"""
+    """initialize lifecycle management"""
     try:
         lifecycle_id = datetime.now().strftime('%Y%m%d_%H%M%S')
-        
-        # 设置生命周期状态
+
+        # set lifecycle status
         Variable.set("tft_lifecycle_id", lifecycle_id)
         Variable.set("tft_lifecycle_status", "training")
         Variable.set("tft_lifecycle_start_time", datetime.now().isoformat())
-        
-        logger.info(f"模型生命周期开始: {lifecycle_id}")
-        
-        # 推送生命周期ID到XCom
-        context['task_instance'].xcom_push(key='lifecycle_id', value=lifecycle_id)
-        
+
+        logger.info(f"Model lifecycle started: {lifecycle_id}")
+
+        # push lifecycle ID to XCom
+        context['task_instance'].xcom_push(
+            key='lifecycle_id', value=lifecycle_id)
+
         return lifecycle_id
-        
+
     except Exception as e:
-        logger.error(f"生命周期初始化失败: {e}")
+        logger.error(f"Lifecycle initialization failed: {e}")
         raise
 
+
 def check_training_readiness(**context):
-    """检查训练准备状态"""
+    """check training readiness"""
     try:
-        # 简化的训练准备检查，避免复杂的监控模块依赖
+        # simplified training readiness check, avoid complex monitoring module dependencies
         import psutil
         import psycopg2
-        
-        # 基本系统资源检查
+
+        # basic system resource check
         cpu_usage = psutil.cpu_percent(interval=1)
         memory = psutil.virtual_memory()
         memory_usage = memory.percent
-        
-        # 基本数据库连接检查
+
+        # basic database connection check
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -95,7 +98,7 @@ def check_training_readiness(**context):
             'user': Variable.get("DB_USER", "postgres"),
             'password': Variable.get("DB_PASSWORD", "changethis")
         }
-        
+
         try:
             conn = psycopg2.connect(**db_config)
             cur = conn.cursor()
@@ -104,112 +107,122 @@ def check_training_readiness(**context):
             conn.close()
             db_healthy = True
         except Exception as db_e:
-            logger.warning(f"数据库检查失败: {db_e}")
+            logger.warning(f"Database check failed: {db_e}")
             record_count = 0
             db_healthy = False
-        
-        # 评估训练准备状态
+
+        # evaluate training readiness
         ready = (
             record_count > 30000 and
             db_healthy and
             cpu_usage < 80 and
             memory_usage < 85
         )
-        
+
         if not ready:
-            logger.warning("训练准备状态不佳，但继续执行")
-        
-        logger.info(f"训练准备检查完成: {'就绪' if ready else '有风险'}, 记录数: {record_count}")
-        
-        # 推送准备状态到XCom
+            logger.warning("Training readiness is suboptimal, but continuing")
+
+        logger.info(
+            f"Training readiness check completed: {'ready' if ready else 'risky'}, record count: {record_count}")
+
+        # push readiness status to XCom
         context['task_instance'].xcom_push(key='training_ready', value=ready)
-        
+
         return ready
-        
+
     except Exception as e:
-        logger.error(f"训练准备检查失败: {e}")
-        # 不抛出异常，允许训练继续
+        logger.error(f"Training readiness check failed: {e}")
+        # do not raise exception, allow training to continue
         return True
+
 
 def monitor_training_progress(**context):
-    """监控训练进度"""
+    """monitor training progress"""
     try:
-        lifecycle_id = context['task_instance'].xcom_pull(task_ids='initialize_lifecycle', key='lifecycle_id')
-        
-        # 这里可以添加训练进度监控逻辑
-        # 例如：检查训练日志、监控GPU使用率等
-        
-        logger.info(f"训练进度监控: {lifecycle_id}")
-        
-        # 更新状态
+        lifecycle_id = context['task_instance'].xcom_pull(
+            task_ids='initialize_lifecycle', key='lifecycle_id')
+
+        # here can add training progress monitoring logic
+        # e.g. check training logs, monitor GPU usage, etc.
+
+        logger.info(f"Training progress monitoring: {lifecycle_id}")
+
+        # update status
         Variable.set("tft_lifecycle_status", "training_monitored")
-        
+
         return True
-        
+
     except Exception as e:
-        logger.error(f"训练进度监控失败: {e}")
-        return True  # 监控失败不应阻止流程
+        logger.error(f"Training progress monitoring failed: {e}")
+        return True  # monitoring failure should not block the process
+
 
 def validate_training_completion(**context):
-    """验证训练完成状态"""
+    """validate training completion status"""
     try:
-        # 检查训练任务是否成功完成
-        # 这里可以检查模型文件、训练日志等
-        
+        # check if training task completed successfully
+        # here can check model files, training logs, etc.
+
         model_file = str(tft_project_path / "checkpoints" / "best_model.ckpt")
         training_success = os.path.exists(model_file)
-        
+
         if not training_success:
-            error_msg = "训练未成功完成：模型文件不存在"
+            error_msg = "Training not completed: model file does not exist"
             logger.error(error_msg)
             raise Exception(error_msg)
-        
-        # 检查模型版本注册
+
+        # check model version registration
         current_model = Variable.get("tft_current_model", "none")
         shadow_model = Variable.get("tft_shadow_model", "none")
-        
+
         if shadow_model == "none":
-            logger.warning("没有Shadow模型注册，可能训练DAG未正确完成")
-        
-        logger.info("训练完成验证通过")
-        
-        # 推送验证结果到XCom
-        context['task_instance'].xcom_push(key='training_completed', value=training_success)
-        
+            logger.warning(
+                "No shadow model registered, possible training DAG not completed correctly")
+
+        logger.info("Training completion validation passed")
+
+        # push validation result to XCom
+        context['task_instance'].xcom_push(
+            key='training_completed', value=training_success)
+
         return training_success
-        
+
     except Exception as e:
-        logger.error(f"训练完成验证失败: {e}")
+        logger.error(f"Training completion validation failed: {e}")
         raise
 
+
 def monitor_shadow_deployment(**context):
-    """监控Shadow部署进度"""
+    """monitor shadow deployment progress"""
     try:
         shadow_status = Variable.get("tft_shadow_status", "none")
         deployment_status = Variable.get("tft_deployment_status", "none")
-        
-        logger.info(f"Shadow部署状态: {shadow_status}, 部署状态: {deployment_status}")
-        
-        # 更新生命周期状态
+
+        logger.info(
+            f"Shadow deployment status: {shadow_status}, deployment status: {deployment_status}")
+
+        # update lifecycle status
         Variable.set("tft_lifecycle_status", "shadow_deployment")
-        
-        return True
-        
-    except Exception as e:
-        logger.error(f"Shadow部署监控失败: {e}")
+
         return True
 
+    except Exception as e:
+        logger.error(f"Shadow deployment monitoring failed: {e}")
+        return True
+
+
 def finalize_lifecycle(**context):
-    """完成生命周期管理"""
+    """finalize lifecycle management"""
     try:
-        lifecycle_id = context['task_instance'].xcom_pull(task_ids='initialize_lifecycle', key='lifecycle_id')
-        
-        # 获取最终状态
+        lifecycle_id = context['task_instance'].xcom_pull(
+            task_ids='initialize_lifecycle', key='lifecycle_id')
+
+        # get final status
         current_model = Variable.get("tft_current_model", "none")
         deployment_status = Variable.get("tft_deployment_status", "none")
         shadow_status = Variable.get("tft_shadow_status", "none")
-        
-        # 生成生命周期报告
+
+        # generate lifecycle report
         lifecycle_report = {
             'lifecycle_id': lifecycle_id,
             'start_time': Variable.get("tft_lifecycle_start_time"),
@@ -219,103 +232,107 @@ def finalize_lifecycle(**context):
             'shadow_status': shadow_status,
             'success': deployment_status in ['production', 'shadow']
         }
-        
-        # 更新最终状态
+
+        # update final status
         Variable.set("tft_lifecycle_status", "completed")
         Variable.set("tft_lifecycle_report", str(lifecycle_report))
-        
-        logger.info(f"模型生命周期完成: {lifecycle_report}")
-        
-        # 推送报告到XCom
-        context['task_instance'].xcom_push(key='lifecycle_report', value=lifecycle_report)
-        
+
+        logger.info(f"Model lifecycle completed: {lifecycle_report}")
+
+        # push report to XCom
+        context['task_instance'].xcom_push(
+            key='lifecycle_report', value=lifecycle_report)
+
         return lifecycle_report
-        
+
     except Exception as e:
-        logger.error(f"生命周期完成处理失败: {e}")
+        logger.error(f"Lifecycle finalization failed: {e}")
         raise
 
+
 def send_lifecycle_notification(**context):
-    """发送生命周期完成通知"""
+    """send lifecycle completion notification"""
     try:
-        lifecycle_report = context['task_instance'].xcom_pull(task_ids='finalize_lifecycle', key='lifecycle_report')
-        
-        # 构建通知消息
+        lifecycle_report = context['task_instance'].xcom_pull(
+            task_ids='finalize_lifecycle', key='lifecycle_report')
+
+        # build notification message
         success = lifecycle_report['success']
         lifecycle_id = lifecycle_report['lifecycle_id']
-        
+
         if success:
             message = f"""
-🎉 TFT模型生命周期完成
+TFT model lifecycle completed
 
-生命周期ID: {lifecycle_id}
-开始时间: {lifecycle_report['start_time']}
-完成时间: {lifecycle_report['end_time']}
-最终模型: {lifecycle_report['final_model']}
-部署状态: {lifecycle_report['deployment_status']}
+Lifecycle ID: {lifecycle_id}
+Start time: {lifecycle_report['start_time']}
+End time: {lifecycle_report['end_time']}
+Final model: {lifecycle_report['final_model']}
+Deployment status: {lifecycle_report['deployment_status']}
 
-模型生命周期管理已成功完成。
+Model lifecycle management completed successfully.
             """.strip()
         else:
             message = f"""
-⚠️ TFT模型生命周期异常
+TFT model lifecycle abnormal
 
-生命周期ID: {lifecycle_id}
-状态: 未成功完成
-最终状态: {lifecycle_report['deployment_status']}
+Lifecycle ID: {lifecycle_id}
+Status: not completed successfully
+Final status: {lifecycle_report['deployment_status']}
 
-请检查训练和部署流程。
+Please check the training and deployment process.
             """.strip()
-        
-        logger.info("模型生命周期管理完成")
+
+        logger.info("Model lifecycle management completed")
         logger.info(message)
-        
+
         return True
-        
+
     except Exception as e:
-        logger.error(f"发送生命周期通知失败: {e}")
+        logger.error(f"Sending lifecycle notification failed: {e}")
         return True
 
-# 定义任务
+# define tasks
 
-# 1. 初始化生命周期
+
+# 1. initialize lifecycle
 task_initialize = PythonOperator(
     task_id='initialize_lifecycle',
     python_callable=initialize_lifecycle,
     dag=dag
 )
 
-# 2. 检查训练准备状态
+# 2. check training readiness
 task_check_readiness = PythonOperator(
     task_id='check_training_readiness',
     python_callable=check_training_readiness,
     dag=dag
 )
 
-# 3. 触发训练DAG
+# 3. trigger training DAG
 task_trigger_training = TriggerDagRunOperator(
     task_id='trigger_training_dag',
     trigger_dag_id='tft_training_pipeline',
     wait_for_completion=True,
-    poke_interval=300,  # 5分钟检查一次
+    poke_interval=300,  # check every 5 minutes
     dag=dag
 )
 
-# 4. 监控训练进度
+# 4. monitor training progress
 task_monitor_training = PythonOperator(
     task_id='monitor_training_progress',
     python_callable=monitor_training_progress,
     dag=dag
 )
 
-# 5. 验证训练完成
+# 5. validate training completion
 task_validate_training = PythonOperator(
     task_id='validate_training_completion',
     python_callable=validate_training_completion,
     dag=dag
 )
 
-# 6. 触发Shadow部署DAG
+# 6. trigger shadow deployment DAG
 task_trigger_shadow = TriggerDagRunOperator(
     task_id='trigger_shadow_deployment',
     trigger_dag_id='tft_shadow_deployment',
@@ -324,21 +341,21 @@ task_trigger_shadow = TriggerDagRunOperator(
     dag=dag
 )
 
-# 7. 监控Shadow部署
+# 7. monitor shadow deployment
 task_monitor_shadow = PythonOperator(
     task_id='monitor_shadow_deployment',
     python_callable=monitor_shadow_deployment,
     dag=dag
 )
 
-# 8. 完成生命周期
+# 8. finalize lifecycle
 task_finalize = PythonOperator(
     task_id='finalize_lifecycle',
     python_callable=finalize_lifecycle,
     dag=dag
 )
 
-# 9. 发送通知
+# 9. send notification
 task_send_notification = PythonOperator(
     task_id='send_lifecycle_notification',
     python_callable=send_lifecycle_notification,
@@ -346,19 +363,19 @@ task_send_notification = PythonOperator(
     dag=dag
 )
 
-# 定义任务依赖关系
+# define task dependencies
 
-# 线性流程：初始化 → 检查准备 → 触发训练
+# linear flow: initialize → check readiness → trigger training
 task_initialize >> task_check_readiness >> task_trigger_training
 
-# 训练完成后的验证和Shadow部署
+# validation and shadow deployment after training completion
 task_trigger_training >> [task_monitor_training, task_validate_training]
 
-# 验证通过后触发Shadow部署
+# trigger shadow deployment after validation
 task_validate_training >> task_trigger_shadow
 
-# Shadow部署完成后的监控和最终化
+# monitor and finalize after shadow deployment
 task_trigger_shadow >> task_monitor_shadow >> task_finalize
 
-# 所有任务完成后发送通知
+# send notification after all tasks
 task_finalize >> task_send_notification

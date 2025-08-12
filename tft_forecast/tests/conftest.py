@@ -1,0 +1,79 @@
+"""
+pytest配置文件
+设置测试环境和共享fixtures
+"""
+
+import sys
+import os
+import pytest
+import pandas as pd
+import numpy as np
+from datetime import datetime, timedelta
+
+# 添加项目根目录到Python路径
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, project_root)
+
+# 设置环境变量为测试模式
+os.environ['TESTING'] = 'true'
+
+@pytest.fixture
+def sample_data():
+    """创建示例数据用于测试"""
+    np.random.seed(42)
+    
+    # 创建30天的测试数据
+    start_date = datetime(2025, 1, 1)
+    dates = pd.date_range(start=start_date, periods=1440, freq='30min')  # 30天的数据
+    
+    data = pd.DataFrame({
+        'timeslot': dates,
+        'space_identifier': np.random.choice(['Room1', 'Room2', 'Room3'], size=len(dates)),
+        'co2': np.random.normal(600, 100, size=len(dates)),
+        'temperature': np.random.normal(22, 2, size=len(dates)),
+        'humidity': np.random.normal(50, 10, size=len(dates)),
+        'occupancy': np.random.uniform(0, 10, size=len(dates)),
+        'hour': dates.hour,
+        'minute': dates.minute,
+        'day_of_week': dates.dayofweek,
+        'is_weekend': (dates.dayofweek >= 5).astype(int),
+        'outdoor_temperature': np.random.normal(20, 5, size=len(dates)),
+        'outdoor_humidity': np.random.normal(60, 15, size=len(dates)),
+        'level': np.random.choice([1, 2, 3], size=len(dates)),
+        'building_identifier': 'Building1',
+        'time_idx': np.arange(len(dates))
+    })
+    
+    return data
+
+@pytest.fixture
+def mock_db_config():
+    """模拟数据库配置"""
+    return {
+        'host': 'localhost',
+        'port': 5432,
+        'database': 'test_db',
+        'user': 'test_user',
+        'password': 'test_password',
+        'table_name': 'test_iaq_wide_v2',
+        'prediction_table': 'test_predictions'
+    }
+
+@pytest.fixture
+def sample_predictions():
+    """创建示例预测数据"""
+    np.random.seed(42)
+    
+    start_date = datetime.now()
+    dates = pd.date_range(start=start_date, periods=720, freq='H')  # 30天预测
+    
+    predictions = pd.DataFrame({
+        'timestamp': dates,
+        'room_id': np.repeat(['Room1', 'Room2', 'Room3'], 240),
+        'co2': np.random.normal(600, 50, size=len(dates)),
+        'temperature': np.random.normal(22, 1, size=len(dates)),
+        'humidity': np.random.normal(50, 5, size=len(dates)),
+        'occupancy': np.random.uniform(0, 5, size=len(dates))
+    })
+    
+    return predictions

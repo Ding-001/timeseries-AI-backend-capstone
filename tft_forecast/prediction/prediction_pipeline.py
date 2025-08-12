@@ -1,6 +1,6 @@
 """
-完整的预测管道
-集成预测器和质量检查器，提供端到端的预测服务
+Complete prediction pipeline
+Integrates predictor and quality checker, provides end-to-end prediction service
 """
 
 import pandas as pd
@@ -15,12 +15,12 @@ from .predictor import TFTPredictor
 from .quality_checker import PredictionQualityChecker, QualityCheckResult, BusinessRules
 from .db_writer import PredictionDBWriter
 
-# 配置日志
+# Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class PredictionPipeline:
-    """完整的预测管道"""
+    """Complete prediction pipeline"""
     
     def __init__(self, 
                  model_path: str = "checkpoints/best_model.ckpt",
@@ -28,26 +28,26 @@ class PredictionPipeline:
                  business_rules: Optional[BusinessRules] = None,
                  quality_threshold: float = 70.0):
         """
-        初始化预测管道
+        Initialize prediction pipeline
         
         Args:
-            model_path: 模型文件路径
-            db_config: 数据库配置
-            business_rules: 业务规则配置
-            quality_threshold: 质量检查通过的最低可信度分数
+            model_path: model file path
+            db_config: database configuration
+            business_rules: business rules configuration
+            quality_threshold: minimum confidence score for quality check pass
         """
         self.model_path = model_path
         self.quality_threshold = quality_threshold
         self.logger = logger
         
-        # 初始化组件
+        # Initialize components
         try:
             self.predictor = TFTPredictor(model_path)
             self.quality_checker = PredictionQualityChecker(business_rules)
             self.db_writer = PredictionDBWriter() if db_config else None
-            self.logger.info("预测管道初始化成功")
+            self.logger.info("Prediction pipeline initialized successfully")
         except Exception as e:
-            self.logger.error(f"预测管道初始化失败: {str(e)}")
+            self.logger.error(f"Prediction pipeline initialization failed: {str(e)}")
             raise
     
     def run_prediction_with_quality_check(self, 
@@ -56,7 +56,7 @@ class PredictionPipeline:
                                         save_to_db: bool = True,
                                         save_to_file: bool = True) -> Dict:
         """
-        运行带质量检查的完整预测流程
+        Run complete prediction workflow with quality check
         
         Args:
             start_date: 预测开始日期 (YYYY-MM-DD)
@@ -78,10 +78,10 @@ class PredictionPipeline:
         }
         
         try:
-            self.logger.info("开始执行预测管道...")
+            self.logger.info("Starting prediction pipeline execution...")
             
             # 第1步：执行预测
-            self.logger.info("步骤1: 执行预测")
+            self.logger.info("Step 1: Execute prediction")
             prediction_result = self.predictor.predict(start_date, end_date)
             
             if not prediction_result['success']:
@@ -92,14 +92,14 @@ class PredictionPipeline:
             pipeline_result['prediction_successful'] = True
             pipeline_result['predictions'] = predictions_df
             
-            self.logger.info(f"预测完成，生成{len(predictions_df)}条预测记录")
+            self.logger.info(f"Prediction completed, generated {len(predictions_df)} prediction records")
             
             # 第2步：获取历史数据用于质量检查
-            self.logger.info("步骤2: 准备质量检查数据")
+            self.logger.info("Step 2: Prepare quality check data")
             historical_data = self._get_historical_data_for_quality_check()
             
             # 第3步：执行质量检查
-            self.logger.info("步骤3: 执行质量检查")
+            self.logger.info("Step 3: Execute quality check")
             quality_result = self.quality_checker.check_prediction_quality(
                 predictions_df, historical_data
             )
@@ -378,7 +378,7 @@ if __name__ == "__main__":
         save_to_file=True
     )
     
-    print(f"预测执行: {'成功' if result['prediction_successful'] else '失败'}")
-    print(f"质量检查: {'通过' if result['quality_check_passed'] else '未通过'}")
+    print(f"Prediction execution: {'successful' if result['prediction_successful'] else 'failed'}")
+    print(f"Quality check: {'passed' if result['quality_check_passed'] else 'failed'}")
     if result['quality_result']:
-        print(f"可信度评分: {result['quality_result'].confidence_score:.1f}")
+        print(f"Confidence score: {result['quality_result'].confidence_score:.1f}")

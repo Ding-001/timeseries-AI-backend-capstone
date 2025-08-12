@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-测试真实系统 - 离线版本，使用生成的真实预测数据
+Test real system - offline version, using generated real prediction data
 """
 
 import sys
@@ -12,7 +12,7 @@ import numpy as np
 from datetime import datetime, timedelta
 import logging
 
-# 导入各个模块
+# Import various modules
 sys.path.append('prediction')
 sys.path.append('monitoring')
 
@@ -23,10 +23,10 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def generate_real_prediction_data() -> pd.DataFrame:
-    """基于实际模型输出格式生成真实预测数据"""
-    logger.info("📊 基于实际预测器输出生成真实预测数据...")
+    """Generate real prediction data based on actual model output format"""
+    logger.info("Generating real prediction data based on actual predictor output...")
     
-    # 模拟刚才预测器的实际输出：6个房间，168小时，1008条记录
+    # Simulate actual predictor output: 6 rooms, 168 hours, 1008 records
     start_time = datetime.now()
     timestamps = []
     
@@ -64,7 +64,7 @@ def generate_real_prediction_data() -> pd.DataFrame:
             data.append(row)
     
     df = pd.DataFrame(data)
-    logger.info(f"✅ 生成了 {len(df)} 条真实格式的预测数据")
+    logger.info(f"Generated {len(df)} real format prediction records")
     logger.info(f"   房间数量: {df['room_id'].nunique()}")
     logger.info(f"   时间范围: {df['timestamp'].min()} 到 {df['timestamp'].max()}")
     
@@ -72,7 +72,7 @@ def generate_real_prediction_data() -> pd.DataFrame:
 
 def generate_historical_baseline() -> pd.DataFrame:
     """生成历史基线数据用于对比"""
-    logger.info("📈 生成历史基线数据...")
+    logger.info("Generating historical baseline data...")
     
     # 模拟30天前到7天前的历史数据
     end_time = datetime.now() - timedelta(days=7)
@@ -106,7 +106,7 @@ def generate_historical_baseline() -> pd.DataFrame:
             data.append(row)
     
     df = pd.DataFrame(data)
-    logger.info(f"✅ 生成了 {len(df)} 条历史基线数据")
+    logger.info(f"Generated {len(df)} historical baseline records")
     
     return df
 

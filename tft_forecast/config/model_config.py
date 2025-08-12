@@ -1,33 +1,33 @@
 """
-TFT模型配置文件
-基于现有成功配置，针对30天预测优化
+TFT Model Configuration
+Based on existing successful config, optimized for 30-day prediction
 """
 
-# 模型架构配置
+# Model architecture config
 MODEL_CONFIG = {
-    "max_encoder_length": 1440,     # 60天历史 (1440小时) - 用于30天预测
-    "max_prediction_length": 720,   # 30天预测 (720小时)
-    "hidden_size": 128,             # 已验证的隐藏层大小
-    "attention_head_size": 8,       # 注意力头数
-    "dropout": 0.1,                 # 防过拟合
-    "learning_rate": 3e-4,          # 稳定学习率
-    "batch_size": 256,              # 适应更长序列的批处理
-    "loss_function": "QuantileLoss", # 不确定性量化
-    "output_size": 7,    # 7个分位数
+    "max_encoder_length": 1440,     # 60 days history (1440 hours) - for 30-day prediction
+    "max_prediction_length": 720,   # 30-day prediction (720 hours)
+    "hidden_size": 128,             # verified hidden layer size
+    "attention_head_size": 8,       # attention head count
+    "dropout": 0.1,                 # prevent overfitting
+    "learning_rate": 3e-4,          # stable learning rate
+    "batch_size": 256,              # batch processing for longer sequences
+    "loss_function": "QuantileLoss", # uncertainty quantification
+    "output_size": 7,    # 7 quantiles
     
-    # 目标变量处理策略
-    "min_variance_threshold": 1e-10,  # 最小方差阈值
-    "enable_noise_injection": True,   # 是否为零方差变量添加噪声
-    "noise_std": 0.001,               # 噪声标准差
-    "zero_variance_targets": ["occupancy"],  # 允许添加噪声的目标变量
+    # target variable processing strategy
+    "min_variance_threshold": 1e-10,  # min variance threshold
+    "enable_noise_injection": True,   # whether to add noise to zero variance vars
+    "noise_std": 0.001,               # noise standard deviation
+    "zero_variance_targets": ["occupancy"],  # target vars that allow noise injection
 }
 
-# 参数选择理由：
-# - 编码器长度1440h: 60天历史能捕捉2个完整月度周期，足够预测30天
-# - 预测长度720h: 30天 = 720小时（数据粒度30分钟 = 1440个时间点）
-# - 批处理减小: 从512→256，因为序列长度增加4倍，避免内存不足
+# Parameter selection rationale:
+# - Encoder length 1440h: 60-day history captures 2 complete monthly cycles, enough for 30-day prediction
+# - Prediction length 720h: 30 days = 720 hours (data granularity 30min = 1440 time points)
+# - Batch size reduced: from 512->256, sequence length increased 4x, avoid memory issues
 
-# 训练配置
+# Training config
 TRAINING_CONFIG = {
     "max_epochs": 200,
     "early_stopping_patience": 10,
@@ -40,10 +40,10 @@ TRAINING_CONFIG = {
     "weight_decay": 0.0,
 }
 
-# 验证配置
+# Validation config
 VALIDATION_CONFIG = {
     "validation_split": 0.2,
     "test_split": 0.1,
-    "min_encoder_length": 720,  # 最小编码器长度30天
-    "num_workers": 0,           # 数据加载线程数
+    "min_encoder_length": 720,  # min encoder length 30 days
+    "num_workers": 0,           # data loading thread count
 }

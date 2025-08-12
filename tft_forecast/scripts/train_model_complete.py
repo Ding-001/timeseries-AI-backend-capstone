@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-TFT模型训练脚本 - 完整方案B
-- 使用所有9个房间
-- 填补缺失时间点
-- 完整的训练/验证/测试划分
+TFT model training script - Complete solution B
+- Use all 9 rooms
+- Fill missing time points
+- Complete train/validation/test split
 """
 
 import os
@@ -26,7 +26,7 @@ except:
     except:
         plt.style.use('default')
 
-# 添加项目根目录到路径
+# Add project root to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from data.data_loader import IAQDataLoader
@@ -38,7 +38,7 @@ from pytorch_forecasting.metrics import QuantileLoss, MAE, RMSE, SMAPE, MAPE
 import pytorch_lightning as pl
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
-# 设置日志
+# Setup logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -50,64 +50,64 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def fill_missing_timesteps(df: pd.DataFrame) -> pd.DataFrame:
-    """填补缺失的时间点"""
-    logger.info("🔧 填补缺失时间点...")
+    """Fill missing time points"""
+    logger.info("Filling missing time points...")
     
-    # 获取全局时间范围
+    # Get global time range
     min_time = df['timeslot'].min()
     max_time = df['timeslot'].max()
     
-    # 创建完整的时间序列（30分钟间隔）
+    # Create complete time series (30min intervals)
     full_time_range = pd.date_range(start=min_time, end=max_time, freq='30T')
     
-    # 为每个房间创建完整的时间序列
+    # Create complete time series for each room
     complete_data = []
     
     for room in df['space_identifier'].unique():
-        logger.info(f"   处理房间 {room}...")
+        logger.info(f"   processing room {room}...")
         
         room_data = df[df['space_identifier'] == room].copy()
         room_data = room_data.sort_values('timeslot')
         
-        # 创建完整的时间索引
+        # Create complete time index
         complete_room_data = pd.DataFrame({
             'timeslot': full_time_range,
             'space_identifier': room,
         })
         
-        # 合并现有数据
+        # Merge existing data
         complete_room_data = complete_room_data.merge(
             room_data, 
             on=['timeslot', 'space_identifier'], 
             how='left'
         )
         
-        # 填补缺失值
-        # 1. 前向填充静态特征
+        # Fill missing values
+        # 1. Forward fill static features
         static_cols = ['level', 'building_identifier']
         for col in static_cols:
             if col in complete_room_data.columns:
                 complete_room_data[col] = complete_room_data[col].fillna(method='ffill').fillna(method='bfill')
         
-        # 2. 插值填充数值特征
+        # 2. Interpolate numeric features
         numeric_cols = ['co2', 'temperature', 'humidity', 'occupancy']
         for col in numeric_cols:
             if col in complete_room_data.columns:
-                # 使用线性插值
+                # Use linear interpolation
                 complete_room_data[col] = complete_room_data[col].interpolate(method='linear')
-                # 如果仍有缺失（边界值），用前后填充
+                # If still missing (boundary values), use forward/backward fill
                 complete_room_data[col] = complete_room_data[col].fillna(method='ffill').fillna(method='bfill')
-                # 最后用均值填充任何剩余的NaN
+                # Finally fill any remaining NaN with mean
                 if complete_room_data[col].isnull().any():
                     room_mean = complete_room_data[col].mean()
                     if pd.isna(room_mean):
-                        # 如果房间均值也是NaN（整个房间都没数据），用0填充（标准化后的合理默认值）
+                        # If room mean is also NaN (no data for whole room), fill with 0 (reasonable default after normalization)
                         complete_room_data[col] = complete_room_data[col].fillna(0)
                     else:
-                        # 使用房间均值
+                        # Use room mean
                         complete_room_data[col] = complete_room_data[col].fillna(room_mean)
         
-        # 3. 重新计算时间特征
+        # 3. Recalculate time features
         complete_room_data['hour'] = complete_room_data['timeslot'].dt.hour
         complete_room_data['minute'] = complete_room_data['timeslot'].dt.minute
         complete_room_data['day_of_week'] = complete_room_data['timeslot'].dt.dayofweek
@@ -115,18 +115,18 @@ def fill_missing_timesteps(df: pd.DataFrame) -> pd.DataFrame:
         
         complete_data.append(complete_room_data)
     
-    # 合并所有房间数据
+    # Merge all room data
     df_complete = pd.concat(complete_data, ignore_index=True)
     
-    # 重新创建全局time_idx
+    # Recreate global time_idx
     df_complete = df_complete.sort_values('timeslot').reset_index(drop=True)
     min_time = df_complete['timeslot'].min()
     df_complete['time_idx'] = (
         (df_complete['timeslot'] - min_time).dt.total_seconds() / 1800
     ).astype(int)
     
-    logger.info(f"✅ 时间点填补完成: {df_complete.shape}")
-    logger.info(f"   时间范围: {df_complete['timeslot'].min()} 到 {df_complete['timeslot'].max()}")
+    logger.info(f"Time point filling complete: {df_complete.shape}")
+    logger.info(f"   Time range: {df_complete['timeslot'].min()} to {df_complete['timeslot'].max()}")
     logger.info(f"   完整时间点数: {df_complete['time_idx'].nunique()}")
     
     # 检查每个房间的完整性
@@ -903,7 +903,7 @@ def generate_training_report(training_results: Dict[str, Any], evaluation_result
 def main():
     """主函数"""
     print("=" * 60)
-    print("TFT模型训练脚本 - 完整方案B")
+    print("TFT Model Training Script - Complete Solution B")
     print("=" * 60)
     
     try:
@@ -927,35 +927,35 @@ def main():
         
         # 7. 输出完整结果
         print("\n" + "=" * 60)
-        print("🎉 训练和评估完成!")
+        print("Training and evaluation completed successfully!")
         print("=" * 60)
         
-        print(f"\n📊 训练信息:")
-        print(f"   训练时间: {training_results['training_time_seconds']:.1f} 秒")
-        print(f"   最佳验证损失: {training_results['best_val_loss']:.4f}")
-        print(f"   训练轮数: {training_results['epochs_trained']}")
-        print(f"   模型参数: {training_results['model_parameters']:,}")
+        print(f"\nTraining Information:")
+        print(f"   Training time: {training_results['training_time_seconds']:.1f} seconds")
+        print(f"   Best validation loss: {training_results['best_val_loss']:.4f}")
+        print(f"   Epochs trained: {training_results['epochs_trained']}")
+        print(f"   Model parameters: {training_results['model_parameters']:,}")
         
-        print(f"\n📈 测试集性能:")
-        print(f"   平均MAE: {evaluation_results['overall_mae']:.4f}")
-        print(f"   平均RMSE: {evaluation_results['overall_rmse']:.4f}")
-        print(f"   平均MAPE: {evaluation_results['overall_mape']:.2f}%")
+        print(f"\nTest Set Performance:")
+        print(f"   Average MAE: {evaluation_results['overall_mae']:.4f}")
+        print(f"   Average RMSE: {evaluation_results['overall_rmse']:.4f}")
+        print(f"   Average MAPE: {evaluation_results['overall_mape']:.2f}%")
         
-        print(f"\n💾 模型文件:")
-        print(f"   最佳模型: {training_results['best_model_path']}")
-        print(f"   最终模型: {training_results['model_path']}")
+        print(f"\nModel Files:")
+        print(f"   Best model: {training_results['best_model_path']}")
+        print(f"   Final model: {training_results['model_path']}")
         
-        print(f"\n📊 训练报告:")
-        print(f"   报告目录: {report_dir}")
-        print(f"   图表文件: {report_dir}/training_curves.png")
-        print(f"   评估图表: {report_dir}/evaluation_metrics.png")
-        print(f"   文本报告: {report_dir}/training_report.txt")
-        print(f"   JSON结果: {report_dir}/results.json")
+        print(f"\nTraining Report:")
+        print(f"   Report directory: {report_dir}")
+        print(f"   Chart file: {report_dir}/training_curves.png")
+        print(f"   Evaluation chart: {report_dir}/evaluation_metrics.png")
+        print(f"   Text report: {report_dir}/training_report.txt")
+        print(f"   JSON results: {report_dir}/results.json")
         
         return 0
         
     except Exception as e:
-        print(f"\n❌ 训练失败: {e}")
+        print(f"\nTraining failed: {e}")
         import traceback
         traceback.print_exc()
         return 1

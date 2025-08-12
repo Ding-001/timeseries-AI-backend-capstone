@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-检查训练进度
+Check training progress
 """
 import os
 import time
@@ -8,37 +8,37 @@ import json
 from pathlib import Path
 
 def check_training_progress():
-    """检查最新训练进度"""
+    """Check latest training progress"""
     
-    # 检查是否有训练在进行
+    # Check if training is in progress
     if os.path.exists("train.pid"):
         with open("train.pid") as f:
             pid = f.read().strip()
         
-        # 检查进程是否还在运行
+        # Check if process is still running
         import subprocess
         try:
             subprocess.check_output(["ps", "-p", pid])
-            print(f"✅ 训练进程 {pid} 正在运行")
+            print(f"Training process {pid} is running")
         except subprocess.CalledProcessError:
-            print(f"❌ 训练进程 {pid} 已结束")
+            print(f"Training process {pid} has ended")
             os.remove("train.pid")
     else:
-        print("📋 没有运行中的训练进程")
+        print("No training process running")
     
-    # 查找最新的训练目录
+    # Find latest training directory
     runs_dir = Path("./runs")
     if not runs_dir.exists():
-        print("❌ 还没有训练记录")
+        print("No training records yet")
         return
     
-    # 找到最新的运行
+    # Find latest run
     latest_run = None
     latest_time = 0
     
     for run_dir in runs_dir.iterdir():
         if run_dir.is_dir() and run_dir.name.startswith("run_"):
-            # 从目录名提取时间戳
+            # Extract timestamp from directory name
             timestamp_str = run_dir.name.replace("run_", "")
             try:
                 timestamp = time.strptime(timestamp_str, "%Y%m%d_%H%M%S")
@@ -50,21 +50,21 @@ def check_training_progress():
                 continue
     
     if not latest_run:
-        print("❌ 没有找到有效的训练记录")
+        print("No valid training records found")
         return
     
-    print(f"📁 最新训练: {latest_run.name}")
+    print(f"Latest training: {latest_run.name}")
     
-    # 检查checkpoints
+    # Check checkpoints
     checkpoints_dir = latest_run / "checkpoints"
     if checkpoints_dir.exists():
         checkpoints = sorted([d for d in checkpoints_dir.iterdir() 
                             if d.is_dir() and d.name.startswith("checkpoint-")])
         if checkpoints:
             latest_checkpoint = checkpoints[-1]
-            print(f"📊 最新checkpoint: {latest_checkpoint.name}")
+            print(f"Latest checkpoint: {latest_checkpoint.name}")
             
-            # 读取trainer state
+            # Read trainer state
             trainer_state_file = latest_checkpoint / "trainer_state.json"
             if trainer_state_file.exists():
                 with open(trainer_state_file) as f:
@@ -76,33 +76,33 @@ def check_training_progress():
                 
                 progress_pct = (current_step / max_steps) * 100 if max_steps > 0 else 0
                 
-                print(f"📈 训练进度:")
-                print(f"   步数: {current_step}/{max_steps} ({progress_pct:.1f}%)")
-                print(f"   轮数: {epoch:.2f}/3")
+                print(f"Training progress:")
+                print(f"   Steps: {current_step}/{max_steps} ({progress_pct:.1f}%)")
+                print(f"   Epochs: {epoch:.2f}/3")
                 
-                # 显示最近的loss
+                # Show recent loss
                 if "log_history" in state and state["log_history"]:
-                    recent_logs = state["log_history"][-3:]  # 最近3条记录
-                    print("📉 最近损失:")
+                    recent_logs = state["log_history"][-3:]  # Last 3 records
+                    print("Recent losses:")
                     for log in recent_logs:
                         step = log.get("step", "?")
                         loss = log.get("loss", log.get("eval_loss"))
                         if loss:
-                            loss_type = "训练" if "loss" in log else "验证"
-                            print(f"   Step {step}: {loss_type}损失 = {loss:.4f}")
+                            loss_type = "Training" if "loss" in log else "Validation"
+                            print(f"   Step {step}: {loss_type} loss = {loss:.4f}")
     
-    # 检查metrics
+    # Check metrics
     metrics_dir = latest_run / "metrics"
     if metrics_dir.exists():
         summary_file = metrics_dir / "training_summary.md"
         if summary_file.exists():
-            print("📄 训练已完成，检查 training_summary.md")
+            print("Training completed, check training_summary.md")
         else:
-            print("⏳ 训练中，等待完成生成最终报告...")
+            print("Training in progress, waiting for completion to generate final report...")
     
-    # 检查后台日志（如果存在）
+    # Check background log (if exists)
     if os.path.exists("train_background.log"):
-        print("\n📋 后台日志最后几行:")
+        print("\nBackground log last few lines:")
         os.system("tail -5 train_background.log")
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """
-警报管理模块
-负责TFT预测系统的自动化警报和通知
+Alert management module
+Responsible for automated alerts and notifications in TFT prediction system
 """
 
 import time
@@ -20,14 +20,14 @@ from monitoring.system_monitor import SystemMonitor, SystemHealth, PerformanceMe
 logger = logging.getLogger(__name__)
 
 class AlertLevel(Enum):
-    """警报级别"""
+    """Alert levels"""
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
     EMERGENCY = "emergency"
 
 class AlertChannel(Enum):
-    """警报通道"""
+    """Alert channels"""
     EMAIL = "email"
     FILE = "file"
     CONSOLE = "console"
@@ -382,16 +382,16 @@ class AlertManager:
     def _send_to_console(self, alert: Alert):
         """发送到控制台"""
         level_icons = {
-            AlertLevel.INFO: "ℹ️",
-            AlertLevel.WARNING: "⚠️",
-            AlertLevel.CRITICAL: "🚨",
-            AlertLevel.EMERGENCY: "🔥"
+            AlertLevel.INFO: "INFO",
+            AlertLevel.WARNING: "WARNING",
+            AlertLevel.CRITICAL: "CRITICAL",
+            AlertLevel.EMERGENCY: "EMERGENCY"
         }
         
-        icon = level_icons.get(alert.level, "❓")
+        icon = level_icons.get(alert.level, "UNKNOWN")
         print(f"{icon} [{alert.level.value.upper()}] {alert.title}")
         print(f"   {alert.message}")
-        print(f"   时间: {alert.timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"   Time: {alert.timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
         print()
     
     def _send_to_file(self, alert: Alert):
@@ -630,6 +630,6 @@ if __name__ == "__main__":
     result = alert_manager.monitor_and_alert(system_monitor)
     
     print("=" * 60)
-    print("TFT系统监控和警报结果")
+    print("TFT system monitoring and alert results")
     print("=" * 60)
     print(json.dumps(result, ensure_ascii=False, indent=2))

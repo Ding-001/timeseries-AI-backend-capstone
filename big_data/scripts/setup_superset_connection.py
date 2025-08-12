@@ -1,47 +1,50 @@
 #!/usr/bin/env python3
 """
-配置Superset连接Hive数据源
-需要在Superset容器中运行或通过API调用
+Configure Superset connection to Hive data source
+Need to run in Superset container or through API calls
 """
 import requests
 import json
 import time
 
+
 def setup_hive_connection():
-    """设置Hive连接"""
-    
-    # Superset配置
+    """Setup Hive connection"""
+
+    # Superset configuration
     superset_url = "http://localhost:8088"
     admin_username = "admin"
     admin_password = "admin"
-    
-    # 登录获取token
+
+    # login to get token
     login_data = {
         "username": admin_username,
         "password": admin_password,
         "provider": "db"
     }
-    
+
     session = requests.Session()
-    
+
     try:
-        # 登录
-        login_response = session.post(f"{superset_url}/api/v1/security/login", json=login_data)
+        # login
+        login_response = session.post(
+            f"{superset_url}/api/v1/security/login", json=login_data)
         if login_response.status_code != 200:
-            print(f"登录失败: {login_response.text}")
+            print(f"Login failed: {login_response.text}")
             return False
-        
-        # 获取CSRF token
-        csrf_response = session.get(f"{superset_url}/api/v1/security/csrf_token")
+
+        # get CSRF token
+        csrf_response = session.get(
+            f"{superset_url}/api/v1/security/csrf_token")
         csrf_token = csrf_response.json().get('result')
-        
-        # 设置header
+
+        # set header
         headers = {
             'X-CSRFToken': csrf_token,
             'Content-Type': 'application/json'
         }
-        
-        # Hive连接配置
+
+        # Hive connection configuration
         hive_config = {
             "database_name": "Hive IAQ Archive",
             "sqlalchemy_uri": "hive://hive@hive-server:10000/iaq_archive",
@@ -62,48 +65,49 @@ def setup_hive_connection():
                 }
             })
         }
-        
-        # 创建数据库连接
+
+        # create database connection
         db_response = session.post(
-            f"{superset_url}/api/v1/database/", 
+            f"{superset_url}/api/v1/database/",
             json=hive_config,
             headers=headers
         )
-        
+
         if db_response.status_code == 201:
-            print("Hive数据源添加成功!")
+            print("Hive data source added successfully!")
             db_id = db_response.json().get('id')
-            
-            # 测试连接
+
+            # test connection
             test_response = session.post(
                 f"{superset_url}/api/v1/database/{db_id}/test_connection",
                 headers=headers
             )
-            
+
             if test_response.status_code == 200:
-                print("Hive连接测试成功!")
+                print("Hive connection test successful!")
             else:
-                print(f"Hive连接测试失败: {test_response.text}")
-            
+                print(f"Hive connection test failed: {test_response.text}")
+
             return True
         else:
-            print(f"添加Hive数据源失败: {db_response.text}")
+            print(f"Failed to add Hive data source: {db_response.text}")
             return False
-            
+
     except Exception as e:
-        print(f"配置过程中出错: {e}")
+        print(f"Error during configuration: {e}")
         return False
 
+
 def create_sample_dataset():
-    """创建示例数据集"""
-    print("创建示例数据集...")
-    
-    # 这里可以添加创建Dataset和Chart的代码
-    # 由于Superset API较复杂，建议手动在UI中创建
-    
+    """Create sample dataset"""
+    print("Creating sample dataset...")
+
+    # here can add code to create Dataset and Chart
+    # since Superset API is complex, recommend manual creation in UI
+
     sample_queries = [
         """
-        -- 每日IAQ数据趋势
+        -- Daily IAQ data trend
         SELECT 
             DATE(timeslot) as date,
             space_identifier,
@@ -115,9 +119,9 @@ def create_sample_dataset():
         GROUP BY DATE(timeslot), space_identifier
         ORDER BY date DESC;
         """,
-        
+
         """
-        -- 房间环境质量对比
+        -- Room environment quality comparison
         SELECT 
             space_identifier,
             year, month,
@@ -130,9 +134,9 @@ def create_sample_dataset():
         GROUP BY space_identifier, year, month
         ORDER BY avg_co2 DESC;
         """,
-        
+
         """
-        -- 历史数据月度统计
+        -- Historical data monthly statistics
         SELECT 
             year, month,
             COUNT(DISTINCT space_identifier) as room_count,
@@ -144,24 +148,26 @@ def create_sample_dataset():
         ORDER BY year DESC, month DESC;
         """
     ]
-    
-    print("示例查询语句:")
+
+    print("Sample query statements:")
     for i, query in enumerate(sample_queries, 1):
-        print(f"\n=== 查询 {i} ===")
+        print(f"\n=== Query {i} ===")
         print(query.strip())
 
+
 if __name__ == '__main__':
-    print("配置Superset连接Hive...")
-    
-    # 等待Superset启动
-    print("等待Superset服务启动...")
+    print("Configuring Superset connection to Hive...")
+
+    # wait for Superset to start
+    print("Waiting for Superset service to start...")
     time.sleep(10)
-    
+
     if setup_hive_connection():
         create_sample_dataset()
-        print("\n配置完成! 请访问 http://localhost:8088 查看Superset")
-        print("用户名: admin")
-        print("密码: admin")
-        print("\n在SQL Lab中可以使用上述示例查询测试Hive连接")
+        print(
+            "\nConfiguration completed! Please visit http://localhost:8088 to view Superset")
+        print("Username: admin")
+        print("Password: admin")
+        print("\nIn SQL Lab you can use the above sample queries to test Hive connection")
     else:
-        print("配置失败，请检查Superset服务状态")
+        print("Configuration failed, please check Superset service status")

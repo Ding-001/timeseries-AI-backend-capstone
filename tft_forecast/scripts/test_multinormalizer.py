@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 def test_multinormalizer():
     """测试MultiNormalizer配置"""
-    logger.info("🔧 测试MultiNormalizer配置...")
+    logger.info("Testing MultiNormalizer configuration...")
     
     # 1. 加载少量数据进行测试
     loader = IAQDataLoader()
@@ -106,19 +106,19 @@ def test_multinormalizer():
                 allow_missing_timesteps=True,
             )
             
-            logger.info(f"  ✅ 成功创建数据集，长度: {len(dataset)}")
+            logger.info(f"  Successfully created dataset, length: {len(dataset)}")
             
             # 尝试创建一个dataloader
             dataloader = dataset.to_dataloader(train=True, batch_size=32, num_workers=0)
             
             # 尝试获取一个batch
             batch = next(iter(dataloader))
-            logger.info(f"  ✅ 成功获取batch，batch大小: {len(batch)}")
+            logger.info(f"  Successfully obtained batch, batch size: {len(batch)}")
             
             break  # 如果成功，退出循环
             
         except Exception as e:
-            logger.error(f"  ❌ 配置失败: {e}")
+            logger.error(f"  Configuration failed: {e}")
             if "NA" in str(e) or "NaN" in str(e):
                 logger.error(f"  发现NaN相关错误，具体信息: {str(e)}")
             continue

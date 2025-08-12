@@ -213,14 +213,14 @@ def main():
         print("="*60)
         
         for task_name, task_result in results['tasks'].items():
-            status = "✅" if task_result.get('success', False) else "❌"
+            status = "SUCCESS" if task_result.get('success', False) else "FAILED"
             print(f"{status} {task_name}: {task_result.get('success', False)}")
         
-        print(f"\n总体状态: {'✅ 成功' if results['overall_success'] else '❌ 失败'}")
+        print(f"\nOverall status: {'SUCCESS' if results['overall_success'] else 'FAILED'}")
         
     except Exception as e:
         logger.error(f"自动化管理器执行失败: {e}")
-        print(f"❌ 自动化执行失败: {e}")
+        print(f"Automation execution failed: {e}")
 
 if __name__ == "__main__":
     main()

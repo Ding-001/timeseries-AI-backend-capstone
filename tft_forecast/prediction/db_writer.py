@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-数据库写入模块
-负责创建预测表和写入预测结果
+Database writing module
+Responsible for creating prediction tables and writing prediction results
 """
 
 import os
@@ -13,7 +13,7 @@ from typing import Dict, Any, Optional
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config.data_config import DATABASE_CONFIG
@@ -21,20 +21,20 @@ from config.data_config import DATABASE_CONFIG
 logger = logging.getLogger(__name__)
 
 class PredictionDBWriter:
-    """预测结果数据库写入器"""
+    """Prediction results database writer"""
     
     def __init__(self):
-        """初始化数据库写入器"""
+        """Initialize database writer"""
         self.db_config = DATABASE_CONFIG
         self.engine = self._create_engine()
         self.prediction_table = self.db_config.get('prediction_table', 'iaq_predictions_v2')
         
-        logger.info("✅ 预测数据库写入器初始化完成")
-        logger.info(f"   数据库: {self.db_config['host']}:{self.db_config['port']}/{self.db_config['database']}")
-        logger.info(f"   预测表: {self.prediction_table}")
+        logger.info("Prediction database writer initialization completed")
+        logger.info(f"   Database: {self.db_config['host']}:{self.db_config['port']}/{self.db_config['database']}")
+        logger.info(f"   Prediction table: {self.prediction_table}")
     
     def _create_engine(self):
-        """创建数据库引擎"""
+        """Create database engine"""
         connection_string = (
             f"postgresql://{self.db_config['user']}:{self.db_config['password']}"
             f"@{self.db_config['host']}:{self.db_config['port']}/{self.db_config['database']}"
@@ -42,8 +42,8 @@ class PredictionDBWriter:
         return create_engine(connection_string, future=True)
     
     def create_prediction_table(self) -> bool:
-        """创建预测表（如果不存在）"""
-        logger.info(f"🔧 检查/创建预测表: {self.prediction_table}")
+        """Create prediction table (if not exists)"""
+        logger.info(f"Checking/creating prediction table: {self.prediction_table}")
         
         # 检查表是否存在
         check_query = f"""
@@ -59,11 +59,11 @@ class PredictionDBWriter:
                 table_exists = result.fetchone()[0]
                 
                 if table_exists:
-                    logger.info(f"✅ 预测表 '{self.prediction_table}' 已存在")
+                    logger.info(f"Prediction table '{self.prediction_table}' already exists")
                     return True
                 
                 # 创建预测表
-                logger.info(f"🔨 创建预测表 '{self.prediction_table}'...")
+                logger.info(f"Creating prediction table '{self.prediction_table}'...")
                 
                 create_table_sql = f"""
                 CREATE TABLE {self.prediction_table} (
@@ -127,16 +127,16 @@ class PredictionDBWriter:
                     connection.execute(text(index_sql))
                 
                 connection.commit()
-                logger.info(f"✅ 预测表 '{self.prediction_table}' 创建成功")
+                logger.info(f"Prediction table '{self.prediction_table}' created successfully")
                 return True
                 
         except SQLAlchemyError as e:
-            logger.error(f"❌ 创建预测表失败: {e}")
+            logger.error(f"Failed to create prediction table: {e}")
             return False
     
     def clear_predictions(self) -> bool:
         """清空现有预测数据（覆盖策略）"""
-        logger.info(f"🧹 清空预测表 '{self.prediction_table}'...")
+        logger.info(f"Clearing prediction table '{self.prediction_table}'...")
         
         try:
             with self.engine.connect() as connection:
@@ -145,11 +145,11 @@ class PredictionDBWriter:
                 connection.commit()
                 
                 deleted_rows = result.rowcount
-                logger.info(f"✅ 已删除 {deleted_rows} 行旧预测数据")
+                logger.info(f"Deleted {deleted_rows} rows of old prediction data")
                 return True
                 
         except SQLAlchemyError as e:
-            logger.error(f"❌ 清空预测表失败: {e}")
+            logger.error(f"Failed to clear prediction table: {e}")
             return False
     
     def write_predictions(self, 
@@ -169,10 +169,10 @@ class PredictionDBWriter:
         Returns:
             bool: 写入是否成功
         """
-        logger.info(f"💾 开始写入预测结果...")
-        logger.info(f"   预测数据量: {len(predictions_df)}")
-        logger.info(f"   预测时间: {prediction_date}")
-        logger.info(f"   预测跨度: {prediction_horizon_hours}小时")
+        logger.info(f"Starting to write prediction results...")
+        logger.info(f"   Prediction data volume: {len(predictions_df)}")
+        logger.info(f"   Prediction time: {prediction_date}")
+        logger.info(f"   Prediction span: {prediction_horizon_hours} hours")
         
         try:
             # 1. 确保预测表存在
@@ -204,11 +204,11 @@ class PredictionDBWriter:
             df_to_write = df_to_write[available_columns]
             
             # 调试信息：打印DataFrame列信息
-            logger.info(f"📋 DataFrame形状: {df_to_write.shape}")
-            logger.info(f"📋 DataFrame列名: {list(df_to_write.columns)}")
+            logger.info(f"DataFrame shape: {df_to_write.shape}")
+            logger.info(f"DataFrame columns: {list(df_to_write.columns)}")
             
             # 4. 写入数据库
-            logger.info(f"📝 写入 {len(df_to_write)} 条预测记录...")
+            logger.info(f"Writing {len(df_to_write)} prediction records...")
             
             df_to_write.to_sql(
                 self.prediction_table,
@@ -219,7 +219,7 @@ class PredictionDBWriter:
                 chunksize=1000
             )
             
-            logger.info("✅ 预测结果写入成功")
+            logger.info("Prediction results written successfully")
             
             # 5. 验证写入结果
             with self.engine.connect() as connection:
@@ -227,12 +227,12 @@ class PredictionDBWriter:
                 result = connection.execute(text(count_query))
                 total_count = result.fetchone()[0]
                 
-                logger.info(f"📊 预测表当前记录数: {total_count}")
+                logger.info(f"Prediction table current record count: {total_count}")
             
             return True
             
         except Exception as e:
-            logger.error(f"❌ 写入预测结果失败: {e}")
+            logger.error(f"Failed to write prediction results: {e}")
             return False
     
     def get_prediction_summary(self) -> Dict[str, Any]:
@@ -274,7 +274,7 @@ class PredictionDBWriter:
                 }
                 
         except Exception as e:
-            logger.error(f"❌ 获取预测摘要失败: {e}")
+            logger.error(f"Failed to get prediction summary: {e}")
             return {}
     
     def __del__(self):
@@ -291,13 +291,13 @@ def test_db_writer():
     
     # 测试创建表
     success = writer.create_prediction_table()
-    print(f"创建表: {'成功' if success else '失败'}")
+    print(f"Create table: {'successful' if success else 'failed'}")
     
     # 获取摘要
     summary = writer.get_prediction_summary()
     if summary:
-        print("\\n预测表摘要:")
-        print(f"基本统计: {summary.get('basic_stats', {})}")
+        print("\\nPrediction table summary:")
+        print(f"Basic statistics: {summary.get('basic_stats', {})}")
 
 if __name__ == "__main__":
     test_db_writer()

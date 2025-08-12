@@ -1,30 +1,30 @@
 #!/bin/bash
 """
-IAQ LLM 公网服务启动脚本
-同时启动本地API服务和Cloudflare隧道
+IAQ LLM Public Network Service Startup Script
+Start local API service and Cloudflare tunnel simultaneously
 """
 
 set -e
 
-echo "🌍 IAQ LLM 公网服务启动"
+echo "IAQ LLM Public Network Service Starting"
 echo "============================"
 
-# 检查cloudflared
+# Check cloudflared
 if ! command -v cloudflared &> /dev/null; then
-    echo "❌ 错误: 找不到cloudflared命令"
-    echo "请先安装: sudo dpkg -i cloudflared-linux-amd64.deb"
+    echo "Error: cloudflared command not found"
+    echo "Please install first: sudo dpkg -i cloudflared-linux-amd64.deb"
     exit 1
 fi
 
-# 获取脚本目录
+# Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# 检查端口占用
+# Check port usage
 PORT=8090
 if lsof -Pi :$PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
-    echo "⚠️  警告: 端口 $PORT 已被占用"
-    echo "正在尝试终止占用进程..."
+    echo "Warning: Port $PORT is already in use"
+    echo "Attempting to terminate occupying process..."
     PID=$(lsof -Pi :$PORT -sTCP:LISTEN -t)
     if [ -n "$PID" ]; then
         kill $PID 2>/dev/null || true
@@ -32,45 +32,45 @@ if lsof -Pi :$PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
     fi
 fi
 
-# 激活conda环境
-echo "🔧 激活conda环境: iaq_llm"
+# Activate conda environment
+echo "Activating conda environment: iaq_llm"
 eval "$(conda shell.bash hook)"
 conda activate iaq_llm
 
-# 进入serve目录
+# Enter serve directory
 cd serve
 
-echo "🚀 启动LLM API服务..."
-# 后台启动API服务
+echo "Starting LLM API service..."
+# Start API service in background
 python server.py &
 API_PID=$!
 
-# 等待API启动
-echo "⏳ 等待API服务启动..."
+# Wait for API to start
+echo "Waiting for API service to start..."
 sleep 10
 
-# 检查API是否成功启动
+# Check if API started successfully
 if curl -s http://localhost:8090/health > /dev/null; then
-    echo "✅ API服务启动成功"
+    echo "API service started successfully"
 else
-    echo "❌ API服务启动失败"
+    echo "API service failed to start"
     kill $API_PID 2>/dev/null || true
     exit 1
 fi
 
 echo ""
-echo "🌐 启动Cloudflare隧道..."
-echo "注意: 隧道启动后将显示公网地址"
-echo "团队成员使用该地址 + /v1 作为OpenAI base_url"
+echo "Starting Cloudflare tunnel..."
+echo "Note: After tunnel starts, public network address will be displayed"
+echo "Team members use this address + /v1 as OpenAI base_url"
 echo ""
-echo "按 Ctrl+C 停止所有服务"
+echo "Press Ctrl+C to stop all services"
 echo ""
 
-# 启动Cloudflare隧道（前台运行）
+# Start Cloudflare tunnel (run in foreground)
 cloudflared tunnel --url http://localhost:8090
 
-# 清理：如果隧道停止，也停止API服务
+# Cleanup: if tunnel stops, also stop API service
 echo ""
-echo "🛑 停止API服务..."
+echo "Stopping API service..."
 kill $API_PID 2>/dev/null || true
-echo "✅ 所有服务已停止"
+echo "All services stopped"

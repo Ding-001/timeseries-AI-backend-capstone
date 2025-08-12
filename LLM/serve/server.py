@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-OpenAI兼容API服务器
-提供与OpenAI API完全兼容的接口
+OpenAI Compatible API Server
+Provides interface completely compatible with OpenAI API
 """
 import os
 import json
@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 import uvicorn
 from sse_starlette.sse import EventSourceResponse
 
-# 延迟导入模型相关库
+# 懒加载模型相关库
 model = None
 tokenizer = None
 
@@ -76,24 +76,24 @@ class ModelList(BaseModel):
     data: List[Model]
 
 def load_model():
-    """加载模型（延迟加载）"""
+    """加载模型（懒加载）"""
     global model, tokenizer
     
     if model is None:
-        print("加载模型中...")
+        print("Loading model...")
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from peft import PeftModel
         
         # 直接加载训练好的完整模型
-        model_path = "../train/latest_model"  # 自动使用最新训练的模型
+        model_path = "../train/latest_model"  # 自动使用最新训练模型
         
-        print(f"加载训练好的GPT-Neo模型: {model_path}")
+        print(f"Loading trained GPT-Neo model: {model_path}")
         
-        # 使用基础模型的结构但加载训练好的权重
+        # 使用基础模型结构但加载训练权重
         base_model_path = "../train/gpt-neo-1.3B"
         
-        # 先加载基础模型获取结构
+        # 首先加载基础模型获取结构
         model = AutoModelForCausalLM.from_pretrained(
             base_model_path,
             torch_dtype=torch.float16,
@@ -101,31 +101,31 @@ def load_model():
             local_files_only=True
         )
         
-        # 加载训练好的权重
+        # 加载训练权重
         try:
             import torch
             state_dict = torch.load(f"{model_path}/pytorch_model.bin", map_location="cpu")
             model.load_state_dict(state_dict, strict=False)
-            print("✅ 训练好的权重加载成功")
+            print("Trained weights loaded successfully")
         except Exception as e:
-            print(f"⚠️ 权重加载失败，使用基础模型: {e}")
+            print(f"Weight loading failed, using base model: {e}")
         
-        # 加载tokenizer
+        # 加载分词器
         tokenizer = AutoTokenizer.from_pretrained(model_path)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
         
         model.eval()
-        print("模型加载完成")
+        print("Model loading completed")
     
     return model, tokenizer
 
 def format_messages(messages: List[ChatMessage]) -> str:
-    """格式化消息为GPT-Neo输入"""
+    """为GPT-Neo输入格式化消息"""
     formatted = ""
     system_prompt = "You are an IAQ (Indoor Air Quality) expert assistant. Answer questions about CO2, Temperature, Humidity, and Occupancy data accurately and concisely."
     
-    # 简化格式适配GPT-Neo
+    # GPT-Neo的简化格式
     formatted += f"System: {system_prompt}\n\n"
     
     # 添加对话历史
@@ -144,7 +144,7 @@ async def generate_completion(
     top_p: float,
     stream: bool
 ) -> AsyncGenerator[str, None]:
-    """生成回复"""
+    """生成响应"""
     import torch
     
     model_instance, tokenizer_instance = load_model()
@@ -173,11 +173,11 @@ async def generate_completion(
         )
         gen_kwargs["streamer"] = streamer
         
-        # 在后台线程生成
+        # 在后台线程中生成
         thread = Thread(target=model_instance.generate, args=(inputs.input_ids,), kwargs=gen_kwargs)
         thread.start()
         
-        # 流式输出
+        # 流输出
         for text in streamer:
             yield text
         
@@ -213,7 +213,7 @@ async def list_models():
 
 @app.post("/v1/chat/completions")
 async def chat_completions(request: ChatCompletionRequest):
-    """聊天补全接口（OpenAI兼容）"""
+    """聊天完成接口（OpenAI兼容）"""
     try:
         # 格式化输入
         prompt = format_messages(request.messages)
@@ -223,7 +223,7 @@ async def chat_completions(request: ChatCompletionRequest):
             async def stream_generator():
                 chunk_id = f"chatcmpl-{uuid.uuid4().hex[:8]}"
                 
-                # 发送初始chunk
+                # 发送初始块
                 yield f"data: {json.dumps({'id': chunk_id, 'object': 'chat.completion.chunk', 'created': int(time.time()), 'model': request.model, 'choices': [{'index': 0, 'delta': {'role': 'assistant'}, 'finish_reason': None}]})}\n\n"
                 
                 # 生成内容
@@ -249,7 +249,7 @@ async def chat_completions(request: ChatCompletionRequest):
                     }
                     yield f"data: {json.dumps(chunk_data)}\n\n"
                 
-                # 发送结束chunk
+                # 发送结束块
                 end_chunk = {
                     "id": chunk_id,
                     "object": "chat.completion.chunk",
@@ -284,7 +284,7 @@ async def chat_completions(request: ChatCompletionRequest):
             ):
                 full_response += text
             
-            # 计算token数（简化）
+            # 计算令牌数量（简化）
             prompt_tokens = len(prompt.split())
             completion_tokens = len(full_response.split())
             
@@ -316,7 +316,7 @@ async def health_check():
 
 if __name__ == "__main__":
     # 预加载模型（可选）
-    print("启动API服务器...")
+    print("Starting API server...")
     load_model()
     
     # 启动服务

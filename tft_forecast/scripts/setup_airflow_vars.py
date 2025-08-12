@@ -70,34 +70,34 @@ def main():
     with open(vars_file, 'w', encoding='utf-8') as f:
         json.dump(variables, f, indent=2, ensure_ascii=False)
     
-    print(f"✅ 变量配置已保存到: {vars_file}")
+    print(f"Variable configuration saved to: {vars_file}")
     
-    # 保存命令到shell脚本
+    # Save commands to shell script
     script_file = airflow_dir / "setup_airflow_vars.sh"
     with open(script_file, 'w', encoding='utf-8') as f:
         f.write("#!/bin/bash\n")
-        f.write("# TFT Airflow变量设置脚本\n")
-        f.write("# 在Airflow容器内执行此脚本\n\n")
+        f.write("# TFT Airflow variable setup script\n")
+        f.write("# Execute this script inside Airflow container\n\n")
         for cmd in commands:
             f.write(f"{cmd}\n")
-        f.write("\necho '所有Airflow变量设置完成!'\n")
+        f.write("\necho 'All Airflow variables setup completed!'\n")
     
-    print(f"✅ 设置脚本已保存到: {script_file}")
+    print(f"Setup script saved to: {script_file}")
     
-    print("\n📋 Airflow变量列表:")
+    print("\nAirflow variables list:")
     print("-" * 30)
     for key, value in variables.items():
         print(f"{key}: {value}")
     
-    print("\n🚀 设置方法:")
-    print("1. 方法一: 在Airflow容器内执行脚本")
+    print("\nSetup methods:")
+    print("1. Method 1: Execute script inside Airflow container")
     print(f"   docker exec -it airflow_airflow-scheduler_1 bash {script_file}")
     
-    print("\n2. 方法二: 手动设置 (如果Web UI可用)")
-    print("   访问 http://localhost:8081/variable/list")
-    print("   逐个添加上述变量")
+    print("\n2. Method 2: Manual setup (if Web UI is available)")
+    print("   Visit http://localhost:8081/variable/list")
+    print("   Add the above variables one by one")
     
-    print("\n3. 方法三: 使用airflow variables import")
+    print("\n3. Method 3: Use airflow variables import")
     print(f"   airflow variables import {vars_file}")
     
     return 0

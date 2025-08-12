@@ -283,8 +283,8 @@ def send_maintenance_summary(**context):
             f"系统健康: {'🟢 正常' if health_result and health_result.get('overall_healthy') else '🔴 异常'}",
             "",
             "备份状态:",
-            f"  模型备份: {'✅ 完成' if backup_paths.get('model') else '❌ 失败'}",
-            f"  数据库备份: {'✅ 完成' if backup_paths.get('database') and '跳过' not in str(backup_paths.get('database')) else '⏭️ 跳过'}",
+            f"  Model backup: {'Completed' if backup_paths.get('model') else 'Failed'}",
+            f"  Database backup: {'Completed' if backup_paths.get('database') and 'skipped' not in str(backup_paths.get('database')).lower() else 'Skipped'}",
             "",
             "清理结果:",
         ]
@@ -304,7 +304,7 @@ def send_maintenance_summary(**context):
         
         if critical_issues:
             for issue in critical_issues:
-                message_lines.append(f"  ⚠️ {issue}")
+                message_lines.append(f"  WARNING {issue}")
         
         message_lines.extend([
             "",

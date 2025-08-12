@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 def prepare_data(days: int = 90) -> pd.DataFrame:
     """准备数据（与训练时完全相同的逻辑）"""
-    logger.info(f"📊 准备数据 ({days}天)...")
+    logger.info(f"Preparing data ({days} days)...")
     
     # 1. 数据加载
     loader = IAQDataLoader()
@@ -57,7 +57,7 @@ def prepare_data(days: int = 90) -> pd.DataFrame:
 
 def split_data(df: pd.DataFrame):
     """使用与训练时完全相同的数据划分逻辑"""
-    logger.info("✂️ 重现训练时的数据划分...")
+    logger.info("Recreating training-time data split...")
     
     # 按时间排序
     df_sorted = df.sort_values(['timeslot', 'space_identifier']).reset_index(drop=True)
@@ -134,7 +134,7 @@ def create_test_dataset(train_df: pd.DataFrame, test_df: pd.DataFrame):
 
 def main():
     """主函数"""
-    print("🚀 创建正确的测试数据集...")
+    print("Creating proper test dataset...")
     print("=" * 60)
     
     try:
@@ -152,11 +152,11 @@ def main():
         with open(test_dataset_path, 'wb') as f:
             pickle.dump(test_dataset, f)
         
-        logger.info(f"✅ 测试数据集已保存: {test_dataset_path}")
+        logger.info(f"Test dataset saved: {test_dataset_path}")
         
         # 5. 输出摘要
         print("\\n" + "=" * 60)
-        print("✅ 测试数据集创建完成！")
+        print("Test dataset creation completed!")
         print("=" * 60)
         print(f"\\n📊 数据集摘要:")
         print(f"   原始测试数据: {len(test_df)} 条记录")

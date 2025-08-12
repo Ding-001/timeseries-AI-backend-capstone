@@ -16,22 +16,22 @@ def custom_generate_unique_id(route: APIRoute) -> str:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
+    # startup
     print("Application startup event triggered...")
-    # Create all tables automatically
+    # create all tables automatically
     engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
     SQLModel.metadata.create_all(engine)
     print("Database tables created.")
-    
-    # Initialize the database with default superuser
+
+    # initialize the database with default superuser
     from app.core.db import init_db
     with Session(engine) as session:
         init_db(session)
     print("Database initialization completed.")
-    
+
     yield
-    
-    # Shutdown
+
+    # shutdown
     print("Application shutdown...")
 
 
@@ -45,7 +45,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Set all CORS enabled origins
+# set all CORS enabled origins
 if settings.all_cors_origins:
     app.add_middleware(
         CORSMiddleware,

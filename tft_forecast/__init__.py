@@ -1,6 +1,6 @@
 """
-TFT IAQ预测系统
-基于Temporal Fusion Transformer的室内空气质量预测系统
+TFT IAQ Prediction System
+Indoor Air Quality prediction system based on Temporal Fusion Transformer
 """
 
 __version__ = "1.0.0"

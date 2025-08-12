@@ -17,7 +17,7 @@ COPY pyproject.toml ./
 # Install dependencies using UV
 RUN uv sync --no-dev
 
-# 安装依赖后补充一行
+# after installing dependencies
 RUN pip install --no-cache-dir kafka-python
 RUN pip install --no-cache-dir sqlmodel
 RUN pip install --no-cache-dir pyjwt

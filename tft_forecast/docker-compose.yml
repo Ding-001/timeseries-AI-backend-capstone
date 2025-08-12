@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  tft-forecast:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tft-forecast
+    restart: unless-stopped
+    
+    environment:
+      # 数据库配置 - 连接到ETL数据库
+      - POSTGRES_SERVER=host.docker.internal
+      - POSTGRES_PORT=5433
+      - POSTGRES_DB=app
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=changethis
+      
+      # Kafka配置
+      - KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
+      - KAFKA_TOPIC=tft_predictions
+      
+      # 应用配置
+      - TFT_ENV=production
+      - PYTHONPATH=/app
+      - LOG_LEVEL=INFO
+    
+    volumes:
+      # 挂载模型和数据目录到宿主机（数据持久化）
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./checkpoints:/app/checkpoints
+      - ./real_test_results:/app/real_test_results
+      - ./quality_test_results:/app/quality_test_results
+    
+    ports:
+      - "8080:8000"
+    
+    networks:
+      - tft-network
+    
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import torch; import pytorch_lightning; import pytorch_forecasting; print('Health OK')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # 快速测试服务 - 验证环境配置
+  tft-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tft-test
+    command: ["python3", "-c", "
+import pytorch_lightning as pl, pytorch_forecasting as pf
+print('✅ Lightning验证完成:', pl.__version__, pf.__version__)
+import sys
+sys.exit(0)
+"]
+    
+    environment:
+      - TFT_ENV=testing
+      - PYTHONPATH=/app
+    
+    networks:
+      - tft-network
+    
+    profiles:
+      - test  # 使用 docker-compose --profile test up 启动
+
+networks:
+  tft-network:
+    driver: bridge

@@ -1,48 +1,46 @@
 #!/bin/bash
-"""
-部署DAG和脚本到Airflow
-"""
+# Deploy DAG and scripts to Airflow
 
-set -e  # 遇到错误立即退出
+set -e  # Exit immediately on error
 
-echo "🚀 开始部署到Airflow..."
+echo "Starting deployment to Airflow..."
 
-# 配置路径
+# Configuration paths
 BIG_DATA_DIR="/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/big_data"
-AIRFLOW_DAGS_DIR="../airflow/dags"  # 根据实际airflow路径调整
+AIRFLOW_DAGS_DIR="../airflow/dags"  # Adjust based on actual airflow path
 
-# 检查Airflow dags目录是否存在
+# Check if Airflow dags directory exists
 if [ ! -d "$AIRFLOW_DAGS_DIR" ]; then
-    echo "❌ Airflow dags目录不存在: $AIRFLOW_DAGS_DIR"
-    echo "请设置正确的AIRFLOW_DAGS_DIR路径"
+    echo "Airflow dags directory does not exist: $AIRFLOW_DAGS_DIR"
+    echo "Please set correct AIRFLOW_DAGS_DIR path"
     exit 1
 fi
 
-echo "📁 复制DAG文件..."
+echo "Copying DAG files..."
 cp "$BIG_DATA_DIR/airflow_dags/pg_to_hive_dag.py" "$AIRFLOW_DAGS_DIR/"
 
-echo "📁 创建scripts目录..."
+echo "Creating scripts directory..."
 mkdir -p "$AIRFLOW_DAGS_DIR/scripts"
 
-echo "📁 复制同步脚本..."
+echo "Copying synchronization scripts..."
 cp "$BIG_DATA_DIR/scripts/airflow_sync.py" "$AIRFLOW_DAGS_DIR/scripts/"
 cp "$BIG_DATA_DIR/scripts/airflow_sync_config.json" "$AIRFLOW_DAGS_DIR/scripts/"
 
-echo "🔧 设置脚本权限..."
+echo "Setting script permissions..."
 chmod +x "$AIRFLOW_DAGS_DIR/scripts/airflow_sync.py"
 
-echo "✅ 部署完成！"
+echo "Deployment completed!"
 echo ""
-echo "📋 部署清单:"
-echo "   - DAG文件: $AIRFLOW_DAGS_DIR/pg_to_hive_dag.py"
-echo "   - 同步脚本: $AIRFLOW_DAGS_DIR/scripts/airflow_sync.py"
-echo "   - 配置文件: $AIRFLOW_DAGS_DIR/scripts/airflow_sync_config.json"
+echo "Deployment checklist:"
+echo "   - DAG file: $AIRFLOW_DAGS_DIR/pg_to_hive_dag.py"
+echo "   - Sync script: $AIRFLOW_DAGS_DIR/scripts/airflow_sync.py"
+echo "   - Config file: $AIRFLOW_DAGS_DIR/scripts/airflow_sync_config.json"
 echo ""
-echo "🔍 下一步操作:"
-echo "1. 重启Airflow服务以加载新DAG"
-echo "2. 在Airflow Web UI中检查DAG是否正常加载"
-echo "3. 手动触发测试运行"
+echo "Next steps:"
+echo "1. Restart Airflow service to load new DAG"
+echo "2. Check if DAG loads normally in Airflow Web UI"
+echo "3. Manually trigger test run"
 echo ""
-echo "📊 测试命令:"
+echo "Test commands:"
 echo "   cd $AIRFLOW_DAGS_DIR/scripts"
 echo "   python3 airflow_sync.py iaq_fact_v2"

@@ -1,4 +1,4 @@
 """
-模型定义模块
-包含TFT模型架构、组件、损失函数等
+Model Definition Module
+Contains TFT model architecture, components, loss functions, etc.
 """

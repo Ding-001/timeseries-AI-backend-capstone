@@ -1,8 +1,8 @@
--- 创建完整的ETL数据归档
+-- Create complete ETL data archive
 CREATE DATABASE IF NOT EXISTS etl_archive;
 USE etl_archive;
 
--- 1. IAQ事实表归档
+-- 1. IAQ fact table archive
 CREATE EXTERNAL TABLE IF NOT EXISTS iaq_fact_archive (
     id BIGINT,
     timeslot TIMESTAMP,
@@ -21,7 +21,7 @@ STORED AS PARQUET
 LOCATION 'hdfs://namenode:9000/data/etl_archive/iaq_fact/'
 TBLPROPERTIES ('parquet.compress'='SNAPPY');
 
--- 2. IAQ宽表归档
+-- 2. IAQ wide table archive
 CREATE EXTERNAL TABLE IF NOT EXISTS iaq_wide_archive (
     id BIGINT,
     timeslot TIMESTAMP,
@@ -68,7 +68,7 @@ STORED AS PARQUET
 LOCATION 'hdfs://namenode:9000/data/etl_archive/iaq_wide/'
 TBLPROPERTIES ('parquet.compress'='SNAPPY');
 
--- 3. IAQ预测结果表归档
+-- 3. IAQ prediction results table archive
 CREATE EXTERNAL TABLE IF NOT EXISTS iaq_predictions_archive (
     id BIGINT,
     prediction_date TIMESTAMP,
@@ -118,7 +118,7 @@ STORED AS PARQUET
 LOCATION 'hdfs://namenode:9000/data/etl_archive/iaq_predictions/'
 TBLPROPERTIES ('parquet.compress'='SNAPPY');
 
--- 4. 电力数据表归档
+-- 4. Electricity data table archive
 CREATE EXTERNAL TABLE IF NOT EXISTS electricity_fact_archive (
     id BIGINT,
     timeslot TIMESTAMP,
@@ -139,7 +139,7 @@ STORED AS PARQUET
 LOCATION 'hdfs://namenode:9000/data/etl_archive/electricity_fact/'
 TBLPROPERTIES ('parquet.compress'='SNAPPY');
 
--- 5. ETL作业日志表（不分区，数据量小）
+-- 5. ETL job log table (not partitioned, small data volume)
 CREATE EXTERNAL TABLE IF NOT EXISTS etl_job_log_archive (
     id BIGINT,
     job_name STRING,
@@ -157,7 +157,7 @@ STORED AS PARQUET
 LOCATION 'hdfs://namenode:9000/data/etl_archive/etl_job_log/'
 TBLPROPERTIES ('parquet.compress'='SNAPPY');
 
--- 6. UNSW学术日历表（维度表，不分区）
+-- 6. UNSW academic calendar table (dimension table, not partitioned)
 CREATE EXTERNAL TABLE IF NOT EXISTS unsw_academic_calendar_archive (
     id BIGINT,
     date_value DATE,
@@ -175,7 +175,7 @@ STORED AS PARQUET
 LOCATION 'hdfs://namenode:9000/data/etl_archive/unsw_academic_calendar/'
 TBLPROPERTIES ('parquet.compress'='SNAPPY');
 
--- 7. 澳大利亚公共假期表（维度表，不分区）
+-- 7. Australia public holidays table (dimension table, not partitioned)
 CREATE EXTERNAL TABLE IF NOT EXISTS australia_public_holidays_archive (
     id BIGINT,
     holiday_date DATE,
@@ -189,8 +189,8 @@ STORED AS PARQUET
 LOCATION 'hdfs://namenode:9000/data/etl_archive/australia_public_holidays/'
 TBLPROPERTIES ('parquet.compress'='SNAPPY');
 
--- 创建HDFS目录
--- 需要执行: 
+-- Create HDFS directories
+-- Need to execute: 
 -- hdfs dfs -mkdir -p /data/etl_archive/iaq_fact /data/etl_archive/iaq_wide /data/etl_archive/iaq_predictions
 -- hdfs dfs -mkdir -p /data/etl_archive/electricity_fact /data/etl_archive/etl_job_log 
 -- hdfs dfs -mkdir -p /data/etl_archive/unsw_academic_calendar /data/etl_archive/australia_public_holidays

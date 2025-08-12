@@ -37,7 +37,7 @@ class AdvancedFeatureEngineer:
         self.scalers = {}
         self.feature_importance = {}
         
-        logger.info("✅ 高级特征工程器初始化完成")
+        logger.info("Advanced feature engineer initialized successfully")
     
     def engineer_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """
@@ -72,12 +72,12 @@ class AdvancedFeatureEngineer:
         # 7. 业务特征
         df = self._create_business_features(df)
         
-        logger.info(f"✅ 特征工程完成: {df.shape}")
+        logger.info(f"Feature engineering completed: {df.shape}")
         return df
     
     def _create_time_series_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """创建时间序列特征"""
-        logger.info("📈 创建时间序列特征...")
+        logger.info("Creating time series features...")
         
         # 滚动窗口特征
         windows = [6, 12, 24, 48]  # 3小时, 6小时, 12小时, 24小时
@@ -140,7 +140,7 @@ class AdvancedFeatureEngineer:
     
     def _create_statistical_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """创建统计特征"""
-        logger.info("📊 创建统计特征...")
+        logger.info("Creating statistical features...")
         
         target_columns = self.feature_config['target_columns']
         
@@ -199,7 +199,7 @@ class AdvancedFeatureEngineer:
     
     def _create_trend_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """创建趋势特征"""
-        logger.info("📈 创建趋势特征...")
+        logger.info("Creating trend features...")
         
         target_columns = self.feature_config['target_columns']
         
@@ -334,7 +334,7 @@ class AdvancedFeatureEngineer:
         Returns:
             List[str]: 选中的特征列表
         """
-        logger.info(f"🎯 执行特征选择 (方法: {method})...")
+        logger.info(f"Performing feature selection (method: {method})...")
         
         # 获取数值特征
         numeric_features = df.select_dtypes(include=[np.number]).columns.tolist()
@@ -357,7 +357,7 @@ class AdvancedFeatureEngineer:
             # 默认返回所有数值特征
             selected_features = numeric_features
         
-        logger.info(f"✅ 选择了 {len(selected_features)} 个特征")
+        logger.info(f"Selected {len(selected_features)} features")
         return selected_features
     
     def get_feature_importance(self, df: pd.DataFrame, target_col: str) -> Dict[str, float]:
@@ -371,7 +371,7 @@ class AdvancedFeatureEngineer:
         Returns:
             Dict[str, float]: 特征重要性字典
         """
-        logger.info("📊 计算特征重要性...")
+        logger.info("Calculating feature importance...")
         
         numeric_features = df.select_dtypes(include=[np.number]).columns.tolist()
         if target_col in numeric_features:
@@ -388,7 +388,7 @@ class AdvancedFeatureEngineer:
         # 按重要性排序
         importance = dict(sorted(importance.items(), key=lambda x: x[1], reverse=True))
         
-        logger.info(f"✅ 计算了 {len(importance)} 个特征的重要性")
+        logger.info(f"Calculated importance for {len(importance)} features")
         return importance
     
     def create_feature_summary(self, df: pd.DataFrame) -> Dict[str, Any]:
@@ -420,7 +420,7 @@ class AdvancedFeatureEngineer:
             }
         }
         
-        logger.info("✅ 特征摘要创建完成")
+        logger.info("Feature summary created successfully")
         return summary
 
 def main():
@@ -438,33 +438,33 @@ def main():
     preprocessor = IAQDataPreprocessor()
     df_processed = preprocessor.fit_transform(df)
     
-    # 创建特征工程器
+    # Create feature engineer
     feature_engineer = AdvancedFeatureEngineer()
     
-    # 执行特征工程
+    # Execute feature engineering
     df_engineered = feature_engineer.engineer_features(df_processed)
     
-    print(f"\n📊 特征工程结果:")
-    print(f"   原始特征数: {df_processed.shape[1]}")
-    print(f"   工程化后特征数: {df_engineered.shape[1]}")
-    print(f"   新增特征数: {df_engineered.shape[1] - df_processed.shape[1]}")
+    print(f"\nFeature engineering results:")
+    print(f"   Original feature count: {df_processed.shape[1]}")
+    print(f"   Engineered feature count: {df_engineered.shape[1]}")
+    print(f"   New feature count: {df_engineered.shape[1] - df_processed.shape[1]}")
     
-    # 创建特征摘要
+    # Create feature summary
     summary = feature_engineer.create_feature_summary(df_engineered)
-    print(f"\n📋 特征摘要:")
-    print(f"   总特征数: {summary['total_features']}")
-    print(f"   数值特征: {summary['numeric_features']}")
-    print(f"   分类特征: {summary['categorical_features']}")
-    print(f"   缺失值: {summary['missing_values']}")
+    print(f"\nFeature summary:")
+    print(f"   Total features: {summary['total_features']}")
+    print(f"   Numeric features: {summary['numeric_features']}")
+    print(f"   Categorical features: {summary['categorical_features']}")
+    print(f"   Missing values: {summary['missing_values']}")
     
-    print(f"\n🔧 特征类型分布:")
+    print(f"\nFeature type distribution:")
     for feature_type, count in summary['feature_types'].items():
         print(f"   {feature_type}: {count}")
     
-    # 特征重要性分析
+    # Feature importance analysis
     if 'co2' in df_engineered.columns:
         importance = feature_engineer.get_feature_importance(df_engineered, 'co2')
-        print(f"\n📊 CO2预测的前10个重要特征:")
+        print(f"\nTop 10 important features for CO2 prediction:")
         for i, (feature, score) in enumerate(list(importance.items())[:10]):
             print(f"   {i+1}. {feature}: {score:.3f}")
 

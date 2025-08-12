@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Docker资源使用情况检查脚本
-对比Docker显示的资源使用和实际物理机资源使用
+Docker resource usage check script
+Compare Docker displayed resource usage with actual physical machine resource usage
 """
 
 import subprocess
@@ -11,7 +11,7 @@ import time
 from datetime import datetime
 
 def get_docker_stats():
-    """获取Docker容器资源使用情况"""
+    """Get Docker container resource usage"""
     try:
         result = subprocess.run(
             ['docker', 'stats', '--no-stream', '--format', 
@@ -21,44 +21,44 @@ def get_docker_stats():
         
         if result.returncode == 0:
             lines = result.stdout.strip().split('\n')
-            if len(lines) > 1:  # 跳过标题行
-                print("🐳 Docker容器资源使用情况:")
-                print(lines[0])  # 打印标题
+            if len(lines) > 1:  # Skip header line
+                print("Docker container resource usage:")
+                print(lines[0])  # Print header
                 for line in lines[1:]:
                     print(line)
                 return lines[1:]
         else:
-            print(f"❌ Docker stats命令失败: {result.stderr}")
+            print(f"Docker stats command failed: {result.stderr}")
             return []
     except subprocess.TimeoutExpired:
-        print("❌ Docker stats命令超时")
+        print("Docker stats command timeout")
         return []
     except FileNotFoundError:
-        print("❌ Docker命令未找到，请确保Docker已安装并运行")
+        print("Docker command not found, please ensure Docker is installed and running")
         return []
 
 def get_system_resources():
-    """获取系统资源使用情况"""
-    # CPU使用率
+    """Get system resource usage"""
+    # CPU usage
     cpu_percent = psutil.cpu_percent(interval=1)
     cpu_count = psutil.cpu_count()
     
-    # 内存使用情况
+    # Memory usage
     memory = psutil.virtual_memory()
     memory_used_gb = memory.used / (1024**3)
     memory_total_gb = memory.total / (1024**3)
     memory_percent = memory.percent
     
-    # 磁盘使用情况
+    # Disk usage
     disk = psutil.disk_usage('/')
     disk_used_gb = disk.used / (1024**3)
     disk_total_gb = disk.total / (1024**3)
     disk_percent = (disk.used / disk.total) * 100
     
-    print("\n💻 系统实际资源使用情况:")
-    print(f"  CPU使用率: {cpu_percent:.1f}% ({cpu_count} 核心)")
-    print(f"  内存使用: {memory_used_gb:.1f}GB / {memory_total_gb:.1f}GB ({memory_percent:.1f}%)")
-    print(f"  磁盘使用: {disk_used_gb:.1f}GB / {disk_total_gb:.1f}GB ({disk_percent:.1f}%)")
+    print("\nActual system resource usage:")
+    print(f"  CPU usage: {cpu_percent:.1f}% ({cpu_count} cores)")
+    print(f"  Memory usage: {memory_used_gb:.1f}GB / {memory_total_gb:.1f}GB ({memory_percent:.1f}%)")
+    print(f"  Disk usage: {disk_used_gb:.1f}GB / {disk_total_gb:.1f}GB ({disk_percent:.1f}%)")
     
     return {
         'cpu_percent': cpu_percent,
@@ -72,35 +72,35 @@ def get_system_resources():
     }
 
 def get_docker_desktop_resources():
-    """获取Docker Desktop资源分配情况"""
+    """Get Docker Desktop resource allocation"""
     try:
-        # 尝试从Docker Desktop配置获取资源限制
+        # Try to get resource limits from Docker Desktop configuration
         result = subprocess.run(['docker', 'system', 'info', '--format', 'json'], 
                               capture_output=True, text=True, timeout=10)
         
         if result.returncode == 0:
             info = json.loads(result.stdout)
             
-            # 从Docker系统信息获取配置
+            # Get configuration from Docker system information
             cpus = info.get('NCPU', 'N/A')
             memory_bytes = info.get('MemTotal', 0)
             memory_gb = memory_bytes / (1024**3) if memory_bytes else 0
             
-            print(f"\n🔧 Docker Desktop资源分配:")
-            print(f"  分配的CPU核心: {cpus}")
-            print(f"  分配的内存: {memory_gb:.1f}GB")
+            print(f"\nDocker Desktop resource allocation:")
+            print(f"  Allocated CPU cores: {cpus}")
+            print(f"  Allocated memory: {memory_gb:.1f}GB")
             
             return {'cpus': cpus, 'memory_gb': memory_gb}
         else:
-            print("❌ 无法获取Docker系统信息")
+            print("Unable to get Docker system information")
             return {}
             
     except Exception as e:
-        print(f"❌ 获取Docker Desktop资源信息失败: {e}")
+        print(f"Failed to get Docker Desktop resource information: {e}")
         return {}
 
 def analyze_resource_usage():
-    """分析资源使用情况并给出建议"""
+    """Analyze resource usage and provide recommendations"""
     print("="*60)
     print("📊 Docker资源使用情况分析")
     print("="*60)

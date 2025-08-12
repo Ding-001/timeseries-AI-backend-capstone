@@ -1,6 +1,6 @@
 """
-数据质量检查器
-检查数据完整性、异常值、时间连续性等
+Data quality checker
+Check data integrity, outliers, time continuity, etc.
 """
 
 import pandas as pd
@@ -11,17 +11,17 @@ from datetime import datetime, timedelta
 import sys
 import os
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config.data_config import QUALITY_CONFIG, FEATURE_CONFIG
 
-# 设置日志
+# Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class DataQualityChecker:
-    """数据质量检查器"""
+    """Data quality checker"""
     
     def __init__(self, config: Dict[str, Any] = None):
         """
@@ -34,7 +34,7 @@ class DataQualityChecker:
         self.feature_config = FEATURE_CONFIG
         self.target_columns = self.feature_config['target_columns']
         
-        logger.info("✅ 数据质量检查器初始化完成")
+        logger.info("Data Quality Checker initialized successfully")
     
     def check_data_quality(self, df: pd.DataFrame) -> Dict[str, Any]:
         """
@@ -46,7 +46,7 @@ class DataQualityChecker:
         Returns:
             Dict: 质量检查结果
         """
-        logger.info("🔍 开始数据质量检查...")
+        logger.info("Starting data quality check...")
         
         results = {
             "timestamp": datetime.now().isoformat(),
@@ -286,46 +286,46 @@ class DataQualityChecker:
         return recommendations
     
     def _log_quality_summary(self, results: Dict[str, Any]):
-        """记录质量检查摘要"""
-        logger.info("📊 数据质量检查完成")
-        logger.info(f"   数据形状: {results['data_shape']}")
-        logger.info(f"   质量评分: {results['overall_score']:.1f}/100")
+        """Log quality check summary"""
+        logger.info("Data quality check completed")
+        logger.info(f"   Data shape: {results['data_shape']}")
+        logger.info(f"   Quality score: {results['overall_score']:.1f}/100")
         
         if results["recommendations"]:
-            logger.warning("⚠️ 发现问题:")
+            logger.warning("Issues found:")
             for rec in results["recommendations"]:
                 logger.warning(f"   - {rec}")
         else:
-            logger.info("✅ 数据质量良好")
+            logger.info("Data quality is good")
 
 def main():
-    """测试数据质量检查器"""
-    print("=== 数据质量检查器测试 ===")
+    """Test data quality checker"""
+    print("=== Data Quality Checker Test ===")
     
-    # 导入数据加载器
+    # Import data loader
     from data_loader import IAQDataLoader
     
-    # 加载测试数据
+    # Load test data
     loader = IAQDataLoader()
-    df = loader.load_data(days=7)  # 加载7天数据
+    df = loader.load_data(days=7)  # Load 7 days data
     
-    # 创建质量检查器
+    # Create quality checker
     checker = DataQualityChecker()
     
-    # 执行质量检查
+    # Execute quality check
     results = checker.check_data_quality(df)
     
-    # 显示结果
-    print(f"\\n📊 质量检查结果:")
-    print(f"   质量评分: {results['overall_score']:.1f}/100")
-    print(f"   数据形状: {results['data_shape']}")
+    # Display results
+    print(f"\\nQuality check results:")
+    print(f"   Quality score: {results['overall_score']:.1f}/100")
+    print(f"   Data shape: {results['data_shape']}")
     
     if results["recommendations"]:
-        print(f"\\n⚠️ 改进建议:")
+        print(f"\\nImprovement recommendations:")
         for rec in results["recommendations"]:
             print(f"   - {rec}")
     else:
-        print("\\n✅ 数据质量良好")
+        print("\\nData quality is good")
 
 if __name__ == "__main__":
     main()

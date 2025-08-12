@@ -13,7 +13,7 @@ services:
       AIRFLOW__CORE__DEFAULT_TIMEZONE: 'Australia/Sydney'
       AIRFLOW__LOGGING__LOGGING_LEVEL: 'INFO'
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
-      # 资源限制优化
+      # resource limit optimization
       AIRFLOW__CORE__PARALLELISM: 1
       AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: 1
       AIRFLOW__WEBSERVER__WORKERS: 1

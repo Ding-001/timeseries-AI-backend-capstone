@@ -28,18 +28,16 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# 移除全局对话历史相关内容
-# conversation_history = []
-MAX_HISTORY_SIZE = 10  # 最多保留10轮对话
+MAX_HISTORY_SIZE = 10  # at most store 10 turns' conversations
 
-# 初始化QA存储collection（启动时执行一次）
+# init qa collection
 try:
     create_qa_collection()
     logger.info("QA pairs collection initialized successfully")
 except Exception as e:
     logger.warning(f"Failed to initialize QA collection: {e}")
 
-# 全局表结构常量
+# table schema
 IAQ_FACT_SCHEMA = '''
 Table name: iaq_fact_v2
 
@@ -68,15 +66,15 @@ Common room pattern:
 - space_identifier follows 'K-C27-XXX', where XXX is the room number
 '''
 
-# 全局统一管理当前OpenAI模型
-OPENAI_CHAT_MODEL = "gpt-4o"  # 默认模型
+# current openai models
+OPENAI_CHAT_MODEL = "gpt-4o"  # default model is gpt-4o
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 
 
 class QuestionRequest(BaseModel):
-    question: str = Field(..., description="用户要提问的问题")
-    file_id: int = Field(..., description="上传数据后返回的唯一文件ID")
-    model: Optional[str] = Field(None, description="要使用的AI模型 (可选)")
+    question: str = Field(..., description="user's question")
+    file_id: int = Field(..., description="file id after uploading data")
+    model: Optional[str] = Field(None, description="model to use (optional)")
 
 
 class QuestionResponse(BaseModel):
@@ -84,7 +82,7 @@ class QuestionResponse(BaseModel):
     question: str
     timestamp: str
     model_used: str
-    option: Optional[str] = None  # 新增
+    option: Optional[str] = None  # for visualization
 
 
 @router.post("/ask", response_model=QuestionResponse)
@@ -95,21 +93,21 @@ async def ask_question(
     db: Session = Depends(get_db)
 ):
     """
-    智能问答主流程：
-    1. 用户提问，前端ask
-    2. 后端ask处理
-        - 2.0 对话历史增强（根据历史Q&A增强当前问题上下文）
-        - 2.1 意图分类，识别问题类型（查询/分析/预测）
-        - 2.2 问题embedding
-    3. rag检索（Qdrant向量数据库）
-    4. sql查询分析数据（如需要）
-    5. prompt拼装给OpenAI llm
-    6. 调用chat completion接口生成自然语言回答
-    7. 记录本轮Q&A到对话历史
-    8. 返回前端
+    Q&A:
+    1. user ask a question (frontend)
+    2. backend ask router
+        2.1 enhance question with history (history q&a, qdrant)
+        2.2 classify intent (analysis, prediction, visualization, chat)
+        2.3 question embedding
+    3. rad retrieve (qdrant)
+    4. sql query (if needed)
+    5. build prompt to openai llm
+    6. generate answer with openai llm
+    7. record q&a to history
+    8. return answer to frontend
     """
     try:
-        # 每次请求时从数据库获取当前用户最近N条历史
+        # get history q&a from database
         history_list = crud.get_chat_history_by_user(
             session=db,
             user_id=current_user.id,
@@ -121,34 +119,38 @@ async def ask_question(
                 "question": h.question,
                 "answer": h.answer,
                 "timestamp": h.created_at.isoformat()
-                # 可根据需要加更多字段
             }
             for h in history_list
         ]
-        # 使用前端传递的模型参数，如果没有则使用默认模型
+        # get model from frontend, if not provided, use default model
         selected_model = request.model if request.model else OPENAI_CHAT_MODEL
+        # log the model
+        logger.info(
+            f"provided model: {request.model}, actual used model: {selected_model}")
 
-        # 记录前端传递的模型参数
-        logger.info(f"前端传递的model参数: {request.model}, 实际使用模型: {selected_model}")
-
-        # 0. 结合对话历史增强问题上下文
+        # enhance question with history
         enhanced_question = enhance_question_with_history(
             request.question, current_user.id, db)
-        # 1. 用OpenAI LLM标准化指标名
+
+        # normalize metrics with openai
         normalized_question = normalize_metrics_with_llm(
             enhanced_question, model=selected_model)
-        # 1. 意图分类，识别问题类型（查询/分析/预测/可视化）
+
+        # classify intent (analysis, prediction, visualization, chat)
         intent = classify_intent(normalized_question, model=selected_model)
-        print(intent)
-        # 2.2 问题embedding & 3. rag检索（Qdrant向量数据库）
+        logger.info(f"intent: {intent}")
+
+        # question embedding and rag retrieve (qdrant)
         rag_results = rag_retrieve(
             normalized_question, model=OPENAI_EMBEDDING_MODEL)
-        # 统一初始化
+
+        # init
         data_context = ""
         sql_result = None
         predict_result = None  # type: Any
-        option = None  # 新增
-        # visualize分支
+        option = None
+
+        # visualize
         if intent == "visualize":
             def is_query_like(question: str) -> bool:
                 keywords = [
@@ -156,58 +158,61 @@ async def ask_question(
                 ]
                 return any(k in question.lower() for k in keywords)
             data_for_visual = None
-            # 1. 当前问题包含查询条件，自动查数据
+            # if this is a query question, get data from database
             if is_query_like(normalized_question):
                 schema = IAQ_FACT_SCHEMA
                 try:
+                    # generate and execute sql
                     sql = generate_sql(normalized_question,
                                        schema, model=selected_model)
                     raw_sql_result = await execute_sql_async(sql)
                     data_for_visual = process_sql_result_timezone(
                         raw_sql_result) if raw_sql_result else None
-                    print(f"Raw SQL result: {raw_sql_result}")
+                    logger.info(f"Raw SQL result: {raw_sql_result}")
                 except Exception as e:
-                    print(
+                    logger.error(
                         f"SQL for visualization failed: {e}, fallback to history.")
-            # fallback: 没有查到数据或SQL失败，回溯历史
+            # if no data for visualization, fallback to history
             if not data_for_visual:
                 for conv in reversed(conversation_history):
                     if conv.get("sql_result"):
                         data_for_visual = conv["sql_result"]
                         break
-            # 3. 可视化
+            # generate visualization
             if data_for_visual:
                 option = generate_visualization(
                     data_for_visual, user_instruction=normalized_question)
             else:
                 option = None
-            print(f"Visualization option: {option}")
+            logger.info(f"Visualization option: {option}")
             data_context = ""
-        # sql查询分析数据（如需要）
+        # sql query
         elif intent == "sql":
-            print("sql begin...")
+            logger.info("sql begin...")
             schema = IAQ_FACT_SCHEMA
             sql = generate_sql(normalized_question, schema,
                                model=selected_model)
             print(f"SQL: {sql}")
-            raw_sql_result = await execute_sql_async(sql)  # 异步调用
-            # 处理时区转换
+            # async execute sql
+            raw_sql_result = await execute_sql_async(sql)
+            # process timezone
             sql_result = process_sql_result_timezone(
                 raw_sql_result) if raw_sql_result else None
-            print(f"Raw SQL result: {raw_sql_result}")
-            print(f"Processed SQL result: {sql_result}")
+            logger.info(f"Raw SQL result: {raw_sql_result}")
+            logger.info(f"Processed SQL result: {sql_result}")
         elif intent == "predict":
-            # 预测分支，使用基于历史数据的预测
+            # predict with history
             try:
                 predict_result = await predict_iaq_with_historical_data(
                     question=normalized_question,
                     model=selected_model
                 )
                 logger.info(
-                    f"预测完成: {predict_result.get('predictions', {}).keys()}")
+                    f"Predict finished: {predict_result.get('predictions', {}).keys()}")
             except Exception as e:
-                logger.error(f"预测失败: {e}")
-                # 降级到默认预测
+                logger.error(f"Predict failed: {e}")
+                # fallback to default predict
+                # this is the prediction result from our own prediction model
                 predict_result = {
                     "predictions": {
                         "Temp": {"values": [22.5, 23.1, 22.8, 23.5]},
@@ -215,44 +220,43 @@ async def ask_question(
                         "Humidity": {"values": [55, 58, 62, 59]},
                         "Occupancy": {"values": [12, 15, 18, 14]}
                     },
-                    "error": f"预测服务暂时不可用，使用默认预测: {str(e)}"
+                    "error": f"Prediction service temporarily unavailable, using default prediction: {str(e)}"
                 }
-        else:  # chat分支，处理聊天、对话摘要、知识问答等
-            # 检查是否是对话摘要类请求
+        else:  # chat
+            # check if this is a summary request
             summary_keywords = ['summary', 'summarize', 'recap',
                                 'previous', 'before', 'discussed', 'talked']
             is_summary_request = any(
                 keyword in normalized_question.lower() for keyword in summary_keywords)
             if is_summary_request and conversation_history:
-                # 生成对话摘要上下文
+                # generate conversation summary
                 data_context = generate_conversation_summary(
                     conversation_history)
             else:
-                # 一般聊天，不需要特殊处理
+                # normal chat
                 data_context = ""
-        # 5. prompt拼装给OpenAI llm
-        # data_context已在上面的分支中设置，这里不重复设置
+
+        # build prompt to openai llm
         has_chart = option is not None
         prompt = build_prompt(normalized_question, sql_result,
                               predict_result, data_context, has_chart=has_chart)
 
-        # 6. 调用chat completion接口生成详细自然语言回答
+        # generate detailed answer with openai llm
         detailed_answer = get_final_answer(prompt, model=selected_model)
 
-        # 7. 如果option不为None，转为JSON字符串（None会变成null）
+        # if option is not None, convert to json string (echarts visualization)
         option_json = json.dumps(option) if option is not None else None
 
-        # 8. 立即返回给前端
+        # return answer to frontend
         response = QuestionResponse(
             answer=detailed_answer,
-            question=request.question,  # 返回原始问题
+            question=request.question,
             timestamp=datetime.now().isoformat(),
             model_used=selected_model,
             option=option_json
         )
 
-        # 9. 添加后台任务处理 short_answer 生成和存储
-        # 创建新的数据库session用于后台任务
+        # add background task to generate short_answer and store to qdrant and database
         background_db = SessionLocal()
         background_tasks.add_task(
             process_and_store_qa,
@@ -265,9 +269,10 @@ async def ask_question(
         )
 
         return response
+
     except Exception as e:
         logger.error(f"Ask question failed: {str(e)}")
-        # 更详细的错误处理
+        # error handling
         if "OpenAI" in str(e) or "API" in str(e):
             raise HTTPException(
                 status_code=503, detail="AI service temporarily unavailable")
@@ -288,19 +293,19 @@ def process_and_store_qa(
     db_session: Session
 ):
     """
-    后台处理：生成short_answer并存储到Qdrant和数据库
+    background task: generate short_answer and store to qdrant and database
     """
     try:
-        # 6.1 生成英文简略版答案
+        # generate short_answer
         summary_prompt = f"Please summarize the following answer in one concise English sentence, focusing on the core conclusion.\n\nAnswer:\n{detailed_answer}"
         short_answer = get_final_answer(
             summary_prompt, model=OPENAI_CHAT_MODEL)
 
-        # 7. 存储问答对到Qdrant（异步进行，不影响响应速度）
+        # store qa pair to qdrant
         try:
             store_qa_pair(
                 question=question,
-                answer=short_answer,  # 用简略版
+                answer=short_answer,
                 intent=intent,
                 sql_result=sql_result,
                 embedding_model=OPENAI_EMBEDDING_MODEL
@@ -308,14 +313,14 @@ def process_and_store_qa(
         except Exception as e:
             logger.warning(f"Failed to store QA pair to Qdrant: {e}")
 
-        # 7.1 存储详细问答历史到chat_history表
+        # store detailed qa history to chat_history table
         try:
             create_chat_history(
                 session=db_session,
                 user_id=user_id,
                 question=question,
-                answer=detailed_answer,  # 用详细版
-                short_answer=short_answer  # 新增，存简略版
+                answer=detailed_answer,
+                short_answer=short_answer
             )
         except Exception as e:
             logger.warning(
@@ -326,5 +331,5 @@ def process_and_store_qa(
     except Exception as e:
         logger.error(f"Background processing failed: {str(e)}")
     finally:
-        # 确保数据库session被正确关闭
+        # close database session
         db_session.close()

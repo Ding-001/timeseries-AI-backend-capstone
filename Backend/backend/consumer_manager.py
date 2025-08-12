@@ -36,7 +36,8 @@ def setup_logging(log_level: str = "INFO") -> None:
 
 def signal_handler(signum, frame):
     """Handle shutdown signals"""
-    logging.info(f"Received signal {signum}, shutting down gracefully...")
+    logger = logging.getLogger(__name__)
+    logger.info(f"Received signal {signum}, shutting down gracefully...")
     if consumer_manager and consumer_manager.consumer:
         consumer_manager.consumer.close()
     sys.exit(0)

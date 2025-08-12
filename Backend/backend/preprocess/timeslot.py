@@ -3,7 +3,7 @@ import pandas as pd
 
 def process_time(df: pd.DataFrame) -> pd.DataFrame:
     """
-    convert Timeslot to datetime type
+    Convert Timeslot to datetime type
     args: df, the dataframe to be processed
     returns: df (unified datetime)
     """

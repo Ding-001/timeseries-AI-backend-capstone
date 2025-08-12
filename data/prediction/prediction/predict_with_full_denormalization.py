@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""完整的逆归一化预测脚本：两步逆归一化到物理量"""
+"""Complete denormalization prediction script: two-step denormalization to physical quantities"""
 
 import pandas as pd
 import numpy as np
@@ -9,9 +9,9 @@ from pytorch_forecasting import TimeSeriesDataSet, TemporalFusionTransformer
 from pytorch_forecasting.data import MultiNormalizer, GroupNormalizer
 
 def main():
-    print("=== 完整逆归一化预测 ===")
+    print("=== Complete Denormalization Prediction ===")
     
-    # 加载数据
+    # Load data
     train_df = pd.read_csv("../input_data/train_data.csv")
     test_df = pd.read_csv("../input_data/test_data.csv")
     train_df['Timeslot'] = pd.to_datetime(train_df['Timeslot'])
@@ -21,7 +21,7 @@ def main():
         data_info = json.load(f)
     
     target_columns = data_info["target_columns"]
-    print(f"目标变量: {target_columns}")
+    print(f"Target variables: {target_columns}")
     
     # 创建数据集
     target_normalizer = MultiNormalizer([GroupNormalizer(groups=["SpaceIdentifier"]) for _ in target_columns])
@@ -42,7 +42,7 @@ def main():
     model.eval()
     
     # 执行预测
-    print("执行预测...")
+    print("Executing prediction...")
     predictions = model.predict(test_dataset, mode="prediction", return_index=True)
     
     # 提取预测结果

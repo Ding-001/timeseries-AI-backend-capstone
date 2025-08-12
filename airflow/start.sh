@@ -1,103 +1,101 @@
 #!/bin/bash
 
-# Airflow自动化部署启动脚本
-# 作用：完全自动化启动Airflow服务，无需手动干预
-
+# airflow auto deploy script
 set -e
 
-echo "🚀 开始自动化部署Airflow..."
+echo "start auto deploy airflow..."
 
-# 检查Docker是否运行
+# check if docker is running
 if ! docker info > /dev/null 2>&1; then
-    echo "❌ Docker未运行，请先启动Docker"
+    echo "docker is not running, please start docker"
     exit 1
 fi
 
-# 检查Docker Compose是否安装
+# check if docker compose is installed
 if ! command -v docker-compose > /dev/null 2>&1; then
-    echo "❌ Docker Compose未安装，请先安装Docker Compose"
+    echo "docker compose is not installed, please install docker compose"
     exit 1
 fi
 
-# 进入airflow目录
+# enter airflow directory
 cd "$(dirname "$0")"
 
-# 设置必要的环境变量
+# set necessary environment variables
 export AIRFLOW_UID=$(id -u)
 export AIRFLOW_PROJ_DIR=$PWD
 
-echo "📋 环境信息:"
+echo "environment info:"
 echo "  - AIRFLOW_UID: $AIRFLOW_UID"
 echo "  - AIRFLOW_PROJ_DIR: $AIRFLOW_PROJ_DIR"
 
-# 清理之前的部署（如果存在）
-echo "🧹 清理之前的部署..."
+# clean up previous deployment (if exists)
+echo "clean up previous deployment..."
 docker-compose down -v 2>/dev/null || true
 
-# 创建必要的目录和设置权限
-echo "📁 创建必要目录..."
+# create necessary directories and set permissions
+echo "create necessary directories..."
 mkdir -p dags logs plugins config scripts
 chmod 755 dags logs plugins config scripts 2>/dev/null || true
 
-# 一步到位：初始化并启动所有服务
-echo "🔧 自动化初始化并启动Airflow..."
+# one-click: initialize and start all services
+echo "auto initialize and start airflow..."
 docker-compose up -d
 
-# 智能等待服务就绪
-echo "⏳ 等待服务自动初始化完成..."
+# smart wait for services to be ready
+echo "wait for services to be ready..."
 for i in {1..20}; do
-    # 检查服务状态而不是Web UI响应
+    # check service status instead of web ui response
     WEBSERVER_STATUS=$(docker-compose ps airflow-webserver | grep -c "Up" || echo "0")
     SCHEDULER_STATUS=$(docker-compose ps airflow-scheduler | grep -c "Up" || echo "0")
     
     if [ "$WEBSERVER_STATUS" -gt 0 ] && [ "$SCHEDULER_STATUS" -gt 0 ]; then
-        echo "✅ 核心服务已启动，检查Web UI..."
-        # 再检查Web UI
+        echo "core services are running, check web ui..."
+        # check web ui again
         for j in {1..6}; do
             if curl -s -o /dev/null -w "%{http_code}" http://localhost:8081 | grep -q "200"; then
-                echo "✅ Airflow Web UI已就绪！"
+                echo "airflow web ui is ready!"
                 break 2
             else
-                echo "   Web UI初始化中... ($j/6)"
+                echo "web ui initializing... ($j/6)"
                 sleep 5
             fi
         done
         break
     elif [ $i -eq 20 ]; then
-        echo "⚠️ 服务启动超时，请检查日志..."
-        echo "🔍 当前服务状态:"
+        echo "services startup timeout, please check logs..."
+        echo "current service status:"
         docker-compose ps
         echo ""
-        echo "📋 可以手动检查日志："
-        echo "  docker-compose logs airflow-webserver"
-        echo "  docker-compose logs airflow-scheduler"
+        echo "can manually check logs:"
+        echo "docker-compose logs airflow-webserver"
+        echo "docker-compose logs airflow-scheduler"
         break
     else
-        echo "   等待服务启动... ($i/20)"
+        echo "waiting for services to start... ($i/20)"
         sleep 6
     fi
 done
 
-# 检查服务状态
-echo "🔍 最终服务状态:"
+# check service status
+echo "final service status:"
 docker-compose ps
 
-# 显示访问信息
+# display access information
 echo ""
-echo "✅ Airflow自动化部署完成！"
+echo "airflow auto deploy completed!"
 echo ""
-echo "🌐 访问信息:"
-echo "  - Web UI: http://localhost:8081"
-echo "  - 用户名: admin"
-echo "  - 密码: admin123"
+echo "access information:"
+echo "  - web ui: http://localhost:8081"
+echo "  - username: admin"
+echo "  - password: admin123"
 echo ""
-echo "📝 常用命令:"
-echo "  - 查看日志: docker-compose logs -f [服务名]"
-echo "  - 停止服务: docker-compose down"
-echo "  - 重启服务: docker-compose restart"
-echo "  - 查看状态: docker-compose ps"
+echo "common commands:"
+echo "  - check logs: docker-compose logs -f [service name]"
+echo "  - stop services: docker-compose down"
+echo "  - restart services: docker-compose restart"
+echo "  - check status: docker-compose ps"
 echo ""
-echo "📚 DAG文件位置: ./dags/"
-echo "📋 日志文件位置: ./logs/"
+echo "dag files location: ./dags/"
+echo "log files location: ./logs/"
 echo ""
-echo "🎯 下次启动只需运行: ./start.sh"
+echo "next start only need to run: ./start.sh"

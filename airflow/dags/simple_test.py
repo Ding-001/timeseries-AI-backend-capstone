@@ -1,47 +1,50 @@
 """
-最简单的测试DAG
-用于快速验证Airflow核心功能
+simplest test DAG
+for quick verification of Airflow core functionality
 """
 
 from datetime import datetime
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
+
 def hello_world():
-    """最简单的Hello World任务"""
-    print("🌍 Hello World from Airflow!")
-    print("✅ 任务执行成功")
+    """simplest Hello World task"""
+    print("Hello World from Airflow!")
+    print("task executed successfully")
     return "success"
 
+
 def add_numbers():
-    """简单的数学计算任务"""
+    """simple math calculation task"""
     result = 2 + 3
-    print(f"🔢 计算结果: 2 + 3 = {result}")
+    print(f"calculation result: 2 + 3 = {result}")
     return result
 
-# 创建最简单的DAG
+
+# create simplest DAG
 simple_dag = DAG(
     'simple_test',
-    description='最简单的测试DAG',
-    schedule_interval=None,  # 手动触发
+    description='simplest test DAG',
+    schedule_interval=None,  # manual trigger
     start_date=datetime(2025, 1, 1),
     catchup=False,
     tags=['test', 'simple']
 )
 
-# 任务1: Hello World
+# task 1: Hello World
 hello_task = PythonOperator(
     task_id='hello_world',
     python_callable=hello_world,
     dag=simple_dag
 )
 
-# 任务2: 简单计算
+# task 2: simple calculation
 math_task = PythonOperator(
     task_id='math_calculation',
     python_callable=add_numbers,
     dag=simple_dag
 )
 
-# 设置依赖
+# set dependencies
 hello_task >> math_task

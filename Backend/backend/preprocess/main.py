@@ -3,6 +3,7 @@ import sys
 import subprocess
 import warnings
 import multiprocessing as mp
+import logging
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed
 
 import pandas as pd
@@ -11,26 +12,29 @@ from .timeslot import process_time
 from .clean import clean_sheet
 # from .split import split_by_level
 
+# configure logger
+logger = logging.getLogger(__name__)
+
 warnings.filterwarnings("ignore")
 
 
 def preprocess_excel(file_path: str) -> pd.DataFrame:
     """
-    只做excel→csv→清洗→时间标准化→合并为长表DataFrame
+    Only do excel→csv→cleaning→time standardization→merge to long table DataFrame
     args: file_path, the path of the excel file
-    returns: 清洗好的长表DataFrame，若失败返回None
+    returns: cleaned long table DataFrame, returns None if failed
     """
     try:
         real_sheets = pd.ExcelFile(file_path).sheet_names
-        print("📄 实际 Sheet 列表:", real_sheets)
+        logger.info("Actual sheet list: %s", real_sheets)
     except Exception as e:
-        print("❌ 打开 Excel 文件失败:", e)
+        logger.error("Failed to open Excel file: %s", e)
         return None
     sheet_names = ["CO2", "Humidity", "Occupancy", "Temp1", "Temp2"]
 
     if not os.path.exists("temp_csv"):
         success = convert_excel_to_csv_parallel(file_path, sheet_names)
-        print(f"🔍 Excel 转换结果：{success}")
+        logger.info("Excel conversion result: %s", success)
         if not success:
             return None
 
@@ -47,10 +51,10 @@ def preprocess_excel(file_path: str) -> pd.DataFrame:
                 df = result[1]
                 processed_data[sheet_name] = df
             except Exception as e:
-                print(f"🔍 处理 sheet 失败: {e}")
+                logger.error("Failed to process sheet: %s", e)
                 return None
 
-    # 合并所有sheet为长表
+    # merge all sheets to long table
     long_df = []
     for sheet_name, df in processed_data.items():
         if sheet_name == "Occupancy":
@@ -58,7 +62,7 @@ def preprocess_excel(file_path: str) -> pd.DataFrame:
         else:
             value_col = "PropertyValue"
 
-        # 检查是否有Level列，如果没有则添加
+        # check if Level column exists, if not then add it
         if "Level" not in df.columns:
             from .split import extract_level
             df["Level"] = extract_level(df["SpaceIdentifier"])
@@ -68,7 +72,7 @@ def preprocess_excel(file_path: str) -> pd.DataFrame:
         temp["Metric"] = sheet_name
         long_df.append(temp)
     merged_long = pd.concat(long_df, ignore_index=True)
-    # 统一时间格式
+    # standardize time format
     merged_long = merged_long.dropna(
         subset=["Timeslot", "SpaceIdentifier"]).reset_index(drop=True)
     merged_long = merged_long.sort_values(
@@ -78,7 +82,7 @@ def preprocess_excel(file_path: str) -> pd.DataFrame:
 
 def convert_excel_to_csv_parallel(file_path: str, sheet_names: list[str]) -> bool:
     """
-    use xlsx2csv to read excel (fast than pandas and openpyxl)
+    Use xlsx2csv to read excel (faster than pandas and openpyxl)
     args: file_path, the path of the excel file, sheet_names, the names of the sheets
     """
     output_dir = "temp_csv"
@@ -87,7 +91,7 @@ def convert_excel_to_csv_parallel(file_path: str, sheet_names: list[str]) -> boo
     all_success = True
     future_to_sheet = {}
 
-    # 使用 with 语句自动管理进程池
+    # use with statement to automatically manage process pool
     with ProcessPoolExecutor(max_workers=min(5, len(sheet_names))) as executor:
         for name in sheet_names:
             future = executor.submit(
@@ -108,16 +112,16 @@ def convert_excel_to_csv_parallel(file_path: str, sheet_names: list[str]) -> boo
 
 def read_sheet_to_csv(file_path: str, sheet_name: str, output_dir: str) -> bool:
     """
-    单个sheet读取函数，用于多进程并行处理
-    使用xlsx2csv (C实现) 直接读取Excel，比openpyxl更快
+    Single sheet reading function, used for multi-process parallel processing
+    uses xlsx2csv (C implementation) to directly read Excel, faster than openpyxl
     """
     csv_path = os.path.join(output_dir, f"{sheet_name}.csv")
 
     if os.path.exists(csv_path):
-        return True  # 文件已存在，跳过转换
+        return True  # file already exists, skip conversion
 
     try:
-        # 使用 xlsx2csv 命令行工具转换
+        # use xlsx2csv command line tool for conversion
         cmd = [
             sys.executable, '-m', 'xlsx2csv',
             '-n', sheet_name,
@@ -135,7 +139,7 @@ def read_sheet_to_csv(file_path: str, sheet_name: str, output_dir: str) -> bool:
 
 def process_sheet_parallel(sheet_name: str) -> tuple:
     """
-    parallel process single sheet
+    Parallel process single sheet
     args: sheet_name, the name of the sheet
     returns: (sheet_name, processed_dataframe)
     """
@@ -145,8 +149,9 @@ def process_sheet_parallel(sheet_name: str) -> tuple:
         # drop unnecessary column C27
         df = df.drop(columns=["BuildingIdentifier"])
     else:
-        # 打印一次方便调试，也可以用 logging
-        print(f"⚠️  {sheet_name} 中没有 BuildingIdentifier 列，已跳过删除")
+        # print once for debugging convenience, can also use logging
+        logger.warning(
+            "No BuildingIdentifier column in %s, skipping deletion", sheet_name)
     # format time
     df = process_time(df)
 

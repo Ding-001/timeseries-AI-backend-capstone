@@ -77,8 +77,11 @@ touch /app/logs/etl_cron.log /app/logs/etl_stats.log\n\
 # 记录启动完成\n\
 echo "$(date): ETL container started successfully" >> /app/logs/etl_stats.log\n\
 \n\
-echo "ETL scheduler is running. Monitoring logs..."\n\
-tail -f /app/logs/etl_cron.log /app/logs/etl_stats.log' > /app/start_etl.sh \
+echo "ETL scheduler is running. Starting Kafka consumer..."\n\
+# 启动Kafka消费者在后台\n\
+python3 /app/etl_kafka_consumer.py >> /app/logs/etl_kafka.log 2>&1 &\n\
+echo "Kafka consumer started. Monitoring logs..."\n\
+tail -f /app/logs/etl_cron.log /app/logs/etl_stats.log /app/logs/etl_kafka.log' > /app/start_etl.sh \
     && chmod +x /app/start_etl.sh
 
 # 设置环境变量
