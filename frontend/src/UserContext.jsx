@@ -15,26 +15,26 @@ export const UserProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [accounts, setAccounts] = useState([]);
   
-  // 简化的主题状态管理 - 預設為 dark mode
+
   const [isDarkMode, setIsDarkMode] = useState(true);
 
-  // Sidebar状态管理
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // 文件ID状态管理
+
   const [fileId, setFileId] = useState("");
 
-  // 简单的深浅色切换
+
   const toggleTheme = () => {
     setIsDarkMode(prev => !prev);
   };
 
-  // Sidebar切换
+
   const toggleSidebar = () => {
     setSidebarOpen(prev => !prev);
   };
 
-  // 应用主题到HTML元素
+
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');

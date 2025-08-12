@@ -37,7 +37,7 @@ export default function Sidebar() {
     <div
       className={`transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden tech-glass-card relative sidebar-bg ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'}`}
     >
-      {/* 科技感邊框動畫 */}
+
       <div className="absolute inset-0 tech-border rounded-none pointer-events-none"></div>
       
       <div
@@ -48,7 +48,7 @@ export default function Sidebar() {
         <button
           onClick={() => {
             toggleSidebar();
-            // 强制触发动画
+
             if (menuIconRef.current) {
               const currentRotation = sidebarOpen ? 0 : 90;
               menuIconRef.current.style.transform = `rotate(${currentRotation}deg)`;
@@ -76,7 +76,7 @@ export default function Sidebar() {
               animationDelay: `${index * 0.1}s`,
             }}
           >
-            {/* 懸浮效果背景 */}
+
             <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
             
             <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
@@ -94,13 +94,13 @@ export default function Sidebar() {
           </div>
         ))}
         
-        {/* 主题切换按钮 */}
+
         <div
           className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group`}
           onClick={toggleTheme}
           tabIndex={0}
         >
-          {/* 懸浮效果背景 */}
+
           <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
           
           <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
@@ -118,16 +118,16 @@ export default function Sidebar() {
         </div>
       </div>
       
-      {/* 底部登出按钮 */}
+
       <div className="mt-auto pb-[20px] relative z-10">
         <div
           className="flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer text-tech-cyan-400 hover:text-red-400 transition-all duration-300 hover:scale-105 relative group"
           onClick={() => {
-            logout(); // 清除用户状态和token，并自动跳转到登录页面
+            logout();
           }}
           tabIndex={0}
         >
-          {/* 懸浮效果背景 */}
+
           <div className="absolute inset-0 bg-red-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
           
           <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
