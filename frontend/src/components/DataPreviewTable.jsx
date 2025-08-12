@@ -6,7 +6,7 @@ import { useUser } from '../UserContext';
 export default function DataPreviewTable({ headers, data, hasFileSelected, success }) {
   const { isDarkMode } = useUser();
   
-  // 如果有成功信息，显示成功信息
+
   if (success) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -17,26 +17,26 @@ export default function DataPreviewTable({ headers, data, hasFileSelected, succe
     );
   }
   
-  // 如果没有数据
+
   if (!headers || headers.length === 0 || !data || data.length === 0) {
-    // 如果已经选择了文件但还没有数据，显示扫描动画（正在解析）
+
     if (hasFileSelected) {
       return (
         <div className="flex items-center justify-center h-full relative overflow-hidden tech-glass-card">
-          {/* 扫描光动画容器 */}
+
           <div className="absolute inset-0 file-processing-scanner">
             <div className="tech-scan-beam"></div>
             <div className="tech-scan-beam" style={{animationDelay: '0.7s'}}></div>
             <div className="tech-scan-beam" style={{animationDelay: '1.4s'}}></div>
           </div>
-          {/* 加载提示 */}
+
           <div className="relative z-10 text-tech-cyan-400 animate-pulse">
             Processing file...
           </div>
         </div>
       );
     }
-    // 如果没有选择文件，显示提示
+
     return (
       <div className="flex items-center justify-center h-full">
         <div className={`text-lg ${isDarkMode ? 'text-white/60' : 'text-gray-600'} animate-fade-in`}>
@@ -46,7 +46,7 @@ export default function DataPreviewTable({ headers, data, hasFileSelected, succe
     );
   }
 
-  // 创建列配置
+
   const columns = useMemo(
     () => [
       {

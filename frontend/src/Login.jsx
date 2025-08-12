@@ -10,7 +10,7 @@ export default function Login() {
   const location = useLocation();
   const { accounts, login, addAccount, findAccount, isDarkMode, toggleTheme } = useUser();
   
-  // 登入狀態
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -22,34 +22,34 @@ export default function Login() {
   const [useBackendAuth, setUseBackendAuth] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  // 註冊步驟2
+
   const [step2, setStep2] = useState(false);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [step2Error, setStep2Error] = useState("");
-  // 儲存註冊資料顯示
+
   const [enrolInfo, setEnrolInfo] = useState(null);
 
-  // 啟動畫面狀態
+
   const [showSplash, setShowSplash] = useState(true);
   const [animationPhase, setAnimationPhase] = useState(0);
 
-  // 控制啟動畫面顯示時間和階段
+
   useEffect(() => {
     const timers = [
-      setTimeout(() => setAnimationPhase(1), 200), // 開始隧道動畫
-      setTimeout(() => setAnimationPhase(2), 800), // 顯示文字
-      setTimeout(() => setAnimationPhase(3), 1800), // 文字完全顯示
-      setTimeout(() => setAnimationPhase(4), 2500), // 開始淡出
-      setTimeout(() => setShowSplash(false), 3000), // 完成動畫
+      setTimeout(() => setAnimationPhase(1), 200),
+      setTimeout(() => setAnimationPhase(2), 800),
+      setTimeout(() => setAnimationPhase(3), 1800),
+      setTimeout(() => setAnimationPhase(4), 2500),
+      setTimeout(() => setShowSplash(false), 3000),
     ];
     
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  // 生成星星 - 使用 useMemo 快取
+
   const starPositions = useMemo(() => 
     Array.from({ length: 30 }, (_, i) => ({
       left: Math.random() * 100,

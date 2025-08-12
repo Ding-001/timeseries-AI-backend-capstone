@@ -41,7 +41,7 @@ export default function Booking2() {
            // 获取统计信息来诊断问题
            try {
              const statsResponse = await getSensorDataStatsAPI();
-             console.log("传感器数据统计:", statsResponse);
+             console.log("Sensor data statistics:", statsResponse);
              
              if (statsResponse.total_records === 0) {
                setError("No sensor data in database. Please upload sensor data files through the Upload Data page first.");
@@ -77,7 +77,7 @@ export default function Booking2() {
           }
         });
         
-        console.log("转换后的空间数据:", spaceData); // 调试日志
+        console.log("Converted space data:", spaceData); // Debug log
 
       const availableSpaces = Object.keys(spaceData);
       
@@ -177,7 +177,7 @@ export default function Booking2() {
         }
       }
       
-      console.log('Generated room data (Booking2):', mockData); // 调试日志
+      console.log('Generated room data (Booking2):', mockData); // Debug log
       setRoomData(mockData);
 
       // 简化房间动画效果

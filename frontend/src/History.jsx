@@ -22,12 +22,12 @@ export default function History() {
     setLoading(true);
     setError("");
 
-    console.log("🔄 Loading chat history...", { page, pageSize });
+    console.log("Loading chat history...", { page, pageSize });
 
     try {
       const response = await getChatHistoryAPI(page, pageSize, null);
 
-      console.log("📡 Raw API response:", response);
+      console.log("Raw API response:", response);
 
       // 转换API响应数据格式以匹配UI组件的期望格式
       const formattedHistory = response.items.map((item) => ({
@@ -44,13 +44,13 @@ export default function History() {
       setTotalPages(response.total_pages);
       setTotalRecords(response.total);
 
-      console.log("✅ Chat history loaded:", {
+      console.log("Chat history loaded:", {
         page: response.page,
         total: response.total,
         items: formattedHistory.length,
       });
     } catch (err) {
-      console.error("❌ Failed to load chat history:", err.message);
+      console.error("Failed to load chat history:", err.message);
 
       let errorMessage = "Failed to load chat history. ";
       if (err.message.includes("Authentication failed")) {
@@ -100,7 +100,7 @@ export default function History() {
     setLoading(true);
     setError("");
 
-    console.log("🗑️ Deleting selected chat history:", selectedIds);
+    console.log("Deleting selected chat history:", selectedIds);
 
     try {
       let response;
@@ -110,12 +110,12 @@ export default function History() {
         response = await batchDeleteChatHistoryAPI(selectedIds);
       }
 
-      console.log("✅ Delete response:", response);
+      console.log("Delete response:", response);
 
       // 重新加载当前页面的数据
       await loadChatHistory(currentPage);
     } catch (err) {
-      console.error("❌ Failed to delete chat history:", {
+      console.error("Failed to delete chat history:", {
         error: err.message,
         stack: err.stack,
         selectedIds,
@@ -149,16 +149,16 @@ export default function History() {
     setLoading(true);
     setError("");
 
-    console.log("🗑️ Starting to clear all chat history...");
+    console.log("Starting to clear all chat history...");
 
     try {
       const response = await clearAllChatHistoryAPI();
-      console.log("✅ Clear all response:", response);
+      console.log("Clear all response:", response);
 
       // 重新加载数据
       await loadChatHistory(1);
     } catch (err) {
-      console.error("❌ Failed to clear all chat history:", {
+      console.error("Failed to clear all chat history:", {
         error: err.message,
         stack: err.stack,
         name: err.name,

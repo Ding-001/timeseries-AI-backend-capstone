@@ -13,16 +13,16 @@ export default function AskQuestion() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [showResult, setShowResult] = useState(false);
   
-  // 對話歷史狀態
+
   const [conversations, setConversations] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState("");
   const [currentUseApi, setCurrentUseApi] = useState(true);
   const [currentSelectedModel, setCurrentSelectedModel] = useState("gpt-4o");
   const navigate = useNavigate();
-  const { isDarkMode, fileId } = useUser(); // 從全局狀態獲取fileId
+  const { isDarkMode, fileId } = useUser();
   const conversationEndRef = useRef(null);
 
-  // 可用模型列表
+
   const availableModels = [
     { value: "gpt-4o", label: "GPT-4o" },
     { value: "gpt-4o-mini", label: "GPT-4o-mini" },
@@ -30,22 +30,22 @@ export default function AskQuestion() {
     { value: "gpt-4.1-mini", label: "GPT-4.1 mini" },
   ];
 
-  // 滾動引用（主要由Result組件處理滾動）
+
   const scrollToBottom = () => {
-    // 延遲滾動，讓Result組件的滾動先執行
+
     setTimeout(() => {
       conversationEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, 300);
   };
 
-  // 當conversations變化時觸發滾動（與Result組件配合）
+
   useEffect(() => {
     if (conversations.length > 0) {
       scrollToBottom();
     }
   }, [conversations]);
 
-  // Fix textarea initial height
+
   useEffect(() => {
     const textareas = document.querySelectorAll('.question-input');
     textareas.forEach(textarea => {
@@ -79,14 +79,14 @@ export default function AskQuestion() {
         const response = await askQuestionAPI(question, fileId, model);
         answer = response.answer;
         option = response.option;
-        console.log('📊 Received response:', { answer: answer.substring(0, 100) + '...', option });
+        console.log('Received response:', { answer: answer.substring(0, 100) + '...', option });
       } else {
-        // 模擬API調用延遲
+
         await new Promise(resolve => setTimeout(resolve, 2000));
         answer = "Not connected to AI. Please upload a data file and check 'Using AI' option to get real AI responses.";
       }
       
-      // 更新對話的回答
+
       setConversations(prev => 
         prev.map((conv, index) => 
           index === prev.length - 1 
@@ -95,11 +95,11 @@ export default function AskQuestion() {
         )
       );
       
-      // 注意：历史记录现在由后端自动保存，不需要前端手动保存
+
     } catch (error) {
       console.error('API call failed:', error);
       
-      // 更新對話的錯誤信息
+
       setConversations(prev => 
         prev.map((conv, index) => 
           index === prev.length - 1 
@@ -129,20 +129,20 @@ export default function AskQuestion() {
     
     console.log('Processing question:', question);
     
-    // 保存當前問題
+
     const submittedQuestion = question;
     const submittedUseApi = useApi;
     const submittedModel = selectedModel;
     
-    // 立即清空輸入框
+
     setQuestion("");
     setUseApi(true);
     setSelectedModel("gpt-4o");
     
-    // 開始動畫
+
     setIsAnimating(true);
     
-    // 動畫結束後顯示結果並添加對話
+
     setTimeout(() => {
       setShowResult(true);
       setIsAnimating(false);
@@ -160,12 +160,12 @@ export default function AskQuestion() {
     const useApi = currentUseApi;
     const model = currentSelectedModel;
     
-    // 清空輸入框
+
     setCurrentQuestion("");
     setCurrentUseApi(true);
     setCurrentSelectedModel("gpt-4o");
     
-    // 添加新對話
+
     addNewConversation(question, useApi, model);
   };
 
@@ -179,7 +179,7 @@ export default function AskQuestion() {
     setCurrentUseApi(true);
     setCurrentSelectedModel("gpt-4o");
     setIsAnimating(false);
-    // Reset textarea height
+
     const textareas = document.querySelectorAll('.question-input');
     textareas.forEach(textarea => {
       textarea.style.height = '2.75rem';
@@ -187,33 +187,28 @@ export default function AskQuestion() {
     });
   };
 
-  // 緊急重置功能 - 如果狀態卡住了
-  const handleEmergencyReset = () => {
-    setShowResult(false);
-    setConversations([]);
-    setQuestion("");
-    setUseApi(true);
-    setSelectedModel("gpt-4o");
-    setCurrentQuestion("");
-    setCurrentUseApi(true);
-    setCurrentSelectedModel("gpt-4o");
-    setIsAnimating(false);
-    // Reset textarea height
+
+  const resetTextareas = () => {
     const textareas = document.querySelectorAll('.question-input');
     textareas.forEach(textarea => {
       textarea.style.height = '2.75rem';
       textarea.style.overflowY = 'hidden';
     });
+  };
+
+  const handleEmergencyReset = () => {
+    handleStartNewConversation();
+    resetTextareas();
   };
 
   return (
     <div className="flex h-screen w-full relative app-background overflow-hidden">
-      {/* 科技感背景覆蓋層 */}
+
       <div className="absolute inset-0 tech-bg-blur"></div>
       
       <Sidebar />
       <div className="flex-1 flex flex-col relative z-10">
-        {/* 科技感標題欄 - 固定在顶部 */}
+
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg relative tech-glass-card flex-shrink-0">
           <span
             className="tech-title font-bold tracking-widest text-[22px] tech-float"
@@ -223,7 +218,7 @@ export default function AskQuestion() {
           </span>
         </div>
 
-        {/* 可滚动的内容区域 */}
+
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto overflow-x-hidden">
             <div className="flex flex-col items-center justify-center relative min-h-full overflow-hidden">
