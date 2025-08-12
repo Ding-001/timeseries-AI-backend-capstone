@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import ReactECharts from 'echarts-for-react';
 
 export default function Result({ 
-  conversations = [], // 對話歷史陣列 [{question, answer, error, useApi, isLoading}]
-  onStartNewConversation, // 開新對話的回調
+  conversations = [],
+  onStartNewConversation,
   isAnimating = false,
   currentQuestion,
   setCurrentQuestion,
@@ -19,93 +19,129 @@ export default function Result({
   const chatContainerRef = useRef(null);
   const [containerHeight, setContainerHeight] = useState(400);
 
-  // 解析图表配置的辅助函数
   const parseChartOption = (option) => {
     if (!option) return null;
     
     try {
-      const parsedOption = typeof option === 'string' ? JSON.parse(option) : option;
+      const parsed = typeof option === 'string' ? JSON.parse(option) : option;
       
-      // 应用深色模式主题
-      if (isDarkMode && parsedOption) {
-        // 设置标题颜色
-        if (parsedOption.title) {
-          parsedOption.title.textStyle = {
-            ...parsedOption.title.textStyle,
+      // Apply dark mode styling if enabled
+      if (isDarkMode && parsed) {
+        // Apply dark mode colors to title
+        if (parsed.title) {
+          parsed.title.textStyle = {
+            ...parsed.title.textStyle,
             color: '#ffffff'
           };
-          if (parsedOption.title.subtextStyle) {
-            parsedOption.title.subtextStyle = {
-              ...parsedOption.title.subtextStyle,
+          if (parsed.title.subtextStyle) {
+            parsed.title.subtextStyle = {
+              ...parsed.title.subtextStyle,
               color: '#cccccc'
             };
           }
         }
         
-        // 设置图例颜色
-        if (parsedOption.legend) {
-          parsedOption.legend.textStyle = {
-            ...parsedOption.legend.textStyle,
+        // Apply dark mode colors to legend
+        if (parsed.legend) {
+          parsed.legend.textStyle = {
+            ...parsed.legend.textStyle,
             color: '#ffffff'
           };
         }
         
-        // 设置坐标轴颜色
-        if (parsedOption.xAxis) {
-          const xAxis = Array.isArray(parsedOption.xAxis) ? parsedOption.xAxis : [parsedOption.xAxis];
-          xAxis.forEach(axis => {
+        // Apply dark mode colors to xAxis
+        if (parsed.xAxis) {
+          const xAxes = Array.isArray(parsed.xAxis) ? parsed.xAxis : [parsed.xAxis];
+          xAxes.forEach(axis => {
             if (axis) {
-              axis.axisLabel = { ...axis.axisLabel, color: '#cccccc' };
-              axis.axisLine = { ...axis.axisLine, lineStyle: { ...axis.axisLine?.lineStyle, color: '#666666' } };
-              axis.splitLine = { ...axis.splitLine, lineStyle: { ...axis.splitLine?.lineStyle, color: '#333333' } };
+              axis.axisLabel = {
+                ...axis.axisLabel,
+                color: '#cccccc'
+              };
+              axis.axisLine = {
+                ...axis.axisLine,
+                lineStyle: {
+                  ...axis.axisLine?.lineStyle,
+                  color: '#666666'
+                }
+              };
+              axis.splitLine = {
+                ...axis.splitLine,
+                lineStyle: {
+                  ...axis.splitLine?.lineStyle,
+                  color: '#333333'
+                }
+              };
               if (axis.name) {
-                axis.nameTextStyle = { ...axis.nameTextStyle, color: '#ffffff' };
+                axis.nameTextStyle = {
+                  ...axis.nameTextStyle,
+                  color: '#ffffff'
+                };
               }
             }
           });
         }
         
-        if (parsedOption.yAxis) {
-          const yAxis = Array.isArray(parsedOption.yAxis) ? parsedOption.yAxis : [parsedOption.yAxis];
-          yAxis.forEach(axis => {
+        // Apply dark mode colors to yAxis
+        if (parsed.yAxis) {
+          const yAxes = Array.isArray(parsed.yAxis) ? parsed.yAxis : [parsed.yAxis];
+          yAxes.forEach(axis => {
             if (axis) {
-              axis.axisLabel = { ...axis.axisLabel, color: '#cccccc' };
-              axis.axisLine = { ...axis.axisLine, lineStyle: { ...axis.axisLine?.lineStyle, color: '#666666' } };
-              axis.splitLine = { ...axis.splitLine, lineStyle: { ...axis.splitLine?.lineStyle, color: '#333333' } };
+              axis.axisLabel = {
+                ...axis.axisLabel,
+                color: '#cccccc'
+              };
+              axis.axisLine = {
+                ...axis.axisLine,
+                lineStyle: {
+                  ...axis.axisLine?.lineStyle,
+                  color: '#666666'
+                }
+              };
+              axis.splitLine = {
+                ...axis.splitLine,
+                lineStyle: {
+                  ...axis.splitLine?.lineStyle,
+                  color: '#333333'
+                }
+              };
               if (axis.name) {
-                axis.nameTextStyle = { ...axis.nameTextStyle, color: '#ffffff' };
+                axis.nameTextStyle = {
+                  ...axis.nameTextStyle,
+                  color: '#ffffff'
+                };
               }
             }
           });
         }
         
-        // 设置工具提示背景
-        if (parsedOption.tooltip) {
-          parsedOption.tooltip.backgroundColor = 'rgba(50, 50, 50, 0.9)';
-          parsedOption.tooltip.borderColor = '#666666';
-          parsedOption.tooltip.textStyle = {
-            ...parsedOption.tooltip.textStyle,
+        // Apply dark mode colors to tooltip
+        if (parsed.tooltip) {
+          parsed.tooltip.backgroundColor = 'rgba(50, 50, 50, 0.9)';
+          parsed.tooltip.borderColor = '#666666';
+          parsed.tooltip.textStyle = {
+            ...parsed.tooltip.textStyle,
             color: '#ffffff'
           };
         }
         
-        // 设置网格背景（如果需要）
-        if (parsedOption.grid) {
-          parsedOption.grid.backgroundColor = 'transparent';
+        // Apply dark mode colors to grid background
+        if (parsed.grid) {
+          parsed.grid.backgroundColor = 'transparent';
         }
       }
       
-      return parsedOption;
+      return parsed;
     } catch (error) {
       console.error('Failed to parse chart option:', error);
       return null;
     }
   };
 
-  // 清理 ResizeObserver 的函数
+
   useEffect(() => {
     return () => {
-      // 组件卸载时清理所有的 ResizeObserver
+
       const containers = document.querySelectorAll('[data-echarts-container]');
       containers.forEach(container => {
         if (container._resizeObserver) {
@@ -117,7 +153,7 @@ export default function Result({
   }, []);
 
 
-  // 自動滾動到最新訊息
+
   useEffect(() => {
     if (chatContainerRef.current) {
       const scrollToBottom = () => {
@@ -264,7 +300,7 @@ export default function Result({
                   </div>
                   {conv.useApi && (
                     <div className="text-xs opacity-75 mt-[4px]">
-                      📊 Using AI
+                      Using AI
                     </div>
                   )}
                 </div>
@@ -311,10 +347,10 @@ export default function Result({
                         <div className="text-tech-cyan-400 text-sm animate-fade-in">
                           <div className="whitespace-pre-wrap">{conv.answer}</div>
                           {(() => {
-                            console.log("🧪 conv.option raw:", conv.option);
+                            console.log("conv.option raw:", conv.option);
 
                             const parsedOption = parseChartOption(conv.option);
-                            console.log("🧪 parsedOption:", parsedOption);
+                            console.log("parsedOption:", parsedOption);
                             
                             if (!conv.option) return null;
                             

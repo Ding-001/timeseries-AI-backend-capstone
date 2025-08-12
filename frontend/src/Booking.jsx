@@ -11,9 +11,7 @@ import { useUser } from "./UserContext"
 import { getSensorDataAPI, getRealtimeForecastAPI, getSensorDataStatsAPI } from "./api"
 import Copyright from "./Copyright"
 
-// DataGrid component for forecast data table
 function ForecastDataGrid({ data, isDarkMode }) {
-  // Create columns configuration
   const columns = useMemo(
     () => [
       {
@@ -29,7 +27,7 @@ function ForecastDataGrid({ data, isDarkMode }) {
       },
       {
         key: 'timestamp',
-        name: '⏰ Time',
+        name: 'Time',
         minWidth: 120,
         resizable: true,
         formatter: ({ row }) => (
@@ -42,7 +40,7 @@ function ForecastDataGrid({ data, isDarkMode }) {
       },
       {
         key: 'temperature',
-        name: '🌡️ Temperature (°C)',
+        name: 'Temperature (°C)',
         minWidth: 150,
         resizable: true,
         formatter: ({ row }) => (
@@ -55,7 +53,7 @@ function ForecastDataGrid({ data, isDarkMode }) {
       },
       {
         key: 'co2',
-        name: '💨 CO2 (ppm)',
+        name: 'CO2 (ppm)',
         minWidth: 130,
         resizable: true,
         formatter: ({ row }) => (
@@ -68,7 +66,7 @@ function ForecastDataGrid({ data, isDarkMode }) {
       },
       {
         key: 'humidity',
-        name: '💧 Humidity (%)',
+        name: 'Humidity (%)',
         minWidth: 140,
         resizable: true,
         formatter: ({ row }) => (
@@ -81,7 +79,7 @@ function ForecastDataGrid({ data, isDarkMode }) {
       },
       {
         key: 'occupancy',
-        name: '👥 Occupancy',
+        name: 'Occupancy',
         minWidth: 120,
         resizable: true,
         formatter: ({ row }) => (
@@ -96,7 +94,6 @@ function ForecastDataGrid({ data, isDarkMode }) {
     [isDarkMode]
   );
 
-  // Prepare row data
   const rows = useMemo(
     () => data.map((row, index) => ({
       ...row,
@@ -146,22 +143,20 @@ export default function Booking() {
   const [error, setError] = useState("")
   const [availableBuildings, setAvailableBuildings] = useState([])
   const [availableFloors, setAvailableFloors] = useState([])
-  const [sensorAvailableFloors, setSensorAvailableFloors] = useState([]) // 传感器模式可用楼层
-  const [forecastAvailableFloors, setForecastAvailableFloors] = useState([]) // 预测模式可用楼层
+  const [sensorAvailableFloors, setSensorAvailableFloors] = useState([])
+  const [forecastAvailableFloors, setForecastAvailableFloors] = useState([])
   const [dataInitialized, setDataInitialized] = useState(false)
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
   const [forecastMode, setForecastMode] = useState(false)
   const [forecastData, setForecastData] = useState(null)
-  const [floorsLoading, setFloorsLoading] = useState(false) // 楼层加载状态
+  const [floorsLoading, setFloorsLoading] = useState(false)
   const hoveredRoomRef = useRef(null)
 
-  // 辅助函数：获取房间详细数据
   const getRoomDetailData = (room) => {
     if (!room || !room.allForecasts) return []
     return room.allForecasts
   }
 
-  // 辅助函数：获取指标单位
   const getMetricUnit = (seriesName) => {
     switch (seriesName) {
       case 'Temperature':
@@ -177,21 +172,18 @@ export default function Booking() {
     }
   }
 
-  // 辅助函数：获取指标显示名称
   const getMetricDisplayNames = () => {
     return ['Temperature', 'CO2', 'Humidity', 'Occupancy']
   }
 
-  // 辅助函数：获取时间标签
   const getTimeLabels = (data) => {
     return data.map(item => new Date(item.timestamp).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}))
   }
 
-  // 辅助函数：生成图表系列数据
   const generateChartSeries = (data) => {
     const series = []
     
-    // Temperature系列
+    // Temperature series
     if (data.some(item => item.temperature !== null && item.temperature !== undefined)) {
       series.push({
         name: 'Temperature',
@@ -206,7 +198,7 @@ export default function Booking() {
       })
     }
 
-    // CO2系列
+    // CO2 series
     if (data.some(item => item.co2 !== null && item.co2 !== undefined)) {
       series.push({
         name: 'CO2',
@@ -221,7 +213,7 @@ export default function Booking() {
       })
     }
 
-    // Humidity系列
+    // Humidity series
     if (data.some(item => item.humidity !== null && item.humidity !== undefined)) {
       series.push({
         name: 'Humidity',
@@ -236,7 +228,7 @@ export default function Booking() {
       })
     }
 
-    // Occupancy系列
+    // Occupancy series
     if (data.some(item => item.occupancy !== null && item.occupancy !== undefined)) {
       series.push({
         name: 'Occupancy',
@@ -254,22 +246,21 @@ export default function Booking() {
     return series
   }
 
-  // 初始化可用建筑物和楼层数据
   const initializeBuildingAndFloorData = async () => {
     try {
       setLoading(true);
       setError("");
       
-      // 获取传感器数据统计信息
+      // Get sensor data statistics
       const statsResponse = await getSensorDataStatsAPI();
-      console.log("传感器数据统计:", statsResponse);
+      console.log("Sensor data statistics:", statsResponse);
       
       if (statsResponse.total_records === 0) {
         setError("No sensor data available. Please upload sensor data first.");
         return;
       }
 
-      // 获取传感器数据以分析可用的建筑物和楼层
+      // Get sensor data to analyze available buildings and floors
       const sensorResponse = await getSensorDataAPI({ limit: 1000 });
       const sensorData = sensorResponse.data || [];
       
@@ -278,7 +269,7 @@ export default function Booking() {
         return;
       }
 
-      // 提取唯一的建筑物和楼层
+      // Extract unique buildings and floors
       const buildingSet = new Set();
       const floorSet = new Set();
       
@@ -287,9 +278,9 @@ export default function Booking() {
           buildingSet.add(item.building);
         }
         if (item.level) {
-          // 过滤掉明显是房间号的level（如LG02, LG03等）
+          // Filter out room numbers (like LG02, LG03)
           const level = item.level;
-          // 只保留标准楼层格式：LG, G, L1, L2等，排除带数字后缀的房间号
+          // Keep only standard floor formats: LG, G, L1, L2, exclude room numbers
           if (level && /^(LG|G|L\d+)$/.test(level)) {
             floorSet.add(level);
           }
@@ -298,35 +289,35 @@ export default function Booking() {
 
       const buildings = Array.from(buildingSet).sort();
       
-      // 自定义楼层排序：LG -> G -> L1 -> L2 -> ...
+      // Custom floor sorting: LG -> G -> L1 -> L2 -> ...
       const floors = Array.from(floorSet).sort((a, b) => {
-        // LG (Lower Ground) 应该在最前面
+        // LG (Lower Ground) should be first
         if (a === 'LG' && b !== 'LG') return -1;
         if (b === 'LG' && a !== 'LG') return 1;
         
-        // G (Ground) 在LG之后
+        // G (Ground) after LG
         if (a === 'G' && b !== 'G' && b !== 'LG') return -1;
         if (b === 'G' && a !== 'G' && a !== 'LG') return 1;
         
-        // L开头的楼层按数字排序
+        // L-prefixed floors sorted by number
         if (a.startsWith('L') && b.startsWith('L')) {
           const numA = parseInt(a.substring(1));
           const numB = parseInt(b.substring(1));
           return numA - numB;
         }
         
-        // 其他情况按字母排序
+        // Other cases sorted alphabetically
         return a.localeCompare(b);
       });
       
-      console.log("可用建筑物:", buildings);
-      console.log("可用楼层:", floors);
+      console.log("Available buildings:", buildings);
+      console.log("Available floors:", floors);
       
       setAvailableBuildings(buildings);
       setAvailableFloors(floors);
-      setSensorAvailableFloors(floors); // 保存传感器模式的楼层
+      setSensorAvailableFloors(floors);
       
-      // 设置默认选中第一个建筑物和楼层
+      // Set default building and floor
       if (buildings.length > 0 && !selectedBuilding) {
         setSelectedBuilding(buildings[0]);
       }
@@ -344,18 +335,17 @@ export default function Booking() {
     }
   };
 
-  // 加载预测数据和可用楼层
   const loadForecastFloorsAndData = async () => {
     try {
       setFloorsLoading(true)
       console.log('Loading forecast floors...')
       
-      const response = await getRealtimeForecastAPI(24) // 获取全部24小时数据
+      const response = await getRealtimeForecastAPI(24)
       if (response && response.floors) {
-        // 提取预测数据中的可用楼层
+        // Extract available floors from forecast data
         const forecastFloors = new Set()
         response.floors.forEach(floor => {
-          // 转换楼层ID格式
+          // Convert floor ID format
           const floorId = floor.floor_id
           if (floorId === '0' || floorId === 'G') {
             forecastFloors.add('G')
@@ -370,7 +360,7 @@ export default function Booking() {
           }
         })
         
-        // 自定义楼层排序
+        // Custom floor sorting
         const sortedForecastFloors = Array.from(forecastFloors).sort((a, b) => {
           if (a === 'LG' && b !== 'LG') return -1
           if (b === 'LG' && a !== 'LG') return 1
@@ -401,13 +391,12 @@ export default function Booking() {
     }
   }
 
-  // 加载预测数据
   const loadForecastData = async () => {
     try {
       setLoading(true)
       console.log('Loading full 24-hour forecast data...')
       
-      const response = await getRealtimeForecastAPI(24) // 获取全部24小时数据
+      const response = await getRealtimeForecastAPI(24)
       if (response && response.floors) {
         setForecastData(response)
         console.log('Forecast data loaded:', response)
@@ -424,7 +413,6 @@ export default function Booking() {
     }
   }
 
-  // 从传感器数据生成房间数据
   const generateRoomDataFromSensor = async () => {
     if (!showRooms || !selectedBuilding || !selectedFloor) return;
     
@@ -433,29 +421,29 @@ export default function Booking() {
     
     try {
       if (forecastMode) {
-        // 预测模式：获取预测数据
+        // Forecast mode: get prediction data
         const forecastResponse = await loadForecastData();
         if (!forecastResponse) {
           setError("Failed to load forecast data");
           return;
         }
         
-        // 转换预测数据为房间数据格式
+        // Convert forecast data to room format
         const mockData = {};
         
         forecastResponse.floors.forEach(floor => {
-          // 楼层匹配逻辑 - 处理不同的楼层ID格式
+          // Floor matching logic - handle different floor ID formats
           let floorMatches = false;
           
-          // 直接匹配
+          // Direct match
           if (floor.floor_id === selectedFloor) {
             floorMatches = true;
           }
-          // L1 格式匹配数字楼层（L1 -> 1, L2 -> 2）
+          // L1 format matches numeric floors (L1 -> 1, L2 -> 2)
           else if (selectedFloor.startsWith('L') && floor.floor_id === selectedFloor.substring(1)) {
             floorMatches = true;
           }
-          // 数字楼层匹配 L 格式（1 -> L1, 2 -> L2）
+          // Numeric floors match L format (1 -> L1, 2 -> L2)
           else if (selectedFloor === `L${floor.floor_id}`) {
             floorMatches = true;
           }
@@ -464,22 +452,22 @@ export default function Booking() {
             floor.rooms.forEach(room => {
               const roomId = room.room_id;
               
-              // 获取最新的预测数据（通常是第一个）
+              // Get latest forecast data (usually first)
               const latestForecast = room.forecasts[0];
               
               if (latestForecast) {
-                // 从房间ID中提取显示编号
+                // Extract display number from room ID
                 const displayNumber = roomId.replace(/^.*-/, "");
                 
-                // 智能楼层检查：根据房间编号判断是否在正确楼层
+                // Smart floor check: determine correct floor from room number
                 const roomFloorFromNumber = Math.floor(parseInt(displayNumber) / 100);
                 const expectedFloor = roomFloorFromNumber === 0 ? 'G' : roomFloorFromNumber.toString();
                 
                 if (floor.floor_id !== expectedFloor) {
-                  console.log(`⚠️ 房间 ${roomId} 编号显示为${roomFloorFromNumber}楼，但实际在后端楼层${floor.floor_id}中`);
+                  console.log(`Warning: Room ${roomId} number shows floor ${roomFloorFromNumber}, but actually in backend floor ${floor.floor_id}`);
                 }
                 
-                // 根据预测数据判断状态
+                // Determine status based on forecast data
                 let status = "available";
                 if (latestForecast.co2 && latestForecast.co2 > 1000) {
                   status = "occupied";
@@ -487,7 +475,7 @@ export default function Booking() {
                   status = "occupied";
                 }
                 
-                // 添加异常检查
+                // Add anomaly check
                 if (room.anomalies && room.anomalies.length > 0) {
                   const severityLevels = room.anomalies.map(a => a.severity);
                   if (severityLevels.includes("severe")) {
@@ -518,7 +506,7 @@ export default function Booking() {
                   isForecast: true,
                   forecastTime: forecastResponse.forecast_time,
                   anomalies: room.anomalies || [],
-                  allForecasts: room.forecasts // 保存所有预测数据供详细显示
+                  allForecasts: room.forecasts
                 };
               }
             });
@@ -529,11 +517,11 @@ export default function Booking() {
         setRoomData(mockData);
         
       } else {
-        // 传感器模式：获取当前传感器数据
+        // Sensor mode: get current sensor data
         const sensorResponse = await getSensorDataAPI({ limit: 1000 });
         const sensorData = sensorResponse.data || [];
         
-        // 检查是否有有效的传感器数据
+        // Check for valid sensor data
         if (sensorData.length === 0) {
           setError("No sensor data available for the selected building and floor.");
           setRoomData({});
@@ -541,12 +529,12 @@ export default function Booking() {
           return;
         }
 
-        // 过滤数据：只显示选中建筑物和楼层的数据
+        // Filter data: show only selected building and floor
         const filteredData = sensorData.filter(item => 
           item.building === selectedBuilding && item.level === selectedFloor
         );
 
-        console.log(`过滤后的数据 (建筑: ${selectedBuilding}, 楼层: ${selectedFloor}):`, filteredData);
+        console.log(`Filtered data (Building: ${selectedBuilding}, Floor: ${selectedFloor}):`, filteredData);
 
         if (filteredData.length === 0) {
           setError(`No sensor data found for building "${selectedBuilding}" on floor "${selectedFloor}".`);
@@ -555,7 +543,7 @@ export default function Booking() {
           return;
         }
 
-        // 按空间分组传感器数据
+        // Group sensor data by space
         const spaceData = {};
         filteredData.forEach(item => {
           if (item.space && item.building) {
@@ -575,11 +563,11 @@ export default function Booking() {
           }
         });
         
-        console.log("转换后的空间数据:", spaceData); // 调试日志
+        console.log("Converted space data:", spaceData); // Debug log
 
         const availableSpaces = Object.keys(spaceData);
         
-        // 检查是否有可用的空间数据
+        // Check for available space data
         if (availableSpaces.length === 0) {
           setError(`No valid space data found for building "${selectedBuilding}" on floor "${selectedFloor}".`);
           setRoomData({});
@@ -587,28 +575,28 @@ export default function Booking() {
           return;
         }
 
-        // 按空间标识符排序，确保显示顺序一致
+        // Sort by space identifier for consistent display
         const orderedAvailableSpaces = availableSpaces.sort();
         
-        console.log(`找到 ${orderedAvailableSpaces.length} 个房间:`, orderedAvailableSpaces);
+        console.log(`Found ${orderedAvailableSpaces.length} rooms:`, orderedAvailableSpaces);
         
-        // 生成房间数据 - 为每个可用空间创建房间
+        // Generate room data - create room for each available space
         const mockData = {};
         
         orderedAvailableSpaces.forEach((spaceKey, index) => {
           const space = spaceData[spaceKey];
           
-          // 获取传感器数据，分别获取Temp1和Temp2
+          // Get sensor data, separate Temp1 and Temp2
           const temp1 = space?.metrics?.Temp1?.value;
           const temp2 = space?.metrics?.Temp2?.value;
           const co2 = space?.metrics?.CO2?.value || space?.metrics?.co2?.value;
           const humidity = space?.metrics?.Humidity?.value || space?.metrics?.humidity?.value;
           const occupancy = space?.metrics?.Occupancy?.value || space?.metrics?.occupancy?.value;
 
-          // 根据可用数据判断房间状态
+          // Determine room status based on available data
           let status = "unknown";
           if (typeof temp1 === 'number' || typeof temp2 === 'number') {
-            // 如果有温度数据，认为房间可用
+            // If temperature data available, room is available
             status = "available";
           } else if (typeof co2 === 'number') {
             if (co2 <= 800) {
@@ -620,7 +608,7 @@ export default function Booking() {
             }
           }
           
-          // 从房间ID中提取显示编号
+          // Extract display number from room ID
           const displayNumber = spaceKey.replace(/^.*-/, ""); // 提取最后一部分作为房间号
           
           mockData[spaceKey] = {
@@ -642,11 +630,11 @@ export default function Booking() {
           };
         });
         
-        console.log('Generated room data:', mockData); // 调试日志
+        console.log('Generated room data:', mockData); // Debug log
         setRoomData(mockData);
       }
 
-      // 简化房间动画效果
+      // Simplified room animation
       setAnimatedRooms(new Set());
       setTimeout(() => {
         setAnimatedRooms((prev) => {
@@ -663,7 +651,7 @@ export default function Booking() {
       console.error("Failed to fetch sensor data:", err);
       setError(`Failed to load sensor data: ${err.message}`);
       
-      // 不使用假数据作为后备，直接显示错误状态
+      // Show error state instead of fallback data
       setRoomData({});
       setAnimatedRooms(new Set());
     } finally {
@@ -671,40 +659,40 @@ export default function Booking() {
     }
   };
 
-  // 初始化数据
+  // Initialize data
   useEffect(() => {
     initializeBuildingAndFloorData();
   }, []);
 
-  // 处理数据模式切换
+  // Handle data mode switching
   useEffect(() => {
     const handleModeSwitch = async () => {
       if (!dataInitialized) return
       
       if (forecastMode) {
-        // 切换到预测模式
+        // Switch to forecast mode
         if (forecastAvailableFloors.length === 0) {
-          // 首次加载预测楼层
+          // First time loading forecast floors
           const result = await loadForecastFloorsAndData()
           if (result && result.floors.length > 0) {
             setAvailableFloors(result.floors)
-            // 如果当前选中的楼层不在预测楼层中，选择第一个
+            // If current floor not in forecast floors, select first
             if (!result.floors.includes(selectedFloor)) {
               setSelectedFloor(result.floors[0])
             }
           }
         } else {
-          // 使用已缓存的预测楼层
+          // Use cached forecast floors
           setAvailableFloors(forecastAvailableFloors)
-          // 如果当前选中的楼层不在预测楼层中，选择第一个
+          // If current floor not in forecast floors, select first
           if (!forecastAvailableFloors.includes(selectedFloor)) {
             setSelectedFloor(forecastAvailableFloors[0])
           }
         }
       } else {
-        // 切换到传感器模式
+        // Switch to sensor mode
         setAvailableFloors(sensorAvailableFloors)
-        // 如果当前选中的楼层不在传感器楼层中，选择第一个
+        // If current floor not in sensor floors, select first
         if (!sensorAvailableFloors.includes(selectedFloor)) {
           setSelectedFloor(sensorAvailableFloors[0])
         }
@@ -740,7 +728,7 @@ export default function Booking() {
     const data = roomData[roomKey]
     if (!data) return "bg-tech-cyan-400/40 border-tech-cyan-400 backdrop-blur-md"
 
-    // 在预测模式下，检查是否有异常
+    // In forecast mode, check for anomalies
     if (data.isForecast && data.anomalies && data.anomalies.length > 0) {
       const hasServereAnomaly = data.anomalies.some(a => a.severity === "severe")
       if (hasServereAnomaly) {
@@ -1080,7 +1068,7 @@ export default function Booking() {
                                 <div className="text-xs text-tech-cyan-400 mt-1 flex items-center justify-center gap-1">
                                   Forecast
                                   {room.anomalies && room.anomalies.length > 0 && (
-                                    <span className="text-red-400 animate-pulse">⚠️</span>
+                                    <span className="text-red-400 animate-pulse">!</span>
                                   )}
                                 </div>
                               )}
@@ -1130,7 +1118,7 @@ export default function Booking() {
                   {roomData[selectedRoom].anomalies && roomData[selectedRoom].anomalies.length > 0 && (
                     <div className="mb-6 p-4 bg-red-500/10 border border-red-400/30 rounded-lg">
                       <h4 className="text-red-400 font-semibold mb-2 flex items-center">
-                        ⚠️ Anomalies Detected ({roomData[selectedRoom].anomalies.length})
+                        Warning: Anomalies Detected ({roomData[selectedRoom].anomalies.length})
                       </h4>
                       <div className="grid gap-2">
                         {roomData[selectedRoom].anomalies.map((anomaly, index) => (
@@ -1148,19 +1136,19 @@ export default function Booking() {
                   <div className="grid md:grid-cols-3 gap-4">
                     <div className="space-y-3">
                       <div className="flex justify-between">
-                        <span className="text-gray-600 dark:text-gray-400">🌡️ Temp 1:</span>
+                        <span className="text-gray-600 dark:text-gray-400">Temp 1:</span>
                         <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].temp1}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600 dark:text-gray-400">🌡️ Temp 2:</span>
+                        <span className="text-gray-600 dark:text-gray-400">Temp 2:</span>
                         <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].temp2}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600 dark:text-gray-400">💨 CO2 Level:</span>
+                        <span className="text-gray-600 dark:text-gray-400">CO2 Level:</span>
                         <span className="text-tech-cyan-400 font-semibold">{roomData[selectedRoom].co2}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600 dark:text-gray-400">👥 Occupancy:</span>
+                        <span className="text-gray-600 dark:text-gray-400">Occupancy:</span>
                         <span className="text-tech-cyan-400 font-semibold">
                           {roomData[selectedRoom].occupancy === "No Sensor" ? "No Sensor" : `${roomData[selectedRoom].occupancy}/${roomData[selectedRoom].maxCapacity}`}
                         </span>
@@ -1168,7 +1156,7 @@ export default function Booking() {
                     </div>
                     <div className="space-y-3">
                       <div className="flex justify-between">
-                        <span className="text-gray-600 dark:text-gray-400">💧 Humidity:</span>
+                        <span className="text-gray-600 dark:text-gray-400">Humidity:</span>
                         <span className="text-white/90">{roomData[selectedRoom].humidity}</span>
                       </div>
                       <div className="flex justify-between">
@@ -1440,7 +1428,7 @@ export default function Booking() {
               {/* 异常警告 */}
               {roomData[hoveredRoom].anomalies && roomData[hoveredRoom].anomalies.length > 0 && (
                 <div className="mb-2 p-2 bg-red-500/10 border border-red-400/30 rounded text-xs">
-                  <span className="text-red-400">⚠️ WARNING: {roomData[hoveredRoom].anomalies.length} anomal{roomData[hoveredRoom].anomalies.length === 1 ? 'y' : 'ies'} detected</span>
+                  <span className="text-red-400">WARNING: {roomData[hoveredRoom].anomalies.length} anomal{roomData[hoveredRoom].anomalies.length === 1 ? 'y' : 'ies'} detected</span>
                 </div>
               )}
               
@@ -1450,19 +1438,19 @@ export default function Booking() {
                   <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].type}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600 dark:text-gray-400">🌡️ Temp 1:</span>
+                  <span className="text-gray-600 dark:text-gray-400">Temp 1:</span>
                   <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].temp1}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600 dark:text-gray-400">🌡️ Temp 2:</span>
+                  <span className="text-gray-600 dark:text-gray-400">Temp 2:</span>
                   <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].temp2}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600 dark:text-gray-400">💨 CO2:</span>
+                  <span className="text-gray-600 dark:text-gray-400">CO2:</span>
                   <span className="text-gray-800 dark:text-gray-200 font-medium">{roomData[hoveredRoom].co2}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600 dark:text-gray-400">👥 Occupancy:</span>
+                  <span className="text-gray-600 dark:text-gray-400">Occupancy:</span>
                   <span className="text-gray-800 dark:text-gray-200 font-medium">
                     {roomData[hoveredRoom].occupancy === "No Sensor" || roomData[hoveredRoom].occupancy === "No Prediction" 
                       ? (roomData[hoveredRoom].isForecast ? "No Prediction" : "No Sensor")

@@ -514,7 +514,7 @@ export default function UploadData() {
             {!getToken() && (
               <div className="mb-4 mx-8 p-3 bg-yellow-500/20 border border-yellow-400/30 rounded-lg tech-glass-card">
                 <p className="text-yellow-300 text-sm">
-                  ⚠️ Please login before uploading files
+                  Please login before uploading files
                 </p>
               </div>
             )}
