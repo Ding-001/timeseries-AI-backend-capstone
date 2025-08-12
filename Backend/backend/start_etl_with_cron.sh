@@ -1,29 +1,29 @@
 #!/bin/bash
 
-# ETL容器启动脚本 - 启动cron并保持容器运行
+# ETL container startup script - start cron and keep container running
 
 set -e
 
 echo "Starting ETL container with cron scheduler..."
 
-# 创建日志目录
+# create logs directory
 mkdir -p /app/logs
 
-# 安装cron配置
+# install cron configuration
 echo "Installing cron configuration..."
 crontab /app/etl_crontab
 
-# 启动cron服务
+# start cron service
 echo "Starting cron daemon..."
 cron
 
-# 输出当前cron任务
+# output current cron jobs
 echo "Current cron jobs:"
 crontab -l
 
-# 记录启动时间
+# record startup time
 echo "$(date): ETL container with cron started" >> /app/logs/etl_cron.log
 
-# 保持容器运行并输出日志
+# keep container running and output logs
 echo "ETL scheduler is running. Monitoring logs..."
 tail -f /app/logs/etl_cron.log /app/logs/etl_stats.log 2>/dev/null || tail -f /dev/null

@@ -2,27 +2,31 @@ from datetime import datetime, date
 from typing import Dict, Any, Optional
 import requests
 import json
+import logging
+
+# configure logger
+logger = logging.getLogger(__name__)
 
 
 class WeatherService:
-    """天气数据服务"""
-    
+    """Weather data service"""
+
     def __init__(self):
         self.base_url = "https://archive-api.open-meteo.com/v1/archive"
         self.unsw_lat = -33.9173
         self.unsw_lon = 151.2313
         self.cache = {}
-    
+
     def get_weather_data(self, target_date: datetime) -> Dict[str, Any]:
-        """获取指定日期的天气数据"""
+        """Get weather data for a specific date"""
         date_str = target_date.strftime("%Y-%m-%d")
-        
-        # 检查缓存
+
+        # check cache
         if date_str in self.cache:
             return self.cache[date_str]
-        
+
         try:
-            # 调用Open-Meteo API
+            # call Open-Meteo API
             params = {
                 "latitude": self.unsw_lat,
                 "longitude": self.unsw_lon,
@@ -31,21 +35,21 @@ class WeatherService:
                 "hourly": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,surface_pressure,cloud_cover",
                 "timezone": "Australia/Sydney"
             }
-            
+
             response = requests.get(self.base_url, params=params, timeout=15)
             response.raise_for_status()
-            
+
             data = response.json()
             hourly_data = data.get("hourly", {})
-            
+
             if not hourly_data or not hourly_data.get("time"):
                 return self._get_default_weather()
-            
-            # 取当天中午12点的数据作为代表
-            noon_index = 12  # 第12个小时(0-23)
+
+            # take data at 12 noon as representative
+            noon_index = 12  # 12 hour (0-23)
             if noon_index >= len(hourly_data["time"]):
                 noon_index = 0
-            
+
             weather_data = {
                 "temperature": hourly_data["temperature_2m"][noon_index] or 22.0,
                 "humidity": hourly_data["relative_humidity_2m"][noon_index] or 65.0,
@@ -58,19 +62,19 @@ class WeatherService:
                     hourly_data["cloud_cover"][noon_index] or 50.0
                 ),
                 "uv_index": self._calculate_uv_index(target_date),
-                "outdoor_co2": 420.0  # 全球平均值
+                "outdoor_co2": 420.0  # global average
             }
-            
-            # 缓存结果
+
+            # cache result
             self.cache[date_str] = weather_data
             return weather_data
-            
+
         except Exception as e:
-            print(f"Weather API error: {e}")
+            logger.error(f"Weather API error: {e}")
             return self._get_default_weather()
-    
+
     def _get_default_weather(self) -> Dict[str, Any]:
-        """返回默认天气数据"""
+        """Return default weather data"""
         return {
             "temperature": 22.0,
             "humidity": 65.0,
@@ -82,9 +86,9 @@ class WeatherService:
             "uv_index": 5,
             "outdoor_co2": 420.0
         }
-    
+
     def _determine_weather_condition(self, precipitation: float, cloud_cover: float) -> str:
-        """根据降水和云量确定天气状况"""
+        """Determine weather condition based on precipitation and cloud cover"""
         if precipitation > 2.0:
             return "rainy"
         elif precipitation > 0.1:
@@ -95,11 +99,11 @@ class WeatherService:
             return "partly_cloudy"
         else:
             return "sunny"
-    
+
     def _calculate_uv_index(self, target_date: datetime) -> int:
-        """简单的UV指数计算"""
+        """Simple UV index calculation"""
         month = target_date.month
-        # 澳洲夏季(12,1,2月)UV较高，冬季(6,7,8月)较低
+        # australia summer (Dec, Jan, Feb) has higher UV, winter (Jun, Jul, Aug) has lower UV
         if month in [12, 1, 2]:
             return 9
         elif month in [6, 7, 8]:
@@ -109,10 +113,10 @@ class WeatherService:
 
 
 class HolidayService:
-    """假期数据服务"""
-    
+    """Holiday data service"""
+
     def __init__(self):
-        # 2025年澳洲公共假期
+        # 2025 australia public holidays
         self.public_holidays = {
             "2025-01-01": {"name": "New Year's Day", "type": "public"},
             "2025-01-27": {"name": "Australia Day", "type": "public"},
@@ -126,8 +130,8 @@ class HolidayService:
             "2025-12-25": {"name": "Christmas Day", "type": "public"},
             "2025-12-26": {"name": "Boxing Day", "type": "public"}
         }
-        
-        # 2025年NSW学校假期
+
+        # 2025 NSW school holidays
         self.school_holidays = [
             ("2025-01-01", "2025-01-31", "Summer Holidays"),
             ("2025-04-11", "2025-04-28", "Autumn Holidays"),
@@ -135,38 +139,38 @@ class HolidayService:
             ("2025-09-26", "2025-10-13", "Spring Holidays"),
             ("2025-12-18", "2025-12-31", "Summer Holidays")
         ]
-    
+
     def get_holiday_data(self, target_date: datetime) -> Dict[str, Any]:
-        """获取指定日期的假期信息"""
+        """Get holiday information for a specific date"""
         date_str = target_date.strftime("%Y-%m-%d")
-        
-        # 检查公共假期
+
+        # check public holidays
         if date_str in self.public_holidays:
             holiday_info = self.public_holidays[date_str]
             return {
                 "holiday_name": holiday_info["name"],
                 "holiday_type": holiday_info["type"]
             }
-        
-        # 检查学校假期
+
+        # check school holidays
         for start_date, end_date, name in self.school_holidays:
             if start_date <= date_str <= end_date:
                 return {
                     "holiday_name": name,
                     "holiday_type": "school"
                 }
-        
+
         return {}
-    
+
     def is_public_holiday(self, target_date: datetime) -> bool:
-        """检查是否为公共假期"""
+        """Check if it's a public holiday"""
         date_str = target_date.strftime("%Y-%m-%d")
         return date_str in self.public_holidays
-    
+
     def is_school_holiday(self, target_date: datetime) -> bool:
-        """检查是否为学校假期"""
+        """Check if it's a school holiday"""
         date_str = target_date.strftime("%Y-%m-%d")
-        
+
         for start_date, end_date, _ in self.school_holidays:
             if start_date <= date_str <= end_date:
                 return True
@@ -174,10 +178,10 @@ class HolidayService:
 
 
 class AcademicCalendarService:
-    """校历数据服务"""
-    
+    """Academic calendar data service"""
+
     def __init__(self):
-        # UNSW 2025学年校历
+        # UNSW 2025 academic year calendar
         self.terms = {
             "term_1": {
                 "start": "2025-02-17",
@@ -212,11 +216,11 @@ class AcademicCalendarService:
                 "exam_end": "2026-02-07"
             }
         }
-    
+
     def get_calendar_data(self, target_date: datetime) -> Dict[str, Any]:
-        """获取指定日期的校历信息"""
+        """Get academic calendar information for a specific date"""
         date_str = target_date.strftime("%Y-%m-%d")
-        
+
         for term_name, term_info in self.terms.items():
             if term_info["start"] <= date_str <= term_info["end"]:
                 if term_info["teaching_start"] <= date_str <= term_info["teaching_end"]:
@@ -225,32 +229,32 @@ class AcademicCalendarService:
                     period_type = "exam"
                 else:
                     period_type = "break"
-                
+
                 return {
                     "period_type": period_type,
                     "term": term_name,
                     "academic_week": self._calculate_academic_week(target_date, term_info)
                 }
-        
+
         return {
             "period_type": "vacation",
             "term": None,
             "academic_week": None
         }
-    
+
     def is_teaching_period(self, target_date: datetime) -> bool:
-        """检查是否为教学期间"""
+        """Check if it's a teaching period"""
         date_str = target_date.strftime("%Y-%m-%d")
-        
+
         for term_info in self.terms.values():
             if term_info["teaching_start"] <= date_str <= term_info["teaching_end"]:
                 return True
         return False
-    
+
     def get_term_info(self, target_date: datetime) -> Optional[Dict[str, Any]]:
-        """获取学期信息"""
+        """Get term information"""
         date_str = target_date.strftime("%Y-%m-%d")
-        
+
         for term_name, term_info in self.terms.items():
             if term_info["start"] <= date_str <= term_info["end"]:
                 return {
@@ -261,11 +265,12 @@ class AcademicCalendarService:
                     "teaching_end": term_info["teaching_end"]
                 }
         return None
-    
+
     def _calculate_academic_week(self, target_date: datetime, term_info: Dict[str, str]) -> Optional[int]:
-        """计算学术周"""
+        """Calculate academic week"""
         try:
-            teaching_start = datetime.strptime(term_info["teaching_start"], "%Y-%m-%d")
+            teaching_start = datetime.strptime(
+                term_info["teaching_start"], "%Y-%m-%d")
             if target_date >= teaching_start:
                 delta = target_date - teaching_start
                 return (delta.days // 7) + 1

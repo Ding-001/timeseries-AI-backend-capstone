@@ -42,7 +42,7 @@ services:
       context: ./backend
     ports:
       - "8000:8000"
-    # 使用 entrypoint 确保 run 和 up 都会启动 Uvicorn 热重载
+    # use entrypoint to ensure run and up will start Uvicorn hot reload
     entrypoint:
       - uvicorn
       - app.main:app

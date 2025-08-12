@@ -4,16 +4,16 @@ import numpy as np
 
 def extract_level(space_ids: pd.Series) -> pd.Series:
     """
-    优化的Level提取函数 - 使用向量化操作
+    Optimized level extraction function - uses vectorized operations
     """
-    # 使用str方法进行向量化操作
+    # use str methods for vectorized operations
     # split room name by '-' (K-C27-116)
     split_columns = space_ids.str.split("-", expand=True)
 
     # get level from room name
     level = split_columns[2]
 
-    # 使用numpy.where进行向量化条件判断
+    # use numpy.where for vectorized conditional judgment
     result = np.where(
         level.str.startswith("G") & ~level.str.startswith("LG"),
         "G",

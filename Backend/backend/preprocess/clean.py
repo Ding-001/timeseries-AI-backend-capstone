@@ -26,10 +26,10 @@ def clean_sheet(df: pd.DataFrame, sheet_name: str) -> pd.DataFrame:
         df = fill_with_median(df, min_val, max_val)
 
     elif sheet_name == "Occupancy":
-        # Occupancy是离散值，只需要类型转换，不需要异常值清理
+        # Occupancy is discrete value, only type conversion, no outlier cleaning
         df["Percentage Full"] = pd.to_numeric(
             df["Percentage Full"], errors="coerce")
-        # 对于无法转换的值，用0填充（表示无人）
+        # for values that cannot be converted, fill with 0 (indicating no one)
         df["Percentage Full"] = df["Percentage Full"].fillna(0)
 
     return df
