@@ -569,33 +569,64 @@ def trigger_etl_pipeline(min_timeslot: datetime, max_timeslot: datetime) -> Dict
 
         logger.info(f"Triggering ETL pipeline: {start_time} to {end_time}")
 
-        # try to trigger ETL script inside container via HTTP request
-        # use message queue or other methods due to inter-container network limitations
+        # trigger ETL via Kafka message
         try:
-            # send HTTP request to ETL service (if ETL provides HTTP API)
-            etl_url = "http://9900-iaq-etl-1:8000/transform"  # Assume ETL has HTTP API
-            response = requests.post(etl_url, json={
+            from kafka import KafkaProducer
+            import json
+            
+            # Create Kafka producer
+            producer = KafkaProducer(
+                bootstrap_servers=['kafka:29092'],
+                value_serializer=lambda v: json.dumps(v).encode('utf-8'),
+                request_timeout_ms=5000
+            )
+            
+            # Create ETL trigger message
+            etl_message = {
+                "task": "transform_fact_to_wide",
                 "start_time": start_time,
-                "end_time": end_time
-            }, timeout=30)
-
-            if response.status_code == 200:
-                logger.info("ETL pipeline triggered successfully via HTTP")
-                etl_success = True
-            else:
-                logger.warning(f"ETL HTTP call failed: {response.status_code}")
-                etl_success = False
+                "end_time": end_time,
+                "triggered_at": datetime.now().isoformat(),
+                "trigger_source": "data_upload"
+            }
+            
+            # Send message to ETL topic
+            future = producer.send('etl_triggers', etl_message)
+            
+            # Wait for message to be sent
+            record_metadata = future.get(timeout=10)
+            
+            logger.info(f"ETL trigger sent to Kafka topic 'etl_triggers': {etl_message}")
+            logger.info(f"Message sent to partition {record_metadata.partition} at offset {record_metadata.offset}")
+            
+            producer.close()
+            etl_success = True
+            
         except Exception as e:
-            logger.error(f"ETL HTTP call exception: {e}")
+            logger.error(f"Failed to send ETL trigger to Kafka: {e}")
+            # Fallback to trigger file
+            import json
+            etl_trigger_data = {
+                "start_time": start_time,
+                "end_time": end_time,
+                "triggered_at": datetime.now().isoformat(),
+                "trigger_source": "data_upload"
+            }
+            
+            trigger_file_path = "/app/data/etl_trigger.json"
+            with open(trigger_file_path, "w") as f:
+                json.dump(etl_trigger_data, f, indent=2)
+            
+            logger.info(f"ETL trigger file created as fallback: {trigger_file_path}")
             etl_success = False
 
         # try to trigger TFT prediction regardless of ETL success
-        tft_result = trigger_tft_prediction()
+        # tft_result = trigger_tft_prediction()  # Commented out for debugging
 
         return {
             "status": "success" if etl_success else "partial",
-            "message": "ETL pipeline triggered" if etl_success else "ETL skipped, proceeding with prediction",
-            "tft_trigger": tft_result
+            "message": "ETL pipeline triggered" if etl_success else "ETL skipped, TFT trigger disabled",
+            # "tft_trigger": tft_result  # Commented out for debugging
         }
 
     except Exception as e:
