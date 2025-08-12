@@ -1,6 +1,6 @@
 """
-LLM洞察分析流水线DAG
-负责调度LLM推理任务和洞察报告生成
+LLM insight analysis pipeline DAG
+responsible for scheduling LLM inference tasks and insight report generation
 """
 
 from datetime import datetime, timedelta
@@ -9,7 +9,7 @@ from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 import os
 
-# 默认参数
+# default arguments
 default_args = {
     'owner': 'code-dance-team',
     'depends_on_past': False,
@@ -20,38 +20,39 @@ default_args = {
     'retry_delay': timedelta(minutes=5),
 }
 
-# 创建DAG
+# create DAG
 dag = DAG(
     'llm_insight_pipeline',
     default_args=default_args,
-    description='LLM洞察分析和报告生成流水线',
-    schedule_interval=timedelta(hours=12),  # 每12小时运行一次
+    description='LLM insight analysis and report generation pipeline',
+    schedule_interval=timedelta(hours=12),  # run every 12 hours
     catchup=False,
     tags=['llm', 'insights', 'analysis'],
 )
 
-# 环境变量
+# environment variables
 PROJECT_ROOT = os.getenv('PROJECT_ROOT', '/opt/airflow/project_root')
 LLM_DIR = os.getenv('LLM_DIR', f'{PROJECT_ROOT}/LLM')
 DATA_DIR = os.getenv('DATA_DIR', f'{PROJECT_ROOT}/data')
 
-# 任务1: 检查LLM服务状态
+# task 1: check LLM service status
 def check_llm_service():
-    """检查LLM服务是否可用"""
+    """check if LLM service is available"""
     import requests
-    
+
     try:
         response = requests.get("http://localhost:8001/health", timeout=10)
         if response.status_code == 200:
-            print("✅ LLM服务运行正常")
+            print("LLM service is running normally")
             return True
         else:
-            print(f"⚠️ LLM服务响应异常: {response.status_code}")
+            print(f"LLM service response error: {response.status_code}")
             return False
     except Exception as e:
-        print(f"⚠️ LLM服务不可用: {e}")
-        print("跳过LLM服务检查，继续执行其他任务")
+        print(f"LLM service is not available: {e}")
+        print("skip LLM service check, continue with other tasks")
         return False
+
 
 check_llm_service_task = PythonOperator(
     task_id='check_llm_service',
@@ -59,38 +60,38 @@ check_llm_service_task = PythonOperator(
     dag=dag,
 )
 
-# 任务2: 启动LLM服务（如果需要）
+# task 2: start LLM service (if needed)
 start_llm_service = BashOperator(
     task_id='start_llm_service',
     bash_command=f"""
     cd {LLM_DIR}
-    # 检查服务是否已运行，如果没有则启动
+    # check if service is running, if not then start it
     if ! curl -s http://localhost:8001/health > /dev/null; then
-        echo "启动LLM服务..."
+        echo "starting LLM service..."
         docker-compose up -d
         sleep 30
-        echo "LLM服务已启动"
+        echo "LLM service started"
     else
-        echo "LLM服务已在运行"
+        echo "LLM service is already running"
     fi
     """,
     dag=dag,
 )
 
-# 任务3: 生成洞察分析
+# task 3: generate insights analysis
 def generate_insights():
-    """生成IAQ数据洞察分析"""
+    """generate IAQ data insights analysis"""
     import requests
     import json
-    
-    # 读取最新的预测结果
+
+    # read latest prediction results
     prediction_file = f"{DATA_DIR}/prediction/results/prediction_results_physical.csv"
-    
+
     if not os.path.exists(prediction_file):
-        print("⚠️ 预测结果文件不存在，跳过洞察生成")
+        print("prediction result file not found, skip insights generation")
         return
-    
-    # 准备分析数据
+
+    # prepare analysis data
     analysis_data = {
         "current_data": {
             "temperature": [22.5, 23.1, 23.8, 24.2, 24.1],
@@ -109,35 +110,37 @@ def generate_insights():
         "insight_focus": "patterns",
         "surprise_level": "balanced"
     }
-    
+
     try:
-        # 调用LLM服务生成洞察
+        # call LLM service to generate insights
         response = requests.post(
             "http://localhost:8001/api/insights/deep-analysis",
             json=analysis_data,
             timeout=60
         )
-        
+
         if response.status_code == 200:
             insights = response.json()
-            print("✅ 洞察分析生成成功")
-            print(f"生成了 {len(insights.get('insights', []))} 个洞察")
-            
-            # 保存洞察结果
+            print("insights analysis generated successfully")
+            print(f"generated {len(insights.get('insights', []))} insights")
+
+            # save insights result
             output_file = f"{DATA_DIR}/insights/daily_insights_{datetime.now().strftime('%Y%m%d_%H%M')}.json"
             os.makedirs(os.path.dirname(output_file), exist_ok=True)
-            
+
             with open(output_file, 'w', encoding='utf-8') as f:
                 json.dump(insights, f, indent=2, ensure_ascii=False)
-            
-            print(f"洞察结果已保存到: {output_file}")
-            
+
+            print(f"insights result saved to: {output_file}")
+
         else:
-            raise Exception(f"LLM服务响应错误: {response.status_code}")
-            
+            raise Exception(
+                f"LLM service response error: {response.status_code}")
+
     except Exception as e:
-        print(f"❌ 洞察生成失败: {e}")
+        print(f"insights generation failed: {e}")
         raise
+
 
 generate_insights_task = PythonOperator(
     task_id='generate_insights',
@@ -145,17 +148,17 @@ generate_insights_task = PythonOperator(
     dag=dag,
 )
 
-# 任务4: 生成报告
+# task 4: generate report
 def generate_report():
-    """生成每日洞察报告"""
-    
-    # 读取洞察结果
+    """generate daily insights report"""
+
+    # read insights result
     insights_dir = f"{DATA_DIR}/insights"
     if not os.path.exists(insights_dir):
-        print("⚠️ 洞察目录不存在")
+        print("insights directory not found")
         return
-    
-    # 生成简单的文本报告
+
+    # generate simple text report
     report_content = f"""
 # IAQ Daily Insights Report
 Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
@@ -179,15 +182,16 @@ Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 ---
 Generated by Code Dance Team IAQ Analysis System
 """
-    
-    # 保存报告
+
+    # save report
     report_file = f"{DATA_DIR}/reports/daily_report_{datetime.now().strftime('%Y%m%d')}.md"
     os.makedirs(os.path.dirname(report_file), exist_ok=True)
-    
+
     with open(report_file, 'w', encoding='utf-8') as f:
         f.write(report_content)
-    
-    print(f"✅ 报告已生成: {report_file}")
+
+    print(f"report generated: {report_file}")
+
 
 generate_report_task = PythonOperator(
     task_id='generate_report',
@@ -195,20 +199,20 @@ generate_report_task = PythonOperator(
     dag=dag,
 )
 
-# 任务5: 清理旧文件
+# task 5: cleanup old files
 cleanup_old_files = BashOperator(
     task_id='cleanup_old_files',
     bash_command=f"""
-    # 清理7天前的洞察文件
+    # cleanup insights files older than 7 days
     find {DATA_DIR}/insights -name "*.json" -mtime +7 -delete
     
-    # 清理30天前的报告文件
+    # cleanup reports files older than 30 days
     find {DATA_DIR}/reports -name "*.md" -mtime +30 -delete
     
-    echo "旧文件清理完成"
+    echo "old files cleaned up"
     """,
     dag=dag,
 )
 
-# 定义任务依赖关系
+# define task dependencies
 check_llm_service_task >> start_llm_service >> generate_insights_task >> generate_report_task >> cleanup_old_files

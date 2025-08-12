@@ -1,6 +1,6 @@
 """
-IAQ数据处理流水线DAG
-负责调度TFT数据预处理、模型训练和预测任务
+IAQ data processing pipeline DAG
+responsible for scheduling TFT data preprocessing, model training, and prediction tasks
 """
 
 from datetime import datetime, timedelta
@@ -10,7 +10,7 @@ from airflow.operators.python import PythonOperator
 from airflow.providers.postgres.operators.postgres import PostgresOperator
 import os
 
-# 默认参数
+# default arguments
 default_args = {
     'owner': 'code-dance-team',
     'depends_on_past': False,
@@ -21,123 +21,126 @@ default_args = {
     'retry_delay': timedelta(minutes=5),
 }
 
-# 创建DAG
+# create DAG
 dag = DAG(
     'iaq_data_pipeline',
     default_args=default_args,
-    description='IAQ数据处理和预测流水线',
-    schedule_interval=timedelta(hours=6),  # 每6小时运行一次
+    description='IAQ data processing and prediction pipeline',
+    schedule_interval=timedelta(hours=6),  # run every 6 hours
     catchup=False,
     tags=['iaq', 'prediction', 'tft'],
 )
 
-# 环境变量
+# environment variables
 PROJECT_ROOT = os.getenv('PROJECT_ROOT', '/opt/airflow/project_root')
 DATA_DIR = os.getenv('DATA_DIR', f'{PROJECT_ROOT}/data')
 PREDICTION_DIR = os.getenv('PREDICTION_DIR', f'{DATA_DIR}/prediction')
 
-# 任务1: 数据预处理
+# task 1: data preprocessing
 data_preprocessing = BashOperator(
     task_id='data_preprocessing',
     bash_command=f"""
     cd {DATA_DIR}/data_preprocessing/TFT_data
-    python prepare_tft_data_improved.py|| echo "跳过：数据预处理"
-    echo "数据预处理完成"
+    python prepare_tft_data_improved.py|| echo "skip: data preprocessing"
+    echo "data preprocessing completed"
     """,
     dag=dag,
 )
 
-# 任务2: 多维度数据适配
+# task 2: multi-dimensional data adaptation
 adapt_multi_data = BashOperator(
     task_id='adapt_multi_data',
     bash_command=f"""
     cd {PREDICTION_DIR}/input_data
-    python adapt_multi_iaq_data.py|| echo "跳过：多维度数据适配"
-    echo "多维度数据适配完成"
+    python adapt_multi_iaq_data.py|| echo "skip: multi-dimensional data adaptation"
+    echo "multi-dimensional data adaptation completed"
     """,
     dag=dag,
 )
 
-# 任务3: 模型训练
+# task 3: model training
 model_training = BashOperator(
     task_id='model_training',
     bash_command=f"""
     cd {PREDICTION_DIR}/train
-    python train_multi_iaq_tft.py|| echo "跳过：模型训练"
-    echo "模型训练完成"
+    python train_multi_iaq_tft.py|| echo "skip: model training"
+    echo "model training completed"
     """,
     dag=dag,
 )
 
-# 任务4: 提取归一化参数
+# task 4: extract normalization parameters
 extract_normalization = BashOperator(
     task_id='extract_normalization',
     bash_command=f"""
     cd {PREDICTION_DIR}/prediction
-    python extract_full_normalization_params.py|| echo "跳过：归一化参数提取"
-    echo "归一化参数提取完成"
+    python extract_full_normalization_params.py|| echo "skip: normalization parameters extraction"
+    echo "normalization parameters extraction completed"
     """,
     dag=dag,
 )
 
-# 任务5: 执行预测
+# task 5: execute prediction
 model_prediction = BashOperator(
     task_id='model_prediction',
     bash_command=f"""
     cd {PREDICTION_DIR}/prediction
     python predict_with_full_denormalization.py
-    echo "模型预测完成"
+    echo "model prediction completed"
     """,
     dag=dag,
 )
 
-# 任务6: 模型评估
+# task 6: model evaluation
 model_evaluation = BashOperator(
     task_id='model_evaluation',
     bash_command=f"""
     cd {PREDICTION_DIR}/evaluation
-    python corrected_evaluation.py|| echo "跳过：模型评估"
-    echo "模型评估完成"
+    python corrected_evaluation.py|| echo "skip: model evaluation"
+    echo "model evaluation completed"
     """,
     dag=dag,
 )
 
-# 任务7: 数据质量检查
+# task 7: data quality check
 def check_data_quality():
-    """检查数据质量（演示模式：缺文件也不报错）"""
+    """check data quality (demo mode: skip if file not found)"""
     import pandas as pd
-    
+
     train_file = f"{PREDICTION_DIR}/input_data/train_data.csv"
     if os.path.exists(train_file):
         df = pd.read_csv(train_file)
-        print(f"训练数据记录数: {len(df)}")
-        print(f"数据质量: {df.isnull().sum().sum()} 个空值")
+        print(f"training data record count: {len(df)}")
+        print(f"data quality: {df.isnull().sum().sum()} null values")
         return True
     else:
-        print("⚠️ 演示模式：训练数据文件不存在，跳过质量检查")
+        print("demo mode: training data file not found, skip quality check")
         return True
+
+
 data_quality_check = PythonOperator(
     task_id='data_quality_check',
     python_callable=check_data_quality,
     dag=dag,
 )
 
-# 任务8: 发送通知
+# task 8: send notification
 def send_notification():
-    """发送完成通知"""
+    """send completion notification"""
     import requests
-    
-    # 这里可以发送到Slack、邮件或其他通知服务
-    print("🎉 IAQ数据流水线执行完成！")
-    print(f"执行时间: {datetime.now()}")
-    
-    # 示例：调用后端API更新状态
+
+    # here can send to Slack, email or other notification services
+    print("IAQ data pipeline executed successfully!")
+    print(f"execution time: {datetime.now()}")
+
+    # example: call backend API to update status
     try:
-        # requests.post("http://backend:8000/api/v1/pipeline/complete", 
+        # requests.post("http://backend:8000/api/v1/pipeline/complete",
         #               json={"pipeline": "iaq_data_pipeline", "status": "success"})
-        print("通知发送成功")
+        print("notification sent successfully")
     except Exception as e:
-        print(f"通知发送失败: {e}")
+        print(f"notification sent failed: {e}")
+
 
 send_notification_task = PythonOperator(
     task_id='send_notification',
@@ -145,5 +148,5 @@ send_notification_task = PythonOperator(
     dag=dag,
 )
 
-# 定义任务依赖关系
+# define task dependencies
 data_preprocessing >> adapt_multi_data >> model_training >> extract_normalization >> model_prediction >> model_evaluation >> data_quality_check >> send_notification_task

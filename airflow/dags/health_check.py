@@ -1,6 +1,6 @@
 """
-Airflow健康检查DAG
-用于验证Airflow基础功能是否正常工作
+health check DAG for airflow
+verify basic functionality of airflow
 """
 
 from datetime import datetime, timedelta
@@ -8,24 +8,26 @@ from airflow import DAG
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 
+
 def simple_python_task():
-    """简单的Python任务"""
+    """simple python task"""
     import logging
     import os
     import sys
-    
-    logging.info("🎉 Python任务执行成功!")
-    logging.info(f"Python版本: {sys.version}")
-    logging.info(f"当前工作目录: {os.getcwd()}")
-    logging.info(f"系统路径: {sys.path[:3]}...")  # 只显示前3个路径
-    
-    return "Python任务完成"
+
+    logging.info("Python task executed successfully!")
+    logging.info(f"Python version: {sys.version}")
+    logging.info(f"current working directory: {os.getcwd()}")
+    logging.info(f"system path: {sys.path[:3]}...")  # only show first 3 paths
+
+    return "Python task completed"
+
 
 def check_environment():
-    """检查环境变量和系统信息"""
+    """check environment variables and system information"""
     import os
     import platform
-    
+
     info = {
         'hostname': platform.node(),
         'platform': platform.platform(),
@@ -34,14 +36,15 @@ def check_environment():
         'airflow_home': os.environ.get('AIRFLOW_HOME', 'not_set'),
         'working_dir': os.getcwd()
     }
-    
-    print("🔍 环境信息:")
+
+    print("environment information:")
     for key, value in info.items():
         print(f"  {key}: {value}")
-    
+
     return info
 
-# DAG默认参数
+
+# DAG default arguments
 default_args = {
     'owner': 'admin',
     'depends_on_past': False,
@@ -52,50 +55,50 @@ default_args = {
     'retry_delay': timedelta(minutes=1),
 }
 
-# 创建DAG
+# create DAG
 dag = DAG(
     'health_check',
     default_args=default_args,
-    description='Airflow健康检查DAG',
-    schedule_interval=None,  # 手动触发
+    description='Airflow health check DAG',
+    schedule_interval=None,  # manually trigger
     catchup=False,
     tags=['test', 'health-check']
 )
 
-# 任务1: Bash命令测试
+# task 1: Bash command test
 bash_task = BashOperator(
     task_id='bash_test',
-    bash_command='echo "✅ Bash任务执行成功! 时间: $(date)"',
+    bash_command='echo "Bash task executed successfully! Time: $(date)"',
     dag=dag
 )
 
-# 任务2: Python环境测试
+# task 2: Python environment test
 python_task = PythonOperator(
     task_id='python_test',
     python_callable=simple_python_task,
     dag=dag
 )
 
-# 任务3: 环境检查
+# task 3: environment check
 env_check_task = PythonOperator(
     task_id='environment_check',
     python_callable=check_environment,
     dag=dag
 )
 
-# 任务4: 综合系统信息
+# task 4: comprehensive system information
 system_info_task = BashOperator(
     task_id='system_info',
     bash_command='''
-    echo "📊 系统资源信息:"
-    echo "  内存使用: $(free -h | head -2)"
-    echo "  磁盘使用: $(df -h / | tail -1)"
-    echo "  进程数量: $(ps aux | wc -l)"
-    echo "  网络连接: $(netstat -tan | grep LISTEN | wc -l) 个监听端口"
-    echo "🎯 健康检查完成!"
+    echo "system resource information:"
+    echo "  memory usage: $(free -h | head -2)"
+    echo "  disk usage: $(df -h / | tail -1)"
+    echo "  process count: $(ps aux | wc -l)"
+    echo "  network connections: $(netstat -tan | grep LISTEN | wc -l) listening ports"
+    echo "health check completed!"
     ''',
     dag=dag
 )
 
-# 设置任务依赖关系
+# set task dependencies
 bash_task >> python_task >> env_check_task >> system_info_task

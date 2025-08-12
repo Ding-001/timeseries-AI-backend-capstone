@@ -1,6 +1,6 @@
 #!/bin/bash
-# TFT Airflow变量设置脚本
-# 在Airflow容器内执行此脚本
+# TFT Airflow variables setting script
+# execute this script in the airflow container
 
 airflow variables set TFT_PROJECT_PATH "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/tft_forecast"
 airflow variables set DB_HOST "localhost"
@@ -20,4 +20,4 @@ airflow variables set MAX_CPU_USAGE "90"
 airflow variables set MAX_MEMORY_USAGE "95"
 airflow variables set MAX_DISK_USAGE "95"
 
-echo '所有Airflow变量设置完成!'
+echo 'all airflow variables set!'

@@ -1,34 +1,34 @@
 #!/bin/bash
 
-# 官方推荐的Airflow最简启动方式
-# 基于官方文档: https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html
+# airflow official recommended minimal start script
+# based on official documentation: https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html
 
 set -e
 
-echo "🚀 使用官方推荐方式启动Airflow standalone..."
+echo "start airflow standalone..."
 
-# 进入目录
+# enter directory
 cd "$(dirname "$0")"
 
-# 设置必要目录并修复权限
+# set necessary directories and fix permissions
 mkdir -p dags logs plugins
 chmod 755 dags logs plugins
 
-# 修复日志目录权限（设置为当前用户）
-echo "🔧 修复目录权限..."
+# fix log directory permissions (set to current user)
+echo "fix directory permissions..."
 chown -R $(id -u):$(id -g) dags logs plugins 2>/dev/null || true
 
-# 停止之前的容器
-echo "🧹 清理之前的部署..."
+# stop previous container
+echo "clean up previous deployment..."
 docker stop airflow-standalone 2>/dev/null || true
 docker rm airflow-standalone 2>/dev/null || true
 
-# 创建持久化数据卷
-echo "📁 创建持久化数据卷..."
+# create persistent data volume
+echo "create persistent data volume..."
 docker volume create airflow-data 2>/dev/null || true
 
-# 使用官方推荐的standalone模式，手动设置固定密码
-echo "🔧 启动Airflow standalone容器..."
+# use official recommended standalone mode, manually set fixed password
+echo "start airflow standalone container..."
 docker run -d \
   --name airflow-standalone \
   -p 8081:8080 \
@@ -44,15 +44,15 @@ docker run -d \
   -e PROJECT_ROOT=/opt/airflow/project_root \
   apache/airflow:2.7.3-python3.10 \
   bash -c "
-    # 安装必要的Python包
-    echo '📦 安装项目依赖...'
+    # install necessary python packages
+    echo 'install project dependencies...'
     pip install --quiet pydantic-settings sqlalchemy psycopg2-binary kafka-python requests pandas
     
-    # 初始化数据库
+    # initialize database
     airflow db init
-    # 删除已存在的admin用户（如果有）
+    # delete existing admin user (if exists)
     airflow users delete --username admin 2>/dev/null || true
-    # 创建固定密码的admin用户
+    # create admin user with fixed password
     airflow users create \
       --username admin \
       --firstname Admin \
@@ -61,51 +61,51 @@ docker run -d \
       --email admin@example.com \
       --password admin
     
-    echo '🎯 Airflow准备就绪，启动服务...'
-    # 启动webserver和scheduler
+    echo 'airflow is ready, start services...'
+    # start webserver and scheduler
     airflow webserver --port 8080 &
     airflow scheduler
   "
 
-echo "⏳ 等待Airflow初始化完成..."
-echo "   这需要1-2分钟进行数据库初始化和用户创建..."
+echo "wait for airflow to initialize..."
+echo "this may take 1-2 minutes to initialize the database and create user..."
 
-# 等待服务就绪
+# wait for services to be ready
 for i in {1..12}; do
     if curl -s -o /dev/null -w "%{http_code}" http://localhost:8081 | grep -q "200"; then
-        echo "✅ Airflow已成功启动！"
+        echo "airflow is ready!"
         break
     elif [ $i -eq 12 ]; then
-        echo "⚠️ 启动超时，检查日志..."
+        echo "start timeout, check logs..."
         docker logs airflow-standalone --tail=20
         break
     else
-        echo "   初始化中... ($i/12)"
+        echo "initializing... ($i/12)"
         sleep 3
     fi
 done
 
 echo ""
-echo "🔍 容器状态:"
-docker ps | grep airflow-standalone || echo "容器未运行"
+echo "container status:"
+docker ps | grep airflow-standalone || echo "container not running"
 
 echo ""
-echo "✅ Airflow官方部署完成！"
+echo "airflow official deployment completed!"
 echo ""
-echo "🌐 访问信息:"
+echo "access information:"
 echo "  - Web UI: http://localhost:8081"
-echo "  - 用户名: admin"
-echo "  - 密码: admin"
+echo "  - username: admin"
+echo "  - password: admin"
 echo ""
-echo "💾 数据持久化:"
-echo "  - 数据库和配置: Docker卷 airflow-data"
-echo "  - DAG文件: ./dags/"
-echo "  - 日志文件: ./logs/"
+echo "data persistence:"
+echo "  - database and config: Docker volume airflow-data"
+echo "  - dag files: ./dags/"
+echo "  - log files: ./logs/"
 echo ""
-echo "📝 管理命令:"
-echo "  - 查看日志: docker logs airflow-standalone -f"
-echo "  - 停止服务: docker stop airflow-standalone"
-echo "  - 删除服务: docker rm airflow-standalone"
+echo "manage commands:"
+echo "  - check logs: docker logs airflow-standalone -f"
+echo "  - stop services: docker stop airflow-standalone"
+echo "  - delete services: docker rm airflow-standalone"
 echo ""
-echo "📚 DAG文件位置: ./dags/"
-echo "📋 日志文件位置: ./logs/"
+echo "dag files location: ./dags/"
+echo "log files location: ./logs/"

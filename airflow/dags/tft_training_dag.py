@@ -1,6 +1,6 @@
 """
-TFT模型训练 Airflow DAG
-负责自动化模型训练任务的调度和执行
+TFT Model Training Airflow DAG
+Responsible for automated scheduling and execution of model training tasks
 """
 
 from datetime import datetime, timedelta
@@ -14,24 +14,24 @@ import os
 import sys
 import json
 
-# 添加项目路径 - 使用相对路径确保团队协作
+# add project path - use relative paths for team collaboration
 import os
 import sys
 from pathlib import Path
 
-# 获取当前DAG文件的目录
+# get current DAG file directory
 dag_dir = Path(__file__).resolve().parent
-# 向上两级找到项目根目录，然后定位到tft_forecast
+# go up two levels to find project root, then locate tft_forecast
 project_root = dag_dir.parent.parent
 tft_project_path = project_root / "tft_forecast"
 
-# 添加到Python路径
+# add to Python path
 if str(tft_project_path) not in sys.path:
     sys.path.append(str(tft_project_path))
 
 logger = logging.getLogger(__name__)
 
-# DAG默认参数
+# DAG default arguments
 default_args = {
     'owner': 'tft-team',
     'depends_on_past': False,
@@ -44,144 +44,153 @@ default_args = {
     'email': ['admin@yourcompany.com']
 }
 
-# 创建DAG
+# create DAG
 dag = DAG(
     'tft_training_pipeline',
     default_args=default_args,
-    description='TFT模型训练流水线',
-    schedule_interval='0 2 * * 0',  # 每周日凌晨2点运行
+    description='TFT model training pipeline',
+    schedule_interval='0 2 * * 0',  # run every Sunday at 2 AM
     catchup=False,
     max_active_runs=1,
     tags=['tft', 'training', 'ml']
 )
 
+
 def check_training_prerequisites(**context):
-    """检查训练前置条件"""
+    """check training prerequisites"""
     try:
-        # 切换到项目目录
+        # switch to project directory
         os.chdir(str(tft_project_path))
-        
+
         from data.data_loader import IAQDataLoader
-        
-        # 检查数据可用性
+
+        # check data availability
         loader = IAQDataLoader()
         data_info = loader.get_data_info()
-        
-        # 检查数据量是否足够
-        min_records = 30000  # 最少记录数
+
+        # check if data volume is sufficient
+        min_records = 30000  # minimum records required
         if data_info['total_records'] < min_records:
-            error_msg = f"数据不足: {data_info['total_records']} < {min_records}"
+            error_msg = f"Insufficient data: {data_info['total_records']} < {min_records}"
             logger.error(error_msg)
             raise Exception(error_msg)
-        
-        # 检查数据时效性
+
+        # check data freshness
         latest_time = data_info['time_range']['max_time']
         time_diff = datetime.now() - latest_time
-        
+
         if time_diff > timedelta(days=3):
-            logger.warning(f"数据较旧: 最新数据时间 {latest_time}")
-        
-        logger.info(f"训练前置条件检查通过: {data_info['total_records']} 条记录")
-        
-        # 推送数据信息到XCom
+            logger.warning(f"Data is stale: latest data time {latest_time}")
+
+        logger.info(
+            f"Training prerequisites check passed: {data_info['total_records']} records")
+
+        # push data info to XCom
         context['task_instance'].xcom_push(key='data_info', value=data_info)
-        
+
         return True
-        
+
     except Exception as e:
-        logger.error(f"训练前置条件检查失败: {e}")
+        logger.error(f"Training prerequisites check failed: {e}")
         raise
 
+
 def backup_current_model(**context):
-    """备份当前模型"""
+    """backup current model"""
     try:
         from monitoring.ops_toolkit import SystemBackup
-        
+
         backup_tool = SystemBackup()
-        
-        # 备份当前模型文件
+
+        # backup current model files
         backup_path = backup_tool.backup_models()
-        logger.info(f"当前模型已备份: {backup_path}")
-        
-        # 推送备份路径到XCom
-        context['task_instance'].xcom_push(key='backup_path', value=backup_path)
-        
+        logger.info(f"Current model backed up: {backup_path}")
+
+        # push backup path to XCom
+        context['task_instance'].xcom_push(
+            key='backup_path', value=backup_path)
+
         return backup_path
-        
+
     except Exception as e:
-        logger.error(f"模型备份失败: {e}")
-        # 备份失败不应该阻止训练
+        logger.error(f"Model backup failed: {e}")
+        # backup failure should not block training
         return None
 
+
 def run_model_training(**context):
-    """执行模型训练"""
+    """execute model training"""
     try:
-        # 切换到项目目录
+        # switch to project directory
         os.chdir(str(tft_project_path))
-        
-        # 激活conda环境并运行训练
+
+        # activate conda environment and run training
         training_cmd = f"""
         source ~/anaconda3/etc/profile.d/conda.sh && \
         conda activate tft_forecast && \
         python scripts/train_model_complete.py
         """
-        
+
         import subprocess
-        result = subprocess.run(training_cmd, shell=True, capture_output=True, text=True)
-        
+        result = subprocess.run(training_cmd, shell=True,
+                                capture_output=True, text=True)
+
         if result.returncode != 0:
-            error_msg = f"训练失败: {result.stderr}"
+            error_msg = f"Training failed: {result.stderr}"
             logger.error(error_msg)
             raise Exception(error_msg)
-        
-        logger.info("模型训练完成")
-        logger.info(f"训练输出: {result.stdout}")
-        
-        # 检查训练结果文件
+
+        logger.info("Model training completed")
+        logger.info(f"Training output: {result.stdout}")
+
+        # check training result files
         checkpoints_dir = str(tft_project_path / "checkpoints")
         model_file = f"{checkpoints_dir}/best_model.ckpt"
-        
+
         if not os.path.exists(model_file):
-            error_msg = f"训练模型文件未生成: {model_file}"
+            error_msg = f"Training model file not generated: {model_file}"
             logger.error(error_msg)
             raise Exception(error_msg)
-        
-        # 生成训练会话ID
+
+        # generate training session ID
         session_id = datetime.now().strftime('%Y%m%d_%H%M%S')
-        
-        # 推送训练结果到XCom
-        context['task_instance'].xcom_push(key='training_session_id', value=session_id)
+
+        # push training results to XCom
+        context['task_instance'].xcom_push(
+            key='training_session_id', value=session_id)
         context['task_instance'].xcom_push(key='model_path', value=model_file)
-        
+
         return session_id
-        
+
     except Exception as e:
-        logger.error(f"模型训练失败: {e}")
+        logger.error(f"Model training failed: {e}")
         raise
 
+
 def evaluate_trained_model(**context):
-    """评估训练好的模型"""
+    """evaluate trained model"""
     try:
-        # 切换到项目目录
+        # switch to project directory
         os.chdir(str(tft_project_path))
-        
-        # 获取训练会话ID
-        training_session_id = context['task_instance'].xcom_pull(task_ids='run_model_training', key='training_session_id')
-        
-        # 运行测试评估
+
+        # get training session ID
+        training_session_id = context['task_instance'].xcom_pull(
+            task_ids='run_model_training', key='training_session_id')
+
+        # run test evaluation
         from evaluation.evaluation_manager import EvaluationManager
-        
+
         evaluator = EvaluationManager()
         results = evaluator.run_test_evaluation(session_id=training_session_id)
-        
-        # 检查评估结果
+
+        # check evaluation results
         overall_mape = results.get('overall_mape', 100)
-        
-        # 性能阈值检查
-        excellent_threshold = 10.0  # 优秀
-        good_threshold = 20.0       # 良好
-        acceptable_threshold = 30.0  # 可接受
-        
+
+        # performance threshold check
+        excellent_threshold = 10.0  # excellent
+        good_threshold = 20.0       # good
+        acceptable_threshold = 30.0  # acceptable
+
         if overall_mape < excellent_threshold:
             performance_level = "excellent"
             deployment_decision = "immediate_production"
@@ -194,34 +203,42 @@ def evaluate_trained_model(**context):
         else:
             performance_level = "poor"
             deployment_decision = "reject"
-        
-        logger.info(f"模型评估完成: MAPE {overall_mape:.2f}%, 性能等级: {performance_level}")
-        
-        # 推送评估结果到XCom
-        context['task_instance'].xcom_push(key='evaluation_results', value=results)
-        context['task_instance'].xcom_push(key='performance_level', value=performance_level)
-        context['task_instance'].xcom_push(key='deployment_decision', value=deployment_decision)
-        
+
+        logger.info(
+            f"Model evaluation completed: MAPE {overall_mape:.2f}%, performance level: {performance_level}")
+
+        # push evaluation results to XCom
+        context['task_instance'].xcom_push(
+            key='evaluation_results', value=results)
+        context['task_instance'].xcom_push(
+            key='performance_level', value=performance_level)
+        context['task_instance'].xcom_push(
+            key='deployment_decision', value=deployment_decision)
+
         return results
-        
+
     except Exception as e:
-        logger.error(f"模型评估失败: {e}")
+        logger.error(f"Model evaluation failed: {e}")
         raise
 
+
 def register_model_version(**context):
-    """注册模型版本"""
+    """register model version"""
     try:
         from monitoring.model_manager import ModelManager
-        
-        # 获取训练和评估结果
-        training_session_id = context['task_instance'].xcom_pull(task_ids='run_model_training', key='training_session_id')
-        evaluation_results = context['task_instance'].xcom_pull(task_ids='evaluate_trained_model', key='evaluation_results')
-        performance_level = context['task_instance'].xcom_pull(task_ids='evaluate_trained_model', key='performance_level')
-        
-        # 注册模型版本
+
+        # get training and evaluation results
+        training_session_id = context['task_instance'].xcom_pull(
+            task_ids='run_model_training', key='training_session_id')
+        evaluation_results = context['task_instance'].xcom_pull(
+            task_ids='evaluate_trained_model', key='evaluation_results')
+        performance_level = context['task_instance'].xcom_pull(
+            task_ids='evaluate_trained_model', key='performance_level')
+
+        # register model version
         model_manager = ModelManager()
         version_id = f"v{training_session_id}"
-        
+
         model_info = {
             'version': version_id,
             'training_date': datetime.now(),
@@ -230,134 +247,149 @@ def register_model_version(**context):
             'model_path': str(tft_project_path / "checkpoints" / "best_model.ckpt"),
             'status': 'trained'
         }
-        
+
         model_manager.register_model(version_id, model_info)
-        logger.info(f"模型版本已注册: {version_id}")
-        
-        # 推送版本信息到XCom
-        context['task_instance'].xcom_push(key='model_version', value=version_id)
-        
+        logger.info(f"Model version registered: {version_id}")
+
+        # push version info to XCom
+        context['task_instance'].xcom_push(
+            key='model_version', value=version_id)
+
         return version_id
-        
+
     except Exception as e:
-        logger.error(f"模型版本注册失败: {e}")
+        logger.error(f"Model version registration failed: {e}")
         raise
 
+
 def decide_deployment_strategy(**context):
-    """决定部署策略"""
+    """decide deployment strategy"""
     try:
-        deployment_decision = context['task_instance'].xcom_pull(task_ids='evaluate_trained_model', key='deployment_decision')
-        model_version = context['task_instance'].xcom_pull(task_ids='register_model_version', key='model_version')
-        performance_level = context['task_instance'].xcom_pull(task_ids='evaluate_trained_model', key='performance_level')
-        
-        logger.info(f"部署决策: {deployment_decision}, 模型版本: {model_version}, 性能等级: {performance_level}")
-        
-        # 更新Airflow变量
+        deployment_decision = context['task_instance'].xcom_pull(
+            task_ids='evaluate_trained_model', key='deployment_decision')
+        model_version = context['task_instance'].xcom_pull(
+            task_ids='register_model_version', key='model_version')
+        performance_level = context['task_instance'].xcom_pull(
+            task_ids='evaluate_trained_model', key='performance_level')
+
+        logger.info(
+            f"Deployment decision: {deployment_decision}, Model version: {model_version}, Performance level: {performance_level}")
+
+        # update airflow variables
         if deployment_decision == "immediate_production":
             Variable.set("tft_current_model", model_version)
             Variable.set("tft_deployment_status", "production")
-            logger.info(f"模型 {model_version} 直接部署到生产环境")
-            
+            logger.info(
+                f"Model {model_version} deployed to production environment")
+
         elif deployment_decision in ["shadow_deployment", "extended_shadow"]:
             Variable.set("tft_shadow_model", model_version)
             Variable.set("tft_deployment_status", "shadow")
             Variable.set("shadow_start_time", datetime.now().isoformat())
-            logger.info(f"模型 {model_version} 部署到Shadow环境")
-            
+            logger.info(
+                f"Model {model_version} deployed to shadow environment")
+
         else:  # reject
             Variable.set("tft_deployment_status", "rejected")
-            logger.warning(f"模型 {model_version} 性能不达标，拒绝部署")
-        
-        # 推送部署决策到XCom
-        context['task_instance'].xcom_push(key='deployment_strategy', value=deployment_decision)
-        
+            logger.warning(
+                f"Model {model_version} performance not met, rejected deployment")
+
+        # push deployment decision to XCom
+        context['task_instance'].xcom_push(
+            key='deployment_strategy', value=deployment_decision)
+
         return deployment_decision
-        
+
     except Exception as e:
-        logger.error(f"部署策略决策失败: {e}")
+        logger.error(f"Deployment strategy decision failed: {e}")
         raise
 
+
 def send_training_notification(**context):
-    """发送训练通知"""
+    """send training notification"""
     try:
-        # 获取训练结果
-        model_version = context['task_instance'].xcom_pull(task_ids='register_model_version', key='model_version')
-        deployment_strategy = context['task_instance'].xcom_pull(task_ids='decide_deployment_strategy', key='deployment_strategy')
-        evaluation_results = context['task_instance'].xcom_pull(task_ids='evaluate_trained_model', key='evaluation_results')
-        
-        # 构建通知消息
+        # get training results
+        model_version = context['task_instance'].xcom_pull(
+            task_ids='register_model_version', key='model_version')
+        deployment_strategy = context['task_instance'].xcom_pull(
+            task_ids='decide_deployment_strategy', key='deployment_strategy')
+        evaluation_results = context['task_instance'].xcom_pull(
+            task_ids='evaluate_trained_model', key='evaluation_results')
+
+        # build notification message
         overall_mape = evaluation_results.get('overall_mape', 'N/A')
-        
+
         message = f"""
-TFT模型训练完成通知
+TFT model training completed notification
 
-模型版本: {model_version}
-训练时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-性能指标: MAPE {overall_mape}%
-部署策略: {deployment_strategy}
+Model version: {model_version}
+Training time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Performance metrics: MAPE {overall_mape}%
+Deployment strategy: {deployment_strategy}
 
-详细评估结果:
+Detailed evaluation results:
 {json.dumps(evaluation_results, indent=2, ensure_ascii=False)}
 
-请检查训练结果并确认部署计划。
+Please check the training results and confirm the deployment plan.
         """.strip()
-        
-        logger.info("TFT模型训练流水线完成")
+
+        logger.info("TFT model training pipeline completed")
         logger.info(message)
-        
-        # 这里可以集成邮件、Slack等通知方式
-        
+
+        # can integrate email, Slack, etc. notification methods
+
         return True
-        
+
     except Exception as e:
-        logger.error(f"发送训练通知失败: {e}")
-        return True  # 通知失败不应该影响流程
+        logger.error(f"Sending training notification failed: {e}")
+        return True  # notification failure should not block the pipeline
 
-# 定义任务
+# define tasks
 
-# 1. 检查训练前置条件
+
+# 1. check training prerequisites
 task_check_prerequisites = PythonOperator(
     task_id='check_training_prerequisites',
     python_callable=check_training_prerequisites,
     dag=dag
 )
 
-# 2. 备份当前模型
+# 2. backup current model
 task_backup_model = PythonOperator(
     task_id='backup_current_model',
     python_callable=backup_current_model,
     dag=dag
 )
 
-# 3. 执行模型训练
+# 3. execute model training
 task_train_model = PythonOperator(
     task_id='run_model_training',
     python_callable=run_model_training,
     dag=dag
 )
 
-# 4. 评估训练好的模型
+# 4. evaluate trained model
 task_evaluate_model = PythonOperator(
     task_id='evaluate_trained_model',
     python_callable=evaluate_trained_model,
     dag=dag
 )
 
-# 5. 注册模型版本
+# 5. register model version
 task_register_model = PythonOperator(
     task_id='register_model_version',
     python_callable=register_model_version,
     dag=dag
 )
 
-# 6. 决定部署策略
+# 6. decide deployment strategy
 task_decide_deployment = PythonOperator(
     task_id='decide_deployment_strategy',
     python_callable=decide_deployment_strategy,
     dag=dag
 )
 
-# 7. 发送训练通知
+# 7. send training notification
 task_send_notification = PythonOperator(
     task_id='send_training_notification',
     python_callable=send_training_notification,
@@ -365,23 +397,23 @@ task_send_notification = PythonOperator(
     dag=dag
 )
 
-# 8. 清理训练环境（可选）
+# 8. clean up training environment (optional)
 task_cleanup = BashOperator(
     task_id='cleanup_training_environment',
     bash_command=f'cd {str(tft_project_path)} && find . -name "*.tmp" -delete && echo "Training environment cleaned"',
     dag=dag
 )
 
-# 定义任务依赖关系
+# define task dependencies
 
-# 并行执行前置检查和备份
+# parallel execution of prerequisites and backup
 [task_check_prerequisites, task_backup_model] >> task_train_model
 
-# 训练完成后的评估流程
+# evaluation process after training
 task_train_model >> task_evaluate_model >> task_register_model >> task_decide_deployment
 
-# 所有任务完成后发送通知和清理
+# send notification and cleanup after all tasks
 [task_decide_deployment, task_cleanup] >> task_send_notification
 
-# 清理任务可以与决策任务并行
+# cleanup task can run in parallel with decision task
 task_register_model >> task_cleanup

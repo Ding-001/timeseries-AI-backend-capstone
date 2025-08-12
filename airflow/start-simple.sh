@@ -1,78 +1,78 @@
 #!/bin/bash
 
-# Airflow极简自动化启动脚本
-# 适用于资源受限环境
+# airflow simple start script
+# for resource limited environment
 
 set -e
 
-echo "🚀 启动轻量级Airflow (SQLite + 单容器)..."
+echo "start simple airflow (SQLite + single container)..."
 
-# 检查Docker
+# check if docker is running
 if ! docker info > /dev/null 2>&1; then
-    echo "❌ Docker未运行，请先启动Docker"
+    echo "docker is not running, please start docker"
     exit 1
 fi
 
-# 进入airflow目录
+# enter airflow directory
 cd "$(dirname "$0")"
 
-# 设置环境变量
+# set environment variables
 export AIRFLOW_UID=$(id -u)
 export AIRFLOW_PROJ_DIR=$PWD
 
-echo "📋 环境信息:"
-echo "  - 配置: 轻量级单容器模式"
-echo "  - 数据库: SQLite"
-echo "  - 执行器: SequentialExecutor"
+echo "environment info:"
+echo "  - config: simple single container mode"
+echo "  - database: SQLite"
+echo "  - executor: SequentialExecutor"
 echo "  - AIRFLOW_UID: $AIRFLOW_UID"
 
-# 清理之前的部署
-echo "🧹 清理之前的部署..."
+# clean up previous deployment
+echo "clean up previous deployment..."
 docker-compose -f docker-compose-simple.yml down -v 2>/dev/null || true
 
-# 创建必要目录
-echo "📁 创建目录..."
+# create necessary directories
+echo "create necessary directories..."
 mkdir -p dags logs plugins scripts
 chmod 755 dags logs plugins scripts 2>/dev/null || true
 
-# 启动服务
-echo "🔧 启动Airflow服务..."
+# start services
+echo "start airflow services..."
 docker-compose -f docker-compose-simple.yml up -d
 
-# 等待服务启动
-echo "⏳ 等待服务启动..."
-echo "   这可能需要1-2分钟进行数据库初始化..."
+# wait for services to start
+echo "wait for services to start..."
+echo "this may take 1-2 minutes to initialize the database..."
 
 for i in {1..20}; do
     if curl -s -o /dev/null -w "%{http_code}" http://localhost:8081 | grep -q "200"; then
-        echo "✅ Airflow已就绪！"
+        echo "airflow is ready!"
         break
     elif [ $i -eq 20 ]; then
-        echo "⚠️ 启动超时，检查容器状态..."
+        echo "start timeout, check container status..."
         docker-compose -f docker-compose-simple.yml logs --tail=20
         break
     else
-        echo "   等待中... ($i/20)"
+        echo "waiting... ($i/20)"
         sleep 15
     fi
 done
 
-# 显示最终状态
+# display final status
 echo ""
-echo "🔍 服务状态:"
+echo "final service status:"
 docker-compose -f docker-compose-simple.yml ps
 
 echo ""
-echo "✅ Airflow轻量级部署完成！"
+echo "airflow simple deployment completed!"
 echo ""
-echo "🌐 访问信息:"
+echo "access information:"
 echo "  - Web UI: http://localhost:8081"
-echo "  - 用户名: admin"
-echo "  - 密码: admin123"
+echo "  - username: admin"
+echo "  - password: admin123"
 echo ""
-echo "📝 管理命令:"
-echo "  - 查看日志: docker-compose -f docker-compose-simple.yml logs -f"
-echo "  - 停止服务: docker-compose -f docker-compose-simple.yml down"
-echo "  - 重启服务: docker-compose -f docker-compose-simple.yml restart"
+echo "manage commands:"
+echo "  - check logs: docker-compose -f docker-compose-simple.yml logs -f"
+echo "  - stop services: docker-compose -f docker-compose-simple.yml down"
+echo "  - restart services: docker-compose -f docker-compose-simple.yml restart"
 echo ""
-echo "🎯 下次启动: ./start-simple.sh"
+echo "next start: ./start-simple.sh"
