@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-电力数据Excel转CSV转换脚本
-将F21_C27_K17 Electricity data 2023_2025.xlsx转换为标准化的传感器数据CSV格式
-用于模拟传感器数据发送
+convert electricity data from Excel to CSV
+convert F21_C27_K17 Electricity data 2023_2025.xlsx to standardized sensor data CSV format
+for simulating sensor data sending
 """
 
 import pandas as pd
@@ -10,33 +10,35 @@ import re
 from datetime import datetime
 import numpy as np
 
+
 def extract_sensor_info(column_name):
-    """从列名中提取传感器信息"""
+    """extract sensor information from column name"""
     if column_name == 'Timestamp':
         return None, None, None
-    
-    # 解析列名格式: "C27.ID1304_C27#Real Energy Into the Load#kWh"
-    # 或 "SUB11.ID0450_SUB11#Real Energy Into the Load#kWh"
+
+    # parse column name format: "C27.ID1304_C27#Real Energy Into the Load#kWh"
+    # or "SUB11.ID0450_SUB11#Real Energy Into the Load#kWh"
     pattern = r'([^.]+)\.([^_]+)_([^#]+)#([^#]+)#(.+)'
     match = re.match(pattern, column_name)
-    
+
     if match:
         prefix = match.group(1)
         sensor_id = match.group(2)
         location = match.group(3)
         sensor_type = match.group(4)
         unit = match.group(5)
-        
-        # 构建完整的传感器标识符
+
+        # build full sensor identifier
         full_sensor_id = f"{prefix}.{sensor_id}"
-        
+
         return full_sensor_id, sensor_type, unit
     else:
-        # 处理特殊格式或未知格式
+        # handle special format or unknown format
         return column_name, "Unknown Sensor Type", "Unknown Unit"
 
+
 def determine_building_from_sheet(sheet_name):
-    """从工作表名确定建筑标识符"""
+    """determine building identifier from sheet name"""
     if 'F21' in sheet_name:
         return 'F21'
     elif 'C27' in sheet_name:
@@ -46,50 +48,51 @@ def determine_building_from_sheet(sheet_name):
     else:
         return 'Unknown'
 
+
 def convert_electricity_excel_to_csv():
-    """主转换函数"""
+    """main conversion function"""
     excel_path = 'F21_C27_K17 Electricity data 2023_2025.xlsx'
     output_path = 'Electricity_Sensor_Data_2023_2025.csv'
-    
-    print("开始转换电力数据...")
-    print(f"输入文件: {excel_path}")
-    print(f"输出文件: {output_path}")
-    
-    # 读取Excel文件
+
+    print("start converting electricity data...")
+    print(f"input file: {excel_path}")
+    print(f"output file: {output_path}")
+
+    # read Excel file
     excel_file = pd.ExcelFile(excel_path)
     all_sheets = excel_file.sheet_names
-    print(f"发现 {len(all_sheets)} 个工作表: {all_sheets}")
-    
+    print(f"found {len(all_sheets)} sheets: {all_sheets}")
+
     all_data = []
     total_records = 0
-    
-    # 处理每个工作表
+
+    # process each sheet
     for i, sheet_name in enumerate(all_sheets):
-        print(f"\n处理工作表 {i+1}/{len(all_sheets)}: {sheet_name}")
-        
-        # 读取工作表数据
+        print(f"\nprocessing sheet {i+1}/{len(all_sheets)}: {sheet_name}")
+
+        # read sheet data
         df = pd.read_excel(excel_path, sheet_name=sheet_name)
-        
-        # 确定建筑标识符
+
+        # determine building identifier
         building_id = determine_building_from_sheet(sheet_name)
-        
-        # 获取时间列和传感器列
+
+        # get timestamp and sensor columns
         timestamp_col = 'Timestamp'
         sensor_columns = [col for col in df.columns if col != timestamp_col]
-        
-        print(f"  建筑: {building_id}")
-        print(f"  记录数: {len(df)}")
-        print(f"  传感器数: {len(sensor_columns)}")
-        
-        # 转换为长表格式
+
+        print(f"  building: {building_id}")
+        print(f"  records: {len(df)}")
+        print(f"  sensors: {len(sensor_columns)}")
+
+        # convert to long format
         for sensor_col in sensor_columns:
-            # 提取传感器信息
+            # extract sensor information
             sensor_id, sensor_type, unit = extract_sensor_info(sensor_col)
-            
+
             if sensor_id is None:
                 continue
-                
-            # 创建传感器数据记录
+
+            # create sensor data record
             sensor_data = pd.DataFrame({
                 'BuildingIdentifier': building_id,
                 'SensorIdentifier': sensor_id,
@@ -98,55 +101,61 @@ def convert_electricity_excel_to_csv():
                 'Value': df[sensor_col],
                 'Unit': unit
             })
-            
-            # 过滤掉空值
+
+            # filter out empty values
             sensor_data = sensor_data.dropna(subset=['Value'])
-            
+
             all_data.append(sensor_data)
             total_records += len(sensor_data)
-            
-            print(f"    传感器 {sensor_id}: {len(sensor_data)} 条有效记录")
-    
-    # 合并所有数据
-    print(f"\n合并所有数据...")
+
+            print(f"sensor {sensor_id}: {len(sensor_data)} valid records")
+
+    # merge all data
+    print(f"\nmerging all data...")
     final_df = pd.concat(all_data, ignore_index=True)
-    
-    # 标准化时间格式
-    print("标准化时间格式...")
-    final_df['Timestamp'] = pd.to_datetime(final_df['Timestamp']).dt.strftime('%Y-%m-%dT%H:%M:%S')
-    
-    # 按时间和建筑排序
-    final_df = final_df.sort_values(['Timestamp', 'BuildingIdentifier', 'SensorIdentifier'])
-    
-    # 保存CSV文件
-    print(f"保存CSV文件: {output_path}")
+
+    # standardize timestamp format
+    print("standardizing timestamp format...")
+    final_df['Timestamp'] = pd.to_datetime(
+        final_df['Timestamp']).dt.strftime('%Y-%m-%dT%H:%M:%S')
+
+    # sort by timestamp and building
+    final_df = final_df.sort_values(
+        ['Timestamp', 'BuildingIdentifier', 'SensorIdentifier'])
+
+    # save CSV file
+    print(f"saving CSV file: {output_path}")
     final_df.to_csv(output_path, index=False, encoding='utf-8')
-    
-    # 生成统计报告
-    print(f"\n=== 转换完成统计 ===")
-    print(f"总记录数: {len(final_df):,}")
-    print(f"时间范围: {final_df['Timestamp'].min()} 到 {final_df['Timestamp'].max()}")
-    print(f"建筑数: {final_df['BuildingIdentifier'].nunique()}")
-    print(f"传感器数: {final_df['SensorIdentifier'].nunique()}")
-    
-    print(f"\n=== 各建筑统计 ===")
+
+    # generate statistics report
+    print(f"\n=== conversion completed statistics ===")
+    print(f"total records: {len(final_df):,}")
+    print(
+        f"time range: {final_df['Timestamp'].min()} to {final_df['Timestamp'].max()}")
+    print(f"buildings: {final_df['BuildingIdentifier'].nunique()}")
+    print(f"sensors: {final_df['SensorIdentifier'].nunique()}")
+
+    print(f"\n=== building statistics ===")
     for building in final_df['BuildingIdentifier'].unique():
         building_data = final_df[final_df['BuildingIdentifier'] == building]
-        print(f"{building}: {len(building_data):,} 条记录, {building_data['SensorIdentifier'].nunique()} 个传感器")
-    
-    print(f"\n=== 传感器类型统计 ===")
+        print(
+            f"{building}: {len(building_data):,} records, {building_data['SensorIdentifier'].nunique()} sensors")
+
+    print(f"\n=== sensor type statistics ===")
     type_counts = final_df['SensorType'].value_counts()
     for sensor_type, count in type_counts.items():
-        print(f"{sensor_type}: {count:,} 条记录")
-    
-    # 数据质量检查
-    print(f"\n=== 数据质量检查 ===")
+        print(f"{sensor_type}: {count:,} records")
+
+    # data quality check
+    print(f"\n=== data quality check ===")
     null_values = final_df['Value'].isnull().sum()
-    print(f"空值数量: {null_values}")
-    print(f"数值范围: {final_df['Value'].min():.2f} - {final_df['Value'].max():.2f}")
-    
-    print(f"\n✅ 转换完成！CSV文件已保存到: {output_path}")
+    print(f"null values: {null_values}")
+    print(
+        f"value range: {final_df['Value'].min():.2f} - {final_df['Value'].max():.2f}")
+
+    print(f"\nconversion completed! CSV file saved to: {output_path}")
     return output_path
+
 
 if __name__ == "__main__":
     convert_electricity_excel_to_csv()

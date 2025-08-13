@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-IAQ预测服务 - 直接处理原始CSV格式数据并输出逆归一化预测结果
-使用方法: python iaq_prediction_service.py input_csv_path [output_csv_path]
+IAQ prediction
+directly process raw CSV format data and output denormalized prediction results
+usage: python iaq_prediction_service.py input_csv_path [output_csv_path]
 
-输入格式: C27_2025_IAQ_data_wide_merged.csv
-- 列: BuildingIdentifier,SpaceIdentifier,Level,Timeslot,CO2,Humidity,Occupancy,Temp
-输出: 包含逆归一化后物理量的预测结果
+input format: C27_2025_IAQ_data_wide_merged.csv
+columns: BuildingIdentifier,SpaceIdentifier,Level,Timeslot,CO2,Humidity,Occupancy,Temp
+output: denormalized prediction results
 """
 
 import pandas as pd
@@ -25,137 +26,153 @@ try:
     from pytorch_forecasting.data import MultiNormalizer, GroupNormalizer
     from sklearn.preprocessing import StandardScaler, LabelEncoder
 except ImportError as e:
-    print(f"错误: 缺少依赖包 {e}")
-    print("请安装: pip install pytorch-forecasting scikit-learn")
+    print(f"error: missing dependency package {e}")
+    print("please install: pip install pytorch-forecasting scikit-learn")
     sys.exit(1)
+
 
 class IAQPredictionService:
     def __init__(self, model_path="best_multi.ckpt", params_path="full_denormalization_params.json"):
         """
-        初始化IAQ预测服务
+        initialize IAQ prediction service
         """
         self.script_dir = Path(__file__).parent
         self.model_path = self.script_dir / model_path
         self.params_path = self.script_dir / params_path
-        
-        # 检查文件存在性
+
+        # check file existence
         if not self.model_path.exists():
-            raise FileNotFoundError(f"模型文件不存在: {self.model_path}")
+            raise FileNotFoundError(f"model file not found: {self.model_path}")
         if not self.params_path.exists():
-            raise FileNotFoundError(f"参数文件不存在: {self.params_path}")
-            
-        # 加载逆归一化参数
+            raise FileNotFoundError(
+                f"parameter file not found: {self.params_path}")
+
+        # load denormalization parameters
         with open(self.params_path, 'r') as f:
             self.full_params = json.load(f)
-        
+
         self.target_columns = ["Temp", "CO2", "Humidity", "Occupancy"]
-        
-        # 动态构建房间映射，基于参数文件中的实际房间
+
+        # dynamically build room mapping, based on actual rooms in parameter file
         tft_norm_params = self.full_params['tft_normalization']
         available_spaces = set()
         for target in self.target_columns:
             if target in tft_norm_params:
                 available_spaces.update(tft_norm_params[target].keys())
-        
-        # 创建动态映射
+
+        # create dynamic mapping
         self.available_spaces = sorted(list(available_spaces))
-        self.space_mapping = {i: space for i, space in enumerate(self.available_spaces)}
-        self.reverse_space_mapping = {v: k for k, v in self.space_mapping.items()}
-        
-        print(f"✓ IAQ预测服务初始化完成")
-        print(f"  模型: {self.model_path}")
-        print(f"  参数: {self.params_path}")
+        self.space_mapping = {i: space for i,
+                              space in enumerate(self.available_spaces)}
+        self.reverse_space_mapping = {
+            v: k for k, v in self.space_mapping.items()}
+
+        print(f"IAQ prediction service initialized")
+        print(f"model: {self.model_path}")
+        print(f"parameters: {self.params_path}")
 
     def preprocess_data(self, df):
         """
-        预处理原始CSV数据，转换为TFT所需格式
+        preprocess raw CSV data, convert to TFT required format
         """
-        print("开始数据预处理...")
-        
-        # 复制数据避免修改原始数据
+        print("starting data preprocessing...")
+
+        # copy data to avoid modifying original data
         processed_df = df.copy()
-        
-        # 转换时间格式
+
+        # convert time format
         processed_df['Timeslot'] = pd.to_datetime(processed_df['Timeslot'])
-        
-        # 过滤已知房间
-        processed_df = processed_df[processed_df['SpaceIdentifier'].isin(self.available_spaces)]
-        
+
+        # filter known rooms
+        processed_df = processed_df[processed_df['SpaceIdentifier'].isin(
+            self.available_spaces)]
+
         if len(processed_df) == 0:
-            raise ValueError(f"没有找到已知房间的数据。已知房间: {self.available_spaces}")
-        
-        # 排序
-        processed_df = processed_df.sort_values(['SpaceIdentifier', 'Timeslot']).reset_index(drop=True)
-        
-        # 创建时间索引
+            raise ValueError(
+                f"no data found for known rooms: {self.available_spaces}")
+
+        # sort
+        processed_df = processed_df.sort_values(
+            ['SpaceIdentifier', 'Timeslot']).reset_index(drop=True)
+
+        # create time index
         min_time = processed_df['Timeslot'].min()
-        processed_df['time_idx'] = ((processed_df['Timeslot'] - min_time).dt.total_seconds() / 3600).astype(int)
-        
-        # 创建时间特征
+        processed_df['time_idx'] = (
+            (processed_df['Timeslot'] - min_time).dt.total_seconds() / 3600).astype(int)
+
+        # create time features
         processed_df['hour'] = processed_df['Timeslot'].dt.hour
         processed_df['weekday'] = processed_df['Timeslot'].dt.weekday
         processed_df['month'] = processed_df['Timeslot'].dt.month
-        
-        # 创建澳洲节假日标记
+
+        # create Australian public holidays
         aus_holidays = holidays.Australia(years=range(2024, 2026))
-        processed_df['is_public_holiday'] = processed_df['Timeslot'].dt.date.isin(aus_holidays).astype(int)
-        
-        # 创建UNSW学期标记
+        processed_df['is_public_holiday'] = processed_df['Timeslot'].dt.date.isin(
+            aus_holidays).astype(int)
+
+        # create UNSW term
         processed_df['unsw_term'] = 'term1'
-        
-        # 映射房间ID
-        processed_df['SpaceIdentifier_num'] = processed_df['SpaceIdentifier'].map(self.reverse_space_mapping)
+
+        # map room ID
+        processed_df['SpaceIdentifier_num'] = processed_df['SpaceIdentifier'].map(
+            self.reverse_space_mapping)
         processed_df = processed_df.dropna(subset=['SpaceIdentifier_num'])
-        processed_df['SpaceIdentifier'] = processed_df['SpaceIdentifier_num'].astype(str)
-        
-        # 处理目标变量
+        processed_df['SpaceIdentifier'] = processed_df['SpaceIdentifier_num'].astype(
+            str)
+
+        # process target variables
         for col in self.target_columns:
             if col not in processed_df.columns:
                 processed_df[col] = np.nan
             else:
-                # 确保数据类型为数值型
-                processed_df[col] = pd.to_numeric(processed_df[col], errors='coerce')
-            # 创建mask列
+                # ensure data type is numeric
+                processed_df[col] = pd.to_numeric(
+                    processed_df[col], errors='coerce')
+            # create mask column
             processed_df[f"{col}_mask"] = processed_df[col].isna().astype(int)
-        
-        # 数据标准化 (使用原始统计参数)
+
+        # data normalization (using original statistics)
         original_stats = self.full_params['original_stats']
         for col in self.target_columns:
             if col in original_stats:
                 mean_val = original_stats[col]['mean']
                 std_val = original_stats[col]['std']
                 processed_df[col] = (processed_df[col] - mean_val) / std_val
-        
-        # 填充缺失值为0 (标准化后)
+
+        # fill missing values with 0 (after normalization)
         for col in self.target_columns:
             processed_df[col] = processed_df[col].fillna(0.0)
-        
-        print(f"  处理后数据形状: {processed_df.shape}")
-        print(f"  时间范围: {processed_df['Timeslot'].min()} 到 {processed_df['Timeslot'].max()}")
-        print(f"  房间数: {processed_df['SpaceIdentifier'].nunique()}")
-        
+
+        print(f"processed data shape: {processed_df.shape}")
+        print(
+            f"time range: {processed_df['Timeslot'].min()} 到 {processed_df['Timeslot'].max()}")
+        print(f"room count: {processed_df['SpaceIdentifier'].nunique()}")
+
         return processed_df
 
     def create_dataset(self, processed_df):
         """
-        创建TFT数据集
+        create TFT dataset
         """
-        print("创建TFT数据集...")
-        
-        # 检查数据长度
+        print("creating TFT dataset...")
+
+        # check data length
         min_required_length = 84 + 24  # encoder_length + prediction_length
         space_counts = processed_df.groupby('SpaceIdentifier').size()
         valid_spaces = space_counts[space_counts >= min_required_length].index
-        
+
         if len(valid_spaces) == 0:
-            raise ValueError(f"没有房间有足够长度的数据 (需要至少{min_required_length}个时间点)")
-        
-        processed_df = processed_df[processed_df['SpaceIdentifier'].isin(valid_spaces)]
-        
-        # 创建目标变量标准化器
-        target_normalizer = MultiNormalizer([GroupNormalizer(groups=["SpaceIdentifier"]) for _ in self.target_columns])
-        
-        # 创建训练数据集 (用于建立normalizer)
+            raise ValueError(
+                f"no room has enough data (at least {min_required_length} time points)")
+
+        processed_df = processed_df[processed_df['SpaceIdentifier'].isin(
+            valid_spaces)]
+
+        # create target variable normalizer
+        target_normalizer = MultiNormalizer(
+            [GroupNormalizer(groups=["SpaceIdentifier"]) for _ in self.target_columns])
+
+        # create training dataset (for building normalizer)
         training = TimeSeriesDataSet(
             processed_df,
             time_idx="time_idx",
@@ -166,7 +183,8 @@ class IAQPredictionService:
             min_prediction_length=1,
             max_prediction_length=24,
             time_varying_known_reals=["hour", "weekday", "is_public_holiday"],
-            time_varying_unknown_reals=self.target_columns + [f"{col}_mask" for col in self.target_columns],
+            time_varying_unknown_reals=self.target_columns +
+            [f"{col}_mask" for col in self.target_columns],
             static_categoricals=["SpaceIdentifier"],
             time_varying_known_categoricals=["unsw_term"],
             add_relative_time_idx=True,
@@ -174,128 +192,147 @@ class IAQPredictionService:
             target_normalizer=target_normalizer,
             allow_missing_timesteps=True
         )
-        
-        # 创建预测数据集
-        prediction_dataset = TimeSeriesDataSet.from_dataset(training, processed_df, predict=True, stop_randomization=True)
-        
-        print(f"  训练集样本数: {len(training)}")
-        print(f"  预测集样本数: {len(prediction_dataset)}")
-        
+
+        # create prediction dataset
+        prediction_dataset = TimeSeriesDataSet.from_dataset(
+            training, processed_df, predict=True, stop_randomization=True)
+
+        print(f"training set sample count: {len(training)}")
+        print(f"prediction set sample count: {len(prediction_dataset)}")
+
         return training, prediction_dataset
 
     def load_model_and_predict(self, prediction_dataset):
         """
-        加载模型并执行预测
+        load model and execute prediction
         """
-        print("加载模型并执行预测...")
-        
-        # ===== 默认：自动模式（Windows下推荐，支持GPU/CPU自动切换） =====
-        model = TemporalFusionTransformer.load_from_checkpoint(str(self.model_path))
+        print("loading model and executing prediction...")
+
+        # ===== default: automatic mode (recommended for Windows, supports GPU/CPU auto-switching) =====
+        model = TemporalFusionTransformer.load_from_checkpoint(
+            str(self.model_path))
         # =========================================================
-        # ===== Docker/Linux下如需强制用CPU，取消下方注释 =====
+        # ===== if you need to force CPU usage on Docker/Linux, uncomment the following =====
         # import os
         # os.environ["CUDA_VISIBLE_DEVICES"] = ""
         # model = TemporalFusionTransformer.load_from_checkpoint(str(self.model_path), map_location='cpu')
         # model.to('cpu')
         # =========================================================
         model.eval()
-        
-        # 执行预测
-        predictions = model.predict(prediction_dataset, mode="prediction", return_index=True)
-        pred_list = predictions[0]  # 预测值列表
-        index_df = predictions[1]   # 索引信息
-        
-        # 将预测张量堆叠
-        pred_values_tft_normalized = torch.stack([tensor.cpu() for tensor in pred_list], dim=-1)
-        
-        print(f"  预测结果形状: {pred_values_tft_normalized.shape}")
-        
+
+        # execute prediction
+        predictions = model.predict(
+            prediction_dataset, mode="prediction", return_index=True)
+        pred_list = predictions[0]  # prediction values
+        index_df = predictions[1]   # index information
+
+        # stack prediction tensors
+        pred_values_tft_normalized = torch.stack(
+            [tensor.cpu() for tensor in pred_list], dim=-1)
+
+        print(f"prediction result shape: {pred_values_tft_normalized.shape}")
+
         return pred_values_tft_normalized, index_df
 
     def denormalize_predictions(self, pred_values_tft_normalized, index_df):
         """
-        执行两步逆归一化，得到物理量
+        execute two-step denormalization, get physical quantities
         """
-        print("执行两步逆归一化...")
-        
+        print("executing two-step denormalization...")
+
         tft_norm_params = self.full_params['tft_normalization']
         original_stats = self.full_params['original_stats']
-        
+
         pred_values_physical = pred_values_tft_normalized.clone()
-        
+
         for sample_idx in range(pred_values_tft_normalized.shape[0]):
-            # 获取房间ID
+            # get room ID
             space_id = index_df.iloc[sample_idx]['SpaceIdentifier']
             if isinstance(space_id, str):
                 space_id_int = int(space_id)
-                space_name = self.space_mapping.get(space_id_int, self.available_spaces[0] if self.available_spaces else "Unknown")
+                space_name = self.space_mapping.get(
+                    space_id_int, self.available_spaces[0] if self.available_spaces else "Unknown")
             else:
-                space_name = self.space_mapping.get(int(space_id), self.available_spaces[0] if self.available_spaces else "Unknown")
-            
+                space_name = self.space_mapping.get(
+                    int(space_id), self.available_spaces[0] if self.available_spaces else "Unknown")
+
             for target_idx, target in enumerate(self.target_columns):
                 if target in tft_norm_params and space_name in tft_norm_params[target]:
-                    # Step 1: 逆转TFT GroupNormalizer
+                    # reverse TFT GroupNormalizer
                     tft_center = tft_norm_params[target][space_name]['center']
                     tft_scale = tft_norm_params[target][space_name]['scale']
-                    
-                    step1_values = pred_values_tft_normalized[sample_idx, :, target_idx] * tft_scale + tft_center
-                    
-                    # Step 2: 逆转原始数据标准化
+
+                    step1_values = pred_values_tft_normalized[sample_idx,
+                                                              :, target_idx] * tft_scale + tft_center
+
+                    # reverse original data normalization
                     if target in original_stats:
                         orig_mean = original_stats[target]['mean']
                         orig_std = original_stats[target]['std']
-                        
+
                         step2_values = step1_values * orig_std + orig_mean
-                        pred_values_physical[sample_idx, :, target_idx] = step2_values
+                        pred_values_physical[sample_idx,
+                                             :, target_idx] = step2_values
                     else:
-                        print(f"    警告: 找不到{target}的原始统计参数")
-                        pred_values_physical[sample_idx, :, target_idx] = step1_values
+                        print(
+                            f"warning: original statistics not found for {target}")
+                        pred_values_physical[sample_idx,
+                                             :, target_idx] = step1_values
                 else:
-                    print(f"    警告: 找不到{target}在{space_name}的TFT归一化参数")
-        
+                    print(
+                        f"warning: TFT normalization parameters not found for {target} in {space_name}")
+
         pred_values = pred_values_physical.numpy()
-        
-        print("逆归一化完成！")
-        print("物理量预测结果统计:")
+
+        print("denormalization completed!")
+        print("physical quantity prediction statistics:")
         for i, target in enumerate(self.target_columns):
             target_data = pred_values[:, :, i]
-            print(f"  {target}: 均值={target_data.mean():.2f}, 范围=[{target_data.min():.2f}, {target_data.max():.2f}]")
-            
-            # 合理性检查
+            print(
+                f"{target}: mean={target_data.mean():.2f}, range=[{target_data.min():.2f}, {target_data.max():.2f}]")
+
+            # sanity check
             if target == 'Temp':
-                reasonable = 15 <= target_data.mean() <= 30 and 10 <= target_data.min() and target_data.max() <= 35
+                reasonable = 15 <= target_data.mean(
+                ) <= 30 and 10 <= target_data.min() and target_data.max() <= 35
             elif target == 'CO2':
-                reasonable = 300 <= target_data.mean() <= 800 and target_data.min() >= 250 and target_data.max() <= 2000
+                reasonable = 300 <= target_data.mean() <= 800 and target_data.min(
+                ) >= 250 and target_data.max() <= 2000
             elif target == 'Humidity':
-                reasonable = 20 <= target_data.mean() <= 80 and target_data.min() >= 0 and target_data.max() <= 100
+                reasonable = 20 <= target_data.mean(
+                ) <= 80 and target_data.min() >= 0 and target_data.max() <= 100
             elif target == 'Occupancy':
-                reasonable = 0 <= target_data.mean() <= 50 and target_data.min() >= 0 and target_data.max() <= 100
+                reasonable = 0 <= target_data.mean(
+                ) <= 50 and target_data.min() >= 0 and target_data.max() <= 100
             else:
                 reasonable = True
-                
-            print(f"    合理性: {'✓' if reasonable else '✗'}")
-        
+
+            print(f"sanity check: {'YES' if reasonable else 'NO'}")
+
         return pred_values, index_df
 
     def format_results(self, pred_values, index_df, input_df):
         """
-        格式化预测结果为与输入相同的CSV格式
+        format prediction results to the same CSV format as input
         """
-        print("格式化预测结果...")
-        
+        print("formatting prediction results...")
+
         results = []
         for i in range(pred_values.shape[0]):
             space_id = index_df.iloc[i]['SpaceIdentifier']
-            space_name = self.space_mapping.get(int(space_id), f"Room_{space_id}")
-            
-            # 获取输入数据中该房间的基础信息
-            room_data = input_df[input_df['SpaceIdentifier'] == space_name].iloc[0]
-            
+            space_name = self.space_mapping.get(
+                int(space_id), f"Room_{space_id}")
+
+            # get basic information of the room in input data
+            room_data = input_df[input_df['SpaceIdentifier']
+                                 == space_name].iloc[0]
+
             for t in range(pred_values.shape[1]):
-                # 计算预测时间（基于最后一个时间点向后预测）
-                last_time = pd.to_datetime(input_df[input_df['SpaceIdentifier'] == space_name]['Timeslot']).max()
+                # calculate prediction time (based on the last time point)
+                last_time = pd.to_datetime(
+                    input_df[input_df['SpaceIdentifier'] == space_name]['Timeslot']).max()
                 predicted_time = last_time + pd.Timedelta(hours=t+1)
-                
+
                 row = {
                     'BuildingIdentifier': room_data['BuildingIdentifier'],
                     'SpaceIdentifier': space_name,
@@ -307,82 +344,86 @@ class IAQPredictionService:
                     'Temp': round(pred_values[i, t, 0], 1)
                 }
                 results.append(row)
-        
+
         results_df = pd.DataFrame(results)
-        
-        print(f"  结果条数: {len(results_df)}")
+
+        print(f"result count: {len(results_df)}")
         return results_df
 
     def predict(self, input_csv_path, output_csv_path=None):
         """
-        主预测方法
+        main prediction method
         """
-        print(f"=== IAQ预测服务 ===")
-        print(f"输入文件: {input_csv_path}")
-        
-        # 检查输入文件
+        print(f"=== IAQ prediction service ===")
+        print(f"input file: {input_csv_path}")
+
+        # check input file
         if not os.path.exists(input_csv_path):
-            raise FileNotFoundError(f"输入文件不存在: {input_csv_path}")
-        
-        # 读取数据
-        print("读取原始数据...")
+            raise FileNotFoundError(f"input file not found: {input_csv_path}")
+
+        # read data
+        print("reading raw data...")
         df = pd.read_csv(input_csv_path)
-        print(f"  原始数据形状: {df.shape}")
-        print(f"  列名: {list(df.columns)}")
-        
-        # 预处理数据
+        print(f"raw data shape: {df.shape}")
+        print(f"columns: {list(df.columns)}")
+
+        # preprocess data
         processed_df = self.preprocess_data(df)
-        
-        # 创建数据集
+
+        # create dataset
         training, prediction_dataset = self.create_dataset(processed_df)
-        
-        # 预测
-        pred_values_tft_normalized, index_df = self.load_model_and_predict(prediction_dataset)
-        
-        # 逆归一化
-        pred_values, index_df = self.denormalize_predictions(pred_values_tft_normalized, index_df)
-        
-        # 格式化结果
+
+        # prediction
+        pred_values_tft_normalized, index_df = self.load_model_and_predict(
+            prediction_dataset)
+
+        # denormalization
+        pred_values, index_df = self.denormalize_predictions(
+            pred_values_tft_normalized, index_df)
+
+        # format results
         results_df = self.format_results(pred_values, index_df, df)
-        
-        # 保存结果
+
+        # save results
         if output_csv_path is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             output_csv_path = f"iaq_predictions_{timestamp}.csv"
-        
+
         results_df.to_csv(output_csv_path, index=False)
-        
-        print(f"\n✓ 预测完成！")
-        print(f"  输出文件: {output_csv_path}")
-        print(f"  预测记录数: {len(results_df)}")
-        print(f"  涉及房间: {results_df['SpaceIdentifier'].nunique()}")
-        print(f"  时间范围: {results_df['Timeslot'].min()} 到 {results_df['Timeslot'].max()}")
-        
+
+        print(f"\nprediction completed!")
+        print(f"output file: {output_csv_path}")
+        print(f"prediction record count: {len(results_df)}")
+        print(f"involved rooms: {results_df['SpaceIdentifier'].nunique()}")
+        print(
+            f"time range: {results_df['Timeslot'].min()} 到 {results_df['Timeslot'].max()}")
+
         return results_df
 
+
 def main():
-    """
-    命令行入口
-    """
     if len(sys.argv) < 2:
-        print("使用方法: python iaq_prediction_service.py input_csv_path [output_csv_path]")
-        print("输入格式: C27_2025_IAQ_data_wide_merged.csv")
+        print(
+            "usage: python iaq_prediction_service.py input_csv_path [output_csv_path]")
+        print("input format: C27_2025_IAQ_data_wide_merged.csv")
         sys.exit(1)
-    
+
     input_csv_path = sys.argv[1]
     output_csv_path = sys.argv[2] if len(sys.argv) > 2 else None
-    
-    # 创建服务实例
+
+    # create service instance
     service = IAQPredictionService()
-    
-    # 执行预测
+
+    # execute prediction
     results = service.predict(input_csv_path, output_csv_path)
-    
-    print("\n=== 预测摘要 ===")
+
+    print("\n=== prediction summary ===")
     for target in ["Temp", "CO2", "Humidity", "Occupancy"]:
         if target in results.columns:
             data = results[target]
-            print(f"{target}: 均值={data.mean():.2f}, 范围=[{data.min():.2f}, {data.max():.2f}]")
+            print(
+                f"{target}: mean={data.mean():.2f}, range=[{data.min():.2f}, {data.max():.2f}]")
+
 
 if __name__ == "__main__":
     main()

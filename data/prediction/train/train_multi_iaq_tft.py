@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """
-IAQ多维度预测TFT模型训练脚本
-适配多目标预测任务：Temp, CO2, Humidity, Occupancy
+IAQ multi-dimensional prediction TFT model training script
+adapted for multi-target prediction tasks: Temp, CO2, Humidity, Occupancy
 """
 
+from pathlib import Path
+from pytorch_lightning.loggers import TensorBoardLogger
+from pytorch_lightning.callbacks import ModelCheckpoint, EarlyStopping, LearningRateMonitor
+from pytorch_forecasting.metrics import MAE, RMSE, QuantileLoss, SMAPE
+from pytorch_forecasting.data import GroupNormalizer, MultiNormalizer
+from pytorch_forecasting import TimeSeriesDataSet, TemporalFusionTransformer
 import argparse
 import os
 import json
@@ -13,18 +19,14 @@ import torch
 import pytorch_lightning as pl
 import warnings
 
-# 抑制sklearn警告
+# suppress sklearn warnings
 warnings.filterwarnings("ignore", category=UserWarning, module="sklearn")
-from pytorch_forecasting import TimeSeriesDataSet, TemporalFusionTransformer
-from pytorch_forecasting.data import GroupNormalizer, MultiNormalizer
-from pytorch_forecasting.metrics import MAE, RMSE, QuantileLoss, SMAPE
-from pytorch_lightning.callbacks import ModelCheckpoint, EarlyStopping, LearningRateMonitor
-from pytorch_lightning.loggers import TensorBoardLogger
-from pathlib import Path
+
 
 def parse_args():
-    """解析命令行参数"""
-    parser = argparse.ArgumentParser(description='Train TFT model for IAQ multi-dimensional prediction')
+    """parse command line arguments"""
+    parser = argparse.ArgumentParser(
+        description='Train TFT model for IAQ multi-dimensional prediction')
     parser.add_argument('--data_dir', type=str, default='../input_data',
                         help='Directory containing input data files')
     parser.add_argument('--models_dir', type=str, default='models',
@@ -51,14 +53,15 @@ def parse_args():
                         help='Loss function to use')
     return parser.parse_args()
 
+
 def load_data_info(data_dir):
-    """加载数据信息"""
+    """load data information"""
     info_file = data_dir / "data_info.json"
     if info_file.exists():
         with open(info_file, 'r') as f:
             return json.load(f)
     else:
-        # 默认配置
+        # default configuration
         return {
             "target_columns": ["Temp", "CO2", "Humidity", "Occupancy"],
             "time_features": ["hour", "weekday", "is_public_holiday"],
@@ -66,42 +69,45 @@ def load_data_info(data_dir):
             "static_features": ["SpaceIdentifier"]
         }
 
+
 def create_datasets(train_df, val_df, data_info, max_encoder_length=168, max_prediction_length=24):
-    """创建训练和验证数据集"""
-    
+    """create training and validation datasets"""
+
     target_columns = data_info["target_columns"]
     time_varying_known_reals = data_info["time_features"]
     time_varying_known_categoricals = data_info["categorical_features"]
-    
+
     print(f"Target variables: {target_columns}")
     print(f"Time-varying real features: {time_varying_known_reals}")
-    print(f"Time-varying categorical features: {time_varying_known_categoricals}")
-    
-    # 数据清理：确保没有无限值或NaN
+    print(
+        f"Time-varying categorical features: {time_varying_known_categoricals}")
+
+    # data cleaning: ensure no infinite values or NaN
     for col in target_columns:
         train_df[col] = train_df[col].replace([np.inf, -np.inf], np.nan)
         val_df[col] = val_df[col].replace([np.inf, -np.inf], np.nan)
         train_df[col] = train_df[col].fillna(train_df[col].median())
         val_df[col] = val_df[col].fillna(val_df[col].median())
-    
-    # 创建多目标标准化器
+
+    # create multi-target normalizer
     target_normalizer = MultiNormalizer([
-        GroupNormalizer(groups=["SpaceIdentifier"]) 
+        GroupNormalizer(groups=["SpaceIdentifier"])
         for _ in target_columns
     ])
-    
-    # 创建训练数据集
+
+    # create training dataset
     training = TimeSeriesDataSet(
         train_df,
         time_idx="time_idx",
-        target=target_columns,  # 多目标
+        target=target_columns,  # multi-target
         group_ids=["SpaceIdentifier"],
         min_encoder_length=max_encoder_length // 2,
         max_encoder_length=max_encoder_length,
         min_prediction_length=1,
         max_prediction_length=max_prediction_length,
         time_varying_known_reals=time_varying_known_reals,
-        time_varying_unknown_reals=target_columns + [f"{col}_mask" for col in target_columns],
+        time_varying_unknown_reals=target_columns +
+        [f"{col}_mask" for col in target_columns],
         static_categoricals=["SpaceIdentifier"],
         time_varying_known_categoricals=time_varying_known_categoricals,
         add_relative_time_idx=True,
@@ -110,29 +116,31 @@ def create_datasets(train_df, val_df, data_info, max_encoder_length=168, max_pre
         target_normalizer=target_normalizer,
         allow_missing_timesteps=True,
     )
-    
+
     print(f"Training dataset creation completed")
-    print(f"  Sample count: {len(training)}")
-    print(f"  目标数量: {len(target_columns)}")
-    
-    # 创建验证数据集
+    print(f"Sample count: {len(training)}")
+    print(f"target count: {len(target_columns)}")
+
+    # create validation dataset
     validation = TimeSeriesDataSet.from_dataset(
-        training, 
-        val_df, 
-        predict=True, 
+        training,
+        val_df,
+        predict=True,
         stop_randomization=True
     )
-    
-    print(f"验证数据集创建完成，样本数: {len(validation)}")
-    
+
+    print(
+        f"validation dataset creation completed, sample count: {len(validation)}")
+
     return training, validation
 
+
 def create_model(training_dataset, args):
-    """创建TFT模型"""
-    
-    # 对于多目标预测，output_size应该是每个目标的分位数数量列表
+    """create TFT model"""
+
+    # for multi-target prediction, output_size should be a list of quantile counts for each target
     num_targets = len(training_dataset.target_names)
-    
+
     model = TemporalFusionTransformer.from_dataset(
         training_dataset,
         learning_rate=args.learning_rate,
@@ -140,25 +148,27 @@ def create_model(training_dataset, args):
         attention_head_size=args.attention_head_size,
         dropout=args.dropout,
         hidden_continuous_size=args.hidden_size // 2,
-        output_size=[7] * num_targets,  # 每个目标7个分位数输出
-        loss=QuantileLoss() if args.loss_function == 'QuantileLoss' else SMAPE() if args.loss_function == 'SMAPE' else MAE(),
-        log_interval=1,  # 每个batch都记录
+        output_size=[7] * num_targets,
+        loss=QuantileLoss() if args.loss_function == 'QuantileLoss' else SMAPE(
+        ) if args.loss_function == 'SMAPE' else MAE(),
+        log_interval=1,
         reduce_on_plateau_patience=4,
         optimizer="AdamW",
     )
-    
-    print(f"模型创建完成")
-    print(f"  参数数量: {model.size()/1e3:.1f}k")
-    print(f"  学习率: {args.learning_rate}")
-    print(f"  隐藏层大小: {args.hidden_size}")
-    print(f"  目标数量: {len(training_dataset.target_names)}")
-    
+
+    print(f"model creation completed")
+    print(f"parameter count: {model.size()/1e3:.1f}k")
+    print(f"learning rate: {args.learning_rate}")
+    print(f"hidden layer size: {args.hidden_size}")
+    print(f"target count: {len(training_dataset.target_names)}")
+
     return model
 
+
 def setup_callbacks_and_logger(models_dir, logs_dir, max_epochs):
-    """设置回调函数和日志记录器"""
-    
-    # 模型检查点回调
+    """setup callbacks and logger"""
+
+    # model checkpoint callback
     checkpoint_callback = ModelCheckpoint(
         dirpath=models_dir,
         filename="multi-tft-{epoch:02d}-{val_loss:.2f}",
@@ -167,8 +177,8 @@ def setup_callbacks_and_logger(models_dir, logs_dir, max_epochs):
         save_top_k=3,
         save_last=True,
     )
-    
-    # 早停回调
+
+    # early stopping callback
     early_stop_callback = EarlyStopping(
         monitor="val_loss",
         min_delta=1e-4,
@@ -176,101 +186,103 @@ def setup_callbacks_and_logger(models_dir, logs_dir, max_epochs):
         verbose=True,
         mode="min"
     )
-    
-    # 学习率监控
+
+    # learning rate monitor
     lr_monitor = LearningRateMonitor(logging_interval="step")
-    
-    # TensorBoard日志记录器
+
+    # TensorBoard logger
     logger = TensorBoardLogger(
         save_dir=logs_dir,
         name="multi_iaq_tft",
         version=None
     )
-    
+
     callbacks = [checkpoint_callback, early_stop_callback, lr_monitor]
-    
+
     return callbacks, logger
 
+
 def main():
-    """主训练函数"""
+    """main training function"""
     args = parse_args()
-    
-    print("=== IAQ多维度TFT模型训练开始 ===")
-    print(f"参数设置:")
+
+    print("=== IAQ multi-dimensional TFT model training started ===")
+    print(f"parameter settings:")
     for key, value in vars(args).items():
-        print(f"  {key}: {value}")
-    
-    # 设置路径
+        print(f"{key}: {value}")
+
+    # set paths
     script_dir = Path(__file__).parent.parent
     data_dir = script_dir / args.data_dir
     models_dir = script_dir / args.models_dir
     logs_dir = script_dir / args.logs_dir
-    
-    # 创建目录
+
+    # create directories
     models_dir.mkdir(exist_ok=True)
     logs_dir.mkdir(exist_ok=True)
-    
-    print(f"\n路径设置:")
-    print(f"  数据目录: {data_dir}")
-    print(f"  模型目录: {models_dir}")
-    print(f"  日志目录: {logs_dir}")
-    
-    # 加载数据
-    print(f"\n加载数据...")
+
+    print(f"\npath settings:")
+    print(f"data directory: {data_dir}")
+    print(f"model directory: {models_dir}")
+    print(f"log directory: {logs_dir}")
+
+    # load data
+    print(f"\nloading data...")
     train_df = pd.read_csv(data_dir / "train_data.csv")
     val_df = pd.read_csv(data_dir / "val_data.csv")
-    
-    # 转换时间戳
+
+    # convert timestamp
     train_df['Timeslot'] = pd.to_datetime(train_df['Timeslot'])
     val_df['Timeslot'] = pd.to_datetime(val_df['Timeslot'])
-    
-    print(f"训练数据: {train_df.shape}")
-    print(f"验证数据: {val_df.shape}")
-    
-    # 加载数据信息
+
+    print(f"training data: {train_df.shape}")
+    print(f"validation data: {val_df.shape}")
+
+    # load data information
     data_info = load_data_info(data_dir)
-    print(f"\n数据信息: {data_info}")
-    
-    # 创建数据集
-    print(f"\n创建数据集...")
+    print(f"\ndata information: {data_info}")
+
+    # create datasets
+    print(f"\ncreating datasets...")
     training, validation = create_datasets(
         train_df, val_df, data_info,
         max_encoder_length=args.max_encoder_length,
         max_prediction_length=args.max_prediction_length
     )
-    
-    # 创建数据加载器
-    print(f"\n创建数据加载器...")
+
+    # create data loaders
+    print(f"\ncreating data loaders...")
     train_dataloader = training.to_dataloader(
-        train=True, 
-        batch_size=args.batch_size, 
+        train=True,
+        batch_size=args.batch_size,
         num_workers=0
     )
     val_dataloader = validation.to_dataloader(
-        train=False, 
-        batch_size=args.batch_size, 
+        train=False,
+        batch_size=args.batch_size,
         num_workers=0
     )
-    
-    print(f"训练批次数: {len(train_dataloader)}")
-    print(f"验证批次数: {len(val_dataloader)}")
-    
-    # 设置随机种子
+
+    print(f"training batch count: {len(train_dataloader)}")
+    print(f"validation batch count: {len(val_dataloader)}")
+
+    # set random seed
     pl.seed_everything(42)
-    
-    # 创建模型
-    print(f"\n创建模型...")
+
+    # create model
+    print(f"\ncreating model...")
     model = create_model(training, args)
-    
-    # 设置回调和日志
-    print(f"\n设置训练配置...")
-    callbacks, logger = setup_callbacks_and_logger(models_dir, logs_dir, args.max_epochs)
-    
-    # 创建训练器 - 使用GPU训练并充分利用显存
+
+    # setup callbacks and logger
+    print(f"\nsetting up training configuration...")
+    callbacks, logger = setup_callbacks_and_logger(
+        models_dir, logs_dir, args.max_epochs)
+
+    # create trainer - use GPU and maximize memory usage
     trainer = pl.Trainer(
         max_epochs=args.max_epochs,
-        accelerator="gpu",  # 使用GPU
-        devices=1,  # 使用1个GPU
+        accelerator="gpu",  # use GPU
+        devices=1,
         logger=logger,
         callbacks=callbacks,
         gradient_clip_val=0.1,
@@ -278,33 +290,34 @@ def main():
         enable_progress_bar=True,
         enable_model_summary=True,
         num_sanity_val_steps=2,
-        precision=32,  # 使用单精度训练避免溢出
-        log_every_n_steps=1,  # 每步都记录日志
-        val_check_interval=1.0,  # 每个epoch验证一次
+        precision=32,  # use single precision training to avoid overflow
+        log_every_n_steps=1,  # log every step
+        val_check_interval=1.0,  # validate every epoch
     )
-    
-    print(f"\nStarting training...")
+
+    print(f"\nstarting training...")
     print(f"Max epochs: {args.max_epochs}")
     print(f"Device: {trainer.accelerator}")
     print(f"Target variables: {data_info['target_columns']}")
-    
-    # Start training
+
+    # start training
     try:
         trainer.fit(
             model,
             train_dataloaders=train_dataloader,
             val_dataloaders=val_dataloader
         )
-        
+
         print(f"\nTraining completed!")
-        
-        # Save best model
+
+        # save best model
         best_model_path = models_dir / "best_multi.ckpt"
         if trainer.checkpoint_callback.best_model_path:
             import shutil
-            shutil.copy2(trainer.checkpoint_callback.best_model_path, best_model_path)
+            shutil.copy2(
+                trainer.checkpoint_callback.best_model_path, best_model_path)
             print(f"Best model saved to: {best_model_path}")
-        
+
         # Save training configuration
         config_info = {
             "args": vars(args),
@@ -316,18 +329,20 @@ def main():
                 "total_epochs": trainer.current_epoch
             }
         }
-        
+
         with open(models_dir / "multi_training_config.json", "w") as f:
             json.dump(config_info, f, indent=2, default=str)
-        
-        print(f"训练配置已保存到: {models_dir / 'multi_training_config.json'}")
-        
+
+        print(
+            f"training configuration saved to: {models_dir / 'multi_training_config.json'}")
+
     except Exception as e:
-        print(f"训练过程中出现错误: {e}")
+        print(f"error during training: {e}")
         import traceback
         traceback.print_exc()
-        
-    print(f"\n=== 多维度训练流程结束 ===")
+
+    print(f"\n=== multi-dimensional training process completed ===")
+
 
 if __name__ == "__main__":
     main()
