@@ -1,131 +1,140 @@
-# 集成环境启动指南
+# integrated environment startup guide
 
-## 🚀 一键启动所有服务
+## one-click startup for all services
 
-现在所有服务都已集成到主项目的docker-compose.yml中！
+all services are now integrated into the main project's docker-compose.yml!
 
-### 启动完整环境
+### start complete environment
 
 ```bash
-# 启动所有服务
+# start all services
 docker-compose up -d
 
-# 或者只启动需要的服务
+# or start only needed services
 docker-compose up -d db backend frontend kafka zookeeper kafka-ui
 ```
 
-### 服务端口映射
+### service port mapping
 
-| 服务 | 端口 | 访问地址 | 说明 |
-|------|------|----------|------|
-| 前端 | 5173 | http://localhost:5173 | React开发服务器 |
-| 后端API | 8000 | http://localhost:8000 | FastAPI服务 |
-| PostgreSQL | 5432 | localhost:5432 | 数据库 |
-| Adminer | 8080 | http://localhost:8080 | 数据库管理 |
-| Kafka | 9092 | localhost:9092 | 消息队列 |
-| Kafka UI | 8081 | http://localhost:8081 | Kafka管理界面 |
-| MailCatcher | 1080 | http://localhost:1080 | 邮件捕获 |
+| service     | port | access address        | description         |
+| ----------- | ---- | --------------------- | ------------------- |
+| frontend    | 5173 | http://localhost:5173 | React dev server    |
+| backend API | 8000 | http://localhost:8000 | FastAPI service     |
+| PostgreSQL  | 5432 | localhost:5432        | database            |
+| Adminer     | 8080 | http://localhost:8080 | database management |
+| Kafka       | 9092 | localhost:9092        | message queue       |
+| Kafka UI    | 8081 | http://localhost:8081 | Kafka management UI |
+| MailCatcher | 1080 | http://localhost:1080 | email capture       |
 
-### 传感器模拟器
+### sensor simulator
 
 ```bash
-# 启动传感器模拟器
+# start sensor simulator
 python sensor_sim/run_sensor_sim.py --acceleration-factor 100 --batch-size 5
 
-# 查看实时消息
+# view real-time messages
 python tools/kafka/kafka_consumer.py
 
-# 测试Kafka连接
+# test Kafka connection
 python tools/kafka/test_kafka_connection.py
 ```
 
-## 🔧 常用操作
+## common operations
 
-### 查看服务状态
+### check service status
+
 ```bash
 docker-compose ps
 ```
 
-### 查看日志
+### view logs
+
 ```bash
-# 查看所有服务日志
+# view all service logs
 docker-compose logs -f
 
-# 查看特定服务日志
+# view specific service logs
 docker-compose logs -f kafka
 docker-compose logs -f backend
 ```
 
-### 重启服务
+### restart services
+
 ```bash
-# 重启Kafka相关服务
+# restart Kafka related services
 docker-compose restart zookeeper kafka kafka-ui
 
-# 重启后端服务
+# restart backend service
 docker-compose restart backend
 ```
 
-### 停止服务
+### stop services
+
 ```bash
-# 停止所有服务
+# stop all services
 docker-compose down
 
-# 停止并删除数据卷
+# stop and remove data volumes
 docker-compose down -v
 ```
 
-## 📊 健康检查
+## health checks
 
-所有服务都配置了健康检查：
+all services have health checks configured:
 
-- **PostgreSQL**: 检查数据库连接
-- **Backend**: 检查API健康端点
-- **Kafka**: 检查topic列表
+- **PostgreSQL**: check database connection
+- **Backend**: check API health endpoint
+- **Kafka**: check topic list
 
-服务会等待依赖服务健康后再启动。
+services wait for dependent services to be healthy before starting.
 
-## 🔍 故障排除
+## troubleshooting
 
-### Kafka相关问题
+### Kafka related issues
+
 ```bash
-# 检查Kafka状态
+# check Kafka status
 docker exec 9900-kafka-1 kafka-topics --list --bootstrap-server localhost:9092
 
-# 查看消费者组
+# view consumer groups
 docker exec 9900-kafka-1 kafka-consumer-groups --list --bootstrap-server localhost:9092
 ```
 
-### 端口冲突
-如果端口被占用，可以修改docker-compose.yml中的端口映射：
+### port conflicts
+
+if ports are occupied, modify port mapping in docker-compose.yml:
+
 ```yaml
 ports:
-  - "新端口:容器端口"
+  - "new_port:container_port"
 ```
 
-### 数据持久化
-数据卷配置：
-- `postgres_data`: PostgreSQL数据
-- `kafka_data`: Kafka消息数据  
-- `zookeeper_data`: Zookeeper数据
+### data persistence
 
-## 🎯 开发工作流
+data volume configuration:
 
-1. **启动环境**: `docker-compose up -d`
-2. **开发前端**: 代码自动热重载
-3. **开发后端**: 修改代码后需重启容器
-4. **测试数据流**: 运行传感器模拟器
-5. **查看数据**: 使用Adminer或Kafka UI
+- `postgres_data`: PostgreSQL data
+- `kafka_data`: Kafka message data
+- `zookeeper_data`: Zookeeper data
 
-## 📝 环境变量
+## development workflow
 
-可以通过.env文件配置：
+1. **start environment**: `docker-compose up -d`
+2. **develop frontend**: code auto hot reload
+3. **develop backend**: restart container after code changes
+4. **test data flow**: run sensor simulator
+5. **view data**: use Adminer or Kafka UI
+
+## environment variables
+
+configure via .env file:
 
 ```bash
-# .env文件示例
+# .env file example
 POSTGRES_PASSWORD=your_password
 SECRET_KEY=your_secret_key
 OPENAI_API_KEY=your_openai_key
 ENVIRONMENT=development
 ```
 
-现在整个项目环境完全集成，一个命令就能启动所有服务！
+now the entire project environment is fully integrated, one command starts all services!

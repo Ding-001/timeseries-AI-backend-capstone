@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # PostgreSQL数据库 - 适中的资源分配
+  # PostgreSQL database
   db:
     image: postgres:17
     restart: always
@@ -41,7 +41,7 @@ services:
     ports:
       - "5432:5432"
 
-  # 后端API服务 - 主要的计算资源
+  # backend API service
   backend:
     build:
       context: ./Backend/backend
@@ -91,7 +91,7 @@ services:
       timeout: 10s
       retries: 3
 
-  # 前端服务 - 轻量级资源
+  # frontend service
   frontend:
     build:
       context: ./Frontend
@@ -116,7 +116,7 @@ services:
     environment:
       - VITE_API_URL=http://localhost:8000/api/v1
 
-  # Zookeeper - 轻量级配置
+  # Zookeeper
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.0
     hostname: zookeeper
@@ -139,7 +139,7 @@ services:
       - zookeeper_data:/var/lib/zookeeper/data
       - zookeeper_logs:/var/lib/zookeeper/log
 
-  # Kafka - 适中资源配置
+  # Kafka
   kafka:
     image: confluentinc/cp-kafka:7.4.0
     hostname: kafka
@@ -178,7 +178,7 @@ services:
       timeout: 10s
       retries: 3
 
-  # 数据库管理界面 - 最小资源
+  # database management interface
   adminer:
     image: adminer
     restart: always
@@ -197,7 +197,7 @@ services:
     environment:
       - ADMINER_DESIGN=pepa-linha-dark
 
-  # IAQ消费者 - 轻量级
+  # IAQ consumer
   iaq-consumer:
     build:
       context: ./Backend/backend

@@ -1,10 +1,10 @@
 # Docker ignore file to improve build performance
 
-# 版本控制
+# version control
 .git
 .gitignore
 
-# Python缓存
+# Python cache
 __pycache__/
 *.py[cod]
 *$py.class
@@ -17,49 +17,49 @@ pip-log.txt
 pip-delete-this-directory.txt
 .pytest_cache/
 
-# IDE文件
+# IDE files
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# 临时文件
+# temporary files
 *.tmp
 *.temp
 .DS_Store
 Thumbs.db
 
-# 日志文件
+# log files
 *.log
 logs/
 
-# 数据文件
+# data files
 *.csv
 *.xlsx
 *.xls
 data/
 dump.sql
 
-# Docker相关
+# Docker related
 Dockerfile*
 docker-compose*
 .dockerignore
 
-# 文档
+# documents
 README.md
 *.md
 docs/
 
-# 测试文件
+# test files
 test_*.py
 *_test.py
 tests/
 
-# Node.js (如果有前端)
+# Node.js (if frontend)
 node_modules/
 npm-debug.log*
 
-# 其他
+# other
 *.bak
 *.backup

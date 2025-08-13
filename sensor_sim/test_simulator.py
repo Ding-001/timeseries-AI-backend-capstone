@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-传感器模拟器测试脚本
+sensor simulator test script
 """
 
 import os
@@ -9,7 +9,7 @@ import time
 import logging
 from pathlib import Path
 
-# 添加模块路径
+# add module path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sensor_sim.data_loader import DataLoader
@@ -18,10 +18,10 @@ from sensor_sim.simulator import SensorSimulator
 
 
 def test_data_loader():
-    """测试数据加载器"""
+    """test data loader"""
     print("Testing DataLoader...")
     
-    # 使用项目中的数据文件
+    # use project data file
     data_path = "./data/data_preprocessing/data_set/ C27_2025_IAQ_data_long.xlsx"
     
     if not Path(data_path).exists():
@@ -35,7 +35,7 @@ def test_data_loader():
         print(f"✓ Loaded {len(df)} rows")
         print(f"✓ Columns: {list(df.columns)}")
         
-        # 显示样本数据
+        # show sample data
         sample = loader.get_sample_data(3)
         print("✓ Sample data:")
         print(sample)

@@ -4,7 +4,7 @@ kafka:
   
 simulation:
   data_path: "./data/data_preprocessing/data_set/C27_2025_IAQ_data_final_long.csv"
-  # 支持多个工作表的传感器数据
+  # support multiple worksheets of sensor data
   worksheets:
     - name: "CO2"
       metric: "CO2"
@@ -21,7 +21,7 @@ simulation:
     - name: "Occupancy"
       metric: "Occupancy"
       enabled: true
-      value_column: "Percentage Full"  # 特殊列名
+      value_column: "Percentage Full"
   acceleration_factor: 5
   loop_forever: false
   batch_size: 1

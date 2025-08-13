@@ -1,111 +1,114 @@
-# IAQ传感器模拟器使用说明
+# IAQ sensor simulator
 
-## 概述
+## overview
 
-传感器模拟器已经成功实现，可以读取C27_2025_IAQ_data_long.xlsx文件并模拟实时数据发送到Kafka。
+sensor simulator reads C27_2025_IAQ_data_long.xlsx file and simulates real-time data to Kafka.
 
-## 项目结构
+## project structure
 
 ```
 sensor_sim/
 ├── __init__.py
-├── config.yaml          # 配置文件
-├── data_loader.py       # 数据加载器
-├── kafka_producer.py    # Kafka生产者
-├── simulator.py         # 主要模拟器逻辑
-├── main.py             # 命令行入口
-├── test_simulator.py   # 测试脚本
-├── requirements.txt    # 依赖包
-└── README.md          # 详细文档
+├── config.yaml          # configuration file
+├── data_loader.py       # data loader
+├── kafka_producer.py    # Kafka producer
+├── simulator.py         # main simulator logic
+├── main.py             # command line entry
+├── test_simulator.py   # test script
+├── requirements.txt    # dependencies
+└── README.md          # detailed documentation
 ```
 
-## 功能特性
+## features
 
-✅ **数据文件支持**: 兼容CSV和XLSX格式  
-✅ **数据预处理**: 自动处理列名映射（PropertyValue → Value）  
-✅ **时间模拟**: 支持加速因子（如5×速率）  
-✅ **循环播放**: 支持数据循环播放  
-✅ **批量发送**: 支持批量发送优化  
-✅ **实时统计**: TPS、成功率、发送数量等统计  
-✅ **优雅退出**: 支持SIGINT/SIGTERM信号处理  
-✅ **日志记录**: 详细的日志记录和统计信息  
+- data file support: CSV and XLSX formats
+- data preprocessing: auto column mapping (PropertyValue → Value)
+- time simulation: acceleration factor support (e.g., 5x speed)
+- loop playback: data loop support
+- batch sending: batch optimization
+- real-time stats: TPS, success rate, sent count
+- graceful exit: SIGINT/SIGTERM signal handling
+- logging: detailed logs and statistics
 
-## 安装依赖
+## installation
 
 ```bash
 pip install pandas openpyxl kafka-python PyYAML
 ```
 
-## 配置文件
+## configuration
 
 `sensor_sim/config.yaml`:
+
 ```yaml
 kafka:
   bootstrap_servers: "kafka:9092"
   topic: "iaq_stream"
-  
+
 simulation:
   data_path: "./data/data_preprocessing/data_set/ C27_2025_IAQ_data_long.xlsx"
   acceleration_factor: 5
   loop_forever: false
   batch_size: 1
-  
+
 logging:
   level: "INFO"
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
   stats_interval: 10
 ```
 
-## 使用方法
+## usage
 
-### 1. 基本运行
+### 1. basic run
 
 ```bash
-# 使用默认配置
+# use default config
 python run_sensor_sim.py
 
-# 或者
+# or
 python -m sensor_sim.main
 ```
 
-### 2. 命令行参数
+### 2. command line options
 
 ```bash
-# 指定配置文件
+# specify config file
 python run_sensor_sim.py --config sensor_sim/config.yaml
 
-# 覆盖数据文件
+# override data file
 python run_sensor_sim.py --data-path "path/to/your/data.xlsx"
 
-# 设置加速因子
+# set acceleration factor
 python run_sensor_sim.py --acceleration-factor 10
 
-# 启用循环播放
+# enable loop playback
 python run_sensor_sim.py --loop
 
-# 设置批量大小
+# set batch size
 python run_sensor_sim.py --batch-size 5
 
-# 指定Kafka配置
+# specify Kafka config
 python run_sensor_sim.py --kafka-servers "localhost:9092" --topic "my_topic"
 ```
 
-### 3. 测试运行
+### 3. test run
 
 ```bash
-# 运行测试套件
+# run test suite
 python sensor_sim/test_simulator.py
 ```
 
-## 数据处理
+## data processing
 
-### 输入数据格式
-- 文件: `C27_2025_IAQ_data_long.xlsx`
-- 列: `BuildingIdentifier`, `SpaceIdentifier`, `Level`, `Timeslot`, `PropertyValue`
-- 数据量: 172,100 行
-- 时间范围: 2025-01-01 到 2025-04-14
+### input format
 
-### 输出JSON格式
+- file: `C27_2025_IAQ_data_long.xlsx`
+- columns: `BuildingIdentifier`, `SpaceIdentifier`, `Level`, `Timeslot`, `PropertyValue`
+- data size: 172,100 rows
+- time range: 2025-01-01 to 2025-04-14
+
+### output JSON format
+
 ```json
 {
   "ts": "2025-01-01T00:00:00+11:00",
@@ -118,39 +121,40 @@ python sensor_sim/test_simulator.py
 }
 ```
 
-## 统计信息
+## statistics
 
-模拟器运行时会显示实时统计:
+simulator shows real-time stats:
+
 ```
 Loop: 1 | Sent: 1000 | TPS: 85.2 | Success Rate: 99.8% | Latest TS: 2025-01-01T12:00:00 | Runtime: 120.5s
 ```
 
-## 注意事项
+## notes
 
-1. **Kafka服务器**: 需要先启动Kafka服务器
-2. **内存使用**: 大文件(~75MB)会全部加载到内存
-3. **时间模拟**: 基于数据中的Timeslot字段计算时间间隔
-4. **网络优化**: 使用批量发送减少网络开销
+1. **Kafka server**: start Kafka server first
+2. **memory usage**: large file (~75MB) loads entirely to memory
+3. **time simulation**: based on Timeslot field in data
+4. **network optimization**: batch sending reduces network overhead
 
-## 故障排除
+## troubleshooting
 
-### 常见错误
+### common errors
 
-1. **NoBrokersAvailable**: Kafka服务器未启动或连接失败
-2. **File not found**: 数据文件路径错误
-3. **Memory error**: 内存不足，考虑增加系统内存
+1. **NoBrokersAvailable**: Kafka server not started or connection failed
+2. **File not found**: data file path error
+3. **Memory error**: insufficient memory, consider increasing system memory
 
-### 调试方法
+### debugging
 
-1. 使用测试脚本验证组件功能
-2. 检查日志文件 `sensor_sim.log`
-3. 降低加速因子以减慢发送速度
-4. 使用小批量测试数据
+1. use test script to verify component functions
+2. check log file `sensor_sim.log`
+3. reduce acceleration factor to slow down sending
+4. use small batch test data
 
-## 扩展建议
+## extensions
 
-1. **数据源**: 支持数据库或API数据源
-2. **协议**: 支持其他消息协议（如MQTT）
-3. **监控**: 添加Prometheus指标
-4. **配置**: 支持动态配置更新
-5. **容错**: 增加重试和故障恢复机制
+1. **data sources**: support database or API data sources
+2. **protocols**: support other message protocols (e.g., MQTT)
+3. **monitoring**: add Prometheus metrics
+4. **configuration**: support dynamic config updates
+5. **fault tolerance**: add retry and recovery mechanisms

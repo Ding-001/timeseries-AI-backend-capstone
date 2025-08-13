@@ -2,22 +2,22 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# 安装系统依赖
+# install system dependencies
 RUN apt-get update && apt-get install -y \
     gcc \
     && rm -rf /var/lib/apt/lists/*
 
-# 复制传感器模拟器代码
+# copy sensor simulator code
 COPY . .
 
-# 安装Python依赖
+# install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 设置环境变量
+# set environment variables
 ENV PYTHONPATH=/app
 
-# 设置启动脚本可执行
+# set entrypoint script to be executable
 RUN chmod +x docker_entrypoint.py
 
-# 启动脚本
+# run entrypoint script
 CMD ["python", "docker_entrypoint.py"]

@@ -1,23 +1,24 @@
-# 🔄 IAQ宽表ETL模块 (Module D) 使用指南
+# IAQ wide table ETL module (Module D) usage guide
 
-## 📋 概述
+## overview
 
-模块D负责将长表格式的IAQ传感器数据转换为宽表格式，支持5种传感器类型的数据整合。
+module D converts IAQ sensor data from long table format to wide table format, supporting data integration of 5 sensor types.
 
-### 支持的传感器类型
-- **CO2**: 二氧化碳浓度 (ppm)
-- **Humidity**: 湿度百分比 (%)
-- **Temperature1**: 温度传感器1 (°C)
-- **Temperature2**: 温度传感器2 (°C)
-- **Occupancy**: 占用率 (%)
+### supported sensor types
 
-## 🏗️ 架构设计
+- **CO2**: carbon dioxide concentration (ppm)
+- **Humidity**: humidity percentage (%)
+- **Temperature1**: temperature sensor 1 (°C)
+- **Temperature2**: temperature sensor 2 (°C)
+- **Occupancy**: occupancy rate (%)
+
+## architecture design
 
 ```
-iaq_fact (长表)          etl_wide_v2.py          iaq_wide (宽表)
+iaq_fact (long table)    etl_wide_v2.py          iaq_wide (wide table)
 ┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
 │ ts              │      │                 │      │ ts              │
-│ space           │ ───► │   PIVOT转换     │ ───► │ space           │
+│ space           │ ───► │   PIVOT transform│ ───► │ space           │
 │ metric          │      │   + UPSERT      │      │ co2             │
 │ value           │      │                 │      │ humidity        │
 └─────────────────┘      └─────────────────┘      │ temp1           │
@@ -26,84 +27,88 @@ iaq_fact (长表)          etl_wide_v2.py          iaq_wide (宽表)
                                                   └─────────────────┘
 ```
 
-## 🚀 快速启动
+## quick start
 
-### 方法1: 使用便捷脚本 (推荐)
+### method 1: use convenient script (recommended)
 
 ```bash
-# 增量同步
+# incremental sync
 ./run_etl.sh --incremental
 
-# 全量同步
+# full sync
 ./run_etl.sh --full
 
-# 查看统计信息
+# view statistics
 ./run_etl.sh --stats
 
-# 查看帮助
+# view help
 ./run_etl.sh --help
 ```
 
-### 方法2: 手动Docker命令
+### method 2: manual Docker commands
 
 ```bash
-# 1. 启动基础服务
+# 1. start basic services
 docker-compose up -d db backend
 
-# 2. 启动ETL服务
+# 2. start ETL service
 docker-compose --profile etl up -d iaq-etl
 
-# 3. 执行ETL操作
+# 3. execute ETL operation
 docker-compose exec iaq-etl python app/etl_wide_v2.py --mode incremental
 
-# 4. 查看统计信息
+# 4. view statistics
 docker-compose exec iaq-etl python app/etl_wide_v2.py --stats
 ```
 
-### 方法3: 直接Python运行
+### method 3: direct Python run
 
 ```bash
-# 在Backend目录下
+# in Backend directory
 cd Backend/backend
 
-# 设置环境变量
+# set environment variables
 export POSTGRES_SERVER=localhost
 export POSTGRES_DB=app
 export POSTGRES_USER=postgres
 export POSTGRES_PASSWORD=changethis
 
-# 运行ETL
+# run ETL
 python app/etl_wide_v2.py --mode incremental
 ```
 
-## 📊 ETL模式说明
+## ETL mode explanation
 
-### 增量同步 (Incremental)
-- 只处理上次同步后的新数据
-- 高效，适合定期执行
-- 根据 `iaq_wide` 表的最大时间戳确定起始点
+### incremental sync (Incremental)
+
+- only process new data after last sync
+- efficient, suitable for regular execution
+- determine start point based on max timestamp in `iaq_wide` table
 
 ```bash
 ./run_etl.sh --incremental --batch-size 5000
 ```
 
-### 全量同步 (Full)
-- 清空宽表，重新处理所有数据
-- 适合初始化或数据修复
-- 处理时间较长
+### full sync (Full)
+
+- clear wide table, reprocess all data
+- suitable for initialization or data repair
+- longer processing time
 
 ```bash
 ./run_etl.sh --full
 ```
 
-## 📈 监控和统计
+## monitoring and statistics
 
-### 查看宽表统计信息
+### view wide table statistics
+
 ```bash
 ./run_etl.sh --stats
 ```
 
-输出示例：
+output example:
+
 ```json
 {
   "total_rows": 15420,
@@ -122,19 +127,22 @@ python app/etl_wide_v2.py --mode incremental
 }
 ```
 
-### 查看ETL日志
+### view ETL logs
+
 ```bash
 docker-compose logs iaq-etl
 ```
 
-### 实时监控ETL进度
+### real-time monitor ETL progress
+
 ```bash
 docker-compose logs -f iaq-etl
 ```
 
-## 🗃️ 数据库表结构
+## database table structure
 
-### 源表: iaq_fact (长表)
+### source table: iaq_fact (long table)
+
 ```sql
 CREATE TABLE iaq_fact (
     id SERIAL PRIMARY KEY,
@@ -149,7 +157,8 @@ CREATE TABLE iaq_fact (
 );
 ```
 
-### 目标表: iaq_wide (宽表)
+### target table: iaq_wide (wide table)
+
 ```sql
 CREATE TABLE iaq_wide (
     ts TIMESTAMPTZ NOT NULL,
@@ -165,117 +174,123 @@ CREATE TABLE iaq_wide (
 );
 ```
 
-## ⚙️ 高级配置
+## advanced configuration
 
-### 批处理大小优化
+### batch size optimization
+
 ```bash
-# 小批量 (适合内存较小的环境)
+# small batch (suitable for low memory environments)
 ./run_etl.sh --incremental --batch-size 1000
 
-# 大批量 (适合高性能环境)
+# large batch (suitable for high performance environments)
 ./run_etl.sh --incremental --batch-size 50000
 ```
 
-### 环境变量配置
+### environment variable configuration
+
 ```bash
-# 数据库连接
+# database connection
 POSTGRES_SERVER=db
 POSTGRES_PORT=5432
 POSTGRES_DB=app
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=changethis
 
-# ETL性能调优
+# ETL performance tuning
 ETL_BATCH_SIZE=10000
 ETL_LOG_LEVEL=INFO
 ```
 
-## 🔧 故障排除
+## troubleshooting
 
-### 常见问题
+### common issues
 
-#### 1. "找不到ETL文件"
+#### 1. "ETL file not found"
+
 ```bash
-# 确保ETL服务已启动
+# ensure ETL service is started
 docker-compose --profile etl up -d iaq-etl
 
-# 检查文件是否存在
+# check if file exists
 docker-compose exec iaq-etl ls -la app/
 ```
 
-#### 2. "数据库连接失败"
+#### 2. "database connection failed"
+
 ```bash
-# 检查数据库服务状态
+# check database service status
 docker-compose ps db
 
-# 检查数据库健康状态
+# check database health status
 docker-compose exec db pg_isready -U postgres
 ```
 
-#### 3. "Docker运行缓慢"
+#### 3. "Docker running slowly"
+
 ```bash
-# 清理Docker缓存
+# clean Docker cache
 docker system prune -f
 
-# 重启Docker Desktop
+# restart Docker Desktop
 osascript -e 'quit app "Docker Desktop"'
 sleep 5
 open -a "Docker Desktop"
 ```
 
-#### 4. "ETL处理超时"
+#### 4. "ETL processing timeout"
+
 ```bash
-# 减小批处理大小
+# reduce batch size
 ./run_etl.sh --incremental --batch-size 1000
 
-# 分批处理数据
+# process data in batches
 ./run_etl.sh --incremental --batch-size 5000
 ```
 
-### 调试命令
+### debug commands
 
 ```bash
-# 进入ETL容器调试
+# enter ETL container for debugging
 docker-compose exec iaq-etl bash
 
-# 查看Python环境
+# check Python environment
 docker-compose exec iaq-etl python -c "import pandas, psycopg2; print('Dependencies OK')"
 
-# 手动测试数据库连接
+# manually test database connection
 docker-compose exec iaq-etl python -c "
 import psycopg2
 conn = psycopg2.connect(
-    host='db', port=5432, database='app', 
+    host='db', port=5432, database='app',
     user='postgres', password='changethis'
 )
 print('Database connection OK')
 conn.close()
 "
 
-# 检查表结构
+# check table structure
 docker-compose exec db psql -U postgres -d app -c "\d iaq_fact"
 docker-compose exec db psql -U postgres -d app -c "\d iaq_wide"
 ```
 
-## 📅 定时任务设置
+## scheduled task setup
 
-### 使用cron定时执行
+### use cron for scheduled execution
 
 ```bash
-# 编辑crontab
+# edit crontab
 crontab -e
 
-# 每15分钟执行增量同步
+# incremental sync every 15 minutes
 */15 * * * * cd /path/to/project && ./run_etl.sh --incremental >> /var/log/iaq_etl.log 2>&1
 
-# 每天凌晨2点执行全量同步
+# full sync at 2 AM daily
 0 2 * * * cd /path/to/project && ./run_etl.sh --full >> /var/log/iaq_etl_full.log 2>&1
 ```
 
-### 使用systemd定时器
+### use systemd timer
 
 ```bash
-# 创建服务文件
+# create service file
 sudo tee /etc/systemd/system/iaq-etl.service << EOF
 [Unit]
 Description=IAQ ETL Incremental Sync
@@ -291,7 +306,7 @@ User=your-user
 WantedBy=multi-user.target
 EOF
 
-# 创建定时器文件
+# create timer file
 sudo tee /etc/systemd/system/iaq-etl.timer << EOF
 [Unit]
 Description=Run IAQ ETL every 15 minutes
@@ -305,19 +320,19 @@ Persistent=true
 WantedBy=timers.target
 EOF
 
-# 启用并启动定时器
+# enable and start timer
 sudo systemctl enable iaq-etl.timer
 sudo systemctl start iaq-etl.timer
 ```
 
-## 📊 性能优化建议
+## performance optimization tips
 
-1. **批处理大小**: 根据可用内存调整 (1000-50000)
-2. **增量同步**: 定期执行，避免数据积压
-3. **索引优化**: 确保 `iaq_fact(ts, space)` 有索引
-4. **资源监控**: 监控CPU和内存使用情况
-5. **日志管理**: 定期清理ETL日志文件
+1. **batch size**: adjust based on available memory (1000-50000)
+2. **incremental sync**: execute regularly, avoid data backlog
+3. **index optimization**: ensure `iaq_fact(ts, space)` has index
+4. **resource monitoring**: monitor CPU and memory usage
+5. **log management**: regularly clean ETL log files
 
 ---
 
-🎯 **模块D现在已完全配置并可投入使用！**
+**module D is now fully configured and ready for use!**

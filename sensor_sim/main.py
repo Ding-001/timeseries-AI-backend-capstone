@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-传感器模拟器主程序
+sensor simulator main program
 """
 
 import sys
@@ -13,12 +13,13 @@ from simulator import SensorSimulator
 
 
 def setup_logging(config: dict) -> None:
-    """设置日志配置"""
+    """setup logging configuration"""
     logging_config = config.get('logging', {})
-    
+
     logging.basicConfig(
         level=getattr(logging, logging_config.get('level', 'INFO')),
-        format=logging_config.get('format', '%(asctime)s - %(name)s - %(levelname)s - %(message)s'),
+        format=logging_config.get(
+            'format', '%(asctime)s - %(name)s - %(levelname)s - %(message)s'),
         handlers=[
             logging.StreamHandler(sys.stdout),
             logging.FileHandler('sensor_sim.log')
@@ -27,7 +28,7 @@ def setup_logging(config: dict) -> None:
 
 
 def load_config(config_path: str) -> dict:
-    """加载配置文件"""
+    """load config file"""
     try:
         with open(config_path, 'r', encoding='utf-8') as file:
             config = yaml.safe_load(file)
@@ -38,7 +39,7 @@ def load_config(config_path: str) -> dict:
 
 
 def main():
-    """主函数"""
+    """main function"""
     parser = argparse.ArgumentParser(description='IAQ Sensor Data Simulator')
     parser.add_argument(
         '--config', '-c',
@@ -82,13 +83,13 @@ def main():
         action='store_true',
         help='Dry run mode (no actual Kafka sending)'
     )
-    
+
     args = parser.parse_args()
-    
-    # 加载配置
+
+    # load config
     config = load_config(args.config)
-    
-    # 命令行参数覆盖
+
+    # command line parameter override
     if args.data_path:
         config['simulation']['data_path'] = args.data_path
     if args.acceleration_factor:
@@ -103,40 +104,41 @@ def main():
         config['kafka']['bootstrap_servers'] = args.kafka_servers
     if args.topic:
         config['kafka']['topic'] = args.topic
-    
-    # 设置日志
+
+    # setup logging
     setup_logging(config)
     logger = logging.getLogger(__name__)
-    
-    # 打印配置信息
+
+    # print config information
     logger.info("="*60)
     logger.info("IAQ Sensor Data Simulator Starting")
     logger.info("="*60)
     logger.info(f"Configuration:")
-    logger.info(f"  Data Path: {config['simulation']['data_path']}")
-    logger.info(f"  Acceleration Factor: {config['simulation']['acceleration_factor']}")
-    logger.info(f"  Loop Forever: {config['simulation']['loop_forever']}")
-    logger.info(f"  Batch Size: {config['simulation']['batch_size']}")
-    logger.info(f"  Kafka Servers: {config['kafka']['bootstrap_servers']}")
-    logger.info(f"  Kafka Topic: {config['kafka']['topic']}")
-    logger.info(f"  Dry Run: {args.dry_run}")
+    logger.info(f"Data Path: {config['simulation']['data_path']}")
+    logger.info(
+        f"Acceleration Factor: {config['simulation']['acceleration_factor']}")
+    logger.info(f"Loop Forever: {config['simulation']['loop_forever']}")
+    logger.info(f"Batch Size: {config['simulation']['batch_size']}")
+    logger.info(f"Kafka Servers: {config['kafka']['bootstrap_servers']}")
+    logger.info(f"Kafka Topic: {config['kafka']['topic']}")
+    logger.info(f"Dry Run: {args.dry_run}")
     logger.info("="*60)
-    
-    # 验证数据文件
+
+    # validate data file
     data_path = Path(config['simulation']['data_path'])
     if not data_path.exists():
         logger.error(f"Data file not found: {data_path}")
         sys.exit(1)
-    
+
     try:
-        # 创建并启动模拟器
+        # create and start simulator
         if args.dry_run:
             logger.info("Dry run mode - no actual Kafka sending")
-            # 在干运行模式下，可以添加模拟逻辑
-        
+            # in dry run mode, can add simulation logic
+
         simulator = SensorSimulator(config)
         simulator.start()
-        
+
     except KeyboardInterrupt:
         logger.info("Received keyboard interrupt")
     except Exception as e:

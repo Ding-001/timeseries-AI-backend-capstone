@@ -1,95 +1,95 @@
-# IAQ 传感器数据模拟器
+# IAQ sensor data simulator
 
-## 概述
+## overview
 
-IAQ传感器数据模拟器是一个用于模拟实时传感器数据的工具，它可以读取IAQ（室内空气质量）数据文件，并按照指定的时间顺序和加速因子将数据发送到Kafka消息队列中。
+IAQ sensor data simulator reads IAQ (indoor air quality) data files and sends data to Kafka message queue with specified time sequence and acceleration factor.
 
-## 功能特性
+## features
 
-- 支持CSV和XLSX格式的数据文件
-- 可配置的加速因子（如5×速率播放）
-- 循环播放支持
-- 批量发送优化
-- 实时统计和日志打点
-- 优雅退出机制（支持SIGINT/SIGTERM）
-- 灵活的配置系统
+- CSV and XLSX data file support
+- configurable acceleration factor (e.g., 5x speed)
+- loop playback support
+- batch sending optimization
+- real-time statistics and logging
+- graceful exit (SIGINT/SIGTERM support)
+- flexible configuration system
 
-## 安装
+## installation
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 配置
+## configuration
 
-配置文件 `config.yaml`:
+config file `config.yaml`:
 
 ```yaml
 kafka:
   bootstrap_servers: "kafka:9092"
   topic: "iaq_stream"
-  
+
 simulation:
   data_path: "./data/data_preprocessing/data_set/C27 2025 IAQ data.xlsx"
   acceleration_factor: 5
   loop_forever: false
   batch_size: 1
-  
+
 logging:
   level: "INFO"
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-  stats_interval: 10  # seconds
+  stats_interval: 10 # seconds
 ```
 
-## 使用方法
+## usage
 
-### 基本用法
+### basic usage
 
 ```bash
-# 使用默认配置
+# use default config
 python -m sensor_sim.main
 
-# 指定配置文件
+# specify config file
 python -m sensor_sim.main --config /path/to/config.yaml
 ```
 
-### 命令行参数
+### command line options
 
 ```bash
-# 覆盖数据文件路径
+# override data file path
 python -m sensor_sim.main --data-path /path/to/data.xlsx
 
-# 设置加速因子
+# set acceleration factor
 python -m sensor_sim.main --acceleration-factor 10
 
-# 启用循环播放
+# enable loop playback
 python -m sensor_sim.main --loop
 
-# 设置批量大小
+# set batch size
 python -m sensor_sim.main --batch-size 10
 
-# 指定Kafka服务器
+# specify Kafka server
 python -m sensor_sim.main --kafka-servers localhost:9092
 
-# 指定Kafka主题
+# specify Kafka topic
 python -m sensor_sim.main --topic my_topic
 
-# 干运行模式（不发送到Kafka）
+# dry run mode (no Kafka sending)
 python -m sensor_sim.main --dry-run
 ```
 
-## 数据格式
+## data format
 
-输入数据文件应包含以下列：
+input data file should contain these columns:
 
-- `Timeslot`: 时间戳
-- `SpaceIdentifier`: 空间标识符
-- `Metric`: 指标名称
-- `Value`: 数值
+- `Timeslot`: timestamp
+- `SpaceIdentifier`: space identifier
+- `Metric`: metric name
+- `Value`: value
 
-## 输出格式
+## output format
 
-发送到Kafka的JSON消息格式：
+JSON message format sent to Kafka:
 
 ```json
 {
@@ -101,39 +101,41 @@ python -m sensor_sim.main --dry-run
 }
 ```
 
-## 日志和监控
+## logging and monitoring
 
-模拟器会定期打印统计信息：
+simulator prints statistics periodically:
 
 ```
 Loop: 1 | Sent: 1000 | TPS: 85.2 | Success Rate: 99.8% | Latest TS: 2025-01-01T12:00:00 | Runtime: 120.5s
 ```
 
-包含的信息：
-- 当前循环次数
-- 已发送消息数
-- 每秒事务数(TPS)
-- 成功率
-- 最新时间戳
-- 运行时间
+information includes:
 
-## 注意事项
+- current loop count
+- sent message count
+- transactions per second (TPS)
+- success rate
+- latest timestamp
+- runtime
 
-1. **内存使用**: 大CSV/XLSX文件会一次性加载到内存中，确保有足够的RAM
-2. **网络优化**: 使用`batch_size > 1`可以减少网络交互次数
-3. **时间精度**: 加速因子会影响时间间隔的精度
-4. **信号处理**: 支持Ctrl+C或SIGTERM优雅退出
+## notes
 
-## 故障排除
+1. **memory usage**: large CSV/XLSX files load entirely to memory, ensure sufficient RAM
+2. **network optimization**: use `batch_size > 1` to reduce network interactions
+3. **time precision**: acceleration factor affects time interval precision
+4. **signal handling**: supports Ctrl+C or SIGTERM graceful exit
 
-1. **连接Kafka失败**: 检查Kafka服务器是否运行，网络连接是否正常
-2. **数据文件读取失败**: 确认文件路径正确，格式符合要求
-3. **内存不足**: 对于大文件，考虑增加系统内存或优化数据处理逻辑
+## troubleshooting
 
-## 开发和扩展
+1. **Kafka connection failed**: check if Kafka server is running, network connection is normal
+2. **data file read failed**: confirm file path is correct, format meets requirements
+3. **insufficient memory**: for large files, consider increasing system memory or optimizing data processing logic
 
-模块结构：
-- `data_loader.py`: 数据加载和预处理
-- `kafka_producer.py`: Kafka生产者封装
-- `simulator.py`: 主要的模拟逻辑
-- `main.py`: 命令行入口程序
+## development and extension
+
+module structure:
+
+- `data_loader.py`: data loading and preprocessing
+- `kafka_producer.py`: Kafka producer wrapper
+- `simulator.py`: main simulation logic
+- `main.py`: command line entry program

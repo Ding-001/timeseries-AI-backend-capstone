@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Kafka消费者 - 用于查看传感器模拟器发送的消息
+Kafka consumer - for viewing messages sent by sensor simulator
 """
 
 import json
@@ -12,58 +12,58 @@ from kafka.errors import KafkaError
 def main():
     print("Starting Kafka Consumer...")
     print("=" * 50)
-    
+
     try:
-        # 创建消费者
+        # create consumer
         consumer = KafkaConsumer(
             'iaq_stream',
             bootstrap_servers=['localhost:9092'],
-            auto_offset_reset='earliest',  # 从最早的消息开始
+            auto_offset_reset='earliest',  # start from earliest message
             enable_auto_commit=True,
             group_id='sensor-data-viewer',
             value_deserializer=lambda m: json.loads(m.decode('utf-8')),
             key_deserializer=lambda m: m.decode('utf-8') if m else None
         )
-        
-        print("✓ Connected to Kafka")
-        print("✓ Subscribed to topic: iaq_stream")
-        print("✓ Waiting for messages...")
+
+        print("Connected to Kafka")
+        print("Subscribed to topic: iaq_stream")
+        print("Waiting for messages...")
         print("=" * 50)
-        
+
         message_count = 0
-        
-        # 消费消息
+
+        # consume messages
         for message in consumer:
             message_count += 1
-            
-            # 打印消息信息
+
+            # print message information
             print(f"Message #{message_count}")
-            print(f"  Partition: {message.partition}")
-            print(f"  Offset: {message.offset}")
-            print(f"  Key: {message.key}")
-            print(f"  Value: {json.dumps(message.value, indent=2)}")
+            print(f"Partition: {message.partition}")
+            print(f"Offset: {message.offset}")
+            print(f"Key: {message.key}")
+            print(f"Value: {json.dumps(message.value, indent=2)}")
             print("-" * 30)
-            
-            # 每10条消息显示一次统计
+
+            # print statistics every 10 messages
             if message_count % 10 == 0:
-                print(f"📊 Received {message_count} messages so far...")
+                print(f"Received {message_count} messages so far...")
                 print("-" * 30)
-            
-            # 限制显示前50条消息，避免输出过多
+
+            # limit display to first 50 messages, avoid too many outputs
             if message_count >= 50:
-                print("📝 Reached 50 messages limit. Consumer will continue running...")
-                print("   Press Ctrl+C to stop")
-                
+                print("Reached 50 messages limit. Consumer will continue running...")
+                print("Press Ctrl+C to stop")
+
         consumer.close()
-        
+
     except KeyboardInterrupt:
-        print("\n🛑 Consumer stopped by user")
-        
+        print("\nConsumer stopped by user")
+
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"Error: {e}")
         return 1
-    
-    print(f"\n📊 Total messages received: {message_count}")
+
+    print(f"\nTotal messages received: {message_count}")
     return 0
 
 
