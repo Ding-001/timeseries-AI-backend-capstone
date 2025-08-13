@@ -15,22 +15,13 @@ services:
       - PYTHONPATH=/app
       - PYTHONUNBUFFERED=1
       - POSTGRES_SERVER=localhost
-      - POSTGRES_PORT=5433
+      - POSTGRES_PORT=5432
       - POSTGRES_DB=app
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=changethis
     network_mode: host
     stdin_open: true
     tty: true
-    command: >
-      bash -c "
-        echo '🔧 自动安装预测所需包...' &&
-        pip install --extra-index-url https://download.pytorch.org/whl/cpu torch==1.12.1+cpu &&
-        pip install pytorch-forecasting==0.10.3 &&
-        pip install pandas==1.4.4 --force-reinstall --no-deps &&
-        pip install psycopg2-binary==2.9.7 python-dotenv pyyaml python-dateutil &&
-        pip install matplotlib==3.5.3 scipy==1.7.3 --force-reinstall &&
-        echo '✅ 所有包安装完成，预测环境就绪！' &&
-        echo '🚀 运行 python3 main.py 开始预测' &&
-        /bin/bash
-      "
+    # Keep container running, run predictions manually when needed
+    # Example: docker exec tft_prediction_dev python3 main.py
+    command: ["tail", "-f", "/dev/null"]

@@ -224,7 +224,25 @@ async def get_hourly_forecast_simple(
         for row in results:
             timeslot, space_id, level, building, co2, temp, humidity, occupancy = row
 
-            floor_key = level or "Unknown"
+            # Handle level extraction from space_id if level is None or empty
+            if not level and space_id:
+                # Try to extract floor from space_id (e.g., "K-C27-G18" -> floor G, "K-C27-106" -> floor 1)
+                parts = space_id.split('-')
+                if len(parts) >= 3:
+                    room_number = parts[2]  # Get the room number part (e.g., "G18", "106")
+                    if room_number:
+                        first_char = room_number[0]
+                        if first_char == 'G':
+                            level = 'G'  # Ground floor
+                        elif first_char == 'L' and len(room_number) > 1 and room_number[1:2].isdigit():
+                            level = first_char + room_number[1]  # e.g., "LG" -> "LG", "L1" -> "L1"
+                        elif first_char.isdigit():
+                            if first_char == '0':
+                                level = 'G'  # Ground floor
+                            else:
+                                level = f'L{first_char}'  # e.g., "1" -> "L1", "2" -> "L2"
+            
+            floor_key = level or "G"  # Default to ground floor instead of "Unknown"
             if floor_key not in floors_data:
                 floors_data[floor_key] = {}
 

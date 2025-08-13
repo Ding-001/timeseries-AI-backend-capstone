@@ -57,8 +57,8 @@ database:
   use_env_config: true
   
   # 手动数据库配置（仅在use_env_config为false时有效）
-  host: "localhost"
-  port: 5433
+  host: "host.docker.internal"
+  port: 5432
   database: "app"
   user: "postgres"
   password: "changethis"

@@ -48,6 +48,9 @@ class TFTPredictor:
         self.training_dataset = None
         self.validation_dataset = None
         
+        # 加载房间映射
+        self.room_mapping = self._load_room_mapping()
+        
         logger.info("🤖 TFT预测器初始化...")
         logger.info(f"   配置文件: {config_path}")
         logger.info(f"   时间模式: {self.config['prediction']['time_mode']}")
@@ -56,6 +59,33 @@ class TFTPredictor:
         self._load_model_and_datasets()
         
         logger.info("✅ TFT预测器初始化完成")
+    
+    def _load_room_mapping(self) -> Dict[int, str]:
+        """加载房间ID到房间名称的映射"""
+        try:
+            mapping_path = "config/room_mapping.csv"
+            if os.path.exists(mapping_path):
+                df = pd.read_csv(mapping_path)
+                mapping = dict(zip(df['entity_id'], df['room_name']))
+                logger.info(f"✅ 房间映射加载成功: {len(mapping)} 个房间")
+                logger.info(f"   房间列表: {list(mapping.values())}")
+                return mapping
+            else:
+                logger.warning(f"⚠️ 房间映射文件不存在: {mapping_path}")
+                # 返回默认映射
+                return {
+                    0: 'K-C27-106', 1: 'K-C27-107', 2: 'K-C27-108',
+                    3: 'K-C27-109', 4: 'K-C27-110', 5: 'K-C27-G02',
+                    6: 'K-C27-G03', 7: 'K-C27-G07', 8: 'K-C27-G18'
+                }
+        except Exception as e:
+            logger.error(f"❌ 加载房间映射失败: {e}")
+            # 返回默认映射
+            return {
+                0: 'K-C27-106', 1: 'K-C27-107', 2: 'K-C27-108',
+                3: 'K-C27-109', 4: 'K-C27-110', 5: 'K-C27-G02',
+                6: 'K-C27-G03', 7: 'K-C27-G07', 8: 'K-C27-G18'
+            }
     
     def _load_config(self, config_path: str) -> Dict[str, Any]:
         """加载配置文件"""
@@ -447,8 +477,11 @@ class TFTPredictor:
             for batch_idx in range(batch_size):
                 # 为每个预测时间点创建记录
                 for pred_step in range(pred_length):
+                    # 使用房间映射获取实际的房间名称
+                    room_name = self.room_mapping.get(batch_idx, f"Room_{batch_idx}")
+                    
                     pred_record = {
-                        'space_identifier': batch_idx,  # 临时使用batch索引
+                        'space_identifier': room_name,  # 使用实际的房间名称
                         'time_idx': pred_step,
                     }
                     
