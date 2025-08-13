@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-UNSW学术日历服务
+UNSW academic calendar
 """
 import logging
 from datetime import datetime, date
@@ -10,10 +10,10 @@ logger = logging.getLogger(__name__)
 
 
 class AcademicCalendarService:
-    """UNSW学术日历服务"""
-    
+    """UNSW academic calendar service"""
+
     def __init__(self):
-        # UNSW学期安排（官方日期）
+        # UNSW semester schedule (official dates)
         self.academic_calendar = {
             2024: {
                 'term1': {
@@ -72,123 +72,127 @@ class AcademicCalendarService:
                 }
             }
         }
-        
-        # 重要学校事件
+
+        # important school events
         self.academic_events = {
             2025: [
                 (date(2025, 2, 10), date(2025, 2, 14), "O-Week T1", "orientation"),
                 (date(2025, 5, 26), date(2025, 5, 30), "O-Week T2", "orientation"),
                 (date(2025, 9, 8), date(2025, 9, 12), "O-Week T3", "orientation"),
-                (date(2024, 12, 24), date(2025, 1, 5), "University Shutdown", "break"),
+                (date(2024, 12, 24), date(2025, 1, 5),
+                 "University Shutdown", "break"),
             ]
         }
-    
+
     def get_calendar_data(self, timestamp: datetime) -> Optional[Dict[str, Any]]:
         """
-        获取指定时间的学术日历数据
+        get academic calendar data for a specific time
         """
         try:
             target_date = timestamp.date()
             year = target_date.year
-            
+
             if year not in self.academic_calendar:
-                logger.warning(f"年份 {year} 的学术日历数据不可用")
+                logger.warning(
+                    f"academic calendar data for year {year} is not available")
                 return None
-            
+
             calendar_data = {
-                'term': 'NON_TERM',  # 默认为非学期期间
+                'term': 'NON_TERM',  # default to non-term period
                 'week_number': None,
                 'is_study_break': False,
                 'is_exam_period': False,
-                'event_name': 'NO_EVENT',  # 默认无事件
+                'event_name': 'NO_EVENT',  # default to no event
                 'event_type': None
             }
-            
-            # 确定学期或假期类型
+
+            # determine the term or holiday type
             year_data = self.academic_calendar[year]
             in_term = False
-            
+
             for term_name, term_data in year_data.items():
                 if term_data['start'] <= target_date <= term_data['end']:
                     calendar_data['term'] = term_name.upper()
                     in_term = True
-                    
-                    # 计算周数
+
+                    # calculate the week number
                     days_from_start = (target_date - term_data['start']).days
                     calendar_data['week_number'] = (days_from_start // 7) + 1
-                    
-                    # 检查是否为flexibility week (类似study break)
+
+                    # check if it is a flexibility week (similar to study break)
                     if 'flexibility_week' in term_data:
                         flexibility_start, flexibility_end = term_data['flexibility_week']
                         if flexibility_start <= target_date <= flexibility_end:
                             calendar_data['is_study_break'] = True
-                    
-                    # 检查是否为study period
+
+                    # check if it is a study period
                     if 'study_period' in term_data:
                         study_start, study_end = term_data['study_period']
                         if study_start <= target_date <= study_end:
                             calendar_data['is_study_break'] = True
-                    
-                    # 检查是否为考试周
+
+                    # check if it is an exam period
                     exam_start, exam_end = term_data['exam_period']
                     if exam_start <= target_date <= exam_end:
                         calendar_data['is_exam_period'] = True
-                    
+
                     break
-            
-            # 如果不在主要学期内，确定具体的假期类型
+
+            # if not in the main term, determine the specific holiday type
             if not in_term:
-                # 检查是否为summer term
+                # check if it is a summer term
                 if 'summer' in year_data:
                     summer_data = year_data['summer']
                     if summer_data['start'] <= target_date <= summer_data['end']:
                         calendar_data['term'] = 'SUMMER'
-                        days_from_start = (target_date - summer_data['start']).days
-                        calendar_data['week_number'] = (days_from_start // 7) + 1
-                        
-                        # 检查是否为summer term考试
+                        days_from_start = (
+                            target_date - summer_data['start']).days
+                        calendar_data['week_number'] = (
+                            days_from_start // 7) + 1
+
+                        # check if it is a summer term exam period
                         if 'exam_period' in summer_data:
                             exam_start, exam_end = summer_data['exam_period']
                             if exam_start <= target_date <= exam_end:
                                 calendar_data['is_exam_period'] = True
                         in_term = True
-                
-                # 如果仍不在任何学期内，判断是暑假还是学期间隔
+
+                # if still not in any term, determine if it is a summer break or inter-term break
                 if not in_term:
                     if (target_date < date(year, 2, 10) and target_date > date(year, 1, 5)) or target_date > date(year, 12, 11):
                         calendar_data['term'] = 'SUMMER_BREAK'
                     else:
                         calendar_data['term'] = 'INTER_TERM_BREAK'
-            
-            # 检查特殊事件
+
+            # check for special events
             if year in self.academic_events:
                 for event_start, event_end, event_name, event_type in self.academic_events[year]:
                     if event_start <= target_date <= event_end:
                         calendar_data['event_name'] = event_name
                         calendar_data['event_type'] = event_type
                         break
-            
+
             return calendar_data
-            
+
         except Exception as e:
-            logger.error(f"获取学术日历数据时出错: {str(e)}")
+            logger.error(f"error getting academic calendar data: {str(e)}")
             return None
-    
+
     def is_teaching_period(self, timestamp: datetime) -> bool:
         """
-        检查是否为教学期间
+        check if it is a teaching period
         """
         calendar_data = self.get_calendar_data(timestamp)
         if not calendar_data:
             return False
-        
-        return (calendar_data['term'] is not None and 
-                not calendar_data['is_study_break'] and 
+
+        return (calendar_data['term'] is not None and
+                not calendar_data['is_study_break'] and
                 not calendar_data['is_exam_period'])
-    
+
     def get_term_info(self, timestamp: datetime) -> Optional[str]:
         """
-        获取学期信息
+        get the term information
         """
         calendar_data = self.get_calendar_data(timestamp)
         return calendar_data['term'] if calendar_data else None

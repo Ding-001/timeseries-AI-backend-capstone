@@ -1,10 +1,10 @@
-# 每小时执行一次增量同步
+# every hour execute incremental sync
 0 * * * * root /usr/bin/python3 /app/transform/fact_to_wide.py >> /app/logs/etl_cron.log 2>&1
 
-# 每天凌晨2点生成统计报告和初始化基础数据
+# every day at 2am generate statistics report and initialize base data
 0 2 * * * root /usr/bin/python3 /app/initialize_base_data.py >> /app/logs/etl_stats.log 2>&1
 
-# 每天凌晨3点导出宽表数据
+# every day at 3am export wide table data
 0 3 * * * root /usr/bin/python3 /app/export_wide_table_auto.py >> /app/logs/etl_stats.log 2>&1
 
-# (必须留一个空行)
+# (must leave a blank line)

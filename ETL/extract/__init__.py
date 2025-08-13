@@ -1,4 +1,4 @@
-"""数据提取模块"""
+"""data extraction module"""
 
 from .sensor_data import SensorDataExtractor
 from .database import DatabaseExtractor

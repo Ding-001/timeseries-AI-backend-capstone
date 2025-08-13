@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-ETL文件分析和清理建议
-基于文件创建时间、大小、内容和功能进行分析
+ETL file analysis and cleanup suggestions
+Based on file creation time, size, content and functionality
 """
 import os
 import sys
@@ -10,6 +10,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 import json
+
 
 class ETLFileAnalyzer:
     def __init__(self, etl_path):
@@ -25,17 +26,17 @@ class ETLFileAnalyzer:
             'temporary': [],
             'duplicates': []
         }
-    
+
     def analyze_file(self, file_path):
-        """分析单个文件"""
+        """analyze single file"""
         try:
             stat = file_path.stat()
-            
-            # 读取文件内容
+
+            # read file content
             with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read()
-            
-            # 基本信息
+
+            # basic information
             info = {
                 'path': str(file_path),
                 'relative_path': str(file_path.relative_to(self.etl_path)),
@@ -49,29 +50,29 @@ class ETLFileAnalyzer:
                 'classes': self._extract_classes(content),
                 'keywords': self._extract_keywords(content)
             }
-            
+
             return info
-            
+
         except Exception as e:
-            print(f"分析文件失败 {file_path}: {e}")
+            print(f"analyze file failed {file_path}: {e}")
             return None
-    
+
     def _extract_description(self, content):
-        """提取文件描述"""
-        # 提取文档字符串
+        """extract file description"""
+        # extract docstring
         lines = content.splitlines()
         description = ""
-        
-        # 查找模块级文档字符串
-        for i, line in enumerate(lines[:20]):  # 只检查前20行
+
+        # find module level docstring
+        for i, line in enumerate(lines[:20]):  # only check first 20 lines
             if '"""' in line:
                 desc_lines = []
                 if line.count('"""') == 2:
-                    # 单行文档字符串
+                    # single line docstring
                     description = line.strip('"""').strip()
                     break
                 else:
-                    # 多行文档字符串
+                    # multi line docstring
                     start = True
                     for j in range(i, min(i+10, len(lines))):
                         if start and '"""' in lines[j]:
@@ -84,11 +85,11 @@ class ETLFileAnalyzer:
                             desc_lines.append(lines[j])
                     description = ' '.join(desc_lines).strip()
                     break
-        
+
         return description[:200] if description else ""
-    
+
     def _extract_imports(self, content):
-        """提取import语句"""
+        """extract import statements"""
         imports = []
         try:
             tree = ast.parse(content)
@@ -102,9 +103,9 @@ class ETLFileAnalyzer:
         except:
             pass
         return imports
-    
+
     def _extract_functions(self, content):
-        """提取函数名"""
+        """extract function names"""
         functions = []
         try:
             tree = ast.parse(content)
@@ -114,9 +115,9 @@ class ETLFileAnalyzer:
         except:
             pass
         return functions
-    
+
     def _extract_classes(self, content):
-        """提取类名"""
+        """extract class names"""
         classes = []
         try:
             tree = ast.parse(content)
@@ -126,13 +127,13 @@ class ETLFileAnalyzer:
         except:
             pass
         return classes
-    
+
     def _extract_keywords(self, content):
-        """提取关键词"""
+        """extract keywords"""
         keywords = []
         content_lower = content.lower()
-        
-        # 关键功能词
+
+        # key functional words
         key_patterns = [
             'kafka', 'consumer', 'producer', 'database', 'transform',
             'etl', 'pipeline', 'extract', 'load', 'wide', 'fact',
@@ -140,56 +141,56 @@ class ETLFileAnalyzer:
             'test', 'analyze', 'export', 'validate', 'clean',
             'simulate', 'sensor', 'csv', 'completeness'
         ]
-        
+
         for pattern in key_patterns:
             if pattern in content_lower:
                 keywords.append(pattern)
-        
+
         return keywords
-    
+
     def categorize_file(self, file_info):
-        """根据文件信息分类"""
+        """categorize file based on file information"""
         name = file_info['name'].lower()
         path = file_info['relative_path'].lower()
         keywords = file_info['keywords']
         description = file_info['description'].lower()
-        
-        # 核心生产文件
+
+        # core production files
         if any(x in path for x in ['extract/kafka_consumer_v2.py', 'transform/fact_to_wide.py', 'external/weather_api.py', 'external/academic_calendar.py', 'external/holidays.py']):
             return 'core_production'
-        
-        # 基础设施文件
+
+        # infrastructure files
         if any(x in path for x in ['models.py', 'config/', 'utils/', '__init__.py']):
             return 'infrastructure'
-        
-        # 测试文件
+
+        # test files
         if name.startswith('test_') or 'test' in path:
             return 'test_files'
-        
-        # 分析工具
+
+        # analysis tools
         if any(x in name for x in ['analyze', 'analysis', 'completeness', 'comparison']):
             return 'analysis_tools'
-        
-        # 导出工具
+
+        # export tools
         if any(x in name for x in ['export', 'dump']):
             return 'export_utilities'
-        
-        # 过时文件
+
+        # deprecated files
         if any(x in name for x in ['long_to_wide', 'kafka_consumer.py']):
             return 'deprecated'
-        
-        # 临时文件
+
+        # temporary files
         if any(x in name for x in ['quick_', 'temp_', 'tmp_']):
             return 'temporary'
-        
-        # 默认归类为分析工具
+
+        # default categorize as analysis tools
         return 'analysis_tools'
-    
+
     def find_duplicates(self):
-        """找到重复或相似功能的文件"""
+        """find duplicate or similar functionality files"""
         duplicates = []
-        
-        # 按功能分组
+
+        # group by functionality
         groups = {
             'kafka_consumer': [],
             'export': [],
@@ -197,10 +198,10 @@ class ETLFileAnalyzer:
             'test': [],
             'validate': []
         }
-        
+
         for file_info in self.files.values():
             name = file_info['name'].lower()
-            
+
             if 'kafka_consumer' in name:
                 groups['kafka_consumer'].append(file_info)
             elif 'export' in name:
@@ -211,140 +212,149 @@ class ETLFileAnalyzer:
                 groups['test'].append(file_info)
             elif 'validate' in name:
                 groups['validate'].append(file_info)
-        
-        # 识别重复
+
+        # identify duplicates
         for group_name, files in groups.items():
             if len(files) > 1:
-                # 按修改时间排序，较新的优先
+                # sort by modified time, newer first
                 files.sort(key=lambda x: x['modified'], reverse=True)
                 duplicates.append({
                     'group': group_name,
                     'files': files,
-                    'recommendation': f"保留最新的 {files[0]['name']}，删除其他"
+                    'recommendation': f"keep the newest {files[0]['name']}, delete others"
                 })
-        
+
         return duplicates
-    
+
     def generate_cleanup_report(self):
-        """生成清理报告"""
-        # 扫描所有Python文件
+        """generate cleanup report"""
+        # scan all Python files
         for py_file in self.etl_path.rglob("*.py"):
             if py_file.is_file():
                 file_info = self.analyze_file(py_file)
                 if file_info:
                     self.files[str(py_file)] = file_info
-        
-        # 分类文件
+
+        # categorize files
         for file_path, file_info in self.files.items():
             category = self.categorize_file(file_info)
             self.analysis_result[category].append(file_info)
-        
-        # 找到重复文件
+
+        # find duplicates
         self.analysis_result['duplicates'] = self.find_duplicates()
-        
-        # 生成报告
+
+        # generate report
         self._print_report()
-        
+
         return self.analysis_result
-    
+
     def _print_report(self):
-        """打印分析报告"""
+        """print analysis report"""
         print("\n" + "="*80)
-        print("📊 ETL文件分析和清理建议")
+        print("ETL file analysis and cleanup suggestions")
         print("="*80)
-        
+
         total_files = len(self.files)
         total_size = sum(f['size'] for f in self.files.values())
-        
-        print(f"总文件数: {total_files}")
-        print(f"总大小: {total_size / 1024:.1f} KB")
+
+        print(f"total files: {total_files}")
+        print(f"total size: {total_size / 1024:.1f} KB")
         print()
-        
-        # 按类别显示
+
+        # show by category
         category_names = {
-            'core_production': '🚀 核心生产文件 (必须保留)',
-            'infrastructure': '🏗️ 基础设施文件 (必须保留)',
-            'analysis_tools': '📈 分析工具 (可选择性保留)',
-            'test_files': '🧪 测试文件 (可选择性保留)',
-            'export_utilities': '📤 导出工具 (可选择性保留)',
-            'deprecated': '🗑️ 过时文件 (建议删除)',
-            'temporary': '⏳ 临时文件 (建议删除)',
-            'duplicates': '📋 重复文件分析'
+            'core_production': 'core production files (must keep)',
+            'infrastructure': 'infrastructure files (must keep)',
+            'analysis_tools': 'analysis tools (can keep)',
+            'test_files': 'test files (can keep)',
+            'export_utilities': 'export tools (can keep)',
+            'deprecated': 'deprecated files (can delete)',
+            'temporary': 'temporary files (can delete)',
+            'duplicates': 'duplicate files analysis'
         }
-        
+
         for category, files in self.analysis_result.items():
             if not files:
                 continue
-                
+
             print(f"\n{category_names.get(category, category)}:")
-            
+
             if category == 'duplicates':
                 for duplicate_group in files:
-                    print(f"  📁 {duplicate_group['group']} 组:")
+                    print(f"{duplicate_group['group']} group:")
                     for file_info in duplicate_group['files']:
-                        status = "✅ 保留" if file_info == duplicate_group['files'][0] else "❌ 删除"
-                        print(f"    {status} {file_info['relative_path']} ({file_info['size']/1024:.1f}KB, {file_info['modified'].strftime('%m-%d %H:%M')})")
-                    print(f"    💡 建议: {duplicate_group['recommendation']}")
+                        status = "keep" if file_info == duplicate_group['files'][0] else "delete"
+                        print(
+                            f"{status} {file_info['relative_path']} ({file_info['size']/1024:.1f}KB, {file_info['modified'].strftime('%m-%d %H:%M')})")
+                    print(
+                        f"recommendation: {duplicate_group['recommendation']}")
             else:
                 for file_info in sorted(files, key=lambda x: x['modified'], reverse=True):
                     size_kb = file_info['size'] / 1024
                     modified = file_info['modified'].strftime('%m-%d %H:%M')
-                    desc = file_info['description'][:50] + "..." if len(file_info['description']) > 50 else file_info['description']
-                    
+                    desc = file_info['description'][:50] + "..." if len(
+                        file_info['description']) > 50 else file_info['description']
+
                     if category in ['deprecated', 'temporary']:
-                        print(f"  ❌ {file_info['relative_path']} ({size_kb:.1f}KB, {modified})")
+                        print(
+                            f"{file_info['relative_path']} ({size_kb:.1f}KB, {modified})")
                     elif category in ['analysis_tools', 'test_files', 'export_utilities']:
-                        print(f"  🤔 {file_info['relative_path']} ({size_kb:.1f}KB, {modified})")
+                        print(
+                            f"{file_info['relative_path']} ({size_kb:.1f}KB, {modified})")
                     else:
-                        print(f"  ✅ {file_info['relative_path']} ({size_kb:.1f}KB, {modified})")
-                    
+                        print(
+                            f"{file_info['relative_path']} ({size_kb:.1f}KB, {modified})")
+
                     if desc:
-                        print(f"      📝 {desc}")
-        
-        # 删除建议
-        print(f"\n🗑️ 删除建议:")
+                        print(f"{desc}")
+
+        # delete suggestion
+        print(f"\ndelete suggestion:")
         print("="*50)
-        
+
         safe_to_delete = []
         consider_delete = []
-        
-        # 安全删除
+
+        # safe delete
         for file_info in self.analysis_result['deprecated'] + self.analysis_result['temporary']:
             safe_to_delete.append(file_info['relative_path'])
-        
-        # 考虑删除
+
+        # consider delete
         for file_info in self.analysis_result['analysis_tools']:
             if any(x in file_info['name'] for x in ['quick_', 'analyze_', 'time_aggregation']):
                 consider_delete.append(file_info['relative_path'])
-        
+
         if safe_to_delete:
-            print("\n🚨 可以安全删除的文件:")
+            print("\ncan delete files:")
             for file_path in safe_to_delete:
-                print(f"  ❌ {file_path}")
-        
+                print(f"{file_path}")
+
         if consider_delete:
-            print("\n⚠️ 可以考虑删除的文件 (如果不再需要):")
+            print("\ncan consider delete files (if not needed):")
             for file_path in consider_delete:
-                print(f"  🤔 {file_path}")
-        
-        # 重复文件删除建议
+                print(f"{file_path}")
+
+        # duplicate files delete suggestion
         if self.analysis_result['duplicates']:
-            print("\n📋 重复文件删除建议:")
+            print("\nduplicate files delete suggestion:")
             for duplicate_group in self.analysis_result['duplicates']:
-                files_to_delete = duplicate_group['files'][1:]  # 除了第一个（最新的）
+                # except the first (newest)
+                files_to_delete = duplicate_group['files'][1:]
                 for file_info in files_to_delete:
-                    print(f"  ❌ {file_info['relative_path']} (重复功能)")
+                    print(
+                        f"{file_info['relative_path']} (duplicate functionality)")
+
 
 def main():
     etl_path = "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL"
-    
+
     analyzer = ETLFileAnalyzer(etl_path)
     result = analyzer.generate_cleanup_report()
-    
-    # 保存分析结果
+
+    # save analysis result
     output_file = os.path.join(etl_path, "file_cleanup_analysis.json")
     with open(output_file, 'w', encoding='utf-8') as f:
-        # 转换datetime对象为字符串
+        # convert datetime object to string
         json_result = {}
         for category, files in result.items():
             if category == 'duplicates':
@@ -363,10 +373,11 @@ def main():
                     file_copy = file_info.copy()
                     file_copy['modified'] = file_info['modified'].isoformat()
                     json_result[category].append(file_copy)
-        
+
         json.dump(json_result, f, indent=2, ensure_ascii=False)
-    
-    print(f"\n💾 分析结果已保存到: {output_file}")
+
+    print(f"\nsaved analysis result to: {output_file}")
+
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,4 @@
-"""配置模块"""
+"""configuration module"""
 
 from .settings import settings
 from .database import database_config
