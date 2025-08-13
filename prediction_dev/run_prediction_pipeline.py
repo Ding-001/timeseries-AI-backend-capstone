@@ -1,37 +1,36 @@
 #!/usr/bin/env python3
 """
-预测管道运行脚本
-
-该脚本演示如何使用完整的预测管道，包括：
-1. 执行预测
-2. 质量检查
-3. 结果保存
-4. 报告生成
+prediction pipeline running script
+how to use the complete prediction pipeline, including:
+1. prediction execution
+2. quality check
+3. result saving
+4. report generation
 """
 
+from prediction.quality_checker import BusinessRules
+from prediction.prediction_pipeline import PredictionPipeline
+import logging
+from datetime import datetime, timedelta
+import json
+import argparse
 import sys
 import os
-# 添加项目根目录到Python路径
+# add project root to Python path
 project_root = os.path.dirname(os.path.dirname(__file__))
 sys.path.insert(0, project_root)
 
-import argparse
-import json
-from datetime import datetime, timedelta
-import logging
 
-from prediction.prediction_pipeline import PredictionPipeline
-from prediction.quality_checker import BusinessRules
-
-# 配置日志
+# configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
+
 def load_config(config_file: str = None) -> dict:
-    """加载配置文件"""
+    """load configuration file"""
     default_config = {
         "model_path": "checkpoints/best_model.ckpt",
         "db_config": {
@@ -59,190 +58,214 @@ def load_config(config_file: str = None) -> dict:
             "save_to_file": True
         }
     }
-    
+
     if config_file and os.path.exists(config_file):
         try:
             with open(config_file, 'r', encoding='utf-8') as f:
                 user_config = json.load(f)
-            
-            # 合并配置
+
+            # merge configurations
             default_config.update(user_config)
-            logger.info(f"已加载配置文件: {config_file}")
+            logger.info(f"loaded configuration file: {config_file}")
         except Exception as e:
-            logger.warning(f"加载配置文件失败，使用默认配置: {str(e)}")
-    
+            logger.warning(
+                f"failed to load configuration file, using default configuration: {str(e)}")
+
     return default_config
 
+
 def create_business_rules(rules_config: dict) -> BusinessRules:
-    """从配置创建业务规则对象"""
+    """create business rules object from configuration"""
     return BusinessRules(
         co2_range=tuple(rules_config.get('co2_range', [300, 2000])),
-        temperature_range=tuple(rules_config.get('temperature_range', [15, 35])),
+        temperature_range=tuple(rules_config.get(
+            'temperature_range', [15, 35])),
         humidity_range=tuple(rules_config.get('humidity_range', [20, 80])),
         occupancy_range=tuple(rules_config.get('occupancy_range', [0, 10])),
         co2_max_hourly_change=rules_config.get('co2_max_hourly_change', 200),
-        temperature_max_hourly_change=rules_config.get('temperature_max_hourly_change', 5),
-        humidity_max_hourly_change=rules_config.get('humidity_max_hourly_change', 20),
-        occupancy_max_hourly_change=rules_config.get('occupancy_max_hourly_change', 5),
-        comfort_temperature_range=tuple(rules_config.get('comfort_temperature_range', [20, 26])),
-        comfort_humidity_range=tuple(rules_config.get('comfort_humidity_range', [30, 70])),
+        temperature_max_hourly_change=rules_config.get(
+            'temperature_max_hourly_change', 5),
+        humidity_max_hourly_change=rules_config.get(
+            'humidity_max_hourly_change', 20),
+        occupancy_max_hourly_change=rules_config.get(
+            'occupancy_max_hourly_change', 5),
+        comfort_temperature_range=tuple(rules_config.get(
+            'comfort_temperature_range', [20, 26])),
+        comfort_humidity_range=tuple(rules_config.get(
+            'comfort_humidity_range', [30, 70])),
         comfort_co2_threshold=rules_config.get('comfort_co2_threshold', 1000)
     )
 
+
 def run_single_prediction(args, config):
-    """运行单次预测"""
+    """run single prediction"""
     logger.info("=" * 60)
-    logger.info("开始执行单次预测任务")
+    logger.info("start executing single prediction task")
     logger.info("=" * 60)
-    
-    # 创建业务规则
+
+    # create business rules
     business_rules = create_business_rules(config['business_rules'])
-    
-    # 创建预测管道
+
+    # create prediction pipeline
     pipeline = PredictionPipeline(
         model_path=config['model_path'],
         db_config=config['db_config'],
         business_rules=business_rules,
         quality_threshold=config['quality_threshold']
     )
-    
-    # 设置预测日期范围
+
+    # set prediction date range
     if args.start_date and args.end_date:
         start_date = args.start_date
         end_date = args.end_date
     else:
-        # 默认预测未来7天
+        # default prediction for next 7 days
         start_date = datetime.now().strftime('%Y-%m-%d')
         end_date = (datetime.now() + timedelta(days=7)).strftime('%Y-%m-%d')
-    
-    logger.info(f"预测时间范围: {start_date} 到 {end_date}")
-    
-    # 运行预测管道
+
+    logger.info(f"prediction date range: {start_date} to {end_date}")
+
+    # run prediction pipeline
     result = pipeline.run_prediction_with_quality_check(
         start_date=start_date,
         end_date=end_date,
         save_to_db=config['prediction_settings']['save_to_db'],
         save_to_file=config['prediction_settings']['save_to_file']
     )
-    
-    # 输出结果摘要
+
+    # output result summary
     logger.info("=" * 60)
-    logger.info("预测任务执行结果")
+    logger.info("prediction task execution result")
     logger.info("=" * 60)
-    
-    print(f"预测执行状态: {'✅ 成功' if result['prediction_successful'] else '❌ 失败'}")
-    print(f"质量检查状态: {'✅ 通过' if result['quality_check_passed'] else '❌ 未通过'}")
-    
+
+    print(
+        f"prediction execution status: {'success' if result['prediction_successful'] else 'failed'}")
+    print(
+        f"quality check status: {'passed' if result['quality_check_passed'] else 'failed'}")
+
     if result['quality_result']:
-        print(f"可信度评分: {result['quality_result'].confidence_score:.1f}/100")
-        
+        print(
+            f"confidence score: {result['quality_result'].confidence_score:.1f}/100")
+
         if result['quality_result'].warnings:
-            print(f"警告数量: {len(result['quality_result'].warnings)}")
-        
+            print(f"warning count: {len(result['quality_result'].warnings)}")
+
         if result['quality_result'].errors:
-            print(f"错误数量: {len(result['quality_result'].errors)}")
-    
+            print(f"error count: {len(result['quality_result'].errors)}")
+
     if result['predictions'] is not None:
-        print(f"生成预测记录数: {len(result['predictions'])}")
-    
+        print(
+            f"generated prediction record count: {len(result['predictions'])}")
+
     if result['warnings']:
-        print("\n🟡 警告信息:")
+        print("\nwarning information:")
         for warning in result['warnings']:
             print(f"  - {warning}")
-    
+
     if result['errors']:
-        print("\n🔴 错误信息:")
+        print("\nerror information:")
         for error in result['errors']:
             print(f"  - {error}")
-    
+
     return result
 
+
 def run_batch_prediction(args, config):
-    """运行批量预测"""
+    """run batch prediction"""
     logger.info("=" * 60)
-    logger.info("开始执行批量预测任务")
+    logger.info("start executing batch prediction task")
     logger.info("=" * 60)
-    
-    # 创建业务规则
+
+    # create business rules
     business_rules = create_business_rules(config['business_rules'])
-    
-    # 创建预测管道
+
+    # create prediction pipeline
     pipeline = PredictionPipeline(
         model_path=config['model_path'],
         db_config=config['db_config'],
         business_rules=business_rules,
         quality_threshold=config['quality_threshold']
     )
-    
-    # 生成批量配置
+
+    # generate batch configuration
     batch_configs = []
-    
+
     if args.batch_file:
-        # 从文件加载批量配置
+        # load batch configuration from file
         try:
             with open(args.batch_file, 'r', encoding='utf-8') as f:
                 batch_configs = json.load(f)
-            logger.info(f"从文件加载了{len(batch_configs)}个批量配置")
+            logger.info(
+                f"loaded {len(batch_configs)} batch configurations from file")
         except Exception as e:
-            logger.error(f"加载批量配置文件失败: {str(e)}")
+            logger.error(f"failed to load batch configuration file: {str(e)}")
             return
     else:
-        # 生成默认批量配置（未来7天，每天一个批次）
+        # generate default batch configuration (next 7 days, one batch per day)
         for i in range(7):
-            start_date = (datetime.now() + timedelta(days=i)).strftime('%Y-%m-%d')
-            end_date = (datetime.now() + timedelta(days=i+1)).strftime('%Y-%m-%d')
-            
+            start_date = (datetime.now() + timedelta(days=i)
+                          ).strftime('%Y-%m-%d')
+            end_date = (datetime.now() + timedelta(days=i+1)
+                        ).strftime('%Y-%m-%d')
+
             batch_configs.append({
                 'start_date': start_date,
                 'end_date': end_date,
                 'save_to_db': config['prediction_settings']['save_to_db'],
                 'save_to_file': config['prediction_settings']['save_to_file']
             })
-        
-        logger.info(f"生成了{len(batch_configs)}个默认批量配置")
-    
-    # 运行批量预测
+
+        logger.info(
+            f"generated {len(batch_configs)} default batch configurations")
+
+    # run batch prediction
     results = pipeline.run_batch_prediction_with_monitoring(batch_configs)
-    
-    # 输出批量结果摘要
+
+    # output batch result summary
     logger.info("=" * 60)
-    logger.info("批量预测任务执行结果")
+    logger.info("batch prediction task execution result")
     logger.info("=" * 60)
-    
+
     total_batches = len(results)
-    successful_predictions = sum(1 for r in results if r['prediction_successful'])
-    passed_quality_checks = sum(1 for r in results if r['quality_check_passed'])
-    
-    print(f"总批次数: {total_batches}")
-    print(f"预测成功率: {successful_predictions}/{total_batches} ({successful_predictions/total_batches*100:.1f}%)")
-    print(f"质量检查通过率: {passed_quality_checks}/{total_batches} ({passed_quality_checks/total_batches*100:.1f}%)")
-    
+    successful_predictions = sum(
+        1 for r in results if r['prediction_successful'])
+    passed_quality_checks = sum(
+        1 for r in results if r['quality_check_passed'])
+
+    print(f"total batch count: {total_batches}")
+    print(
+        f"prediction success rate: {successful_predictions}/{total_batches} ({successful_predictions/total_batches*100:.1f}%)")
+    print(
+        f"quality check pass rate: {passed_quality_checks}/{total_batches} ({passed_quality_checks/total_batches*100:.1f}%)")
+
     # 显示失败的批次
     failed_batches = [r for r in results if not r['prediction_successful']]
     if failed_batches:
-        print(f"\n❌ 失败的批次: {len(failed_batches)}")
-        for batch in failed_batches[:3]:  # 只显示前3个
-            print(f"  批次 {batch['batch_index']}: {batch.get('errors', ['未知错误'])[0]}")
-    
+        print(f"\nfailed batches: {len(failed_batches)}")
+        for batch in failed_batches[:3]:  # only show first 3
+            print(
+                f"batch {batch['batch_index']}: {batch.get('errors', ['unknown error'])[0]}")
+
     return results
 
+
 def run_quality_test(args, config):
-    """运行质量检查测试"""
+    """run quality check test"""
     logger.info("=" * 60)
-    logger.info("开始执行质量检查测试")
+    logger.info("start executing quality check test")
     logger.info("=" * 60)
-    
+
     from prediction.quality_checker import PredictionQualityChecker
     import pandas as pd
     import numpy as np
-    
-    # 创建业务规则
+
+    # create business rules
     business_rules = create_business_rules(config['business_rules'])
     quality_checker = PredictionQualityChecker(business_rules)
-    
-    # 生成测试数据
-    logger.info("生成测试预测数据...")
-    
+
+    # generate test data
+    logger.info("generating test prediction data...")
+
     test_data = pd.DataFrame({
         'timestamp': pd.date_range('2025-07-20', periods=100, freq='30min'),
         'room_id': np.random.choice([1, 2, 3], 100),
@@ -251,56 +274,61 @@ def run_quality_test(args, config):
         'humidity': np.random.normal(50, 15, 100),
         'occupancy': np.random.normal(2, 0.8, 100)
     })
-    
-    # 添加一些异常值进行测试
-    test_data.loc[0, 'co2'] = 5000  # 异常高的CO2
-    test_data.loc[1, 'temperature'] = 50  # 异常高的温度
-    test_data.loc[2, 'humidity'] = 5  # 异常低的湿度
-    
-    # 执行质量检查
+
+    # add some abnormal values for testing
+    test_data.loc[0, 'co2'] = 5000  # high CO2
+    test_data.loc[1, 'temperature'] = 50  # high temperature
+    test_data.loc[2, 'humidity'] = 5  # low humidity
+
+    # execute quality check
     result = quality_checker.check_prediction_quality(test_data)
-    
-    # 生成并显示报告
+
+    # generate and display report
     report = quality_checker.generate_quality_report(result)
     print(report)
-    
-    # 保存测试结果
+
+    # save test result
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     test_dir = "quality_test_results"
     os.makedirs(test_dir, exist_ok=True)
-    
+
     with open(f"{test_dir}/quality_test_{timestamp}.txt", 'w', encoding='utf-8') as f:
         f.write(report)
-    
+
     test_data.to_csv(f"{test_dir}/test_data_{timestamp}.csv", index=False)
-    
-    logger.info(f"质量检查测试完成，结果已保存到 {test_dir}/")
-    
+
+    logger.info(f"quality check test completed, results saved to {test_dir}/")
+
     return result
 
+
 def main():
-    parser = argparse.ArgumentParser(description='TFT预测管道运行脚本')
+    parser = argparse.ArgumentParser(
+        description='TFT prediction pipeline running script')
     parser.add_argument('--mode', choices=['single', 'batch', 'test'], default='single',
-                       help='运行模式: single(单次预测), batch(批量预测), test(质量检查测试)')
-    parser.add_argument('--config', help='配置文件路径')
-    parser.add_argument('--start-date', help='预测开始日期 (YYYY-MM-DD)')
-    parser.add_argument('--end-date', help='预测结束日期 (YYYY-MM-DD)')
-    parser.add_argument('--batch-file', help='批量配置文件路径')
-    parser.add_argument('--no-db', action='store_true', help='不保存到数据库')
-    parser.add_argument('--no-file', action='store_true', help='不保存到文件')
-    
+                        help='running mode: single(single prediction), batch(batch prediction), test(quality check test)')
+    parser.add_argument('--config', help='configuration file path')
+    parser.add_argument(
+        '--start-date', help='prediction start date (YYYY-MM-DD)')
+    parser.add_argument('--end-date', help='prediction end date (YYYY-MM-DD)')
+    parser.add_argument('--batch-file', help='batch configuration file path')
+    parser.add_argument('--no-db', action='store_true',
+                        help='do not save to database')
+    parser.add_argument('--no-file', action='store_true',
+                        help='do not save to file')
+
     args = parser.parse_args()
-    
-    # 加载配置
+
+    # load configuration
     config = load_config(args.config)
-    
-    # 根据命令行参数调整配置
+
+    # adjust configuration based on command line arguments
     if args.no_db:
         config['prediction_settings']['save_to_db'] = False
     if args.no_file:
         config['prediction_settings']['save_to_file'] = False
-    
-    # 根据模式执行相应功能
+
+    # execute according to mode
     try:
         if args.mode == 'single':
             result = run_single_prediction(args, config)
@@ -308,14 +336,15 @@ def main():
             result = run_batch_prediction(args, config)
         elif args.mode == 'test':
             result = run_quality_test(args, config)
-        
-        logger.info("脚本执行完成")
-        
+
+        logger.info("script execution completed")
+
     except KeyboardInterrupt:
-        logger.info("用户中断执行")
+        logger.info("user interrupted execution")
     except Exception as e:
-        logger.error(f"脚本执行过程中发生错误: {str(e)}")
+        logger.error(f"error occurred during script execution: {str(e)}")
         raise
+
 
 if __name__ == "__main__":
     main()

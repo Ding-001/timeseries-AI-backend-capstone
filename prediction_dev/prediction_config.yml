@@ -1,75 +1,75 @@
-# TFT预测配置文件
+# TFT prediction configuration file
 prediction:
-  # 预测时间模式: "current" 或 "manual"
-  # - current: 从当前时间开始预测（实时预测模式）
-  # - manual: 从手动指定时间开始预测（连续预测模式）
+  # prediction time mode: "current" or "manual"
+  # current: predict from current time (real-time prediction mode)
+  # manual: predict from manually specified time (continuous prediction mode)
   time_mode: "manual"
   
-  # 手动指定预测开始时间（仅在time_mode为manual时有效）
-  # 格式: "YYYY-MM-DD HH:MM:SS" 或 "latest" 表示使用历史数据的最新时间
-  # 示例: "2025-04-10 00:00:00" 或 "latest"
+  # manually specify prediction start time (only valid when time_mode is manual)
+  # "YYYY-MM-DD HH:MM:SS" or "latest" means use the latest time of historical data
+  # "2025-04-10 00:00:00" or "latest"
   manual_start_time: "2025-04-10 00:00:00"
   
-  # 预测时间间隔（分钟）
+  # prediction time interval (minutes)
   time_interval_minutes: 30
   
-  # 预测范围（小时数）
+  # prediction range (hours)
   prediction_horizon_hours: 168
   
-  # 分批预测配置
+  # batch prediction configuration
   batch_prediction:
-    # 是否启用分批预测（用于超过模型单次预测长度的情况）
+    # whether to enable batch prediction (for cases where the model's single prediction length is exceeded)
     enabled: true
-    # 目标预测总小时数（将自动分批达到这个目标）
+    # target prediction total hours (will automatically batch to this target)
     target_hours: 168
   
-  # 数据处理配置
+  # data processing configuration
   data:
-    # 历史数据天数（用于模型输入）
+    # number of days of historical data (for model input)
     history_days: 14
     
-    # 历史数据截止时间控制（仅在time_mode为manual时有效）
-    # - "auto": 自动根据manual_start_time确定历史数据截止时间
-    # - "latest": 使用数据库中的最新时间作为截止时间
-    # - "YYYY-MM-DD HH:MM:SS": 手动指定历史数据截止时间
+    # history data end time control (only valid when time_mode is manual)
+    # "auto": automatically determine the end time of historical data based on manual_start_time
+    # "latest": use the latest time in the database as the end time
+    # "YYYY-MM-DD HH:MM:SS": manually specify the end time of historical data
     history_end_time: "2025-04-10 00:00:00"
     
-    # 数据质量检查
+    # data quality check
     quality_check: true
     
-    # 最小数据量要求
+    # minimum data volume required
     min_records_required: 1000
 
-# 模型配置
+# model configuration
 model:
-  # 模型路径
+  # model path
   model_path: "checkpoints/best_model.ckpt"
   
-  # 训练数据集路径
+  # training dataset path
   training_dataset_path: "checkpoints/training_dataset.pkl"
   
-  # 验证数据集路径
+  # validation dataset path
   validation_dataset_path: "checkpoints/validation_dataset.pkl"
 
-# 数据库配置（可覆盖环境变量）
+# database configuration (can override environment variables)
 database:
-  # 是否使用环境变量配置（true表示使用环境变量）
+  # whether to use environment variable configuration (true means use environment variables)
   use_env_config: true
   
-  # 手动数据库配置（仅在use_env_config为false时有效）
+  # manually specify database configuration (only valid when use_env_config is false)
   host: "host.docker.internal"
   port: 5432
   database: "app"
   user: "postgres"
   password: "changethis"
   
-# 输出配置
+# output configuration
 output:
-  # 是否清空现有预测数据
+  # whether to clear existing predictions
   clear_existing_predictions: true
   
-  # 预测结果表名
+  # prediction result table name
   prediction_table: "iaq_predictions_v2"
   
-  # 数据源标识
+  # data source identifier
   source: "tft_prediction_service"
