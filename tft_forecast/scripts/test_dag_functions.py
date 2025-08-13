@@ -32,24 +32,24 @@ def test_basic_imports():
     return True
 
 def test_project_imports():
-    """测试项目模块导入"""
-    print("\n测试项目模块导入...")
+    """Test project module imports"""
+    print("\nTesting project module imports...")
     
-    # 测试数据加载器
+    # Test data loader
     try:
         from data.data_loader import IAQDataLoader
         print("IAQDataLoader import successful")
     except Exception as e:
         print(f"IAQDataLoader import failed: {e}")
     
-    # 测试预测器
+    # Test predictor
     try:
         from prediction.predictor import TFTPredictor
         print("TFTPredictor import successful")
     except Exception as e:
         print(f"TFTPredictor import failed: {e}")
     
-    # 测试质量检查器
+    # Test quality checker
     try:
         from prediction.quality_checker import PredictionQualityChecker
         print("PredictionQualityChecker import successful")
@@ -59,13 +59,13 @@ def test_project_imports():
     return True
 
 def test_database_connection():
-    """测试数据库连接"""
-    print("\n测试数据库连接...")
+    """Test database connection"""
+    print("\nTesting database connection...")
     
     try:
         import psycopg2
         
-        # 数据库配置
+        # Database configuration
         db_config = {
             'host': 'localhost',
             'port': 5433,
@@ -88,21 +88,21 @@ def test_database_connection():
         return False
 
 def test_simplified_system_check():
-    """测试简化的系统检查功能"""
-    print("\n测试简化的系统检查功能...")
+    """Test simplified system check functionality"""
+    print("\nTesting simplified system check functionality...")
     
     try:
         import psutil
         
-        # CPU检查
+        # CPU check
         cpu_usage = psutil.cpu_percent(interval=1)
         print(f"CPU usage: {cpu_usage}%")
         
-        # 内存检查
+        # Memory check
         memory = psutil.virtual_memory()
         print(f"Memory usage: {memory.percent}%")
         
-        # 磁盘检查
+        # Disk check
         disk = psutil.disk_usage('/')
         print(f"Disk usage: {disk.percent}%")
         
@@ -113,8 +113,8 @@ def test_simplified_system_check():
         return False
 
 def test_model_file_existence():
-    """测试模型文件是否存在"""
-    print("\n测试模型文件存在性...")
+    """Test if model file exists"""
+    print("\nTesting model file existence...")
     
     model_file = project_path / "checkpoints" / "best_model.ckpt"
     if model_file.exists():
@@ -125,13 +125,13 @@ def test_model_file_existence():
         return False
 
 def main():
-    """主函数"""
-    print("TFT DAG功能测试")
+    """Main function"""
+    print("TFT DAG Function Testing")
     print("=" * 50)
     
     test_results = []
     
-    # 运行各种测试
+    # Run various tests
     test_results.append(test_basic_imports())
     test_results.append(test_project_imports())
     test_results.append(test_database_connection())
@@ -139,12 +139,12 @@ def main():
     test_results.append(test_model_file_existence())
     
     print("\n" + "=" * 50)
-    print("测试结果汇总:")
+    print("Test Results Summary:")
     
     passed = sum(test_results)
     total = len(test_results)
     
-    print(f"通过: {passed}/{total}")
+    print(f"Passed: {passed}/{total}")
     
     if passed == total:
         print("All tests passed! DAG functions should work normally")

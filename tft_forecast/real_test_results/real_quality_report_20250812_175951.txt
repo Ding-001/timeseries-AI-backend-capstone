@@ -1,32 +1,32 @@
 ============================================================
-预测质量检查报告
+Prediction Quality Check Report
 ============================================================
-检查时间: 2025-08-12 17:59:51
-检查结果: ✅ 通过
-可信度评分: 12.4/100
+Check Time: 2025-08-12 17:59:51
+Check Result: [PASS] Pass
+Confidence Score: 12.4/100
 
-🟡 警告:
-  - 房间3的co2变化率过快: 978.97/h (限制: 300/h)
-  - 房间3的temperature变化率过快: 14.07/h (限制: 8/h)
-  - 房间3的humidity变化率过快: 58.32/h (限制: 25/h)
-  - 房间4的co2变化率过快: 835.57/h (限制: 300/h)
-  - 房间4的temperature变化率过快: 11.34/h (限制: 8/h)
-  - 房间4的humidity变化率过快: 55.43/h (限制: 25/h)
-  - 房间5的co2变化率过快: 1149.75/h (限制: 300/h)
-  - 房间5的temperature变化率过快: 16.02/h (限制: 8/h)
-  - 房间5的humidity变化率过快: 52.51/h (限制: 25/h)
-  - 房间6的co2变化率过快: 1022.76/h (限制: 300/h)
-  - 房间6的temperature变化率过快: 12.63/h (限制: 8/h)
-  - 房间6的humidity变化率过快: 65.77/h (限制: 25/h)
-  - 房间7的co2变化率过快: 1050.94/h (限制: 300/h)
-  - 房间7的temperature变化率过快: 11.26/h (限制: 8/h)
-  - 房间7的humidity变化率过快: 71.92/h (限制: 25/h)
-  - 房间8的co2变化率过快: 1051.03/h (限制: 300/h)
-  - 房间8的temperature变化率过快: 11.89/h (限制: 8/h)
-  - 房间8的humidity变化率过快: 76.73/h (限制: 25/h)
-  - CO2水平较高: 仅59.3%的时间低于800ppm
+[WARNING] Warnings:
+  - Room 3 co2 change rate too fast: 978.97/h (limit: 300/h)
+  - Room 3 temperature change rate too fast: 14.07/h (limit: 8/h)
+  - Room 3 humidity change rate too fast: 58.32/h (limit: 25/h)
+  - Room 4 co2 change rate too fast: 835.57/h (limit: 300/h)
+  - Room 4 temperature change rate too fast: 11.34/h (limit: 8/h)
+  - Room 4 humidity change rate too fast: 55.43/h (limit: 25/h)
+  - Room 5 co2 change rate too fast: 1149.75/h (limit: 300/h)
+  - Room 5 temperature change rate too fast: 16.02/h (limit: 8/h)
+  - Room 5 humidity change rate too fast: 52.51/h (limit: 25/h)
+  - Room 6 co2 change rate too fast: 1022.76/h (limit: 300/h)
+  - Room 6 temperature change rate too fast: 12.63/h (limit: 8/h)
+  - Room 6 humidity change rate too fast: 65.77/h (limit: 25/h)
+  - Room 7 co2 change rate too fast: 1050.94/h (limit: 300/h)
+  - Room 7 temperature change rate too fast: 11.26/h (limit: 8/h)
+  - Room 7 humidity change rate too fast: 71.92/h (limit: 25/h)
+  - Room 8 co2 change rate too fast: 1051.03/h (limit: 300/h)
+  - Room 8 temperature change rate too fast: 11.89/h (limit: 8/h)
+  - Room 8 humidity change rate too fast: 76.73/h (limit: 25/h)
+  - CO2 levels high: only 59.3% of time below 800ppm
 
-📊 质量指标:
+[INFO] Quality Metrics:
   - null_percentage: 0.000
   - total_predictions: 1008
   - co2_out_of_range_pct: 0.000

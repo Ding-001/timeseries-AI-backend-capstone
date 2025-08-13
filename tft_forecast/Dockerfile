@@ -1,32 +1,32 @@
-# TFT预测服务Dockerfile
+# TFT prediction service Dockerfile
 FROM python:3.10-slim
 
 WORKDIR /app
 
-# 安装系统依赖
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     gcc \
     g++ \
     && rm -rf /var/lib/apt/lists/*
 
-# 复制requirements文件
+# Copy requirements file
 COPY requirements.txt .
 
-# 安装Python依赖
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 复制应用代码
+# Copy application code
 COPY . .
 
-# 创建日志目录
+# Create logs directory
 RUN mkdir -p logs
 
-# 设置执行权限
+# Set execute permission
 RUN chmod +x start_consumer.sh
 
-# 健康检查
+# Healthcheck
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD python3 -c "import sys; sys.exit(0)"
 
-# 启动TFT Kafka消费者
+# Start TFT Kafka consumer
 CMD ["python3", "start_kafka_consumer.py"]

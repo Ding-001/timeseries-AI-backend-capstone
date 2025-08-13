@@ -45,7 +45,7 @@ class PredictionDBWriter:
         """Create prediction table (if not exists)"""
         logger.info(f"Checking/creating prediction table: {self.prediction_table}")
         
-        # 检查表是否存在
+        # Check if table exists
         check_query = f"""
         SELECT EXISTS (
             SELECT FROM information_schema.tables 
@@ -62,7 +62,7 @@ class PredictionDBWriter:
                     logger.info(f"Prediction table '{self.prediction_table}' already exists")
                     return True
                 
-                # 创建预测表
+                # Create prediction table
                 logger.info(f"Creating prediction table '{self.prediction_table}'...")
                 
                 create_table_sql = f"""
@@ -106,7 +106,7 @@ class PredictionDBWriter:
                     source VARCHAR(50),
                     created_at TIMESTAMP,
                     updated_at TIMESTAMP,
-                    -- 预测元数据
+                    -- Prediction metadata
                     prediction_date TIMESTAMP NOT NULL,
                     prediction_horizon_hours INTEGER NOT NULL
                 );
@@ -115,7 +115,7 @@ class PredictionDBWriter:
                 connection.execute(text(create_table_sql))
                 connection.commit()
                 
-                # 创建索引
+                # Create indexes
                 indexes = [
                     f"CREATE INDEX idx_predictions_timeslot ON {self.prediction_table}(timeslot);",
                     f"CREATE INDEX idx_predictions_space ON {self.prediction_table}(space_identifier);",
@@ -135,7 +135,7 @@ class PredictionDBWriter:
             return False
     
     def clear_predictions(self) -> bool:
-        """清空现有预测数据（覆盖策略）"""
+        """Clear existing prediction data (overwrite strategy)"""
         logger.info(f"Clearing prediction table '{self.prediction_table}'...")
         
         try:
@@ -158,16 +158,16 @@ class PredictionDBWriter:
                          prediction_horizon_hours: int = 168,
                          clear_existing: bool = True) -> bool:
         """
-        写入预测结果到数据库
+        Write prediction results to database
         
         Args:
-            predictions_df: 预测结果DataFrame
-            prediction_date: 预测生成时间
-            prediction_horizon_hours: 预测时间跨度（小时）
-            clear_existing: 是否清空现有数据
+            predictions_df: Prediction results DataFrame
+            prediction_date: Prediction generation time
+            prediction_horizon_hours: Prediction span (hours)
+            clear_existing: Whether to clear existing data
         
         Returns:
-            bool: 写入是否成功
+            bool: Whether writing succeeded
         """
         logger.info(f"Starting to write prediction results...")
         logger.info(f"   Prediction data volume: {len(predictions_df)}")
@@ -175,39 +175,39 @@ class PredictionDBWriter:
         logger.info(f"   Prediction span: {prediction_horizon_hours} hours")
         
         try:
-            # 1. 确保预测表存在
+            # 1. Ensure prediction table exists
             if not self.create_prediction_table():
                 return False
             
-            # 2. 清空现有数据（如果需要）
+            # 2. Clear existing data (if needed)
             if clear_existing:
                 if not self.clear_predictions():
                     return False
             
-            # 3. 准备数据
+            # 3. Prepare data
             df_to_write = predictions_df.copy()
             
-            # 添加预测元数据
+            # Add prediction metadata
             df_to_write['prediction_date'] = prediction_date
             df_to_write['prediction_horizon_hours'] = prediction_horizon_hours
             df_to_write['source'] = 'TFT_prediction'
             df_to_write['created_at'] = datetime.now()
             df_to_write['updated_at'] = datetime.now()
             
-            # 确保包含所有必需字段
+            # Ensure all required fields are present
             expected_columns = ['timeslot', 'space_identifier', 'level', 'building_identifier', 
                               'co2', 'temperature', 'humidity', 'occupancy', 'prediction_date', 
                               'prediction_horizon_hours', 'source', 'created_at', 'updated_at']
             
-            # 只保留存在的列
+            # Keep only available columns
             available_columns = [col for col in expected_columns if col in df_to_write.columns]
             df_to_write = df_to_write[available_columns]
             
-            # 调试信息：打印DataFrame列信息
+            # Debug info: print DataFrame column information
             logger.info(f"DataFrame shape: {df_to_write.shape}")
             logger.info(f"DataFrame columns: {list(df_to_write.columns)}")
             
-            # 4. 写入数据库
+            # 4. Write to database
             logger.info(f"Writing {len(df_to_write)} prediction records...")
             
             df_to_write.to_sql(
@@ -221,7 +221,7 @@ class PredictionDBWriter:
             
             logger.info("Prediction results written successfully")
             
-            # 5. 验证写入结果
+            # 5. Validate write results
             with self.engine.connect() as connection:
                 count_query = f"SELECT COUNT(*) as count FROM {self.prediction_table}"
                 result = connection.execute(text(count_query))
@@ -236,10 +236,10 @@ class PredictionDBWriter:
             return False
     
     def get_prediction_summary(self) -> Dict[str, Any]:
-        """获取预测表摘要信息"""
+        """Get prediction table summary information"""
         try:
             with self.engine.connect() as connection:
-                # 基本统计
+                # Basic statistics
                 basic_stats_query = f"""
                 SELECT 
                     COUNT(*) as total_records,
@@ -253,7 +253,7 @@ class PredictionDBWriter:
                 basic_result = connection.execute(text(basic_stats_query))
                 basic_stats = dict(basic_result.fetchone()._mapping)
                 
-                # 按房间统计
+                # Statistics by room
                 space_stats_query = f"""
                 SELECT 
                     space_identifier,
@@ -278,22 +278,22 @@ class PredictionDBWriter:
             return {}
     
     def __del__(self):
-        """清理资源"""
+        """Clean up resources"""
         if hasattr(self, 'engine'):
             self.engine.dispose()
 
-# 测试函数
+# Test function
 def test_db_writer():
-    """测试数据库写入器"""
+    """Test database writer"""
     logging.basicConfig(level=logging.INFO)
     
     writer = PredictionDBWriter()
     
-    # 测试创建表
+    # Test create table
     success = writer.create_prediction_table()
     print(f"Create table: {'successful' if success else 'failed'}")
     
-    # 获取摘要
+    # Get summary
     summary = writer.get_prediction_summary()
     if summary:
         print("\\nPrediction table summary:")

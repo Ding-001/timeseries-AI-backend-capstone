@@ -1,6 +1,6 @@
 """
-PostgreSQL数据加载器
-从iaq_wide_v2表加载训练数据
+PostgreSQL Data Loader
+Load training data from iaq_wide_v2 table
 """
 
 import pandas as pd
@@ -12,42 +12,42 @@ from typing import Optional, Tuple, Dict, Any
 import sys
 import os
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config.data_config import DATABASE_CONFIG, FEATURE_CONFIG, QUALITY_CONFIG
 
-# 设置日志
+# Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class IAQDataLoader:
-    """IAQ数据加载器 - 从PostgreSQL宽表加载数据"""
+    """IAQ Data Loader - Load data from PostgreSQL wide table"""
     
     def __init__(self, db_config: Dict[str, Any] = None):
         """
-        初始化数据加载器
+        Initialize data loader
         
         Args:
-            db_config: 数据库配置，如果None则使用默认配置
+            db_config: Database configuration, use default if None
         """
         self.db_config = db_config or DATABASE_CONFIG
         self.feature_config = FEATURE_CONFIG
         self.quality_config = QUALITY_CONFIG
         
-        # 创建数据库连接
+        # Create database connection
         self.engine = self._create_engine()
         
-        # 合并所有特征列
+        # Merge all feature columns
         self.all_features = self._get_all_feature_columns()
         
         logger.info(f"IAQ data loader initialized successfully")
-        logger.info(f"   数据库: {self.db_config['host']}:{self.db_config['port']}/{self.db_config['database']}")
-        logger.info(f"   表名: {self.db_config['table_name']}")
-        logger.info(f"   特征数量: {len(self.all_features)}")
+        logger.info(f"   Database: {self.db_config['host']}:{self.db_config['port']}/{self.db_config['database']}")
+        logger.info(f"   Table name: {self.db_config['table_name']}")
+        logger.info(f"   Feature count: {len(self.all_features)}")
     
     def _create_engine(self):
-        """创建数据库连接引擎"""
+        """Create database connection engine"""
         connection_string = (
             f"postgresql://{self.db_config['user']}:{self.db_config['password']}"
             f"@{self.db_config['host']}:{self.db_config['port']}/{self.db_config['database']}"
@@ -55,28 +55,28 @@ class IAQDataLoader:
         return create_engine(connection_string, future=True)
     
     def _get_all_feature_columns(self) -> list:
-        """获取所有需要的特征列"""
+        """Get all required feature columns"""
         all_columns = []
         
-        # 基础列
+        # Basic columns
         all_columns.extend(['id', 'timeslot', 'space_identifier', 'level', 'building_identifier'])
         
-        # 目标变量
+        # Target variables
         all_columns.extend(self.feature_config['target_columns'])
         
-        # 时间特征
+        # Time features
         all_columns.extend(self.feature_config['time_features'])
         
-        # 学术特征
+        # Academic features
         all_columns.extend(self.feature_config['academic_features'])
         
-        # 节假日特征
+        # Holiday features
         all_columns.extend(self.feature_config['holiday_features'])
         
-        # 天气特征
+        # Weather features
         all_columns.extend(self.feature_config['weather_features'])
         
-        # 衍生特征（可选）
+        # Derived features (optional)
         if 'derived_features' in self.feature_config:
             all_columns.extend(self.feature_config['derived_features'])
         
@@ -84,40 +84,40 @@ class IAQDataLoader:
     
     def _get_smart_time_range(self, days: int) -> Tuple[str, str]:
         """
-        智能选择时间范围：优先使用最近N天，如果数据不足则使用数据库全部范围
+        Smart time range selection: prioritize recent N days, use full database range if insufficient data
         
         Args:
-            days: 期望的天数
+            days: Expected number of days
             
         Returns:
-            Tuple[str, str]: (WHERE子句, 描述文本)
+            Tuple[str, str]: (WHERE clause, description text)
         """
         try:
-            # 首先尝试最近N天的查询
+            # First try querying recent N days
             recent_query = f"SELECT COUNT(*) as count FROM {self.db_config['table_name']} WHERE timeslot >= NOW() - INTERVAL '{days} days'"
             
             with self.engine.connect() as connection:
                 recent_count = pd.read_sql_query(text(recent_query), connection).iloc[0]['count']
             
-            # 设置最小记录数阈值（基于90天完整数据的合理期望）
-            # 90天 × 24小时 × 2条记录/小时 × 9个房间 × 0.8(容忍20%缺失)
-            expected_records_per_room = days * 24 * 2  # 每个房间每天48条记录
+            # Set minimum record threshold (based on reasonable expectation of 90-day complete data)
+            # 90 days × 24 hours × 2 records/hour × 9 rooms × 0.8 (tolerate 20% missing)
+            expected_records_per_room = days * 24 * 2  # 48 records per room per day
             
-            # 获取实际房间数量
+            # Get actual room count
             room_count_query = f"SELECT COUNT(DISTINCT space_identifier) as room_count FROM {self.db_config['table_name']}"
             with self.engine.connect() as connection:
                 actual_room_count = pd.read_sql_query(text(room_count_query), connection).iloc[0]['room_count']
             
-            # 计算合理阈值：期望记录数 × 实际房间数 × 容忍率
+            # Calculate reasonable threshold: expected records × actual rooms × tolerance rate
             min_records_threshold = int(expected_records_per_room * actual_room_count * 0.8)
             
             if recent_count >= min_records_threshold:
-                # 最近N天数据足够，使用最近N天
+                # Recent N days data is sufficient, use recent N days
                 where_clause = f"WHERE timeslot >= NOW() - INTERVAL '{days} days'"
-                description = f"最近{days}天 (数据量: {recent_count})"
+                description = f"Recent {days} days (data count: {recent_count})"
                 logger.info(f"   Recent {days} days data sufficient: {recent_count} records")
             else:
-                # 最近N天数据不足，使用数据库全部范围
+                # Recent N days data is insufficient, use full database range
                 time_range_query = f"""
                 SELECT 
                     MIN(timeslot) as min_time,
@@ -130,7 +130,7 @@ class IAQDataLoader:
                     time_info = pd.read_sql_query(text(time_range_query), connection).iloc[0]
                 
                 where_clause = f"WHERE timeslot >= '{time_info['min_time']}' AND timeslot <= '{time_info['max_time']}'"
-                description = f"全部数据范围 {time_info['min_time']} 到 {time_info['max_time']} (数据量: {time_info['total_count']})"
+                description = f"Full data range {time_info['min_time']} to {time_info['max_time']} (data count: {time_info['total_count']})"
                 logger.info(f"   WARNING Recent {days} days data insufficient ({recent_count} < {min_records_threshold}), using full data range")
                 logger.info(f"   Total data: {time_info['total_count']} records")
             
@@ -138,9 +138,9 @@ class IAQDataLoader:
             
         except Exception as e:
             logger.error(f"Smart time range selection failed: {e}")
-            # 回退到简单的最近N天查询
+            # Fallback to simple recent N days query
             where_clause = f"WHERE timeslot >= NOW() - INTERVAL '{days} days'"
-            description = f"最近{days}天 (回退模式)"
+            description = f"Recent {days} days (fallback mode)"
             return where_clause, description
     
     def load_data(self, 
@@ -148,29 +148,29 @@ class IAQDataLoader:
                   end_date: Optional[str] = None,
                   days: int = 90) -> pd.DataFrame:
         """
-        加载指定时间范围的数据
-        智能选择：优先使用最近N天，如果数据不足则使用数据库全部范围
+        Load data for specified time range
+        Smart selection: prioritize recent N days, use full database range if insufficient data
         
         Args:
-            start_date: 开始日期 (YYYY-MM-DD)
-            end_date: 结束日期 (YYYY-MM-DD)
-            days: 如果未指定日期范围，则加载最近N天的数据
+            start_date: Start date (YYYY-MM-DD)
+            end_date: End date (YYYY-MM-DD)
+            days: If date range not specified, load recent N days data
             
         Returns:
-            pd.DataFrame: 加载的数据
+            pd.DataFrame: Loaded data
         """
-        logger.info(f"🔄 开始加载数据...")
+        logger.info(f"Loading data started...")
         
-        # 构建查询条件
+        # Build query conditions
         if start_date and end_date:
             where_clause = f"WHERE timeslot >= '{start_date}' AND timeslot <= '{end_date}'"
-            logger.info(f"   时间范围: {start_date} 到 {end_date}")
+            logger.info(f"   Time range: {start_date} to {end_date}")
         else:
-            # 智能选择时间范围
+            # Smart time range selection
             where_clause, actual_range = self._get_smart_time_range(days)
-            logger.info(f"   时间范围: {actual_range}")
+            logger.info(f"   Time range: {actual_range}")
         
-        # 构建SQL查询
+        # Build SQL query
         columns_str = ', '.join(self.all_features)
         query = f"""
         SELECT {columns_str}
@@ -179,35 +179,35 @@ class IAQDataLoader:
         ORDER BY space_identifier, timeslot
         """
         
-        logger.info(f"   执行查询: {query[:100]}...")
+        logger.info(f"   Executing query: {query[:100]}...")
         
         try:
-            # 执行查询
+            # Execute query
             with self.engine.connect() as connection:
                 df = pd.read_sql_query(text(query), connection)
             
-            logger.info(f"✅ 数据加载完成")
-            logger.info(f"   数据形状: {df.shape}")
-            logger.info(f"   时间范围: {df['timeslot'].min()} 到 {df['timeslot'].max()}")
-            logger.info(f"   房间数量: {df['space_identifier'].nunique()}")
+            logger.info(f"Data loading completed")
+            logger.info(f"   Data shape: {df.shape}")
+            logger.info(f"   Time range: {df['timeslot'].min()} to {df['timeslot'].max()}")
+            logger.info(f"   Room count: {df['space_identifier'].nunique()}")
             
             return df
             
         except Exception as e:
-            logger.error(f"❌ 数据加载失败: {e}")
+            logger.error(f"Data loading failed: {e}")
             raise
     
     def load_latest_data(self, hours: int = 48) -> pd.DataFrame:
         """
-        加载最新的数据用于预测
+        Load latest data for prediction
         
         Args:
-            hours: 加载最近N小时的数据
+            hours: Load recent N hours data
             
         Returns:
-            pd.DataFrame: 最新数据
+            pd.DataFrame: Latest data
         """
-        logger.info(f"🔄 加载最新{hours}小时数据用于预测...")
+        logger.info(f"Loading latest {hours} hours data for prediction...")
         
         where_clause = f"WHERE timeslot >= NOW() - INTERVAL '{hours} hours'"
         columns_str = ', '.join(self.all_features)
@@ -222,24 +222,24 @@ class IAQDataLoader:
         try:
             with self.engine.connect() as connection:
                 df = pd.read_sql_query(text(query), connection)
-            logger.info(f"✅ 最新数据加载完成: {df.shape}")
+            logger.info(f"Latest data loading completed: {df.shape}")
             return df
             
         except Exception as e:
-            logger.error(f"❌ 最新数据加载失败: {e}")
+            logger.error(f"Latest data loading failed: {e}")
             raise
     
     def get_data_info(self) -> Dict[str, Any]:
-        """获取数据基本信息"""
-        logger.info("🔍 获取数据基本信息...")
+        """Get basic data information"""
+        logger.info("Getting basic data information...")
         
         try:
             with self.engine.connect() as connection:
-                # 获取总记录数
+                # Get total record count
                 count_query = f"SELECT COUNT(*) as total_records FROM {self.db_config['table_name']}"
                 total_records = pd.read_sql_query(text(count_query), connection).iloc[0]['total_records']
                 
-                # 获取时间范围
+                # Get time range
                 time_query = f"""
                 SELECT 
                     MIN(timeslot) as min_time,
@@ -248,7 +248,7 @@ class IAQDataLoader:
                 """
                 time_info = pd.read_sql_query(text(time_query), connection).iloc[0]
                 
-                # 获取房间信息
+                # Get room information
                 room_query = f"""
                 SELECT 
                     space_identifier,
@@ -271,10 +271,10 @@ class IAQDataLoader:
                 "feature_count": len(self.all_features)
             }
             
-            logger.info(f"✅ 数据信息获取完成")
-            logger.info(f"   总记录数: {info['total_records']:,}")
-            logger.info(f"   时间范围: {info['time_range']['min_time']} 到 {info['time_range']['max_time']}")
-            logger.info(f"   房间数量: {info['room_count']}")
+            logger.info(f"Data information retrieval completed")
+            logger.info(f"   Total records: {info['total_records']:,}")
+            logger.info(f"   Time range: {info['time_range']['min_time']} to {info['time_range']['max_time']}")
+            logger.info(f"   Room count: {info['room_count']}")
             
             return info
             

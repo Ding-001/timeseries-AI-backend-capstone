@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-自动化管理脚本
-集成预测、质量检查、漂移检测和模型管理
+Automation management script
+Integrated prediction, quality check, drift detection and model management
 """
 
 import sys
@@ -20,13 +20,13 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class AutomationManager:
-    """自动化管理器"""
+    """Automation manager"""
     
     def __init__(self, config_path: str = "config/prediction_pipeline_config.json"):
         self.config = self._load_config(config_path)
         self.model_manager = ModelManager()
         
-        # 创建预测管道
+        # Create prediction pipeline
         business_rules = BusinessRules(**self.config.get('business_rules', {}))
         self.pipeline = PredictionPipeline(
             model_path=self.config['model_path'],
@@ -36,13 +36,13 @@ class AutomationManager:
         )
     
     def _load_config(self, config_path: str) -> dict:
-        """加载配置"""
+        """Load configuration"""
         try:
             with open(config_path, 'r') as f:
                 return json.load(f)
         except Exception as e:
-            logger.error(f"加载配置失败: {e}")
-            # 返回默认配置
+            logger.error(f"Failed to load configuration: {e}")
+            # Return default configuration
             return {
                 "model_path": "checkpoints/best_model.ckpt",
                 "quality_threshold": 70.0,
@@ -52,8 +52,8 @@ class AutomationManager:
             }
     
     def run_daily_automation(self) -> dict:
-        """运行日常自动化任务"""
-        logger.info("开始执行日常自动化任务")
+        """Run daily automation tasks"""
+        logger.info("Starting daily automation tasks")
         
         results = {
             'timestamp': datetime.now(),
@@ -61,9 +61,9 @@ class AutomationManager:
             'overall_success': True
         }
         
-        # 1. 执行预测
+        # 1. Execute prediction
         try:
-            logger.info("1. 执行预测任务")
+            logger.info("1. Running prediction task")
             tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
             next_week = (datetime.now() + timedelta(days=7)).strftime('%Y-%m-%d')
             
@@ -84,13 +84,13 @@ class AutomationManager:
                 results['overall_success'] = False
                 
         except Exception as e:
-            logger.error(f"预测任务失败: {e}")
+            logger.error(f"Prediction task failed: {e}")
             results['tasks']['prediction'] = {'success': False, 'error': str(e)}
             results['overall_success'] = False
         
-        # 2. 模型性能监控
+        # 2. Model performance monitoring
         try:
-            logger.info("2. 检查模型性能")
+            logger.info("2. Checking model performance")
             models = self.model_manager.list_models()
             if models:
                 best_model = self.model_manager.get_best_model()
@@ -103,15 +103,15 @@ class AutomationManager:
             else:
                 results['tasks']['model_monitoring'] = {
                     'success': False,
-                    'message': '没有找到已注册的模型'
+                    'message': 'No registered models found'
                 }
         except Exception as e:
-            logger.error(f"模型监控失败: {e}")
+            logger.error(f"Model monitoring failed: {e}")
             results['tasks']['model_monitoring'] = {'success': False, 'error': str(e)}
         
-        # 3. 系统健康检查
+        # 3. System health check
         try:
-            logger.info("3. 系统健康检查")
+            logger.info("3. System health check")
             health_status = self._check_system_health()
             results['tasks']['health_check'] = health_status
             
@@ -119,24 +119,24 @@ class AutomationManager:
                 results['overall_success'] = False
                 
         except Exception as e:
-            logger.error(f"健康检查失败: {e}")
+            logger.error(f"Health check failed: {e}")
             results['tasks']['health_check'] = {'success': False, 'error': str(e)}
             results['overall_success'] = False
         
-        # 保存结果
+        # Save results
         self._save_automation_results(results)
         
-        logger.info(f"日常自动化任务完成，总体状态: {'成功' if results['overall_success'] else '失败'}")
+        logger.info(f"Daily automation tasks completed, overall status: {'Success' if results['overall_success'] else 'Failed'}")
         return results
     
     def _check_system_health(self) -> dict:
-        """检查系统健康状态"""
+        """Check system health status"""
         health = {
             'overall_healthy': True,
             'checks': {}
         }
         
-        # 检查必要文件
+        # Check required files
         required_files = [
             self.config['model_path'],
             'checkpoints/training_dataset.pkl',
@@ -156,7 +156,7 @@ class AutomationManager:
         if missing_files:
             health['overall_healthy'] = False
         
-        # 检查目录权限
+        # Check directory permissions
         required_dirs = ['prediction_results', 'quality_reports', 'checkpoints']
         permission_issues = []
         
@@ -180,36 +180,36 @@ class AutomationManager:
         return health
     
     def _save_automation_results(self, results: dict) -> None:
-        """保存自动化结果"""
+        """Save automation results"""
         try:
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
             
-            # 创建结果目录
+            # Create results directory
             results_dir = "automation_results"
             os.makedirs(results_dir, exist_ok=True)
             
-            # 保存详细结果
+            # Save detailed results
             results_file = f"{results_dir}/automation_results_{timestamp}.json"
             with open(results_file, 'w', encoding='utf-8') as f:
                 json.dump(results, f, ensure_ascii=False, indent=2, default=str)
             
-            logger.info(f"自动化结果已保存到: {results_file}")
+            logger.info(f"Automation results saved to: {results_file}")
             
         except Exception as e:
-            logger.error(f"保存自动化结果失败: {e}")
+            logger.error(f"Failed to save automation results: {e}")
 
 def main():
-    """主函数"""
+    """Main function"""
     try:
-        # 创建自动化管理器
+        # Create automation manager
         automation = AutomationManager()
         
-        # 运行日常自动化
+        # Run daily automation
         results = automation.run_daily_automation()
         
-        # 输出摘要
+        # Print summary
         print("\n" + "="*60)
-        print("自动化任务执行摘要")
+        print("Automation Task Execution Summary")
         print("="*60)
         
         for task_name, task_result in results['tasks'].items():
@@ -219,7 +219,7 @@ def main():
         print(f"\nOverall status: {'SUCCESS' if results['overall_success'] else 'FAILED'}")
         
     except Exception as e:
-        logger.error(f"自动化管理器执行失败: {e}")
+        logger.error(f"Automation manager execution failed: {e}")
         print(f"Automation execution failed: {e}")
 
 if __name__ == "__main__":

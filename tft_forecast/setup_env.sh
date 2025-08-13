@@ -1,67 +1,67 @@
 #!/bin/bash
 
-# TFT IAQ预测系统环境设置脚本
-# 使用方法: source setup_env.sh
+# TFT IAQ prediction system environment setup script
+# Usage: source setup_env.sh
 
-# 颜色定义
+# Color definitions
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-echo -e "${GREEN}=== TFT IAQ预测系统环境设置 ===${NC}"
+echo -e "${GREEN}=== TFT IAQ environment setup ===${NC}"
 
-# 检查conda是否安装
+# Check if conda is installed
 if ! command -v conda &> /dev/null; then
-    echo -e "${RED}错误: conda未安装或不在PATH中${NC}"
+    echo -e "${RED}Error: conda not installed or not in PATH${NC}"
     return 1
 fi
 
-# 环境名称
+# Environment name
 ENV_NAME="tft_iaq"
 
-# 检查环境是否已存在
+# Check if environment already exists
 if conda env list | grep -q "$ENV_NAME"; then
-    echo -e "${YELLOW}环境 $ENV_NAME 已存在${NC}"
+    echo -e "${YELLOW}Environment $ENV_NAME already exists${NC}"
 else
-    echo -e "${GREEN}创建conda环境: $ENV_NAME${NC}"
+    echo -e "${GREEN}Creating conda environment: $ENV_NAME${NC}"
     conda env create -f environment.yml
     if [ $? -eq 0 ]; then
-        echo -e "${GREEN}环境创建成功${NC}"
+        echo -e "${GREEN}Environment created successfully${NC}"
     else
-        echo -e "${RED}环境创建失败${NC}"
+        echo -e "${RED}Environment creation failed${NC}"
         return 1
     fi
 fi
 
-# 激活环境
-echo -e "${GREEN}激活环境: $ENV_NAME${NC}"
+# Activate environment
+echo -e "${GREEN}Activate environment: $ENV_NAME${NC}"
 conda activate $ENV_NAME
 
-# 验证CUDA可用性
-echo -e "${GREEN}验证CUDA可用性...${NC}"
+# Verify CUDA availability
+echo -e "${GREEN}Verify CUDA availability...${NC}"
 python -c "
 import torch
-print(f'PyTorch版本: {torch.__version__}')
-print(f'CUDA可用: {torch.cuda.is_available()}')
+print(f'PyTorch version: {torch.__version__}')
+print(f'CUDA available: {torch.cuda.is_available()}')
 if torch.cuda.is_available():
-    print(f'CUDA版本: {torch.version.cuda}')
-    print(f'GPU数量: {torch.cuda.device_count()}')
-    print(f'GPU设备: {torch.cuda.get_device_name(0)}')
+    print(f'CUDA version: {torch.version.cuda}')
+    print(f'GPU count: {torch.cuda.device_count()}')
+    print(f'GPU device: {torch.cuda.get_device_name(0)}')
 else:
-    print('注意: CUDA不可用，将使用CPU训练')
+    print('Note: CUDA not available, will use CPU for training')
 "
 
-# 设置环境变量
+# Set environment variables
 export TFT_ENV_NAME=$ENV_NAME
-export CUDA_VISIBLE_DEVICES=0  # 使用第一个GPU
+export CUDA_VISIBLE_DEVICES=0  # use the first GPU
 
-echo -e "${GREEN}环境设置完成！${NC}"
-echo -e "${YELLOW}提示：${NC}"
-echo "- 环境名称: $ENV_NAME"
-echo "- 每次训练前请运行: conda activate $ENV_NAME"
-echo "- 或者运行: source setup_env.sh"
+echo -e "${GREEN}Environment setup completed!${NC}"
+echo -e "${YELLOW}Tips:${NC}"
+echo "- Environment name: $ENV_NAME"
+echo "- Before each training run: conda activate $ENV_NAME"
+echo "- Or run: source setup_env.sh"
 echo ""
-echo -e "${GREEN}下一步：${NC}"
-echo "1. 运行训练脚本测试环境"
-echo "2. 开始实现数据加载器"
+echo -e "${GREEN}Next steps:${NC}"
+echo "1. Run training script to test environment"
+echo "2. Start implementing data loader"

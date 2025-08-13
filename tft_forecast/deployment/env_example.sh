@@ -1,38 +1,38 @@
 #!/bin/bash
 
-# TFT预测系统部署环境配置示例
-# 复制此文件为 env_production.sh 或 env_shadow.sh 并填入实际值
+# TFT Prediction System Deployment Environment Configuration Example
+# Copy this file to env_production.sh or env_shadow.sh and fill in actual values
 
 # =============================================================================
-# 基础配置
+# Basic Configuration
 # =============================================================================
 
-# 部署环境标识 (production, staging, shadow, development)
+# Deployment environment identifier (production, staging, shadow, development)
 export DEPLOY_ENV="shadow"
 
-# 项目路径配置
+# Project path configuration
 export TFT_PROJECT_PATH="/opt/tft_forecast"
 export SHADOW_DEPLOY_PATH="/opt/shadow_deployments"
 
 # =============================================================================  
-# 数据库配置
+# Database Configuration
 # =============================================================================
 
-# 生产环境数据库
+# Production database
 export PROD_DB_HOST="production-db.internal.com"
 export PROD_DB_PORT="5432"
 export PROD_DB_NAME="tft_production"
 export PROD_DB_USER="tft_user"
 export PROD_DB_PASSWORD="your_secure_production_password"
 
-# Shadow/测试环境数据库
+# Shadow/test environment database
 export SHADOW_DB_HOST="shadow-db.internal.com"
 export SHADOW_DB_PORT="5432" 
 export SHADOW_DB_NAME="tft_shadow"
 export SHADOW_DB_USER="tft_shadow_user"
 export SHADOW_DB_PASSWORD="your_shadow_password"
 
-# 开发环境数据库
+# Development environment database
 export DEV_DB_HOST="localhost"
 export DEV_DB_PORT="5433"
 export DEV_DB_NAME="app"
@@ -40,55 +40,55 @@ export DEV_DB_USER="postgres"
 export DEV_DB_PASSWORD="changethis"
 
 # =============================================================================
-# Airflow配置
+# Airflow Configuration
 # =============================================================================
 
-# Airflow数据库
+# Airflow database
 export AIRFLOW_DB_HOST="airflow-db.internal.com"
 export AIRFLOW_DB_PORT="5432"
 export AIRFLOW_DB_NAME="airflow"
 export AIRFLOW_DB_USER="airflow_user"
 export AIRFLOW_DB_PASSWORD="airflow_password"
 
-# Airflow Web服务器
+# Airflow Web server
 export AIRFLOW_WEBSERVER_HOST="airflow.internal.com"
 export AIRFLOW_WEBSERVER_PORT="8080"
 
 # =============================================================================
-# 邮件和通知配置
+# Email and Notification Configuration
 # =============================================================================
 
-# SMTP配置
+# SMTP configuration
 export SMTP_HOST="smtp.company.com"
 export SMTP_PORT="587"
 export SMTP_USER="tft-alerts@company.com"
 export SMTP_PASSWORD="smtp_password"
 export SMTP_FROM="tft-system@company.com"
 
-# 通知邮箱列表
+# Notification email list
 export ALERT_EMAILS="ops@company.com,dev-team@company.com"
 export MAINTENANCE_EMAILS="ops@company.com"
 export CRITICAL_ALERTS_EMAIL="oncall@company.com"
 
-# Slack配置（可选）
+# Slack configuration (optional)
 export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
 export SLACK_CHANNEL="#tft-alerts"
 
 # =============================================================================
-# 监控和日志配置
+# Monitoring and Logging Configuration
 # =============================================================================
 
-# 日志配置
+# Logging configuration
 export LOG_LEVEL="INFO"
 export LOG_PATH="/var/log/tft-forecast"
 export LOG_RETENTION_DAYS="30"
 
-# 监控配置
+# Monitoring configuration
 export ENABLE_MONITORING="true"
 export MONITORING_INTERVAL_MINUTES="5"
 export HEALTH_CHECK_TIMEOUT="60"
 
-# 性能阈值
+# Performance thresholds
 export CPU_WARNING_THRESHOLD="70"
 export CPU_CRITICAL_THRESHOLD="85"
 export MEMORY_WARNING_THRESHOLD="75"
@@ -97,15 +97,15 @@ export DISK_WARNING_THRESHOLD="80"
 export DISK_CRITICAL_THRESHOLD="95"
 
 # =============================================================================
-# 业务配置
+# Business Configuration
 # =============================================================================
 
-# 预测配置
+# Prediction configuration
 export PREDICTION_INTERVAL_HOURS="2"
-export PREDICTION_HORIZON_HOURS="168"  # 7天
+export PREDICTION_HORIZON_HOURS="168"  # 7 days
 export MIN_QUALITY_SCORE="70.0"
 
-# 数据质量阈值
+# Data quality thresholds
 export CO2_MIN="300"
 export CO2_MAX="2000"
 export TEMPERATURE_MIN="15"
@@ -116,74 +116,74 @@ export OCCUPANCY_MIN="0"
 export OCCUPANCY_MAX="10"
 
 # =============================================================================
-# 安全配置
+# Security Configuration
 # =============================================================================
 
-# 系统用户
+# System user
 export TFT_USER="tftuser"
 export TFT_GROUP="tftuser"
 
-# 文件权限
+# File permissions
 export CONFIG_FILE_PERMISSION="600"
 export LOG_FILE_PERMISSION="644"
 export SCRIPT_PERMISSION="755"
 
-# 网络配置
+# Network configuration
 export ALLOWED_NETWORKS="10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
 export DB_CONNECTION_TIMEOUT="30"
 export MAX_DB_CONNECTIONS="20"
 
 # =============================================================================
-# 备份配置
+# Backup Configuration
 # =============================================================================
 
-# 备份路径
+# Backup path
 export BACKUP_PATH="/backup/tft-forecast"
 export BACKUP_RETENTION_DAYS="30"
 export MODEL_BACKUP_RETENTION_COUNT="10"
 
-# S3备份配置（可选）
+# S3 backup configuration (optional)
 export AWS_S3_BUCKET="tft-backups"
 export AWS_S3_REGION="ap-southeast-2"
 export AWS_ACCESS_KEY_ID="your_aws_access_key"
 export AWS_SECRET_ACCESS_KEY="your_aws_secret_key"
 
 # =============================================================================
-# 性能和资源配置
+# Performance and Resource Configuration
 # =============================================================================
 
-# Python配置
+# Python configuration
 export PYTHONPATH="$TFT_PROJECT_PATH:$PYTHONPATH"
 export PYTORCH_CUDA_ALLOC_CONF="max_split_size_mb:128"
 export OMP_NUM_THREADS="4"
 
-# 内存配置
+# Memory configuration
 export PREDICTION_BATCH_SIZE="64"
 export MAX_MEMORY_USAGE_MB="8192"
 
-# 并发配置
+# Concurrency configuration
 export MAX_CONCURRENT_PREDICTIONS="2"
 export WORKER_PROCESSES="4"
 
 # =============================================================================
-# 开发和调试配置
+# Development and Debug Configuration
 # =============================================================================
 
-# 调试模式
+# Debug mode
 export DEBUG="false"
 export VERBOSE_LOGGING="false"
 export ENABLE_PROFILING="false"
 
-# 测试配置
+# Test configuration
 export RUN_TESTS_ON_DEPLOY="true"
 export TEST_TIMEOUT="300"
 export SKIP_MODEL_TESTS="false"
 
 # =============================================================================
-# 环境特定覆盖
+# Environment Specific Overrides
 # =============================================================================
 
-# 根据部署环境设置特定值
+# Set specific values based on deployment environment
 case "$DEPLOY_ENV" in
     "production")
         export DB_HOST="$PROD_DB_HOST"
@@ -218,13 +218,13 @@ case "$DEPLOY_ENV" in
 esac
 
 # =============================================================================
-# 验证函数
+# Validation Functions
 # =============================================================================
 
 validate_config() {
-    echo "验证环境配置..."
+    echo "Validating environment configuration..."
     
-    # 必需变量检查
+    # Required variables check
     local required_vars=(
         "DEPLOY_ENV"
         "DB_HOST"
@@ -243,89 +243,89 @@ validate_config() {
     done
     
     if [[ ${#missing_vars[@]} -gt 0 ]]; then
-        echo "Error: 以下必需的环境变量未设置:"
+        echo "Error: The following required environment variables are not set:"
         printf '  %s\n' "${missing_vars[@]}"
         return 1
     fi
     
-    echo "环境配置验证通过"
+    echo "Environment configuration validation passed"
     return 0
 }
 
 # =============================================================================
-# 配置展示函数
+# Configuration Display Functions
 # =============================================================================
 
 show_config() {
     echo "=========================================="
-    echo "TFT预测系统部署配置"
+    echo "TFT Prediction System Deployment Configuration"
     echo "=========================================="
-    echo "部署环境: $DEPLOY_ENV"
-    echo "项目路径: $TFT_PROJECT_PATH"
-    echo "数据库: $DB_HOST:$DB_PORT/$DB_NAME"
-    echo "用户: $DB_USER"
-    echo "日志级别: $LOG_LEVEL"
-    echo "监控: $ENABLE_MONITORING"
-    echo "预测间隔: ${PREDICTION_INTERVAL_HOURS}小时"
-    echo "预测跨度: ${PREDICTION_HORIZON_HOURS}小时"
-    echo "质量阈值: $MIN_QUALITY_SCORE"
+    echo "Deployment Environment: $DEPLOY_ENV"
+    echo "Project Path: $TFT_PROJECT_PATH"
+    echo "Database: $DB_HOST:$DB_PORT/$DB_NAME"
+    echo "User: $DB_USER"
+    echo "Log Level: $LOG_LEVEL"
+    echo "Monitoring: $ENABLE_MONITORING"
+    echo "Prediction Interval: ${PREDICTION_INTERVAL_HOURS} hours"
+    echo "Prediction Horizon: ${PREDICTION_HORIZON_HOURS} hours"
+    echo "Quality Threshold: $MIN_QUALITY_SCORE"
     echo "=========================================="
 }
 
 # =============================================================================
-# 使用说明
+# Usage Instructions
 # =============================================================================
 
 usage() {
     cat << EOF
-TFT预测系统环境配置
+TFT Prediction System Environment Configuration
 
-使用方法:
-    source env_example.sh           # 加载默认配置
-    source env_production.sh       # 加载生产环境配置
-    source env_shadow.sh           # 加载Shadow环境配置
+Usage:
+    source env_example.sh           # Load default configuration
+    source env_production.sh       # Load production environment configuration
+    source env_shadow.sh           # Load Shadow environment configuration
 
-配置验证:
-    validate_config                 # 验证配置完整性
+Configuration Validation:
+    validate_config                 # Validate configuration completeness
 
-配置展示:
-    show_config                    # 显示当前配置
+Configuration Display:
+    show_config                    # Show current configuration
 
-环境变量分类:
-    - 基础配置: 部署环境、路径
-    - 数据库配置: 各环境数据库连接
-    - 通知配置: 邮件、Slack
-    - 监控配置: 阈值、间隔
-    - 业务配置: 预测参数、质量阈值
-    - 安全配置: 用户、权限、网络
-    - 备份配置: 路径、保留策略
-    - 性能配置: 内存、并发
+Environment Variable Categories:
+    - Basic Configuration: deployment environment, paths
+    - Database Configuration: database connections for each environment
+    - Notification Configuration: email, Slack
+    - Monitoring Configuration: thresholds, intervals
+    - Business Configuration: prediction parameters, quality thresholds
+    - Security Configuration: users, permissions, network
+    - Backup Configuration: paths, retention policies
+    - Performance Configuration: memory, concurrency
 
-注意事项:
-    1. 生产环境请使用安全密码
-    2. 确保网络配置符合安全要求
-    3. 定期轮换密钥和证书
-    4. 监控日志文件大小和权限
+Notes:
+    1. Use secure passwords for production environment
+    2. Ensure network configuration meets security requirements
+    3. Regularly rotate keys and certificates
+    4. Monitor log file size and permissions
 EOF
 }
 
 # =============================================================================
-# 自动执行
+# Auto Execution
 # =============================================================================
 
-# 如果直接执行此脚本，显示使用说明
+# If this script is executed directly, show usage instructions
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     usage
     echo
-    echo "当前环境配置:"
+    echo "Current environment configuration:"
     show_config
     echo
     validate_config
 fi
 
-# 导出所有TFT相关的环境变量
+# Export all TFT related environment variables
 export TFT_CONFIG_LOADED="true"
 export TFT_CONFIG_VERSION="1.0.0"
 export TFT_CONFIG_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-echo "TFT环境配置已加载 (环境: $DEPLOY_ENV)"
+echo "TFT environment configuration loaded (Environment: $DEPLOY_ENV)"

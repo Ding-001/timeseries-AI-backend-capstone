@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-快速测试训练脚本
-使用小参数配置验证完整流程
+Quick test training script
+Use small parameter configuration to verify complete process
 """
 
 import os
@@ -9,16 +9,16 @@ import sys
 import logging
 from datetime import datetime
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# 应用测试配置
+# Apply test configuration
 from config.test_config import apply_test_config, get_test_model_config, get_test_training_config, get_test_data_config
 
-# 应用快速测试配置
+# Apply quick test configuration
 apply_test_config()
 
-# 现在导入其他模块
+# Now import other modules
 from data.data_loader import IAQDataLoader
 from data.preprocessor import IAQDataPreprocessor
 from models.tft_model import TFTModel
@@ -30,7 +30,7 @@ from pytorch_forecasting.data import MultiNormalizer, GroupNormalizer
 import pytorch_lightning as pl
 import pickle
 
-# 配置日志
+# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -42,55 +42,55 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def quick_test_training():
-    """快速测试训练"""
+    """Quick test training"""
     logger.info("Starting TFT quick test training")
     
-    # 获取测试配置
+    # Get test configuration
     model_config = get_test_model_config()
     training_config = get_test_training_config()
     data_config = get_test_data_config()
     
-    logger.info("📋 快速测试配置:")
-    logger.info(f"   编码器长度: {model_config['max_encoder_length']}小时")
-    logger.info(f"   预测长度: {model_config['max_prediction_length']}小时")
-    logger.info(f"   最大轮数: {training_config['max_epochs']}")
-    logger.info(f"   批处理大小: {model_config['batch_size']}")
+    logger.info("📋 Quick test configuration:")
+    logger.info(f"   Encoder length: {model_config['max_encoder_length']} hours")
+    logger.info(f"   Prediction length: {model_config['max_prediction_length']} hours")
+    logger.info(f"   Max epochs: {training_config['max_epochs']}")
+    logger.info(f"   Batch size: {model_config['batch_size']}")
     
     try:
-        # 1. 数据加载和预处理
+        # 1. Data loading and preprocessing
         logger.info("Loading data...")
         loader = IAQDataLoader()
         
-        # 使用较少的训练数据
+        # Use less training data
         df = loader.load_data(days=data_config['train_days'])
-        logger.info(f"   原始数据: {len(df)} 条记录")
+        logger.info(f"   Original data: {len(df)} records")
         
-        # 数据预处理
+        # Data preprocessing
         preprocessor = IAQDataPreprocessor()
         df_processed = preprocessor.fit_transform(df)
-        logger.info(f"   预处理后: {len(df_processed)} 条记录")
+        logger.info(f"   After preprocessing: {len(df_processed)} records")
         
-        # 2. 特征工程（简化版）
-        logger.info("🔧 特征工程...")
+        # 2. Feature engineering (simplified version)
+        logger.info("Configuration Feature engineering...")
         
-        # 添加基本周期性特征
+        # Add basic periodic features
         df_processed['hour_sin'] = np.sin(2 * np.pi * df_processed['hour'] / 24)
         df_processed['hour_cos'] = np.cos(2 * np.pi * df_processed['hour'] / 24)
         df_processed['day_of_week_sin'] = np.sin(2 * np.pi * df_processed['day_of_week'] / 7)
         df_processed['day_of_week_cos'] = np.cos(2 * np.pi * df_processed['day_of_week'] / 7)
         
-        # 为occupancy添加微小噪声
+        # Add small noise to occupancy
         np.random.seed(42)
         df_processed['occupancy'] = df_processed['occupancy'] + np.random.normal(0, 0.001, len(df_processed))
         
-        logger.info(f"   特征工程完成: {df_processed.shape[1]} 个特征")
+        logger.info(f"   Feature engineering completed: {df_processed.shape[1]} features")
         
-        # 3. 创建时间序列数据集
+        # 3. Create time series dataset
         logger.info("Creating time series dataset...")
         
         target_columns = data_config['target_columns']
         
-        # 创建训练数据集
+        # Create training dataset
         training = TimeSeriesDataSet(
             df_processed,
             time_idx="time_idx",
@@ -112,16 +112,16 @@ def quick_test_training():
             add_relative_time_idx=True,
             add_target_scales=True,
             add_encoder_length=True,
-            allow_missing_timesteps=True,  # 允许缺失时间步
+            allow_missing_timesteps=True,  # Allow missing timesteps
         )
         
-        # 创建验证数据集
+        # Create validation dataset
         validation = TimeSeriesDataSet.from_dataset(training, df_processed, predict=True, stop_randomization=True)
         
-        logger.info(f"   训练数据集: {len(training)} 个样本")
-        logger.info(f"   验证数据集: {len(validation)} 个样本")
+        logger.info(f"   Training dataset: {len(training)} samples")
+        logger.info(f"   Validation dataset: {len(validation)} samples")
         
-        # 4. 创建数据加载器
+        # 4. Create data loaders
         train_dataloader = training.to_dataloader(
             train=True, 
             batch_size=model_config['batch_size'], 
@@ -135,8 +135,8 @@ def quick_test_training():
         
         logger.info("Data loader creation completed")
         
-        # 5. 创建和训练模型
-        logger.info("🧠 创建TFT模型...")
+        # 5. Create and train model
+        logger.info("🧠 Creating TFT model...")
         
         tft = TemporalFusionTransformer.from_dataset(
             training,
@@ -151,9 +151,9 @@ def quick_test_training():
             reduce_on_plateau_patience=training_config['reduce_lr_patience'],
         )
         
-        logger.info(f"   模型参数数量: {sum(p.numel() for p in tft.parameters())}")
+        logger.info(f"   Model parameter count: {sum(p.numel() for p in tft.parameters())}")
         
-        # 6. 配置训练器
+        # 6. Configure trainer
         logger.info("Configuring trainer...")
         
         trainer = pl.Trainer(
@@ -163,12 +163,12 @@ def quick_test_training():
             precision=training_config['precision'],
             enable_progress_bar=training_config['enable_progress_bar'],
             enable_model_summary=training_config['enable_model_summary'],
-            logger=None,  # 完全禁用日志记录器
-            enable_checkpointing=False,  # 禁用自动检查点以避免冲突
+            logger=None,  # Completely disable logger
+            enable_checkpointing=False,  # Disable automatic checkpointing to avoid conflicts
         )
         
-        # 7. 开始训练
-        logger.info("🚀 开始快速训练...")
+        # 7. Start training
+        logger.info("🚀 Starting quick training...")
         start_time = datetime.now()
         
         trainer.fit(
@@ -180,30 +180,30 @@ def quick_test_training():
         end_time = datetime.now()
         training_duration = end_time - start_time
         
-        logger.info(f"✅ 快速训练完成!")
-        logger.info(f"   训练耗时: {training_duration}")
-        logger.info(f"   最终验证损失: {getattr(trainer, 'callback_metrics', {}).get('val_loss', 'N/A')}")
+        logger.info(f"Success Quick training completed!")
+        logger.info(f"   Training duration: {training_duration}")
+        logger.info(f"   Final validation loss: {getattr(trainer, 'callback_metrics', {}).get('val_loss', 'N/A')}")
         
-        # 8. 保存模型和数据集
-        logger.info("💾 保存模型文件...")
+        # 8. Save model and datasets
+        logger.info("Save Saving model files...")
         
-        # 创建检查点目录
+        # Create checkpoint directory
         os.makedirs('checkpoints', exist_ok=True)
         
-        # 保存模型 (手动保存，因为禁用了自动检查点)
+        # Save model (manual save since automatic checkpointing is disabled)
         model_path = 'checkpoints/quick_test_model.ckpt'
         torch.save(tft.state_dict(), model_path)
         
-        # 保存数据集（用于预测）
+        # Save datasets (for prediction)
         with open('checkpoints/quick_test_training_dataset.pkl', 'wb') as f:
             pickle.dump(training, f)
         
         with open('checkpoints/quick_test_validation_dataset.pkl', 'wb') as f:
             pickle.dump(validation, f)
         
-        logger.info("✅ 模型文件保存完成")
+        logger.info("Success Model file save completed")
         
-        # 9. 生成训练报告
+        # 9. Generate training report
         quick_test_report = {
             'test_type': 'quick_test',
             'start_time': start_time.isoformat(),
@@ -221,24 +221,24 @@ def quick_test_training():
             'success': True
         }
         
-        # 保存报告
+        # Save report
         report_file = f'quick_test_report_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
         with open(report_file, 'w') as f:
             import json
             json.dump(quick_test_report, f, indent=2, ensure_ascii=False)
         
-        logger.info(f"📊 快速测试报告已保存: {report_file}")
+        logger.info(f"Chart Quick test report saved: {report_file}")
         
         return quick_test_report
         
     except Exception as e:
-        logger.error(f"❌ 快速测试训练失败: {e}")
+        logger.error(f"Error Quick test training failed: {e}")
         raise
 
 def main():
-    """主函数"""
+    """Main function"""
     try:
-        # 运行快速测试训练
+        # Run quick test training
         report = quick_test_training()
         
         print("\n" + "="*60)

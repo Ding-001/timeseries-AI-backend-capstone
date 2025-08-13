@@ -1,26 +1,26 @@
 ============================================================
-预测质量检查报告
+Prediction Quality Check Report
 ============================================================
-检查时间: 2025-07-19 18:18:55
-检查结果: ✅ 通过
-可信度评分: 41.4/100
+Check time: 2025-07-19 18:18:55
+Result: PASS
+Confidence score: 41.4/100
 
-🟡 警告:
-  - 房间1的co2变化率过快: 846.97/h (限制: 200/h)
-  - 房间1的temperature变化率过快: 12.18/h (限制: 5/h)
-  - 房间1的humidity变化率过快: 87.69/h (限制: 20/h)
-  - 房间1的occupancy变化率过快: 7.16/h (限制: 5/h)
-  - 房间2的co2变化率过快: 696.76/h (限制: 200/h)
-  - 房间2的temperature变化率过快: 14.13/h (限制: 5/h)
-  - 房间2的humidity变化率过快: 72.66/h (限制: 20/h)
-  - 房间2的occupancy变化率过快: 7.40/h (限制: 5/h)
-  - 房间3的co2变化率过快: 676.03/h (限制: 200/h)
-  - 房间3的temperature变化率过快: 11.83/h (限制: 5/h)
-  - 房间3的humidity变化率过快: 55.80/h (限制: 20/h)
-  - 房间3的occupancy变化率过快: 7.52/h (限制: 5/h)
-  - 温度舒适度较低: 仅78.3%的时间在舒适范围内
+Warnings:
+  - Room 1 co2 change rate too fast: 846.97/h (limit: 200/h)
+  - Room 1 temperature change rate too fast: 12.18/h (limit: 5/h)
+  - Room 1 humidity change rate too fast: 87.69/h (limit: 20/h)
+  - Room 1 occupancy change rate too fast: 7.16/h (limit: 5/h)
+  - Room 2 co2 change rate too fast: 696.76/h (limit: 200/h)
+  - Room 2 temperature change rate too fast: 14.13/h (limit: 5/h)
+  - Room 2 humidity change rate too fast: 72.66/h (limit: 20/h)
+  - Room 2 occupancy change rate too fast: 7.40/h (limit: 5/h)
+  - Room 3 co2 change rate too fast: 676.03/h (limit: 200/h)
+  - Room 3 temperature change rate too fast: 11.83/h (limit: 5/h)
+  - Room 3 humidity change rate too fast: 55.80/h (limit: 20/h)
+  - Room 3 occupancy change rate too fast: 7.52/h (limit: 5/h)
+  - Low temperature comfort: only 78.3% of time in comfort range
 
-📊 质量指标:
+Metrics:
   - null_percentage: 0.000
   - total_predictions: 1008
   - co2_out_of_range_pct: 0.000

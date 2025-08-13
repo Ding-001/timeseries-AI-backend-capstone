@@ -1,43 +1,43 @@
 #!/usr/bin/env python3
 """
-设置Airflow环境变量的脚本
-由于Airflow Web UI不可用，创建设置说明
+Script to set Airflow environment variables
+Create setup instructions when Airflow Web UI is unavailable
 """
 
 import json
 from pathlib import Path
 
 def generate_airflow_variables():
-    """生成需要设置的Airflow变量"""
+    """Generate Airflow variables to be set"""
     
     variables = {
-        # 项目路径配置
+        # Project path config
         "TFT_PROJECT_PATH": "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/tft_forecast",
         
-        # 数据库配置
+        # Database config
         "DB_HOST": "localhost",
         "DB_PORT": "5433",
         "DB_NAME": "app", 
         "DB_USER": "postgres",
         "DB_PASSWORD": "changethis",
         
-        # 模型配置
+        # Model config
         "MIN_QUALITY_SCORE": "70.0",
         "MODEL_PERFORMANCE_THRESHOLD": "20.0",
         
-        # 训练配置
+        # Training config
         "TRAINING_EPOCHS": "50",
         "TRAINING_BATCH_SIZE": "64",
         
-        # 部署配置
+        # Deployment config
         "SHADOW_DEPLOYMENT_DURATION_HOURS": "72",
         "AUTO_PROMOTION_THRESHOLD": "15.0",
         
-        # 通知配置
+        # Notification config
         "ADMIN_EMAIL": "admin@yourcompany.com",
         "ALERT_EMAIL": "alerts@yourcompany.com",
         
-        # 系统配置
+        # System config
         "MAX_CPU_USAGE": "90",
         "MAX_MEMORY_USAGE": "95",
         "MAX_DISK_USAGE": "95"
@@ -46,25 +46,25 @@ def generate_airflow_variables():
     return variables
 
 def generate_setup_commands():
-    """生成设置命令"""
+    """Generate setup commands"""
     variables = generate_airflow_variables()
     
     commands = []
     for key, value in variables.items():
-        # 使用airflow variables set命令
+        # Use airflow variables set command
         commands.append(f'airflow variables set {key} "{value}"')
     
     return commands
 
 def main():
-    """主函数"""
-    print("TFT Airflow环境变量设置指南")
+    """Main function"""
+    print("TFT Airflow environment variable setup guide")
     print("=" * 50)
     
     variables = generate_airflow_variables()
     commands = generate_setup_commands()
     
-    # 保存变量到JSON文件（正确的Airflow目录）
+    # Save variables to JSON file (correct Airflow directory)
     airflow_dir = Path("/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/airflow")
     vars_file = airflow_dir / "airflow_variables.json"
     with open(vars_file, 'w', encoding='utf-8') as f:

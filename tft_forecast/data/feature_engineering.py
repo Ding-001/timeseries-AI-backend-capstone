@@ -1,6 +1,6 @@
 """
-特征工程模块
-实现高级特征工程，包括时间序列特征、交互特征、周期性特征等
+Feature Engineering Module
+Implement advanced feature engineering, including time series features, interaction features, cyclical features, etc.
 """
 
 import pandas as pd
@@ -13,24 +13,24 @@ import os
 from scipy import stats
 from sklearn.preprocessing import RobustScaler
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config.data_config import FEATURE_CONFIG
 
-# 设置日志
+# Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class AdvancedFeatureEngineer:
-    """高级特征工程器"""
+    """Advanced Feature Engineer"""
     
     def __init__(self, config: Dict[str, Any] = None):
         """
-        初始化特征工程器
+        Initialize feature engineer
         
         Args:
-            config: 特征工程配置
+            config: Feature engineering configuration
         """
         self.config = config or {}
         self.feature_config = FEATURE_CONFIG
@@ -41,46 +41,46 @@ class AdvancedFeatureEngineer:
     
     def engineer_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """
-        执行完整的特征工程流程
+        Execute complete feature engineering pipeline
         
         Args:
-            df: 预处理后的数据框
+            df: Preprocessed DataFrame
             
         Returns:
-            pd.DataFrame: 工程化后的数据框
+            pd.DataFrame: Engineered DataFrame
         """
-        logger.info("🔧 开始高级特征工程...")
+        logger.info("Starting advanced feature engineering...")
         
-        # 1. 时间序列特征
+        # 1. Time series features
         df = self._create_time_series_features(df)
         
-        # 2. 周期性特征
+        # 2. Cyclical features
         df = self._create_cyclical_features(df)
         
-        # 3. 统计特征
+        # 3. Statistical features
         df = self._create_statistical_features(df)
         
-        # 4. 交互特征
+        # 4. Interaction features
         df = self._create_interaction_features(df)
         
-        # 5. 趋势特征
+        # 5. Trend features
         df = self._create_trend_features(df)
         
-        # 6. 异常检测特征
+        # 6. Anomaly detection features
         df = self._create_anomaly_features(df)
         
-        # 7. 业务特征
+        # 7. Business features
         df = self._create_business_features(df)
         
         logger.info(f"Feature engineering completed: {df.shape}")
         return df
     
     def _create_time_series_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建时间序列特征"""
+        """Create time series features"""
         logger.info("Creating time series features...")
         
-        # 滚动窗口特征
-        windows = [6, 12, 24, 48]  # 3小时, 6小时, 12小时, 24小时
+        # Rolling window features
+        windows = [6, 12, 24, 48]  # 3 hours, 6 hours, 12 hours, 24 hours
         target_columns = self.feature_config['target_columns']
         
         for room in df['space_identifier'].unique():
@@ -90,29 +90,29 @@ class AdvancedFeatureEngineer:
             for col in target_columns:
                 if col in room_data.columns:
                     for window in windows:
-                        # 滚动均值
+                        # Rolling mean
                         rolling_mean = room_data[col].rolling(window=window, min_periods=1).mean()
                         df.loc[room_mask, f'{col}_rolling_mean_{window}'] = rolling_mean.fillna(room_data[col])
                         
-                        # 滚动标准差
+                        # Rolling standard deviation
                         rolling_std = room_data[col].rolling(window=window, min_periods=1).std()
                         df.loc[room_mask, f'{col}_rolling_std_{window}'] = rolling_std.fillna(0)
                         
-                        # 滚动最大值
+                        # Rolling maximum
                         rolling_max = room_data[col].rolling(window=window, min_periods=1).max()
                         df.loc[room_mask, f'{col}_rolling_max_{window}'] = rolling_max.fillna(room_data[col])
                         
-                        # 滚动最小值
+                        # Rolling minimum
                         rolling_min = room_data[col].rolling(window=window, min_periods=1).min()
                         df.loc[room_mask, f'{col}_rolling_min_{window}'] = rolling_min.fillna(room_data[col])
         
         return df
     
     def _create_cyclical_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建周期性特征"""
-        logger.info("🔄 创建周期性特征...")
+        """Create cyclical features"""
+        logger.info("Creating cyclical features...")
         
-        # 将时间特征转换为周期性编码
+        # Convert time features to cyclical encoding
         if 'hour' in df.columns:
             df['hour_sin'] = np.sin(2 * np.pi * df['hour'] / 24)
             df['hour_cos'] = np.cos(2 * np.pi * df['hour'] / 24)
@@ -125,13 +125,13 @@ class AdvancedFeatureEngineer:
             df['minute_sin'] = np.sin(2 * np.pi * df['minute'] / 60)
             df['minute_cos'] = np.cos(2 * np.pi * df['minute'] / 60)
         
-        # 月份周期性（如果有日期信息）
+        # Monthly cyclical (if date information available)
         if 'timeslot' in df.columns:
             df['month'] = df['timeslot'].dt.month
             df['month_sin'] = np.sin(2 * np.pi * df['month'] / 12)
             df['month_cos'] = np.cos(2 * np.pi * df['month'] / 12)
             
-            # 一年中的天数
+            # Day of year
             df['day_of_year'] = df['timeslot'].dt.dayofyear
             df['day_of_year_sin'] = np.sin(2 * np.pi * df['day_of_year'] / 365)
             df['day_of_year_cos'] = np.cos(2 * np.pi * df['day_of_year'] / 365)
@@ -139,7 +139,7 @@ class AdvancedFeatureEngineer:
         return df
     
     def _create_statistical_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建统计特征"""
+        """Create statistical features"""
         logger.info("Creating statistical features...")
         
         target_columns = self.feature_config['target_columns']
@@ -150,21 +150,21 @@ class AdvancedFeatureEngineer:
             
             for col in target_columns:
                 if col in room_data.columns:
-                    # 分位数特征
+                    # Quantile features
                     for q in [0.25, 0.5, 0.75]:
-                        window_size = 24  # 12小时窗口
+                        window_size = 24  # 12 hour window
                         quantile_values = room_data[col].rolling(window=window_size, min_periods=1).quantile(q)
                         df.loc[room_mask, f'{col}_quantile_{int(q*100)}_{window_size}'] = quantile_values.fillna(room_data[col])
                     
-                    # 变异系数
+                    # Coefficient of variation
                     window_size = 24
                     rolling_mean = room_data[col].rolling(window=window_size, min_periods=1).mean()
                     rolling_std = room_data[col].rolling(window=window_size, min_periods=1).std()
                     cv_values = rolling_std / (rolling_mean + 1e-8)
                     df.loc[room_mask, f'{col}_cv_{window_size}'] = cv_values.fillna(0)
                     
-                    # 偏度和峰度
-                    window_size = 48  # 24小时窗口
+                    # Skewness and kurtosis
+                    window_size = 48  # 24 hour window
                     skew_values = room_data[col].rolling(window=window_size, min_periods=3).skew()
                     df.loc[room_mask, f'{col}_skew_{window_size}'] = skew_values.fillna(0)
                     
@@ -174,31 +174,31 @@ class AdvancedFeatureEngineer:
         return df
     
     def _create_interaction_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建交互特征"""
-        logger.info("🔗 创建交互特征...")
+        """Create interaction features"""
+        logger.info("Creating interaction features...")
         
-        # 温度和湿度交互
+        # Temperature and humidity interaction
         if 'temperature' in df.columns and 'humidity' in df.columns:
             df['temp_humidity_interaction'] = df['temperature'] * df['humidity']
             df['temp_humidity_ratio'] = df['temperature'] / (df['humidity'] + 1e-8)
         
-        # CO2和占用率交互
+        # CO2 and occupancy interaction
         if 'co2' in df.columns and 'occupancy' in df.columns:
             df['co2_occupancy_interaction'] = df['co2'] * df['occupancy']
             df['co2_per_person'] = df['co2'] / (df['occupancy'] + 1e-8)
         
-        # 室内外温差与时间交互
+        # Indoor-outdoor temperature difference and time interaction
         if 'temp_indoor_outdoor_diff' in df.columns and 'hour' in df.columns:
             df['temp_diff_hour_interaction'] = df['temp_indoor_outdoor_diff'] * df['hour']
         
-        # 是否工作日与时间交互
+        # Weekend and time interaction
         if 'is_weekend' in df.columns and 'hour' in df.columns:
             df['weekend_hour_interaction'] = df['is_weekend'] * df['hour']
         
         return df
     
     def _create_trend_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建趋势特征"""
+        """Create trend features"""
         logger.info("Creating trend features...")
         
         target_columns = self.feature_config['target_columns']
@@ -209,31 +209,31 @@ class AdvancedFeatureEngineer:
             
             for col in target_columns:
                 if col in room_data.columns:
-                    # 一阶差分
+                    # First order difference
                     diff_1 = room_data[col].diff(1)
                     df.loc[room_mask, f'{col}_diff_1'] = diff_1.fillna(0)
                     
-                    # 二阶差分
+                    # Second order difference
                     diff_2 = room_data[col].diff(2)
                     df.loc[room_mask, f'{col}_diff_2'] = diff_2.fillna(0)
                     
-                    # 变化率
+                    # Percentage change
                     pct_change = room_data[col].pct_change()
                     df.loc[room_mask, f'{col}_pct_change'] = pct_change.fillna(0)
                     
-                    # 趋势方向（上升、下降、平稳）
-                    window_size = 6  # 3小时窗口
+                    # Trend direction (up, down, stable)
+                    window_size = 6  # 3 hour window
                     rolling_diff = room_data[col].diff(1).rolling(window=window_size).mean()
                     df.loc[room_mask, f'{col}_trend_direction'] = np.sign(rolling_diff).fillna(0)
                     
-                    # 趋势强度
+                    # Trend strength
                     df.loc[room_mask, f'{col}_trend_strength'] = np.abs(rolling_diff).fillna(0)
         
         return df
     
     def _create_anomaly_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建异常检测特征"""
-        logger.info("🚨 创建异常检测特征...")
+        """Create anomaly detection features"""
+        logger.info("Creating anomaly detection features...")
         
         target_columns = self.feature_config['target_columns']
         
@@ -243,36 +243,36 @@ class AdvancedFeatureEngineer:
             
             for col in target_columns:
                 if col in room_data.columns:
-                    # Z-score异常检测
-                    window_size = 48  # 24小时窗口
+                    # Z-score anomaly detection
+                    window_size = 48  # 24 hour window
                     rolling_mean = room_data[col].rolling(window=window_size, min_periods=1).mean()
                     rolling_std = room_data[col].rolling(window=window_size, min_periods=1).std()
                     
-                    # 防止除以零或极小值
+                    # Prevent division by zero or extremely small values
                     rolling_std = rolling_std.fillna(0)
                     rolling_std = np.where(rolling_std < 1e-8, 1e-8, rolling_std)
                     
                     z_score = (room_data[col] - rolling_mean) / rolling_std
                     
-                    # 确保z_score没有NaN值
+                    # Ensure z_score has no NaN values
                     z_score = z_score.fillna(0)
                     
                     df.loc[room_mask, f'{col}_z_score'] = z_score
                     df.loc[room_mask, f'{col}_is_anomaly'] = (np.abs(z_score) > 2).astype(int)
                     
-                    # 基于分位数的异常检测
+                    # Quantile-based anomaly detection
                     q25 = room_data[col].rolling(window=window_size, min_periods=1).quantile(0.25)
                     q75 = room_data[col].rolling(window=window_size, min_periods=1).quantile(0.75)
                     iqr = q75 - q25
                     
-                    # 防止IQR为零
+                    # Prevent IQR from being zero
                     iqr = iqr.fillna(0)
                     iqr = np.where(iqr < 1e-8, 1e-8, iqr)
                     
                     lower_bound = q25 - 1.5 * iqr
                     upper_bound = q75 + 1.5 * iqr
                     
-                    # 确保bounds没有NaN值
+                    # Ensure bounds have no NaN values
                     lower_bound = lower_bound.fillna(room_data[col].min())
                     upper_bound = upper_bound.fillna(room_data[col].max())
                     
@@ -283,10 +283,10 @@ class AdvancedFeatureEngineer:
         return df
     
     def _create_business_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """创建业务特征"""
-        logger.info("🏢 创建业务特征...")
+        """Create business features"""
+        logger.info("Creating business features...")
         
-        # 工作时间标识
+        # Work hours identification
         if 'hour' in df.columns:
             df['is_work_hours'] = ((df['hour'] >= 8) & (df['hour'] <= 18)).astype(int)
             df['is_peak_hours'] = (
@@ -294,7 +294,7 @@ class AdvancedFeatureEngineer:
                 ((df['hour'] >= 14) & (df['hour'] <= 16))
             ).astype(int)
         
-        # 教学时间标识
+        # Teaching hours identification
         if 'hour' in df.columns and 'is_weekend' in df.columns:
             df['is_teaching_hours'] = (
                 (df['is_weekend'] == 0) & 
@@ -302,15 +302,15 @@ class AdvancedFeatureEngineer:
                 (df['hour'] <= 17)
             ).astype(int)
         
-        # 考试期间的影响
+        # Exam period impact
         if 'academic_event' in df.columns:
             df['is_exam_period'] = (df['academic_event'] == 'exam').astype(int)
         
-        # 节假日影响
+        # Holiday impact
         if 'is_public_holiday' in df.columns:
             df['holiday_effect'] = df['is_public_holiday'].astype(int)
         
-        # 季节性影响
+        # Seasonal impact
         if 'month' in df.columns:
             df['season'] = df['month'].map({
                 12: 'summer', 1: 'summer', 2: 'summer',
@@ -324,37 +324,37 @@ class AdvancedFeatureEngineer:
     def select_features(self, df: pd.DataFrame, target_col: str, 
                        method: str = 'correlation') -> List[str]:
         """
-        特征选择
+        Feature selection
         
         Args:
-            df: 数据框
-            target_col: 目标列
-            method: 选择方法 ('correlation', 'mutual_info', 'variance')
+            df: DataFrame
+            target_col: Target column
+            method: Selection method ('correlation', 'mutual_info', 'variance')
             
         Returns:
-            List[str]: 选中的特征列表
+            List[str]: Selected feature list
         """
         logger.info(f"Performing feature selection (method: {method})...")
         
-        # 获取数值特征
+        # Get numeric features
         numeric_features = df.select_dtypes(include=[np.number]).columns.tolist()
         if target_col in numeric_features:
             numeric_features.remove(target_col)
         
         if method == 'correlation':
-            # 基于相关性的特征选择
+            # Correlation-based feature selection
             correlations = df[numeric_features + [target_col]].corr()[target_col].abs()
             selected_features = correlations.sort_values(ascending=False).head(20).index.tolist()
             if target_col in selected_features:
                 selected_features.remove(target_col)
         
         elif method == 'variance':
-            # 基于方差的特征选择
+            # Variance-based feature selection
             variances = df[numeric_features].var()
             selected_features = variances.sort_values(ascending=False).head(20).index.tolist()
         
         else:
-            # 默认返回所有数值特征
+            # Default return all numeric features
             selected_features = numeric_features
         
         logger.info(f"Selected {len(selected_features)} features")
@@ -362,14 +362,14 @@ class AdvancedFeatureEngineer:
     
     def get_feature_importance(self, df: pd.DataFrame, target_col: str) -> Dict[str, float]:
         """
-        计算特征重要性
+        Calculate feature importance
         
         Args:
-            df: 数据框
-            target_col: 目标列
+            df: DataFrame
+            target_col: Target column
             
         Returns:
-            Dict[str, float]: 特征重要性字典
+            Dict[str, float]: Feature importance dictionary
         """
         logger.info("Calculating feature importance...")
         
@@ -381,11 +381,11 @@ class AdvancedFeatureEngineer:
         
         for feature in numeric_features:
             if feature in df.columns and target_col in df.columns:
-                # 计算相关性
+                # Calculate correlation
                 correlation = df[feature].corr(df[target_col])
                 importance[feature] = abs(correlation) if not np.isnan(correlation) else 0.0
         
-        # 按重要性排序
+        # Sort by importance
         importance = dict(sorted(importance.items(), key=lambda x: x[1], reverse=True))
         
         logger.info(f"Calculated importance for {len(importance)} features")
@@ -393,15 +393,15 @@ class AdvancedFeatureEngineer:
     
     def create_feature_summary(self, df: pd.DataFrame) -> Dict[str, Any]:
         """
-        创建特征摘要
+        Create feature summary
         
         Args:
-            df: 数据框
+            df: DataFrame
             
         Returns:
-            Dict[str, Any]: 特征摘要
+            Dict[str, Any]: Feature summary
         """
-        logger.info("📋 创建特征摘要...")
+        logger.info("Creating feature summary...")
         
         summary = {
             'total_features': len(df.columns),
@@ -424,14 +424,14 @@ class AdvancedFeatureEngineer:
         return summary
 
 def main():
-    """测试特征工程器"""
-    print("=== 高级特征工程器测试 ===")
+    """Test feature engineer"""
+    print("=== Advanced Feature Engineer Test ===")
     
-    # 导入数据加载器和预处理器
+    # Import data loader and preprocessor
     from data_loader import IAQDataLoader
     from preprocessor import IAQDataPreprocessor
     
-    # 加载和预处理数据 - 使用90天数据（按照todo.md规定）
+    # Load and preprocess data - use 90 days data (as specified in todo.md)
     loader = IAQDataLoader()
     df = loader.load_data(days=90)
     

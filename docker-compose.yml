@@ -1,5 +1,5 @@
 services:
-  # PostgreSQL数据库
+  # PostgreSQL database
   db:
     image: postgres:17
     restart: always
@@ -19,7 +19,7 @@ services:
     ports:
       - "5432:5432"
 
-  # 后端API服务
+  # Backend API service
   backend:
     build:
       context: ./Backend/backend
@@ -45,7 +45,7 @@ services:
       - PROJECT_NAME=${PROJECT_NAME:-Code Dance}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
     volumes:
-      - ./data:/app/data  # 挂载数据目录，包含模型文件
+      - ./data:/app/data  # Mount data directory, contains model files
     ports:
       - "8000:8000"
     healthcheck:
@@ -54,7 +54,7 @@ services:
       timeout: 10s
       retries: 3
 
-  # 前端服务 (默认开发模式)
+  # Frontend service (default development mode)
   frontend:
     build:
       context: ./frontend
@@ -72,7 +72,7 @@ services:
     environment:
       - VITE_API_URL=http://localhost:8000/api/v1
 
-  # 前端服务 (生产模式 - 可选)
+  # Frontend service (production mode - optional)
   frontend-prod:
     build:
       context: ./frontend
@@ -254,7 +254,7 @@ services:
       - zookeeper_data:/var/lib/zookeeper/data
       - zookeeper_logs:/var/lib/zookeeper/log
 
-  # Kafka消息队列
+  # Kafka message queue
   kafka:
     image: confluentinc/cp-kafka:7.4.0
     hostname: kafka
@@ -286,7 +286,7 @@ services:
       timeout: 10s
       retries: 3
 
-  # Kafka管理界面
+  # Kafka management UI
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     restart: always
@@ -294,13 +294,13 @@ services:
       kafka:
         condition: service_healthy
     ports:
-      - "8081:8080"  # 改为8081避免与adminer冲突
+      - "8081:8080"  # use 8081 to avoid conflict with adminer
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
       KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
 
-  # 数据库管理界面
+  # Database management UI
   adminer:
     image: adminer
     restart: always
@@ -311,7 +311,7 @@ services:
     environment:
       - ADMINER_DESIGN=pepa-linha-dark
 
-  # 邮件捕获器 (开发工具)
+  # Mail catcher (dev tool)
   mailcatcher:
     image: sj26/mailcatcher
     restart: always
@@ -319,24 +319,24 @@ services:
       - "1080:1080"
       - "1025:1025"
 
-  # 传感器数据模拟器 (Module A)
+  # Sensor data simulator (Module A)
   sensor-simulator:
     build:
       context: ./sensor_sim
       dockerfile: Dockerfile
-    restart: "no"  # 开发模式不自动重启
+    restart: "no"  # no auto-restart in development mode
     depends_on:
       kafka:
         condition: service_healthy
     volumes:
-      - ./data:/app/data  # 挂载数据文件
-      - ./sensor_sim:/app  # 开发模式挂载代码
+      - ./data:/app/data  # mount data files
+      - ./sensor_sim:/app  # mount code in development mode
     environment:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
       - KAFKA_TOPIC=iaq_stream
-    # 自动启动传感器模拟器
+    # Auto-start sensor simulator
     
-  # IAQ数据消费者 (Module C)
+  # IAQ data consumer (Module C)
   iaq-consumer:
     build:
       context: ./Backend/backend
@@ -364,14 +364,14 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-    # 自动启动消费者
+    # Auto-start consumer
 
-  # IAQ宽表ETL服务 (Module D) - 完整ETL模块
+  # IAQ wide-table ETL service (Module D) - full ETL module
   iaq-etl:
     build:
       context: ./ETL
       dockerfile: Dockerfile
-    restart: always  # 自动重启，保持cron运行
+    restart: always  # auto-restart to keep cron running
     depends_on:
       db:
         condition: service_healthy
@@ -383,16 +383,16 @@ services:
       - KAFKA_TOPIC=iaq_stream
       - LOG_LEVEL=INFO
     volumes:
-      - ./ETL/logs:/app/logs  # 挂载日志目录
-      - ./data:/app/data  # 挂载数据目录
+      - ./ETL/logs:/app/logs  # mount logs directory
+      - ./data:/app/data  # mount data directory
     healthcheck:
       test: ["CMD", "python3", "-c", "print('ETL health check')"]
       interval: 30s
       timeout: 10s
       retries: 3
-    # 自动启动cron定时任务
+    # Auto-start cron jobs
 
-  # Qdrant 向量数据库服务
+  # Qdrant vector database service
   qdrant:
     image: qdrant/qdrant
     container_name: qdrant
@@ -402,7 +402,7 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
-  # Redis缓存服务 (Superset需要)
+  # Redis cache service (for Superset)
   redis:
     image: redis:7
     container_name: superset_cache
@@ -412,7 +412,7 @@ services:
     volumes:
       - redis_data:/data
 
-  # Apache Superset 数据可视化服务 - 简化版本
+  # Apache Superset data visualization service - simplified
   superset:
     image: apache/superset:3.1.0
     container_name: superset_app
@@ -451,7 +451,7 @@ services:
       timeout: 10s
       retries: 3
 
-  # TFT预测Kafka消费者服务
+  # TFT prediction Kafka consumer service
   tft-consumer:
     build:
       context: ./tft_forecast

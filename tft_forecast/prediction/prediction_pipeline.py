@@ -59,13 +59,13 @@ class PredictionPipeline:
         Run complete prediction workflow with quality check
         
         Args:
-            start_date: 预测开始日期 (YYYY-MM-DD)
-            end_date: 预测结束日期 (YYYY-MM-DD)
-            save_to_db: 是否保存到数据库
-            save_to_file: 是否保存到文件
+            start_date: Prediction start date (YYYY-MM-DD)
+            end_date: Prediction end date (YYYY-MM-DD)
+            save_to_db: Whether to save to database
+            save_to_file: Whether to save to file
             
         Returns:
-            Dict: 包含预测结果和质量检查结果的字典
+            Dict: Dictionary containing prediction results and quality check results
         """
         pipeline_result = {
             'timestamp': datetime.now(),
@@ -80,12 +80,12 @@ class PredictionPipeline:
         try:
             self.logger.info("Starting prediction pipeline execution...")
             
-            # 第1步：执行预测
+            # Step 1: Execute prediction
             self.logger.info("Step 1: Execute prediction")
             prediction_result = self.predictor.predict(start_date, end_date)
             
             if not prediction_result['success']:
-                pipeline_result['errors'].append(f"预测执行失败: {prediction_result.get('error', '未知错误')}")
+                pipeline_result['errors'].append(f"Prediction execution failed: {prediction_result.get('error', 'Unknown error')}")
                 return pipeline_result
             
             predictions_df = prediction_result['predictions']
@@ -94,74 +94,74 @@ class PredictionPipeline:
             
             self.logger.info(f"Prediction completed, generated {len(predictions_df)} prediction records")
             
-            # 第2步：获取历史数据用于质量检查
+            # Step 2: Get historical data for quality check
             self.logger.info("Step 2: Prepare quality check data")
             historical_data = self._get_historical_data_for_quality_check()
             
-            # 第3步：执行质量检查
+            # Step 3: Execute quality check
             self.logger.info("Step 3: Execute quality check")
             quality_result = self.quality_checker.check_prediction_quality(
                 predictions_df, historical_data
             )
             pipeline_result['quality_result'] = quality_result
             
-            # 判断质量检查是否通过
+            # Determine if quality check passed
             quality_passed = (quality_result.passed and 
                             quality_result.confidence_score >= self.quality_threshold)
             pipeline_result['quality_check_passed'] = quality_passed
             
-            self.logger.info(f"质量检查完成，可信度评分: {quality_result.confidence_score:.1f}")
+            self.logger.info(f"Quality check completed, confidence score: {quality_result.confidence_score:.1f}")
             
-            # 第4步：根据质量检查结果决定后续操作
+            # Step 4: Decide subsequent operations based on quality check results
             if quality_passed:
-                self.logger.info("质量检查通过，继续保存预测结果")
+                self.logger.info("Quality check passed, continuing to save prediction results")
                 
-                # 保存到数据库
+                # Save to database
                 if save_to_db and self.db_writer:
                     try:
                         db_result = self.db_writer.save_predictions(predictions_df)
                         if db_result['success']:
-                            self.logger.info(f"成功保存{db_result['saved_count']}条记录到数据库")
+                            self.logger.info(f"Successfully saved {db_result['saved_count']} records to database")
                         else:
-                            pipeline_result['warnings'].append(f"数据库保存失败: {db_result.get('error', '未知错误')}")
+                            pipeline_result['warnings'].append(f"Database save failed: {db_result.get('error', 'Unknown error')}")
                     except Exception as e:
-                        pipeline_result['warnings'].append(f"数据库保存异常: {str(e)}")
+                        pipeline_result['warnings'].append(f"Database save exception: {str(e)}")
                 
-                # 保存到文件
+                # Save to file
                 if save_to_file:
                     self._save_results_to_file(predictions_df, quality_result)
                 
             else:
-                # 质量检查未通过，记录问题但仍可选择性保存
-                self.logger.warning("质量检查未通过，预测结果可信度不足")
-                pipeline_result['warnings'].append("预测质量检查未通过")
+                # Quality check failed, record issues but still save optionally
+                self.logger.warning("Quality check failed, prediction results have insufficient confidence")
+                pipeline_result['warnings'].append("Prediction quality check failed")
                 
-                # 将质量问题添加到警告中
+                # Add quality issues to warnings
                 pipeline_result['warnings'].extend(quality_result.warnings)
                 pipeline_result['warnings'].extend(quality_result.business_rule_violations)
                 
-                # 可选择性保存结果（标记为低质量）
+                # Optionally save results (marked as low quality)
                 if save_to_file:
                     self._save_results_to_file(predictions_df, quality_result, quality_flag='low_quality')
             
-            # 第5步：生成质量报告
+            # Step 5: Generate quality report
             quality_report = self.quality_checker.generate_quality_report(quality_result)
             self._save_quality_report(quality_report)
             
-            self.logger.info("预测管道执行完成")
+            self.logger.info("Prediction pipeline execution completed")
             
         except Exception as e:
-            error_msg = f"预测管道执行过程中出现异常: {str(e)}"
+            error_msg = f"Exception occurred during prediction pipeline execution: {str(e)}"
             self.logger.error(error_msg)
             pipeline_result['errors'].append(error_msg)
         
         return pipeline_result
     
     def _get_historical_data_for_quality_check(self) -> Optional[pd.DataFrame]:
-        """获取历史数据用于质量检查"""
+        """Get historical data for quality check"""
         try:
             if self.db_writer:
-                # 从数据库获取最近14天的历史数据
+                # Get historical data from last 14 days from database
                 end_date = datetime.now()
                 start_date = end_date - timedelta(days=14)
                 
@@ -180,26 +180,26 @@ class PredictionPipeline:
             return None
             
         except Exception as e:
-            self.logger.warning(f"获取历史数据失败: {str(e)}")
+            self.logger.warning(f"Failed to get historical data: {str(e)}")
             return None
     
     def _save_results_to_file(self, 
                              predictions: pd.DataFrame, 
                              quality_result: QualityCheckResult,
                              quality_flag: str = 'passed') -> None:
-        """保存预测结果到文件"""
+        """Save prediction results to file"""
         try:
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
             
-            # 创建输出目录
+            # Create output directory
             output_dir = "prediction_results"
             os.makedirs(output_dir, exist_ok=True)
             
-            # 保存预测数据
+            # Save prediction data
             predictions_file = f"{output_dir}/predictions_{timestamp}_{quality_flag}.csv"
             predictions.to_csv(predictions_file, index=False)
             
-            # 保存质量检查结果
+            # Save quality check results
             quality_file = f"{output_dir}/quality_result_{timestamp}_{quality_flag}.json"
             quality_data = {
                 'timestamp': timestamp,
@@ -215,18 +215,18 @@ class PredictionPipeline:
             with open(quality_file, 'w', encoding='utf-8') as f:
                 json.dump(quality_data, f, ensure_ascii=False, indent=2, default=str)
             
-            self.logger.info(f"预测结果已保存到: {predictions_file}")
-            self.logger.info(f"质量检查结果已保存到: {quality_file}")
+            self.logger.info(f"Prediction results saved to: {predictions_file}")
+            self.logger.info(f"Quality check results saved to: {quality_file}")
             
         except Exception as e:
-            self.logger.error(f"保存结果到文件失败: {str(e)}")
+            self.logger.error(f"Failed to save results to file: {str(e)}")
     
     def _save_quality_report(self, quality_report: str) -> None:
-        """保存质量报告"""
+        """Save quality report"""
         try:
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
             
-            # 创建报告目录
+            # Create report directory
             report_dir = "quality_reports"
             os.makedirs(report_dir, exist_ok=True)
             
@@ -234,28 +234,28 @@ class PredictionPipeline:
             with open(report_file, 'w', encoding='utf-8') as f:
                 f.write(quality_report)
             
-            self.logger.info(f"质量报告已保存到: {report_file}")
+            self.logger.info(f"Quality report saved to: {report_file}")
             
         except Exception as e:
-            self.logger.error(f"保存质量报告失败: {str(e)}")
+            self.logger.error(f"Failed to save quality report: {str(e)}")
     
     def run_batch_prediction_with_monitoring(self, 
                                            batch_configs: List[Dict],
                                            parallel: bool = False) -> List[Dict]:
         """
-        批量运行预测任务并监控质量
+        Run batch prediction tasks with quality monitoring
         
         Args:
-            batch_configs: 批量配置列表，每个配置包含start_date, end_date等参数
-            parallel: 是否并行执行（当前版本串行执行）
+            batch_configs: Batch configuration list, each config contains start_date, end_date and other parameters
+            parallel: Whether to execute in parallel (current version executes serially)
             
         Returns:
-            List[Dict]: 每个批次的执行结果
+            List[Dict]: Execution results for each batch
         """
         batch_results = []
         
         for i, config in enumerate(batch_configs):
-            self.logger.info(f"执行批次 {i+1}/{len(batch_configs)}")
+            self.logger.info(f"Executing batch {i+1}/{len(batch_configs)}")
             
             try:
                 result = self.run_prediction_with_quality_check(**config)
@@ -263,12 +263,12 @@ class PredictionPipeline:
                 result['batch_config'] = config
                 batch_results.append(result)
                 
-                # 记录批次结果摘要
+                # Record batch result summary
                 if result['prediction_successful']:
                     quality_score = result.get('quality_result', {}).get('confidence_score', 0)
-                    self.logger.info(f"批次 {i+1} 完成 - 质量评分: {quality_score:.1f}")
+                    self.logger.info(f"Batch {i+1} completed - quality score: {quality_score:.1f}")
                 else:
-                    self.logger.error(f"批次 {i+1} 失败")
+                    self.logger.error(f"Batch {i+1} failed")
                 
             except Exception as e:
                 error_result = {
@@ -276,19 +276,19 @@ class PredictionPipeline:
                     'batch_config': config,
                     'prediction_successful': False,
                     'quality_check_passed': False,
-                    'errors': [f"批次执行异常: {str(e)}"],
+                    'errors': [f"Batch execution exception: {str(e)}"],
                     'warnings': []
                 }
                 batch_results.append(error_result)
-                self.logger.error(f"批次 {i+1} 异常: {str(e)}")
+                self.logger.error(f"Batch {i+1} exception: {str(e)}")
         
-        # 生成批量执行摘要
+        # Generate batch execution summary
         self._generate_batch_summary(batch_results)
         
         return batch_results
     
     def _generate_batch_summary(self, batch_results: List[Dict]) -> None:
-        """生成批量执行摘要报告"""
+        """Generate batch execution summary report"""
         try:
             total_batches = len(batch_results)
             successful_predictions = sum(1 for r in batch_results if r['prediction_successful'])
@@ -296,24 +296,24 @@ class PredictionPipeline:
             
             summary = []
             summary.append("="*60)
-            summary.append("批量预测执行摘要")
+            summary.append("Batch Prediction Execution Summary")
             summary.append("="*60)
-            summary.append(f"总批次数: {total_batches}")
-            summary.append(f"预测成功: {successful_predictions}/{total_batches} ({successful_predictions/total_batches*100:.1f}%)")
-            summary.append(f"质量检查通过: {passed_quality_checks}/{total_batches} ({passed_quality_checks/total_batches*100:.1f}%)")
+            summary.append(f"Total batches: {total_batches}")
+            summary.append(f"Prediction success: {successful_predictions}/{total_batches} ({successful_predictions/total_batches*100:.1f}%)")
+            summary.append(f"Quality check passed: {passed_quality_checks}/{total_batches} ({passed_quality_checks/total_batches*100:.1f}%)")
             summary.append("")
             
-            # 质量评分分布
+            # Quality score distribution
             quality_scores = [r.get('quality_result', {}).get('confidence_score', 0) 
                             for r in batch_results if r.get('quality_result')]
             if quality_scores:
-                summary.append("质量评分统计:")
-                summary.append(f"  平均分: {np.mean(quality_scores):.1f}")
-                summary.append(f"  最高分: {np.max(quality_scores):.1f}")
-                summary.append(f"  最低分: {np.min(quality_scores):.1f}")
+                summary.append("Quality score statistics:")
+                summary.append(f"  Average: {np.mean(quality_scores):.1f}")
+                summary.append(f"  Maximum: {np.max(quality_scores):.1f}")
+                summary.append(f"  Minimum: {np.min(quality_scores):.1f}")
                 summary.append("")
             
-            # 常见问题统计
+            # Common issues statistics
             all_warnings = []
             all_errors = []
             for result in batch_results:
@@ -321,17 +321,17 @@ class PredictionPipeline:
                 all_errors.extend(result.get('errors', []))
             
             if all_errors:
-                summary.append("常见错误:")
+                summary.append("Common errors:")
                 error_counts = {}
                 for error in all_errors:
                     error_counts[error] = error_counts.get(error, 0) + 1
                 for error, count in sorted(error_counts.items(), key=lambda x: x[1], reverse=True)[:5]:
-                    summary.append(f"  {error} (出现{count}次)")
+                    summary.append(f"  {error} (occurred {count} times)")
                 summary.append("")
             
             summary.append("="*60)
             
-            # 保存摘要
+            # Save summary
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
             summary_dir = "batch_summaries"
             os.makedirs(summary_dir, exist_ok=True)
@@ -340,14 +340,14 @@ class PredictionPipeline:
             with open(summary_file, 'w', encoding='utf-8') as f:
                 f.write("\n".join(summary))
             
-            self.logger.info(f"批量执行摘要已保存到: {summary_file}")
+            self.logger.info(f"Batch execution summary saved to: {summary_file}")
             
         except Exception as e:
-            self.logger.error(f"生成批量摘要失败: {str(e)}")
+            self.logger.error(f"Failed to generate batch summary: {str(e)}")
 
-# 使用示例和测试
+# Usage examples and testing
 if __name__ == "__main__":
-    # 数据库配置
+    # Database configuration
     db_config = {
         'host': 'localhost',
         'database': 'sensor_data',
@@ -355,14 +355,14 @@ if __name__ == "__main__":
         'password': 'password'
     }
     
-    # 创建自定义业务规则
+    # Create custom business rules
     custom_rules = BusinessRules(
         co2_range=(300, 1500),
         temperature_range=(16, 32),
         comfort_co2_threshold=800
     )
     
-    # 创建预测管道
+    # Create prediction pipeline
     pipeline = PredictionPipeline(
         model_path="checkpoints/best_model.ckpt",
         db_config=db_config,
@@ -370,7 +370,7 @@ if __name__ == "__main__":
         quality_threshold=75.0
     )
     
-    # 运行单次预测
+    # Run single prediction
     result = pipeline.run_prediction_with_quality_check(
         start_date="2025-07-20",
         end_date="2025-07-27",

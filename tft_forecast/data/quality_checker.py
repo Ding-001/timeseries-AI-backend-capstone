@@ -25,10 +25,10 @@ class DataQualityChecker:
     
     def __init__(self, config: Dict[str, Any] = None):
         """
-        初始化数据质量检查器
+        Initialize data quality checker
         
         Args:
-            config: 质量检查配置
+            config: Quality check configuration
         """
         self.config = config or QUALITY_CONFIG
         self.feature_config = FEATURE_CONFIG
@@ -38,13 +38,13 @@ class DataQualityChecker:
     
     def check_data_quality(self, df: pd.DataFrame) -> Dict[str, Any]:
         """
-        执行完整的数据质量检查
+        Execute complete data quality check
         
         Args:
-            df: 待检查的数据框
+            df: DataFrame to be checked
             
         Returns:
-            Dict: 质量检查结果
+            Dict: Quality check results
         """
         logger.info("Starting data quality check...")
         
@@ -54,28 +54,28 @@ class DataQualityChecker:
             "checks": {}
         }
         
-        # 1. 基本信息检查
+        # 1. Basic information check
         results["checks"]["basic_info"] = self._check_basic_info(df)
         
-        # 2. 缺失值检查
+        # 2. Missing values check
         results["checks"]["missing_values"] = self._check_missing_values(df)
         
-        # 3. 数据范围检查
+        # 3. Data range check
         results["checks"]["value_ranges"] = self._check_value_ranges(df)
         
-        # 4. 异常值检查
+        # 4. Outliers check
         results["checks"]["outliers"] = self._check_outliers(df)
         
-        # 5. 时间连续性检查
+        # 5. Time continuity check
         results["checks"]["time_continuity"] = self._check_time_continuity(df)
         
-        # 6. 重复数据检查
+        # 6. Duplicate data check
         results["checks"]["duplicates"] = self._check_duplicates(df)
         
-        # 7. 生成总体质量评分
+        # 7. Generate overall quality score
         results["overall_score"] = self._calculate_quality_score(results["checks"])
         
-        # 8. 生成建议
+        # 8. Generate recommendations
         results["recommendations"] = self._generate_recommendations(results["checks"])
         
         self._log_quality_summary(results)
@@ -83,7 +83,7 @@ class DataQualityChecker:
         return results
     
     def _check_basic_info(self, df: pd.DataFrame) -> Dict[str, Any]:
-        """检查基本信息"""
+        """Check basic information"""
         info = {
             "total_records": len(df),
             "total_columns": len(df.columns),
@@ -100,7 +100,7 @@ class DataQualityChecker:
         return info
     
     def _check_missing_values(self, df: pd.DataFrame) -> Dict[str, Any]:
-        """检查缺失值"""
+        """Check missing values"""
         missing_info = {}
         total_records = len(df)
         
@@ -114,7 +114,7 @@ class DataQualityChecker:
                 "status": "ok" if missing_ratio < self.config["missing_threshold"] else "warning"
             }
         
-        # 统计
+        # Statistics
         total_missing = sum(info["count"] for info in missing_info.values())
         critical_columns = [col for col, info in missing_info.items() 
                           if info["status"] == "warning"]
@@ -127,7 +127,7 @@ class DataQualityChecker:
         }
     
     def _check_value_ranges(self, df: pd.DataFrame) -> Dict[str, Any]:
-        """检查数值范围"""
+        """Check value ranges"""
         range_info = {}
         
         for col in self.target_columns:
@@ -155,7 +155,7 @@ class DataQualityChecker:
         return range_info
     
     def _check_outliers(self, df: pd.DataFrame) -> Dict[str, Any]:
-        """检查异常值"""
+        """Check outliers"""
         outlier_info = {}
         
         for col in self.target_columns:
@@ -183,7 +183,7 @@ class DataQualityChecker:
         return outlier_info
     
     def _check_time_continuity(self, df: pd.DataFrame) -> Dict[str, Any]:
-        """检查时间连续性"""
+        """Check time continuity"""
         continuity_info = {}
         
         for room in df['space_identifier'].unique():
@@ -192,13 +192,13 @@ class DataQualityChecker:
             if len(room_data) < 2:
                 continue
             
-            # 计算时间间隔
+            # Calculate time intervals
             time_diffs = room_data['timeslot'].diff().dropna()
             
-            # 预期间隔是30分钟
+            # Expected interval is 30 minutes
             expected_interval = timedelta(minutes=30)
             
-            # 找出间隔异常的位置
+            # Find positions with abnormal intervals
             gaps = time_diffs[time_diffs > expected_interval * self.config["time_gap_threshold"]]
             
             continuity_info[room] = {
@@ -211,8 +211,8 @@ class DataQualityChecker:
         return continuity_info
     
     def _check_duplicates(self, df: pd.DataFrame) -> Dict[str, Any]:
-        """检查重复数据"""
-        # 基于时间戳和房间的重复检查
+        """Check duplicate data"""
+        # Duplicate check based on timestamp and room
         duplicates = df.duplicated(subset=['timeslot', 'space_identifier'], keep='first')
         duplicate_count = duplicates.sum()
         
@@ -223,65 +223,65 @@ class DataQualityChecker:
         }
     
     def _calculate_quality_score(self, checks: Dict[str, Any]) -> float:
-        """计算整体质量评分 (0-100)"""
+        """Calculate overall quality score (0-100)"""
         score = 100.0
         
-        # 缺失值扣分
+        # Missing values penalty
         if checks["missing_values"]["overall_status"] == "warning":
             score -= 20
         
-        # 数值范围扣分
+        # Value range penalty
         range_warnings = sum(1 for info in checks["value_ranges"].values() 
                            if info["status"] == "warning")
         score -= range_warnings * 10
         
-        # 异常值扣分
+        # Outliers penalty
         outlier_warnings = sum(1 for info in checks["outliers"].values() 
                              if info["status"] == "warning")
         score -= outlier_warnings * 5
         
-        # 时间连续性扣分
+        # Time continuity penalty
         continuity_warnings = sum(1 for info in checks["time_continuity"].values() 
                                 if info["status"] == "warning")
         score -= continuity_warnings * 10
         
-        # 重复数据扣分
+        # Duplicate data penalty
         if checks["duplicates"]["status"] == "warning":
             score -= 15
         
         return max(0.0, score)
     
     def _generate_recommendations(self, checks: Dict[str, Any]) -> List[str]:
-        """生成改进建议"""
+        """Generate improvement recommendations"""
         recommendations = []
         
-        # 缺失值建议
+        # Missing values recommendations
         if checks["missing_values"]["critical_columns"]:
             recommendations.append(
-                f"处理缺失值：{', '.join(checks['missing_values']['critical_columns'])}"
+                f"Handle missing values: {', '.join(checks['missing_values']['critical_columns'])}"
             )
         
-        # 数值范围建议
+        # Value range recommendations
         range_issues = [col for col, info in checks["value_ranges"].items() 
                        if info["status"] == "warning"]
         if range_issues:
-            recommendations.append(f"检查数值范围异常：{', '.join(range_issues)}")
+            recommendations.append(f"Check value range anomalies: {', '.join(range_issues)}")
         
-        # 异常值建议
+        # Outliers recommendations
         outlier_issues = [col for col, info in checks["outliers"].items() 
                          if info["status"] == "warning"]
         if outlier_issues:
-            recommendations.append(f"处理异常值：{', '.join(outlier_issues)}")
+            recommendations.append(f"Handle outliers: {', '.join(outlier_issues)}")
         
-        # 时间连续性建议
+        # Time continuity recommendations
         continuity_issues = [room for room, info in checks["time_continuity"].items() 
                            if info["status"] == "warning"]
         if continuity_issues:
-            recommendations.append(f"修复时间间隔：{', '.join(continuity_issues)}")
+            recommendations.append(f"Fix time intervals: {', '.join(continuity_issues)}")
         
-        # 重复数据建议
+        # Duplicate data recommendations
         if checks["duplicates"]["status"] == "warning":
-            recommendations.append("清理重复数据")
+            recommendations.append("Clean duplicate data")
         
         return recommendations
     

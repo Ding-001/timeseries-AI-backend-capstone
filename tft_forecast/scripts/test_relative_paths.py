@@ -101,9 +101,9 @@ def test_project_structure():
     all_good = True
     for check, desc in checks:
         if check:
-            print(f"  ✅ {desc}")
+            print(f"  Success {desc}")
         else:
-            print(f"  ❌ {desc}")
+            print(f"  Error {desc}")
             all_good = False
     
     return all_good

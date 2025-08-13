@@ -50,7 +50,7 @@ def check_system_health(**context):
     try:
         from monitoring.system_monitor import SystemMonitor
         
-        # 数据库配置（从Airflow变量获取）
+        # Database configuration (from Airflow variables)
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -62,21 +62,21 @@ def check_system_health(**context):
         monitor = SystemMonitor(db_config)
         health = monitor.check_system_health()
         
-        # 检查关键指标
+        # Check key metrics
         if not health.overall_healthy:
-            error_msg = f"系统健康检查失败: {health.alerts}"
+            error_msg = f"System health check failed: {health.alerts}"
             logger.error(error_msg)
             raise Exception(error_msg)
         
-        # 检查资源使用率
+        # Check resource usage
         if health.cpu_usage > 90 or health.memory_usage > 95:
-            error_msg = f"系统资源不足: CPU {health.cpu_usage}%, 内存 {health.memory_usage}%"
+            error_msg = f"Insufficient system resources: CPU {health.cpu_usage}%, Memory {health.memory_usage}%"
             logger.error(error_msg)
             raise Exception(error_msg)
         
-        logger.info(f"系统健康检查通过: CPU {health.cpu_usage}%, 内存 {health.memory_usage}%")
+        logger.info(f"System health check passed: CPU {health.cpu_usage}%, Memory {health.memory_usage}%")
         
-        # 将健康状态推送到XCom
+        # Push health status to XCom
         context['task_instance'].xcom_push(key='system_health', value={
             'overall_healthy': health.overall_healthy,
             'cpu_usage': health.cpu_usage,
@@ -89,46 +89,46 @@ def check_system_health(**context):
         return True
         
     except Exception as e:
-        logger.error(f"系统健康检查失败: {e}")
+        logger.error(f"System health check failed: {e}")
         raise
 
 def check_data_availability(**context):
-    """检查数据可用性"""
+    """Check data availability"""
     try:
         from data.data_loader import IAQDataLoader
         
         loader = IAQDataLoader()
         data_info = loader.get_data_info()
         
-        # 检查数据时效性
+        # Check data timeliness
         latest_time = data_info['time_range']['max_time']
         time_diff = datetime.now() - latest_time
         
         if time_diff > timedelta(hours=6):
-            error_msg = f"数据过期: 最新数据时间 {latest_time}, 距现在 {time_diff}"
+            error_msg = f"Data expired: Latest data time {latest_time}, time difference {time_diff}"
             logger.error(error_msg)
             raise Exception(error_msg)
         
-        # 检查数据完整性
-        min_records = 1000  # 最少记录数
+        # Check data completeness
+        min_records = 1000  # Minimum record count
         if data_info['total_records'] < min_records:
-            error_msg = f"数据不足: 总记录数 {data_info['total_records']} < {min_records}"
+            error_msg = f"Insufficient data: Total records {data_info['total_records']} < {min_records}"
             logger.error(error_msg)
             raise Exception(error_msg)
         
-        logger.info(f"数据可用性检查通过: {data_info['total_records']} 条记录")
+        logger.info(f"Data availability check passed: {data_info['total_records']} records")
         
-        # 推送数据信息到XCom
+        # Push data info to XCom
         context['task_instance'].xcom_push(key='data_info', value=data_info)
         
         return True
         
     except Exception as e:
-        logger.error(f"数据可用性检查失败: {e}")
+        logger.error(f"Data availability check failed: {e}")
         raise
 
 def validate_model_files(**context):
-    """验证模型文件"""
+    """Validate model files"""
     try:
         required_files = [
             "checkpoints/best_model.ckpt",
@@ -143,63 +143,63 @@ def validate_model_files(**context):
                 missing_files.append(file_path)
         
         if missing_files:
-            error_msg = f"模型文件缺失: {missing_files}"
+            error_msg = f"Model files missing: {missing_files}"
             logger.error(error_msg)
             raise Exception(error_msg)
         
-        # 检查文件大小（避免空文件）
+        # Check file size (avoid empty files)
         for file_path in required_files:
             full_path = os.path.join(TFT_PROJECT_PATH, file_path)
             file_size = os.path.getsize(full_path)
-            if file_size < 1024:  # 小于1KB
-                error_msg = f"模型文件异常小: {file_path} ({file_size} bytes)"
+            if file_size < 1024:  # Less than 1KB
+                error_msg = f"Model file abnormally small: {file_path} ({file_size} bytes)"
                 logger.error(error_msg)
                 raise Exception(error_msg)
         
-        logger.info("模型文件验证通过")
+        logger.info("Model file validation passed")
         return True
         
     except Exception as e:
-        logger.error(f"模型文件验证失败: {e}")
+        logger.error(f"Model file validation failed: {e}")
         raise
 
 def run_prediction(**context):
-    """执行预测"""
+    """Execute prediction"""
     try:
-        # 切换到项目目录
+        # Switch to project directory
         os.chdir(TFT_PROJECT_PATH)
         
         from prediction.predictor import TFTPredictor
         
-        # 创建预测器
+        # Create predictor
         predictor = TFTPredictor()
         
-        # 执行预测
+        # Execute prediction
         success = predictor.predict_and_save()
         
         if not success:
-            error_msg = "预测执行失败"
+            error_msg = "Prediction execution failed"
             logger.error(error_msg)
             raise Exception(error_msg)
         
-        logger.info("预测执行成功")
+        logger.info("Prediction execution successful")
         
-        # 推送预测结果信息到XCom
+        # Push prediction result info to XCom
         context['task_instance'].xcom_push(key='prediction_success', value=True)
         
         return True
         
     except Exception as e:
-        logger.error(f"预测执行失败: {e}")
+        logger.error(f"Prediction execution failed: {e}")
         raise
 
 def validate_prediction_quality(**context):
-    """验证预测质量"""
+    """Validate prediction quality"""
     try:
         from prediction.quality_checker import PredictionQualityChecker, BusinessRules
         from prediction.db_writer import PredictionDBWriter
         
-        # 创建业务规则
+        # Create business rules
         business_rules = BusinessRules(
             co2_range=(300, 1500),
             temperature_range=(16, 32),
@@ -208,45 +208,45 @@ def validate_prediction_quality(**context):
             comfort_co2_threshold=800
         )
         
-        # 获取最新预测数据
+        # Get latest prediction data
         db_writer = PredictionDBWriter()
         latest_predictions = db_writer.get_latest_predictions(limit=1000)
         
         if latest_predictions.empty:
-            error_msg = "没有找到预测数据进行质量检查"
+            error_msg = "No prediction data found for quality check"
             logger.error(error_msg)
             raise Exception(error_msg)
         
-        # 执行质量检查
+        # Execute quality check
         quality_checker = PredictionQualityChecker(business_rules)
         quality_result = quality_checker.check_prediction_quality(latest_predictions)
         
-        # 检查质量分数
+        # Check quality score
         min_quality_score = float(Variable.get("MIN_QUALITY_SCORE", "70.0"))
         if quality_result.confidence_score < min_quality_score:
-            error_msg = f"预测质量不达标: {quality_result.confidence_score} < {min_quality_score}"
+            error_msg = f"Prediction quality below standard: {quality_result.confidence_score} < {min_quality_score}"
             logger.warning(error_msg)
-            # 注意：这里使用warning而不是error，允许流程继续，但会记录问题
+            # Note: Using warning instead of error, allowing process to continue while logging the issue
         
-        logger.info(f"预测质量检查完成: 得分 {quality_result.confidence_score}")
+        logger.info(f"Prediction quality check completed: score {quality_result.confidence_score}")
         
-        # 推送质量信息到XCom
+        # Push quality info to XCom
         context['task_instance'].xcom_push(key='quality_score', value=quality_result.confidence_score)
         context['task_instance'].xcom_push(key='quality_passed', value=quality_result.passed)
         
         return True
         
     except Exception as e:
-        logger.error(f"预测质量验证失败: {e}")
+        logger.error(f"Prediction quality validation failed: {e}")
         raise
 
 def check_and_alert(**context):
-    """检查系统状态并发送警报"""
+    """Check system status and send alerts"""
     try:
         from monitoring.alert_manager import AlertManager
         from monitoring.system_monitor import SystemMonitor
         
-        # 数据库配置
+        # Database configuration
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -255,39 +255,39 @@ def check_and_alert(**context):
             'password': Variable.get("DB_PASSWORD", "changethis")
         }
         
-        # 创建监控器和警报管理器
+        # Create monitor and alert manager
         system_monitor = SystemMonitor(db_config)
         alert_manager = AlertManager()
         
-        # 执行监控和警报检查
+        # Execute monitoring and alert check
         result = alert_manager.monitor_and_alert(system_monitor)
         
-        # 如果有严重警报，发送通知
+        # If there are critical alerts, send notifications
         triggered_alerts = result.get('triggered_alerts', [])
         critical_alerts = [a for a in triggered_alerts if a['level'] == 'critical']
         
         if critical_alerts:
-            logger.warning(f"发现 {len(critical_alerts)} 个严重警报")
-            # 这里可以集成更多的通知机制
+            logger.warning(f"Found {len(critical_alerts)} critical alerts")
+            # Additional notification mechanisms can be integrated here
         
-        logger.info(f"监控检查完成，触发 {len(triggered_alerts)} 个警报")
+        logger.info(f"Monitoring check completed, triggered {len(triggered_alerts)} alerts")
         
-        # 推送警报信息到XCom
+        # Push alert info to XCom
         context['task_instance'].xcom_push(key='alerts_count', value=len(triggered_alerts))
         context['task_instance'].xcom_push(key='critical_alerts_count', value=len(critical_alerts))
         
         return True
         
     except Exception as e:
-        logger.error(f"监控和警报检查失败: {e}")
+        logger.error(f"Monitoring and alert check failed: {e}")
         raise
 
 def cleanup_old_data(**context):
-    """清理旧数据"""
+    """Clean up old data"""
     try:
         from monitoring.ops_toolkit import OpsToolkit
         
-        # 数据库配置
+        # Database configuration
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -298,110 +298,110 @@ def cleanup_old_data(**context):
         
         ops = OpsToolkit(db_config)
         
-        # 执行轻量级维护（不包括完整清理）
+        # Execute lightweight maintenance (excluding complete cleanup)
         result = ops.maintenance_routine(full_cleanup=False)
         
         if not result['success']:
-            logger.warning(f"维护任务部分失败: {result.get('error', '未知错误')}")
+            logger.warning(f"Maintenance task partially failed: {result.get('error', 'Unknown error')}")
         
-        logger.info("数据清理完成")
+        logger.info("Data cleanup completed")
         
-        # 推送清理结果到XCom
+        # Push cleanup result to XCom
         context['task_instance'].xcom_push(key='cleanup_result', value=result)
         
         return True
         
     except Exception as e:
-        logger.error(f"数据清理失败: {e}")
-        # 清理失败不应该阻止整个流程
+        logger.error(f"Data cleanup failed: {e}")
+        # Cleanup failure should not block the entire process
         return True
 
 def send_success_notification(**context):
-    """发送成功通知"""
+    """Send success notification"""
     try:
-        # 从XCom获取任务结果
+        # Get task results from XCom
         ti = context['task_instance']
         
         system_health = ti.xcom_pull(task_ids='check_system_health', key='system_health')
         quality_score = ti.xcom_pull(task_ids='validate_prediction_quality', key='quality_score')
         alerts_count = ti.xcom_pull(task_ids='check_and_alert', key='alerts_count')
         
-        # 构建通知消息
+        # Build notification message
         message = f"""
-TFT预测流水线执行成功
+TFT prediction pipeline executed successfully
 
-执行时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-系统健康: {'正常' if system_health.get('overall_healthy') else '异常'}
-预测质量: {quality_score:.1f}/100
-触发警报: {alerts_count} 个
+Execution time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+System health: {'Normal' if system_health.get('overall_healthy') else 'Abnormal'}
+Prediction quality: {quality_score:.1f}/100
+Triggered alerts: {alerts_count}
 
-流水线已成功完成所有任务。
+Pipeline has successfully completed all tasks.
         """.strip()
         
-        logger.info("预测流水线执行成功")
+        logger.info("Prediction pipeline executed successfully")
         logger.info(message)
         
-        # 这里可以集成邮件、Slack等通知方式
-        # 例如：send_email(message) 或 send_slack_message(message)
+        # Email, Slack and other notification methods can be integrated here
+        # For example: send_email(message) or send_slack_message(message)
         
         return True
         
     except Exception as e:
-        logger.error(f"发送成功通知失败: {e}")
-        return True  # 通知失败不应该影响流程
+        logger.error(f"Failed to send success notification: {e}")
+        return True  # Notification failure should not affect the process
 
-# 定义任务
+# Define tasks
 
-# 1. 系统健康检查
+# 1. System health check
 task_check_health = PythonOperator(
     task_id='check_system_health',
     python_callable=check_system_health,
     dag=dag
 )
 
-# 2. 数据可用性检查
+# 2. Data availability check
 task_check_data = PythonOperator(
     task_id='check_data_availability',
     python_callable=check_data_availability,
     dag=dag
 )
 
-# 3. 模型文件验证
+# 3. Model file validation
 task_validate_models = PythonOperator(
     task_id='validate_model_files',
     python_callable=validate_model_files,
     dag=dag
 )
 
-# 4. 执行预测
+# 4. Execute prediction
 task_run_prediction = PythonOperator(
     task_id='run_prediction',
     python_callable=run_prediction,
     dag=dag
 )
 
-# 5. 预测质量验证
+# 5. Prediction quality validation
 task_validate_quality = PythonOperator(
     task_id='validate_prediction_quality',
     python_callable=validate_prediction_quality,
     dag=dag
 )
 
-# 6. 监控和警报
+# 6. Monitoring and alerts
 task_check_alerts = PythonOperator(
     task_id='check_and_alert',
     python_callable=check_and_alert,
     dag=dag
 )
 
-# 7. 清理旧数据
+# 7. Clean up old data
 task_cleanup = PythonOperator(
     task_id='cleanup_old_data',
     python_callable=cleanup_old_data,
     dag=dag
 )
 
-# 8. 发送成功通知
+# 8. Send success notification
 task_notify_success = PythonOperator(
     task_id='send_success_notification',
     python_callable=send_success_notification,
@@ -409,26 +409,26 @@ task_notify_success = PythonOperator(
     dag=dag
 )
 
-# 9. 备用任务：Bash命令执行预测（如果Python任务失败）
+# 9. Backup task: Bash command execute prediction (if Python task fails)
 task_backup_prediction = BashOperator(
     task_id='backup_prediction_bash',
     bash_command=f'cd {TFT_PROJECT_PATH} && python -m prediction.predictor',
     dag=dag
 )
 
-# 定义任务依赖关系
-# 并行执行初始检查
+# Define task dependencies
+# Execute initial checks in parallel
 [task_check_health, task_check_data, task_validate_models] >> task_run_prediction
 
-# 预测完成后的后续任务
+# Follow-up tasks after prediction completion
 task_run_prediction >> [task_validate_quality, task_check_alerts]
 
-# 质量验证和警报检查完成后进行清理
+# Perform cleanup after quality validation and alert check completion
 [task_validate_quality, task_check_alerts] >> task_cleanup
 
-# 所有任务完成后发送通知
+# Send notification after all tasks are completed
 task_cleanup >> task_notify_success
 
-# 如果主预测任务失败，尝试备用方案
+# If main prediction task fails, try backup solution
 task_run_prediction >> task_backup_prediction
 task_backup_prediction >> task_validate_quality

@@ -9,24 +9,24 @@ services:
     restart: unless-stopped
     
     environment:
-      # 数据库配置 - 连接到ETL数据库
+      # Database configuration - connect to ETL database
       - POSTGRES_SERVER=host.docker.internal
       - POSTGRES_PORT=5433
       - POSTGRES_DB=app
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=changethis
       
-      # Kafka配置
+      # Kafka configuration
       - KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
       - KAFKA_TOPIC=tft_predictions
       
-      # 应用配置
+      # Application configuration
       - TFT_ENV=production
       - PYTHONPATH=/app
       - LOG_LEVEL=INFO
     
     volumes:
-      # 挂载模型和数据目录到宿主机（数据持久化）
+      # Mount model and data directories to host (data persistence)
       - ./models:/app/models
       - ./logs:/app/logs
       - ./checkpoints:/app/checkpoints
@@ -46,18 +46,13 @@ services:
       retries: 3
       start_period: 60s
 
-  # 快速测试服务 - 验证环境配置
+  # Quick test service - verify environment configuration
   tft-test:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: tft-test
-    command: ["python3", "-c", "
-import pytorch_lightning as pl, pytorch_forecasting as pf
-print('✅ Lightning验证完成:', pl.__version__, pf.__version__)
-import sys
-sys.exit(0)
-"]
+    command: ["python3", "-c", "import pytorch_lightning as pl, pytorch_forecasting as pf; print('Lightning verification completed:', pl.__version__, pf.__version__); import sys; sys.exit(0)"]
     
     environment:
       - TFT_ENV=testing
@@ -67,7 +62,7 @@ sys.exit(0)
       - tft-network
     
     profiles:
-      - test  # 使用 docker-compose --profile test up 启动
+      - test  # Use docker-compose --profile test up to start
 
 networks:
   tft-network:

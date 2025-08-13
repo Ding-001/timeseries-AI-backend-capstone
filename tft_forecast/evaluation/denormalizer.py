@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-反标准化器 - 使用训练时保存的标准化参数进行正确的反标准化
+Denormalizer - perform correct inverse normalization using parameters saved during training
 """
 
 import torch
@@ -12,14 +12,14 @@ from pathlib import Path
 
 
 class TFTDenormalizer:
-    """TFT模型的反标准化器"""
+    """Denormalizer for TFT model"""
     
     def __init__(self, dataset_path: str = "checkpoints/training_dataset.pkl"):
         """
-        初始化反标准化器
+        Initialize denormalizer
         
         Args:
-            dataset_path: 训练数据集文件路径
+            dataset_path: Training dataset file path
         """
         self.dataset_path = dataset_path
         self.target_normalizer = None
@@ -28,7 +28,7 @@ class TFTDenormalizer:
         self._load_normalizers()
     
     def _load_normalizers(self):
-        """加载训练时保存的标准化器"""
+        """Load normalizers saved during training"""
         try:
             with open(self.dataset_path, 'rb') as f:
                 dataset = pickle.load(f)
@@ -52,81 +52,81 @@ class TFTDenormalizer:
         groups: np.ndarray
     ) -> np.ndarray:
         """
-        使用groups信息进行反标准化
+        Denormalize using groups information
         
         Args:
-            y_standardized: 标准化的数据 [batch_size * pred_length, num_targets]
-            groups: 对应的组ID [batch_size * pred_length]
+            y_standardized: Standardized data [batch_size * pred_length, num_targets]
+            groups: Corresponding group IDs [batch_size * pred_length]
             
         Returns:
-            反标准化后的数据 [batch_size * pred_length, num_targets]
+            Denormalized data [batch_size * pred_length, num_targets]
         """
         if self.target_normalizer is None:
-            raise ValueError("标准化器未加载")
+            raise ValueError("Normalizer not loaded")
         
         num_samples, num_targets = y_standardized.shape
         y_denormalized = np.zeros_like(y_standardized)
         
-        # 对每个目标变量分别反标准化
+        # Denormalize for each target variable separately
         for target_idx, target_name in enumerate(self.target_names):
             normalizer = self.target_normalizer.normalizers[target_idx]
             
-            # 为每个样本进行反标准化
+            # Denormalize for each sample
             for sample_idx in range(num_samples):
                 group_id = groups[sample_idx]
                 standardized_value = y_standardized[sample_idx, target_idx]
                 
-                # 获取该组的标准化参数
+                # Get normalization parameters for this group
                 try:
                     params = normalizer.get_parameters(torch.tensor([group_id]))
                     if len(params) > 0:
-                        # params应该包含center和scale信息
-                        # 根据标准化公式: normalized = (original - center) / scale
-                        # 反标准化: original = normalized * scale + center
+                        # params should contain center and scale
+                        # Normalization: normalized = (original - center) / scale
+                        # Denormalization: original = normalized * scale + center
                         
-                        # 简化假设：使用第一个参数作为scale，第二个作为center
+                        # Simplified assumption: use first as center and second as scale
                         if len(params[0]) >= 2:
-                            center = params[0][0]  # 可能需要调整索引
-                            scale = params[0][1]   # 可能需要调整索引
+                            center = params[0][0]  # may need index adjustment
+                            scale = params[0][1]   # may need index adjustment
                         else:
-                            # 如果参数不足，使用简单的恒等变换
+                            # If parameters are insufficient, use identity transform
                             center = 0
                             scale = 1
                         
                         denormalized_value = standardized_value * scale + center
                         y_denormalized[sample_idx, target_idx] = denormalized_value
                     else:
-                        # 如果没有参数，保持原值
+                        # If no parameters, keep original value
                         y_denormalized[sample_idx, target_idx] = standardized_value
                         
                 except Exception as e:
                     print(f"WARNING Denormalization failed for {target_name} group {group_id}: {e}")
-                    # 保持原值
+                    # Keep original value
                     y_denormalized[sample_idx, target_idx] = standardized_value
         
         return y_denormalized
     
     def simple_denormalize(self, y_standardized: np.ndarray) -> np.ndarray:
         """
-        简化的反标准化方法 - 使用统计近似
+        Simplified denormalization method - using statistical approximation
         
         Args:
-            y_standardized: 标准化的数据 [batch_size * pred_length, num_targets]
+            y_standardized: Standardized data [batch_size * pred_length, num_targets]
             
         Returns:
-            反标准化后的数据 [batch_size * pred_length, num_targets]
+            Denormalized data [batch_size * pred_length, num_targets]
         """
         if self.target_normalizer is None:
-            raise ValueError("标准化器未加载")
+            raise ValueError("Normalizer not loaded")
         
         print("WARNING Using simplified denormalization method (statistical approximation)")
         
-        # 使用经验的反标准化参数（基于IAQ数据的典型范围）
+        # Use empirical denormalization parameters (based on typical IAQ ranges)
         typical_ranges = {
             'co2': {'mean': 800, 'std': 200},      # CO2: 400-1200 ppm
-            'temperature': {'mean': 22, 'std': 3}, # 温度: 18-26°C  
-            'humidity': {'mean': 50, 'std': 15},   # 湿度: 30-70%
-            'occupancy': {'mean': 2, 'std': 1.5}   # 占用率: 0-5人
+            'temperature': {'mean': 22, 'std': 3}, # Temperature: 18-26°C  
+            'humidity': {'mean': 50, 'std': 15},   # Humidity: 30-70%
+            'occupancy': {'mean': 2, 'std': 1.5}   # Occupancy: 0-5 people
         }
         
         num_samples, num_targets = y_standardized.shape
@@ -137,16 +137,16 @@ class TFTDenormalizer:
                 mean = typical_ranges[target_name]['mean']
                 std = typical_ranges[target_name]['std']
                 
-                # 反标准化: original = normalized * std + mean
+                # Denormalization: original = normalized * std + mean
                 y_denormalized[:, target_idx] = (
                     y_standardized[:, target_idx] * std + mean
                 )
                 
                 print(f"   {target_name}: μ={mean}, σ={std}")
             else:
-                # 如果没有典型范围，保持标准化值
+                # If no typical range, keep standardized value
                 y_denormalized[:, target_idx] = y_standardized[:, target_idx]
-                print(f"   {target_name}: 保持标准化值")
+                print(f"   {target_name}: keep standardized value")
         
         return y_denormalized
     
