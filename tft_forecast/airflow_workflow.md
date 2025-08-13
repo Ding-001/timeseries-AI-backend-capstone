@@ -66,7 +66,7 @@ Sun 05:00 - Training completes, v2 deployed as shadow
 Sun 06:00 - Shadow validation starts
   - Prediction DAG: continues using v1 (stable)
   - Validation DAG: uses v2 for prediction and metric collection
-Mon–Sat  - Ongoing hourly validation
+Mon-Sat  - Ongoing hourly validation
 ```
 
 ### Week 2: Auto-Switch

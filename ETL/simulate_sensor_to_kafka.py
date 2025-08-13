@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-模拟传感器数据发送到Kafka
-从C27_optimal_9rooms_84days_30min.csv读取数据，模拟实时发送
+Simulate sensor data sending to Kafka
+Read data from C27_optimal_9rooms_84days_30min.csv, simulate real-time sending
 """
 import sys
 import os
@@ -20,17 +20,17 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class SensorDataSimulator:
-    """传感器数据模拟器"""
+    """Sensor data simulator"""
     
     def __init__(self):
         self.kafka_topic = settings.KAFKA_TOPIC
         self.producer = self._init_kafka_producer()
         
-        # CSV数据文件路径
+        # CSV data file path
         self.csv_file = "/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/data/data_preprocessing/data_set/C27_optimal_9rooms_84days_30min.csv"
         
     def _init_kafka_producer(self):
-        """初始化Kafka生产者"""
+        """Initialize Kafka producer"""
         try:
             producer = KafkaProducer(
                 bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
@@ -46,15 +46,15 @@ class SensorDataSimulator:
             raise
     
     def load_source_data(self):
-        """加载源数据"""
+        """Load source data"""
         try:
             logger.info(f"🔄 加载源数据: {self.csv_file}")
             df = pd.read_csv(self.csv_file)
             
-            # 转换时间格式
+            # Convert time format
             df['Timeslot'] = pd.to_datetime(df['Timeslot'])
             
-            # 按时间排序
+            # Sort by time
             df = df.sort_values('Timeslot')
             
             logger.info(f"✅ 数据加载完成: {len(df):,} 条记录")
@@ -69,7 +69,7 @@ class SensorDataSimulator:
             raise
     
     def create_kafka_message(self, row):
-        """创建Kafka消息"""
+        """Create Kafka message"""
         message = {
             "Timeslot": row['Timeslot'].strftime('%Y-%m-%d %H:%M:%S'),
             "SpaceIdentifier": row['SpaceIdentifier'],
@@ -83,7 +83,7 @@ class SensorDataSimulator:
         return message
     
     def send_to_kafka(self, message, key=None):
-        """发送消息到Kafka"""
+        """Send message to Kafka"""
         try:
             if key is None:
                 key = f"{message['SpaceIdentifier']}_{message['Metric']}"
@@ -94,7 +94,7 @@ class SensorDataSimulator:
                 key=key
             )
             
-            # 等待发送完成
+            # Wait for sending completion
             future.get(timeout=10)
             return True
             
@@ -106,7 +106,7 @@ class SensorDataSimulator:
             return False
     
     def simulate_batch_data(self, batch_size=100, max_records=None):
-        """批量模拟数据（适合测试）"""
+        """Batch simulate data (suitable for testing)"""
         logger.info("🚀 开始批量数据模拟...")
         
         try:
@@ -130,14 +130,14 @@ class SensorDataSimulator:
                     else:
                         failed_count += 1
                 
-                # 记录进度
+                # Record progress
                 if (i // batch_size + 1) % 10 == 0:
                     logger.info(f"已处理 {i + len(batch_df):,} / {len(df):,} 条记录")
                 
-                # 短暂休息避免过载
+                # Brief rest to avoid overload
                 time.sleep(0.01)
             
-            # 确保所有消息发送完成
+            # Ensure all messages are sent
             self.producer.flush()
             
             logger.info(f"✅ 批量模拟完成")
@@ -154,7 +154,7 @@ class SensorDataSimulator:
                 self.producer.close()
     
     def simulate_realtime_data(self, speed_factor=1.0, max_duration_minutes=5):
-        """实时模拟数据（按实际时间间隔发送）"""
+        """Real-time data simulation (send at actual time intervals)"""
         logger.info(f"🚀 开始实时数据模拟（速度倍数: {speed_factor}x，最大时长: {max_duration_minutes}分钟）...")
         
         try:
@@ -167,12 +167,12 @@ class SensorDataSimulator:
             for _, row in df.iterrows():
                 current_timeslot = row['Timeslot']
                 
-                # 检查是否超时
+                # Check if timeout
                 if time.time() - start_time > max_duration_minutes * 60:
                     logger.info(f"⏰ 达到最大时长 {max_duration_minutes} 分钟，停止模拟")
                     break
                 
-                # 计算时间间隔
+                # Calculate time interval
                 if last_timeslot is not None:
                     time_diff = (current_timeslot - last_timeslot).total_seconds()
                     if time_diff > 0:
@@ -180,20 +180,20 @@ class SensorDataSimulator:
                         if sleep_time > 0.001:  # 最小间隔1ms
                             time.sleep(min(sleep_time, 1))  # 最大间隔1秒
                 
-                # 发送消息
+                # Send message
                 message = self.create_kafka_message(row)
                 
                 if self.send_to_kafka(message):
                     sent_count += 1
                     
-                    # 定期记录进度
+                    # Record progress periodically
                     if sent_count % 100 == 0:
                         elapsed = time.time() - start_time
                         logger.info(f"已发送 {sent_count} 条消息，运行时间: {elapsed:.1f}秒")
                 
                 last_timeslot = current_timeslot
             
-            # 确保所有消息发送完成
+            # Ensure all messages are sent
             self.producer.flush()
             
             total_time = time.time() - start_time
@@ -211,20 +211,20 @@ class SensorDataSimulator:
                 self.producer.close()
 
 def main():
-    """主函数"""
+    """Main function"""
     import argparse
     
-    parser = argparse.ArgumentParser(description='传感器数据模拟器')
+    parser = argparse.ArgumentParser(description='Sensor data simulator')
     parser.add_argument('--mode', choices=['batch', 'realtime'], default='batch',
-                       help='模拟模式: batch=批量, realtime=实时')
+                       help='Simulation mode: batch=batch, realtime=real-time')
     parser.add_argument('--batch-size', type=int, default=100,
-                       help='批量模式的批次大小')
+                       help='Batch size for batch mode')
     parser.add_argument('--max-records', type=int,
-                       help='最大记录数（用于测试）')
+                       help='Maximum records (for testing)')
     parser.add_argument('--speed-factor', type=float, default=1.0,
-                       help='实时模式的速度倍数')
+                       help='Speed factor for real-time mode')
     parser.add_argument('--max-duration', type=int, default=5,
-                       help='实时模式的最大运行时长（分钟）')
+                       help='Maximum runtime for real-time mode (minutes)')
     
     args = parser.parse_args()
     

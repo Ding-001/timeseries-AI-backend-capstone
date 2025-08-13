@@ -458,7 +458,7 @@ def generate_training_report(training_results: Dict[str, Any], evaluation_result
     lr_cols = [col for col in metrics_df.columns if 'lr' in col.lower()]
     if lr_cols:
         for col in lr_cols:
-            plt.plot(metrics_df['epoch'], metrics_df[col], label='学习率', linewidth=2)
+            plt.plot(metrics_df['epoch'], metrics_df[col], label='Learning Rate', linewidth=2)
         plt.xlabel('Epoch')
         plt.ylabel('Learning Rate')
         plt.title('Learning rate curve')
@@ -653,7 +653,7 @@ def evaluate_model(model: TemporalFusionTransformer, test_dataset: TimeSeriesDat
         else:
             raise ValueError(f"Cannot handle shape mismatch: actual value {y_true.shape} vs prediction {y_pred.shape}")
     
-    # 计算整体指标
+    # Calculate overall metrics
     mae_scores = []
     rmse_scores = []
     mape_scores = []
@@ -696,7 +696,7 @@ def evaluate_model(model: TemporalFusionTransformer, test_dataset: TimeSeriesDat
         else:
             logger.warning(f"No valid data points for {target}")
     
-    # 整体指标
+    # Overall metrics
     if mae_scores:
         evaluation_results['overall_mae'] = float(np.mean(mae_scores))
         evaluation_results['overall_rmse'] = float(np.mean(rmse_scores))

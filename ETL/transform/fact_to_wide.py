@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-长表到宽表的转换逻辑
+transform logic from fact table to wide table
 """
 import sys
 import os
@@ -19,7 +19,7 @@ from external.weather_api import WeatherDataService
 from external.academic_calendar import AcademicCalendarService
 from external.holidays import HolidaysService
 
-# 设置日志
+# set up logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -30,26 +30,26 @@ Session = sessionmaker(bind=engine)
 
 
 class FactToWideTransformer:
-    """长表到宽表转换器"""
+    """fact table to wide table transformer"""
     
     def __init__(self):
         self.weather_service = WeatherDataService()
         self.calendar_service = AcademicCalendarService()
         self.holidays_service = HolidaysService()
-        # 存储平均值用于空值填充
+        # store average values for null filling
         self.avg_values = {}
     
     def transform_batch(self, start_time: datetime, end_time: datetime) -> Dict[str, Any]:
         """
-        转换指定时间范围的数据
+        transform data within the specified time range
         """
         session = Session()
         job_log = None
         
         try:
-            # 先计算历史平均值用于空值填充
+            # calculate historical average values for null filling
             self._calculate_average_values(session)
-            # 记录ETL任务开始
+            # record ETL task start
             job_log = ETLJobLog(
                 job_name="fact_to_wide_transform",
                 job_type="transform",
@@ -59,9 +59,9 @@ class FactToWideTransformer:
             session.add(job_log)
             session.commit()
             
-            logger.info(f"开始转换时间范围: {start_time} 到 {end_time}")
+            logger.info(f"start transforming data within the time range: {start_time} to {end_time}")
             
-            # 获取长表数据并按时间和空间分组
+            # get fact table data and group by (timeslot, space_identifier)
             fact_query = session.query(IAQFactV2).filter(
                 and_(
                     IAQFactV2.timeslot >= start_time,
@@ -70,10 +70,10 @@ class FactToWideTransformer:
             ).all()
             
             if not fact_query:
-                logger.info("没有找到需要转换的数据")
+                logger.info("no data found to transform")
                 return {"processed_records": 0}
             
-            # 按(timeslot, space_identifier)分组
+            # group by (timeslot, space_identifier)
             grouped_data = {}
             for record in fact_query:
                 key = (record.timeslot, record.space_identifier)
@@ -93,7 +93,7 @@ class FactToWideTransformer:
                 try:
                     wide_record = self._create_wide_record(data)
                     
-                    # 检查是否已存在记录
+                    # check if the record already exists
                     existing = session.query(IAQWideV2).filter(
                         and_(
                             IAQWideV2.timeslot == wide_record.timeslot,
@@ -102,13 +102,13 @@ class FactToWideTransformer:
                     ).first()
                     
                     if existing:
-                        # 更新现有记录
+                        # update existing record
                         for attr, value in wide_record.__dict__.items():
                             if not attr.startswith('_') and attr not in ['id']:
                                 setattr(existing, attr, value)
                         existing.updated_at = datetime.utcnow()
                     else:
-                        # 创建新记录
+                        # create new record
                         session.add(wide_record)
                     
                     processed_count += 1
@@ -119,7 +119,7 @@ class FactToWideTransformer:
             
             session.commit()
             
-            # 更新任务日志为成功
+            # update job log to success
             job_log.end_time = datetime.utcnow()
             job_log.status = "success"
             job_log.processed_records = processed_count
@@ -129,7 +129,7 @@ class FactToWideTransformer:
             return {"processed_records": processed_count}
             
         except Exception as e:
-            logger.error(f"转换过程中出错: {str(e)}")
+            logger.error(f"transform process error: {str(e)}")
             if job_log:
                 job_log.end_time = datetime.utcnow()
                 job_log.status = "failed"
@@ -140,7 +140,7 @@ class FactToWideTransformer:
             session.close()
     
     def _calculate_average_values(self, session):
-        """计算历史平均值用于空值填充"""
+        """calculate historical average values for null filling"""
         try:
             from sqlalchemy import func
             
@@ -155,11 +155,11 @@ class FactToWideTransformer:
             for metric, avg_value in avg_query:
                 self.avg_values[metric] = float(avg_value) if avg_value else 0.0
             
-            logger.info(f"计算得到平均值: {self.avg_values}")
+            logger.info(f"calculated average values: {self.avg_values}")
             
         except Exception as e:
-            logger.warning(f"计算平均值时出错: {e}")
-            # 设置默认平均值
+            logger.warning(f"error calculating average values: {e}")
+            # set default average values
             self.avg_values = {
                 'CO2': 450.0,
                 'Temperature': 22.0, 
@@ -168,17 +168,17 @@ class FactToWideTransformer:
             }
     
     def _create_wide_record(self, data: Dict[str, Any]) -> IAQWideV2:
-        """创建宽表记录"""
+        """create wide table record"""
         timeslot = data['timeslot']
         metrics = data['metrics']
         
-        # 基础IAQ指标 - 使用平均值填充空值
+        # basic IAQ metrics - use average values for null filling
         co2 = metrics.get('CO2') or self.avg_values.get('CO2')
         humidity = metrics.get('Humidity') or self.avg_values.get('Humidity')
         temperature = metrics.get('Temperature') or self.avg_values.get('Temperature')
         occupancy = metrics.get('Occupancy') or self.avg_values.get('Occupancy')
         
-        # 时间维度计算
+        # time dimension calculation
         year = timeslot.year
         month = timeslot.month
         day = timeslot.day
@@ -187,18 +187,18 @@ class FactToWideTransformer:
         day_of_week = timeslot.weekday() + 1  # 1-7，周一为1
         is_weekend = day_of_week in [6, 7]
         
-        # 时段分类
+        # time of day category
         time_of_day_category = self._get_time_category(hour)
         
-        # 占用率分类
+        # occupancy category
         occupancy_category = self._get_occupancy_category(occupancy)
         
-        # 获取外部数据
+        # get external data
         weather_data = self._get_weather_data(timeslot)
         calendar_data = self._get_calendar_data(timeslot)
         holiday_data = self._get_holiday_data(timeslot)
         
-        # 计算衍生特征
+        # calculate derived features
         temp_diff = None
         humidity_diff = None
         co2_diff = None
@@ -211,14 +211,14 @@ class FactToWideTransformer:
             if co2 and weather_data.get('outdoor_co2'):
                 co2_diff = float(co2) - weather_data['outdoor_co2']
         
-        # 创建宽表记录
+        # create wide table record
         wide_record = IAQWideV2(
             timeslot=timeslot,
             space_identifier=data['space_identifier'],
             level=data['level'],
             building_identifier=data['building_identifier'],
             
-            # IAQ指标
+            # IAQ metrics
             co2=co2,
             humidity=humidity,
             temperature=temperature,
@@ -233,23 +233,23 @@ class FactToWideTransformer:
             day_of_week=day_of_week,
             is_weekend=is_weekend,
             
-            # 时段和占用分类
+            # time of day and occupancy category
             time_of_day_category=time_of_day_category,
             occupancy_category=occupancy_category,
             
-            # 校历信息
+            # academic calendar information
             academic_term=calendar_data.get('term') if calendar_data else None,
             academic_week=calendar_data.get('week_number') if calendar_data else None,
             is_study_break=calendar_data.get('is_study_break', False) if calendar_data else False,
             is_exam_period=calendar_data.get('is_exam_period', False) if calendar_data else False,
             academic_event=calendar_data.get('event_name') if calendar_data else None,
             
-            # 节假日信息
+            # holiday information
             is_public_holiday=holiday_data.get('is_holiday', False) if holiday_data else False,
             holiday_name=holiday_data.get('holiday_name') if holiday_data else None,
             is_nsw_school_holiday=holiday_data.get('is_school_holiday', False) if holiday_data else False,
             
-            # 天气信息
+            # weather information
             outdoor_temperature=weather_data.get('outdoor_temperature') if weather_data else None,
             outdoor_humidity=weather_data.get('outdoor_humidity') if weather_data else None,
             outdoor_co2=weather_data.get('outdoor_co2') if weather_data else None,
@@ -258,7 +258,7 @@ class FactToWideTransformer:
             atmospheric_pressure=weather_data.get('atmospheric_pressure') if weather_data else None,
             uv_index=weather_data.get('uv_index') if weather_data else None,
             
-            # 衍生特征
+            # derived features
             temp_indoor_outdoor_diff=temp_diff,
             humidity_indoor_outdoor_diff=humidity_diff,
             co2_indoor_outdoor_diff=co2_diff,
@@ -270,7 +270,7 @@ class FactToWideTransformer:
         return wide_record
     
     def _get_time_category(self, hour: int) -> str:
-        """获取时段分类"""
+        """get time of day category"""
         if 6 <= hour < 12:
             return "morning"
         elif 12 <= hour < 18:
@@ -281,7 +281,7 @@ class FactToWideTransformer:
             return "night"
     
     def _get_occupancy_category(self, occupancy: Optional[float]) -> str:
-        """获取占用率分类"""
+        """get occupancy category"""
         if occupancy is None:
             return "unknown"
         
@@ -296,14 +296,14 @@ class FactToWideTransformer:
             return "high"
     
     def _get_weather_data(self, timeslot: datetime) -> Optional[Dict[str, Any]]:
-        """获取天气数据"""
+        """get weather data"""
         try:
             return self.weather_service.get_weather_data(timeslot)
         except Exception as e:
-            logger.warning(f"获取天气数据失败: {str(e)}")
-            # 返回默认的室外CO2浓度
+            logger.warning(f"get weather data failed: {str(e)}")
+            # return default outdoor CO2 concentration
             return {
-                'outdoor_co2': 420.0,  # 全球平均CO2浓度
+                'outdoor_co2': 420.0,  # global average CO2 concentration
                 'outdoor_temperature': None,
                 'outdoor_humidity': None,
                 'weather_condition': None,
@@ -313,27 +313,27 @@ class FactToWideTransformer:
             }
     
     def _get_calendar_data(self, timeslot: datetime) -> Optional[Dict[str, Any]]:
-        """获取校历数据"""
+        """get academic calendar data"""
         try:
             return self.calendar_service.get_calendar_data(timeslot)
         except Exception as e:
-            logger.warning(f"获取校历数据失败: {str(e)}")
+            logger.warning(f"get academic calendar data failed: {str(e)}")
             return None
     
     def _get_holiday_data(self, timeslot: datetime) -> Optional[Dict[str, Any]]:
-        """获取节假日数据"""
+        """get holiday data"""
         try:
             return self.holidays_service.get_holiday_data(timeslot)
         except Exception as e:
-            logger.warning(f"获取节假日数据失败: {str(e)}")
+            logger.warning(f"get holiday data failed: {str(e)}")
             return None
 
 
 def main():
-    """主函数"""
+    """main function"""
     transformer = FactToWideTransformer()
     
-    # 默认处理最近1小时的数据
+    # default: process the last 1 hour of data
     end_time = datetime.utcnow()
     start_time = end_time - timedelta(hours=1)
     
@@ -343,40 +343,40 @@ def main():
     
     try:
         result = transformer.transform_batch(start_time, end_time)
-        logger.info(f"转换完成: {result}")
+        logger.info(f"transform completed: {result}")
         
-        # 如果转换成功，触发TFT预测
+        # if transform is successful, trigger TFT prediction
         # if result.get("processed_records", 0) > 0:
         #     trigger_tft_prediction()  # Commented out for debugging
         
     except Exception as e:
-        logger.error(f"转换失败: {str(e)}")
+        logger.error(f"transform failed: {str(e)}")
         sys.exit(1)
 
 
 def trigger_tft_prediction():
-    """触发TFT预测任务"""
+    """trigger TFT prediction task"""
     try:
-        logger.info("🔄 触发TFT预测任务...")
+        logger.info("trigger TFT prediction task...")
         
-        # 调用TFT预测脚本
+        # call TFT prediction script
         import subprocess
         
         tft_cmd = [
             "python3", "/Users/dingshengyi/9900/tft_forecast/simple_prediction_test.py"
         ]
         
-        # 由于TFT在宿主机上运行，需要通过docker exec调用宿主机命令
-        # 这里我们创建一个标记文件，让外部监控程序处理TFT触发
+        # since TFT runs on the host machine, we need to call the host machine command through docker exec
+        # here we create a flag file, let the external monitoring program handle TFT triggering
         trigger_file = "/app/logs/tft_trigger.flag"
         
         with open(trigger_file, "w") as f:
             f.write(f"TFT_TRIGGER:{datetime.utcnow().isoformat()}\n")
         
-        logger.info(f"✅ TFT触发标记已创建: {trigger_file}")
+        logger.info(f"TFT trigger flag created: {trigger_file}")
         
     except Exception as e:
-        logger.error(f"❌ TFT预测触发失败: {str(e)}")
+        logger.error(f"TFT prediction trigger failed: {str(e)}")
 
 
 if __name__ == "__main__":

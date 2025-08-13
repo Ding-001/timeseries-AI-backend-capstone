@@ -327,7 +327,7 @@ for chunk in stream:
 ### Multi-turn Conversation
 ```python
 messages = [
-    {"role": "user", "content": "Which rooms have CO2超标？"}
+    {"role": "user", "content": "Which rooms have CO2 exceeding standards?"}
 ]
 
 response = client.chat.completions.create(model="iaq-model", messages=messages)

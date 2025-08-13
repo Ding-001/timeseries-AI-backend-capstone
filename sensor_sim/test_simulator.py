@@ -40,7 +40,7 @@ def test_data_loader():
         print("✓ Sample data:")
         print(sample)
         
-        # 显示时间范围
+        # Show time range
         time_range = loader.get_time_range()
         print(f"✓ Time range: {time_range}")
         
@@ -52,18 +52,18 @@ def test_data_loader():
 
 
 def test_kafka_producer():
-    """测试Kafka生产者（模拟模式）"""
+    """Test Kafka producer (simulation mode)"""
     print("\nTesting KafkaProducer...")
     
-    # 注意：这个测试需要实际的Kafka服务器
-    # 如果没有Kafka服务器，这个测试会失败
+    # Note: This test requires an actual Kafka server
+    # If no Kafka server is available, this test will fail
     try:
         producer = IAQKafkaProducer(
             bootstrap_servers="localhost:9092",
             topic="test_topic"
         )
         
-        # 测试数据
+        # Test data
         test_data = {
             'Timeslot': '2025-01-01T12:00:00',
             'SpaceIdentifier': 'Room_001',
@@ -71,7 +71,7 @@ def test_kafka_producer():
             'Value': 450.5
         }
         
-        # 发送测试数据
+        # Send test data
         success = producer.send_data(test_data, 'Room_001')
         
         if success:
@@ -91,7 +91,7 @@ def test_kafka_producer():
 
 
 def test_config_loading():
-    """测试配置加载"""
+    """Test configuration loading"""
     print("\nTesting configuration loading...")
     
     import yaml
@@ -116,11 +116,11 @@ def test_config_loading():
 
 
 def test_dry_run():
-    """测试干运行模式"""
+    """Test dry run mode"""
     print("\nTesting dry run simulation...")
     
     try:
-        # 创建临时配置
+        # Create temporary configuration
         config = {
             'kafka': {
                 'bootstrap_servers': 'localhost:9092',
@@ -128,7 +128,7 @@ def test_dry_run():
             },
             'simulation': {
                 'data_path': './data/data_preprocessing/data_set/ C27_2025_IAQ_data_long.xlsx',
-                'acceleration_factor': 100,  # 高速运行
+                'acceleration_factor': 100,  # High speed run
                 'loop_forever': False,
                 'batch_size': 1
             },
@@ -138,7 +138,7 @@ def test_dry_run():
             }
         }
         
-        # 检查数据文件
+        # Check data file
         if not Path(config['simulation']['data_path']).exists():
             print(f"✗ Data file not found: {config['simulation']['data_path']}")
             return False
@@ -155,7 +155,7 @@ def test_dry_run():
 
 
 def main():
-    """主测试函数"""
+    """Main test function"""
     print("="*60)
     print("IAQ Sensor Simulator Test Suite")
     print("="*60)

@@ -259,7 +259,7 @@ def main():
     main function - run complete TFT training process
     """
 
-    print("=== TFT温度预测模型训练 ===")
+    print("=== TFT Temperature Prediction Model Training ===")
 
     # file paths
     train_path = "tft_data_temp_train.csv"

@@ -111,7 +111,7 @@ class SystemMonitor:
         if not prediction_status:
             alerts.append("Prediction data expired or missing")
         
-        # check prediction时效
+        # check prediction timeliness
         if last_prediction_time:
             age_hours = (datetime.now() - last_prediction_time).total_seconds() / 3600
             if age_hours > self.thresholds['max_prediction_age_hours']:
@@ -285,21 +285,21 @@ class SystemMonitor:
             
             # CO2 range check
             if row['min_co2'] < 300 or row['max_co2'] > 2000:
-                quality_issues.append(f"CO2范围异常: {row['min_co2']:.1f} - {row['max_co2']:.1f}")
+                quality_issues.append(f"CO2 range abnormal: {row['min_co2']:.1f} - {row['max_co2']:.1f}")
             
             # temperature range check
             if row['min_temp'] < 15 or row['max_temp'] > 35:
-                quality_issues.append(f"温度范围异常: {row['min_temp']:.1f} - {row['max_temp']:.1f}")
+                quality_issues.append(f"Temperature range abnormal: {row['min_temp']:.1f} - {row['max_temp']:.1f}")
             
             # coverage check
             expected_rooms = 6  # based on current system
             if row['covered_rooms'] < expected_rooms:
-                quality_issues.append(f"房间覆盖不足: {row['covered_rooms']}/{expected_rooms}")
+                quality_issues.append(f"Room coverage insufficient: {row['covered_rooms']}/{expected_rooms}")
             
             # record count check
             expected_records = expected_rooms * 168  # 6 rooms * 168 hours
             if row['total_predictions'] < expected_records * 0.8:  # allow 20% missing
-                quality_issues.append(f"预测记录不足: {row['total_predictions']}/{expected_records}")
+                quality_issues.append(f"Prediction records insufficient: {row['total_predictions']}/{expected_records}")
             
             return {
                 'status': 'healthy' if len(quality_issues) == 0 else 'issues',

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-ETL文件分析和清理建议
-基于文件创建时间、大小、内容和功能进行分析
+ETL file analysis and cleanup suggestions
+Analyze based on file creation time, size, content and functionality
 """
 import os
 import sys
@@ -27,7 +27,7 @@ class ETLFileAnalyzer:
         }
     
     def analyze_file(self, file_path):
-        """分析单个文件"""
+        """Analyze individual file"""
         try:
             stat = file_path.stat()
             
@@ -128,7 +128,7 @@ class ETLFileAnalyzer:
         return classes
     
     def _extract_keywords(self, content):
-        """提取关键词"""
+        """Extract keywords"""
         keywords = []
         content_lower = content.lower()
         
@@ -166,7 +166,7 @@ class ETLFileAnalyzer:
         if name.startswith('test_') or 'test' in path:
             return 'test_files'
         
-        # 分析工具
+        # Analysis tools
         if any(x in name for x in ['analyze', 'analysis', 'completeness', 'comparison']):
             return 'analysis_tools'
         
@@ -234,7 +234,7 @@ class ETLFileAnalyzer:
                 if file_info:
                     self.files[str(py_file)] = file_info
         
-        # 分类文件
+        # Categorize file
         for file_path, file_info in self.files.items():
             category = self.categorize_file(file_info)
             self.analysis_result[category].append(file_info)

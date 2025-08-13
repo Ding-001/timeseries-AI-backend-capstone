@@ -1,90 +1,222 @@
-# ETL数据库配置文档
+# ETL Database Configuration Documentation
 
-## PostgreSQL数据库配置
+## PostgreSQL Database Configuration
 
-### 连接信息
-- **主机**: localhost
-- **端口**: 5433
-- **数据库名**: app
-- **用户名**: postgres
-- **密码**: changethis
-- **容器名**: etl_db_1
+### Connection Information
+- **Host**: localhost
+- **Port**: 5433
+- **Database Name**: app
+- **Username**: postgres
+- **Password**: changethis
+- **Container Name**: etl_db_1
 
-### 完整连接字符串
+### Complete Connection String
 ```
 postgresql://postgres:changethis@localhost:5433/app
 ```
 
-### Docker容器信息
-- **镜像**: postgres:13-alpine
-- **健康检查**: pg_isready -U postgres -d app
-- **数据卷**: postgres_data_etl
+### Docker Container Information
+- **Image**: postgres:13-alpine
+- **Health Check**: pg_isready -U postgres -d app
+- **Data Volume**: postgres_data_etl
 
-## Kafka配置
+## Kafka Configuration
 
-### 连接信息
+### Connection Information
 - **Bootstrap Server**: localhost:9092
 - **Topic**: iaq_stream_v2
 - **Consumer Group**: etl_consumer_group_v2
-- **容器名**: etl_kafka_1
+- **Container Name**: etl_kafka_1
 
-### Kafka UI
-- **访问地址**: http://localhost:8082
-- **容器名**: etl_kafka-ui_1
-
-### Zookeeper
-- **端口**: 2181
-- **容器名**: etl_zookeeper_1
-
-## 服务启动命令
-
-### 启动所有ETL服务
+### Topic Configuration
 ```bash
-cd /home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL
-docker-compose -f docker-compose-etl.yml up -d
+# Create topic with proper partitioning
+kafka-topics.sh --create \
+  --bootstrap-server localhost:9092 \
+  --topic iaq_stream_v2 \
+  --partitions 3 \
+  --replication-factor 1
 ```
 
-### 查看服务状态
-```bash
-docker-compose -f docker-compose-etl.yml ps
+### Consumer Configuration
+```python
+KAFKA_CONFIG = {
+    'bootstrap_servers': ['localhost:9092'],
+    'group_id': 'etl_consumer_group_v2',
+    'auto_offset_reset': 'latest',
+    'enable_auto_commit': True,
+    'session_timeout_ms': 30000,
+    'heartbeat_interval_ms': 10000
+}
 ```
 
-### 停止服务
+## Environment Variables
+
+### PostgreSQL Environment
 ```bash
-docker-compose -f docker-compose-etl.yml down
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5433
+POSTGRES_DB=app
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=changethis
 ```
 
-### 查看数据库日志
+### Kafka Environment
 ```bash
+KAFKA_BOOTSTRAP_SERVERS=localhost:9092
+KAFKA_TOPIC=iaq_stream_v2
+KAFKA_CONSUMER_GROUP=etl_consumer_group_v2
+```
+
+### Application Environment
+```bash
+# Logging level
+LOG_LEVEL=INFO
+
+# Batch processing settings
+BATCH_SIZE=1000
+PROCESSING_INTERVAL=30
+
+# External API settings
+WEATHER_API_KEY=your_api_key_here
+WEATHER_API_URL=https://api.weatherapi.com/v1
+
+# Data quality settings
+ENABLE_VALIDATION=true
+VALIDATION_STRICT_MODE=false
+```
+
+## Docker Compose Configuration
+
+### Service Dependencies
+```yaml
+services:
+  etl_db:
+    image: postgres:13-alpine
+    container_name: etl_db_1
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: changethis
+    volumes:
+      - postgres_data_etl:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  etl_kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: etl_kafka_1
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+```
+
+## Network Configuration
+
+### Internal Communication
+- **Database Network**: etl_network
+- **Service Discovery**: Container names as hostnames
+- **Port Mapping**: External ports mapped to standard internal ports
+
+### Security Considerations
+- **Database**: Password authentication (development only)
+- **Kafka**: No authentication (development only)
+- **Network**: Isolated Docker network for inter-service communication
+
+## Monitoring and Health Checks
+
+### Database Health Check
+```bash
+# Check PostgreSQL connectivity
+pg_isready -h localhost -p 5433 -U postgres -d app
+```
+
+### Kafka Health Check
+```bash
+# Check Kafka broker status
+kafka-broker-api-versions.sh --bootstrap-server localhost:9092
+```
+
+### Application Health Check
+```bash
+# Check ETL service status
+curl -f http://localhost:8000/health || exit 1
+```
+
+## Backup and Recovery
+
+### Database Backup
+```bash
+# Create backup
+pg_dump -h localhost -p 5433 -U postgres -d app > etl_backup_$(date +%Y%m%d).sql
+
+# Restore backup
+psql -h localhost -p 5433 -U postgres -d app < etl_backup_20250813.sql
+```
+
+### Kafka Topic Backup
+```bash
+# Export topic data
+kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 \
+  --topic iaq_stream_v2 \
+  --from-beginning > kafka_backup_$(date +%Y%m%d).json
+```
+
+## Performance Tuning
+
+### PostgreSQL Optimization
+```sql
+-- Connection settings
+max_connections = 100
+shared_buffers = 256MB
+effective_cache_size = 1GB
+work_mem = 4MB
+
+-- WAL settings for better performance
+wal_buffers = 16MB
+checkpoint_completion_target = 0.9
+```
+
+### Kafka Optimization
+```properties
+# Producer settings
+batch.size=16384
+linger.ms=10
+compression.type=snappy
+
+# Consumer settings
+fetch.min.bytes=1024
+fetch.max.wait.ms=500
+max.partition.fetch.bytes=1048576
+```
+
+## Troubleshooting
+
+### Common Issues
+1. **Connection Refused**: Check if containers are running
+2. **Permission Denied**: Verify user credentials and permissions
+3. **Out of Memory**: Adjust container memory limits
+4. **Disk Full**: Monitor and clean up old data/logs
+
+### Diagnostic Commands
+```bash
+# Check container logs
 docker logs etl_db_1
+docker logs etl_kafka_1
+
+# Check container status
+docker ps --filter name=etl
+
+# Check network connectivity
+docker exec etl_db_1 pg_isready
+docker exec etl_kafka_1 kafka-topics.sh --list --bootstrap-server localhost:9092
 ```
-
-### 连接到数据库
-```bash
-# 使用docker exec
-docker exec -it etl_db_1 psql -U postgres -d app
-
-# 使用psql直接连接
-PGPASSWORD=changethis psql -h localhost -p 5433 -U postgres -d app
-```
-
-## 数据库表结构
-
-### 主要表
-1. **iaq_fact_v2** - IAQ长表（与CSV格式完全匹配）
-2. **iaq_wide_v2** - IAQ宽表（含扩展信息）
-3. **unsw_academic_calendar** - UNSW校历表
-4. **australia_public_holidays** - 澳洲节假日表
-5. **etl_job_log** - ETL任务日志表
-
-### 创建表结构
-```bash
-# 运行创建表脚本
-python /home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL/create_tables.py
-```
-
-## 注意事项
-1. 端口5433是为了避免与主项目的PostgreSQL（端口5432）冲突
-2. 所有容器名都有etl_前缀，以区分主项目容器
-3. 数据卷postgres_data_etl独立于主项目，确保数据隔离
-4. 生产环境应使用更强的密码和密钥管理服务

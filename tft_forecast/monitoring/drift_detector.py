@@ -119,12 +119,12 @@ class DataDriftDetector:
             drift_features = self._identify_drift_features(statistical_tests)
             drift_severity = self._determine_drift_severity(drift_score)
             
-            # 生成建议
+            # Generate recommendations
             recommendations = self._generate_recommendations(
                 drift_score, drift_severity, drift_features, statistical_tests
             )
             
-            # 详细分析
+            # Detailed analysis
             detailed_analysis = self._generate_detailed_analysis(
                 baseline_stats, current_stats, statistical_tests
             )
@@ -270,7 +270,7 @@ class DataDriftDetector:
                                     'threshold': self.config.significance_level
                                 }
                             except Exception as e:
-                                self.logger.warning(f"KS检验失败 {feature}: {str(e)}")
+                                self.logger.warning(f"KS test failed {feature}: {str(e)}")
                 
                 test_results[feature] = feature_tests
         

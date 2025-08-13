@@ -1,26 +1,39 @@
-# Archive 文件夹
+# Archive Directory
 
-## 📁 存放的文件类型
-这个文件夹存放可选择清理的文件，这些文件可能在将来需要，但目前不是核心生产环境必需的。
+## File Types Stored
 
-## 🗂️ 文件分类
+This directory contains files that can be optionally cleaned up. These files may be needed in the future, but are not currently essential for the core production environment.
 
-### 数据库表创建脚本
-- `create_tables.py` - 如果数据库表已建好，这个脚本可以归档
+## File Categories
 
-### 一次性检查脚本  
-- `check_academic_columns.py` - 检查学术相关列的完整信息
-- `detailed_comparison.py` - 详细对比最优数据集与导出宽表
-- `verify_30min_quality.py` - 验证30分钟聚合数据集质量
+### Database Table Creation Scripts
+- `create_tables.py` - Can be archived if database tables are already established
 
-### 数据集过滤脚本
-- `filter_optimal_dataset.py` - 过滤最优数据集
-- `filter_optimal_dataset_30min.py` - 过滤并聚合到30分钟的最优数据集
+### One-time Verification Scripts  
+- `check_academic_columns.py` - Check completeness of academic-related columns
+- `detailed_comparison.py` - Detailed comparison between optimal dataset and exported wide table
+- `verify_30min_quality.py` - Verify quality of 30-minute aggregated dataset
 
-## 🔄 恢复使用
-如果需要重新使用这些文件，只需要将它们从archive文件夹移回到ETL根目录即可。
+### Dataset Filtering Scripts
+- `filter_optimal_dataset.py` - Filter optimal dataset
+- `filter_optimal_dataset_30min.py` - Filter and aggregate optimal dataset to 30-minute intervals
 
-## 📝 备注
-- 这些文件都是完整可用的
-- 主要用于历史数据分析和质量验证
-- 如果确定不再需要，可以考虑删除
+### Development Status Documentation
+- `todo.md` - ETL system development history and task completion status
+
+## Recovery Usage
+
+If you need to reuse these files, simply move them from the archive folder back to the ETL root directory.
+
+## Notes
+
+- All files are complete and functional
+- Primarily used for historical data analysis and quality verification
+- Can be deleted if confirmed no longer needed
+- Kept as backup for potential future requirements
+
+## Purpose
+
+This archive serves as a clean separation between:
+- **Production Files**: Currently active in ETL root directory
+- **Development/Historical Files**: Preserved here for reference and potential reuse

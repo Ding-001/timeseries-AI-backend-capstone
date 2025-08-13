@@ -256,7 +256,7 @@ def validate_prediction_quality(**context):
         # check quality score
         min_quality_score = float(Variable.get("MIN_QUALITY_SCORE", "70.0"))
         if quality_result.confidence_score < min_quality_score:
-            error_msg = f"prediction quality not达标: {quality_result.confidence_score} < {min_quality_score}"
+            error_msg = f"prediction quality not meeting standards: {quality_result.confidence_score} < {min_quality_score}"
             logger.warning(error_msg)
             # note: here use warning instead of error, allow process to continue, but record problem
 

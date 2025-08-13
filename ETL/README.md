@@ -1,53 +1,225 @@
 # ETL Module
 
-独立的ETL（Extract, Transform, Load）模块，负责数据处理管道。
+Independent ETL (Extract, Transform, Load) module responsible for data processing pipelines.
 
-## 目录结构
+## Directory Structure
 
 ```
 ETL/
-├── extract/          # 数据提取模块
+├── extract/          # Data extraction modules
 │   ├── __init__.py
-│   ├── sensor_data.py    # 传感器数据提取
-│   ├── database.py       # 数据库数据提取
-│   └── kafka_consumer.py # Kafka消息消费
-├── transform/        # 数据转换模块
+│   ├── sensor_data.py    # Sensor data extraction
+│   ├── database.py       # Database data extraction
+│   └── kafka_consumer.py # Kafka message consumption
+├── transform/        # Data transformation modules
 │   ├── __init__.py
-│   ├── cleaning.py       # 数据清洗
-│   ├── aggregation.py    # 数据聚合
-│   └── feature_engineering.py # 特征工程
-├── load/            # 数据加载模块
+│   ├── cleaning.py       # Data cleaning
+│   ├── aggregation.py    # Data aggregation
+│   └── feature_engineering.py # Feature engineering
+├── load/            # Data loading modules
 │   ├── __init__.py
-│   ├── database.py       # 数据库加载
-│   └── file_output.py    # 文件输出
-├── pipelines/       # ETL流水线定义
+│   ├── database.py       # Database loading
+│   └── file_output.py    # File output
+├── pipelines/       # ETL pipeline definitions
 │   ├── __init__.py
-│   ├── iaq_pipeline.py   # IAQ数据管道
-│   └── electricity_pipeline.py # 电力数据管道
-├── config/          # 配置文件
+│   ├── iaq_pipeline.py   # IAQ data pipeline
+│   └── electricity_pipeline.py # Electricity data pipeline
+├── config/          # Configuration files
 │   ├── __init__.py
-│   ├── settings.py       # 配置设置
-│   └── database.py       # 数据库配置
-├── utils/           # 工具函数
+│   ├── settings.py       # Configuration settings
+│   └── database.py       # Database configuration
+├── utils/           # Utility functions
 │   ├── __init__.py
-│   ├── logger.py         # 日志工具
-│   └── validators.py     # 数据验证
-├── tests/           # 测试文件
+│   ├── logger.py         # Logging utilities
+│   └── data_cleaner.py   # Data cleaning utilities
+├── scripts/         # Operational scripts
 │   ├── __init__.py
-│   └── test_pipelines.py
-└── requirements.txt  # 依赖包
+│   ├── create_tables.py  # Database table creation
+│   └── update_weather_data.py # Weather data updates
+├── tests/           # Test files
+│   ├── __init__.py
+│   └── test_etl_pipeline.py # ETL pipeline tests
+├── archive/         # Archived/optional files
+│   └── README.md         # Archive documentation
+├── docs/            # Technical documentation
+│   ├── table_design.md   # Database table design
+│   └── database_config.md # Database configuration
+├── models.py        # SQLAlchemy table definitions
+├── requirements.txt # Python dependencies
+└── README.md        # This file
 ```
 
-## 与其他模块的关系
+## Core Features
 
-- **Backend**: 提供API接口触发ETL任务
-- **Airflow**: 调度和监控ETL流水线
-- **Data**: 存储原始数据和处理结果
-- **LLM**: 使用ETL处理后的数据进行训练和推理
+### Data Extraction
+- **Kafka Consumer**: Real-time data consumption from Kafka message queues
+- **Database Extraction**: Historical data extraction from existing databases
+- **Sensor Data Processing**: Direct sensor data file processing
 
-## 使用方式
+### Data Transformation
+- **Data Cleaning**: Handle missing values, outliers, and invalid data
+- **Data Aggregation**: Time-based and spatial aggregation
+- **Feature Engineering**: Create derived features and time dimensions
+- **External Data Integration**: Weather, calendar, and holiday data enrichment
 
-1. **提取数据**: 从传感器、数据库或消息队列获取原始数据
-2. **转换数据**: 清洗、聚合、特征工程等处理
-3. **加载数据**: 将处理后的数据存储到目标系统
-4. **流水线**: 将ETL步骤组合成完整的数据处理流水线
+### Data Loading
+- **Database Loading**: Efficient bulk loading into PostgreSQL
+- **File Output**: Export processed data to various file formats
+- **Real-time Updates**: Incremental data updates
+
+## Key Components
+
+### Long Table (iaq_fact_v2)
+- Raw sensor data storage
+- CSV-compatible format
+- 172,700+ records processed
+- Unique constraints: (timeslot, space_identifier, metric)
+
+### Wide Table (iaq_wide_v2)
+- Analysis-ready format
+- 43,188+ records with 39 fields
+- External data integration (85.1% weather data coverage)
+- Unique constraints: (timeslot, space_identifier)
+
+### External Data Sources
+- **Weather API**: Open-Meteo integration
+- **Academic Calendar**: UNSW 2025 calendar
+- **Public Holidays**: Australian public holidays
+
+## Configuration
+
+### Database Settings
+```python
+POSTGRES_HOST = "localhost"
+POSTGRES_PORT = 5433
+POSTGRES_DB = "app"
+POSTGRES_USER = "postgres"
+POSTGRES_PASSWORD = "changethis"
+```
+
+### Kafka Settings
+```python
+KAFKA_BOOTSTRAP_SERVERS = "localhost:9092"
+KAFKA_TOPIC = "iaq_stream_v2"
+KAFKA_CONSUMER_GROUP = "etl_consumer_group_v2"
+```
+
+## Usage
+
+### Basic ETL Pipeline
+```bash
+# Initialize database tables
+python scripts/create_tables.py
+
+# Run data extraction from Kafka
+python extract/kafka_consumer_v2.py
+
+# Transform data to wide table format
+python transform/fact_to_wide.py --mode incremental
+
+# Validate pipeline
+python validate_etl_pipeline.py
+```
+
+### Data Processing Commands
+```bash
+# Full ETL pipeline execution
+python pipelines/full_etl_pipeline.py
+
+# Update weather data
+python scripts/update_weather_data.py
+
+# Run data quality checks
+python utils/data_cleaner.py --validate
+```
+
+## Data Quality Assurance
+
+### Validation Rules
+- **CO2 Range**: 300-5000 ppm
+- **Temperature Range**: -10°C to 50°C
+- **Humidity Range**: 0-100%
+- **Timeslot Format**: Valid timestamp format
+
+### Deduplication
+- Application-level deduplication
+- Database unique constraints
+- Batch processing with transaction rollback
+
+### Error Handling
+- Comprehensive logging
+- Automatic fallback mechanisms
+- Transaction-based operations
+
+## Monitoring
+
+### Performance Metrics
+- Processing throughput: Records per second
+- Data quality scores: Validation pass rates
+- External API success rates: Weather data coverage
+- System resource usage: Memory and CPU utilization
+
+### Logging
+- Structured JSON logging
+- Configurable log levels
+- Centralized log aggregation ready
+
+## Dependencies
+
+### Core Dependencies
+- SQLAlchemy: Database ORM
+- Pandas: Data manipulation
+- Kafka-Python: Kafka integration
+- Requests: HTTP API calls
+- PostgreSQL: Primary database
+
+### Development Dependencies
+- Pytest: Testing framework
+- Black: Code formatting
+- Flake8: Code linting
+
+## Testing
+
+```bash
+# Run all tests
+python -m pytest tests/
+
+# Run specific test
+python -m pytest tests/test_etl_pipeline.py
+
+# Run with coverage
+python -m pytest --cov=ETL tests/
+```
+
+## Deployment
+
+### Docker Integration
+The ETL module is designed to work within the project's Docker ecosystem:
+- Database containers (PostgreSQL)
+- Message queue containers (Kafka)
+- Application containers (ETL processors)
+
+### Production Considerations
+- Environment-specific configuration
+- Resource monitoring and alerting
+- Backup and recovery procedures
+- Scaling strategies for high-volume data
+
+## Documentation
+
+- **Technical Design**: See `docs/table_design.md`
+- **Configuration Guide**: See `docs/database_config.md`
+- **Development History**: See `archive/todo.md`
+
+## Contributing
+
+1. Follow existing code structure and patterns
+2. Add tests for new functionality
+3. Update documentation as needed
+4. Follow Python coding standards (PEP 8)
+
+---
+
+**Status**: Production Ready  
+**Version**: 2.0  
+**Last Updated**: August 2025

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-批量更新数据库中的天气数据
+batch update weather data in the database
 """
 import sys
 sys.path.append('/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/ETL')
@@ -12,25 +12,25 @@ from sqlalchemy.orm import sessionmaker
 from external.weather_api import WeatherDataService
 import time
 
-# 设置日志
+# set up logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
-# 数据库连接
+# database connection
 DATABASE_URL = "postgresql://postgres:changethis@localhost:5433/app"
 engine = create_engine(DATABASE_URL)
 Session = sessionmaker(bind=engine)
 
 def update_weather_batch(start_date: datetime, end_date: datetime):
-    """批量更新指定日期范围的天气数据"""
+    """batch update weather data in the specified date range"""
     session = Session()
     weather_service = WeatherDataService()
     
     try:
-        # 获取需要更新的日期列表
+        # get the list of dates to update
         query = text("""
             SELECT DISTINCT DATE(timeslot) as date
             FROM iaq_wide_v2
@@ -52,13 +52,13 @@ def update_weather_batch(start_date: datetime, end_date: datetime):
         updated_count = 0
         for date in dates_to_update:
             try:
-                # 获取当天的天气数据（使用正午时间）
+                # get the weather data for the day (use noon time)
                 weather_date = datetime.combine(date, datetime.min.time()).replace(hour=12)
                 weather_data = weather_service.get_weather_data(weather_date)
                 
-                # 如果获取到真实天气数据（不是默认值）
+                # if real weather data is obtained (not default value)
                 if weather_data['outdoor_temperature'] != 22.0 or weather_data['outdoor_humidity'] != 65.0:
-                    # 更新当天所有记录
+                    # update all records for the day
                     update_query = text("""
                         UPDATE iaq_wide_v2
                         SET 
@@ -91,23 +91,23 @@ def update_weather_batch(start_date: datetime, end_date: datetime):
                     updated_count += 1
                     logger.info(f"更新了 {date} 的天气数据")
                     
-                    # 每10个日期提交一次
+                    # commit every 10 days
                     if updated_count % 10 == 0:
                         session.commit()
                         logger.info(f"已提交 {updated_count} 天的更新")
                     
-                    # 避免API请求过快
+                    # avoid API request overload
                     time.sleep(0.5)
                 
             except Exception as e:
                 logger.error(f"更新 {date} 的天气数据失败: {str(e)}")
                 continue
         
-        # 最终提交
+        # final commit
         session.commit()
-        logger.info(f"天气数据更新完成，共更新 {updated_count} 天")
+        logger.info(f"weather data update completed, total {updated_count} days")
         
-        # 显示更新后的统计
+        # show the updated statistics
         stats_query = text("""
             SELECT 
                 COUNT(*) as total_records,
@@ -124,16 +124,16 @@ def update_weather_batch(start_date: datetime, end_date: datetime):
         }).fetchone()
         
         logger.info(f"""
-更新后统计:
-- 总记录数: {stats[0]}
-- 使用默认天气的记录数: {stats[1]}
-- 总天数: {stats[2]}
-- 有真实天气数据的天数: {stats[3]}
-- 真实天气覆盖率: {stats[3]/stats[2]*100:.1f}%
+updated statistics:
+- total records: {stats[0]}
+- records with default weather: {stats[1]}
+- total days: {stats[2]}
+- days with real weather: {stats[3]}
+- real weather coverage: {stats[3]/stats[2]*100:.1f}%
         """)
         
     except Exception as e:
-        logger.error(f"批量更新天气数据失败: {str(e)}")
+        logger.error(f"batch update weather data failed: {str(e)}")
         session.rollback()
         raise
     finally:
@@ -141,12 +141,12 @@ def update_weather_batch(start_date: datetime, end_date: datetime):
 
 
 def main():
-    """主函数"""
-    # 更新整个数据集的天气数据
+    """main function"""
+    # update weather data for the entire dataset
     start_date = datetime(2025, 1, 1)
     end_date = datetime(2025, 7, 18)
     
-    logger.info(f"开始批量更新天气数据: {start_date} 到 {end_date}")
+    logger.info(f"start batch updating weather data: {start_date} to {end_date}")
     update_weather_batch(start_date, end_date)
 
 

@@ -4,11 +4,11 @@ import os
 from typing import Optional
 
 # configuration
-EXCEL_PATH = "/data/capstone-project-25t2-9900-f16a-bread2/data/data_preprocessing/data_set/C27 2025 IAQ data.xlsx"   # 源文件
-OUTPUT_CSV = "/data/capstone-project-25t2-9900-f16a-bread2/data/data_preprocessing/data_set//C27_2025_IAQ_data_long_v2.csv"  # 目标 CSV
+EXCEL_PATH = "/data/capstone-project-25t2-9900-f16a-bread2/data/data_preprocessing/data_set/C27 2025 IAQ data.xlsx"   # Source file
+OUTPUT_CSV = "/data/capstone-project-25t2-9900-f16a-bread2/data/data_preprocessing/data_set//C27_2025_IAQ_data_long_v2.csv"  # Target CSV
 TIME_COL = "Timeslot"
 
-# 统一输出列顺序
+# Unified output column order
 KEEP_COLS = ["BuildingIdentifier", "SpaceIdentifier", "Level",
              TIME_COL, "Metric", "Value"]
 

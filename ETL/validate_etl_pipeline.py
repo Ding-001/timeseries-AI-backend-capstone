@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-ETL管道完整性校验工具
-验证从CSV到最终宽表的完整数据流
+ETL pipeline integrity validation tool
+Verify complete data flow from CSV to final wide table
 """
 import sys
 import os

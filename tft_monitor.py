@@ -123,7 +123,7 @@ class TFTMonitor:
                     else:
                         logger.error("TFT prediction task failed")
 
-                # 等待下次检查
+                # Wait for next check
                 time.sleep(check_interval)
 
             except KeyboardInterrupt:
@@ -138,7 +138,7 @@ def main():
     """main function"""
     monitor = TFTMonitor()
 
-    # 测试TFT脚本是否可用
+    # Test if TFT script is available
     if os.path.exists(monitor.tft_script_path):
         logger.info(f"TFT script path is correct: {monitor.tft_script_path}")
     else:

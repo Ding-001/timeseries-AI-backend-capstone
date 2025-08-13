@@ -238,7 +238,7 @@ def run_batch_prediction(args, config):
     print(
         f"quality check pass rate: {passed_quality_checks}/{total_batches} ({passed_quality_checks/total_batches*100:.1f}%)")
 
-    # 显示失败的批次
+    # Show failed batches
     failed_batches = [r for r in results if not r['prediction_successful']]
     if failed_batches:
         print(f"\nfailed batches: {len(failed_batches)}")

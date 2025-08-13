@@ -1,4 +1,4 @@
-"""数据流水线模块"""
+"""data pipeline module"""
 
 from .iaq_pipeline import IAQPipeline
 from .electricity_pipeline import ElectricityPipeline

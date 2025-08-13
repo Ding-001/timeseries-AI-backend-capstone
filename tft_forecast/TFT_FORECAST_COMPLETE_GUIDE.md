@@ -1,4 +1,4 @@
-# TFT Indoor Air Quality Forecasting System — Full Guide
+# TFT Indoor Air Quality Forecasting System - Full Guide
 
 ## Project Overview
 
@@ -230,9 +230,9 @@ DATABASE_CONFIG = {
 ```
 
 ### Tables
-- **Input**: `iaq_wide_v2` — historical IAQ data (39 fields)
-- **Output**: `iaq_predictions_v2` — 7-day forecasts
-- **Monitoring**: `model_performance_log` — performance tracking
+- **Input**: `iaq_wide_v2` - historical IAQ data (39 fields)
+- **Output**: `iaq_predictions_v2` - 7-day forecasts
+- **Monitoring**: `model_performance_log` - performance tracking
 
 ---
 
@@ -307,7 +307,7 @@ export SHADOW_DEPLOY_PATH="/opt/shadow_deployments"
 4. Outliers: Z-score and IQR
 5. Time continuity: sampling interval and gaps
 6. Duplicates: detection and cleanup hints
-7. Quality score: 0–100 composite score with suggestions
+7. Quality score: 0-100 composite score with suggestions
 
 #### Alert levels
 - Warning: performance dips, quality issues

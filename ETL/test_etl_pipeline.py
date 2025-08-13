@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ETL流程测试脚本
+ETL process test script
 """
 import sys
 import os
@@ -10,7 +10,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
 
-# 添加当前目录到路径
+# Add current directory to path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from kafka import KafkaProducer
@@ -21,7 +21,7 @@ from config.database import engine
 from config.settings import settings
 from transform.fact_to_wide import FactToWideTransformer
 
-# 设置日志
+# Setup logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -32,26 +32,26 @@ Session = sessionmaker(bind=engine)
 
 
 class ETLPipelineTester:
-    """ETL流程测试器"""
+    """ETL process tester"""
     
     def __init__(self):
         self.producer = None
         self.setup_kafka_producer()
     
     def setup_kafka_producer(self):
-        """设置Kafka生产者"""
+        """Setup Kafka producer"""
         try:
             self.producer = KafkaProducer(
                 bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
                 value_serializer=lambda v: json.dumps(v).encode('utf-8')
             )
-            logger.info("Kafka生产者已设置")
+            logger.info("Kafka producer setup complete")
         except Exception as e:
-            logger.error(f"设置Kafka生产者时出错: {str(e)}")
+            logger.error(f"Error setting up Kafka producer: {str(e)}")
             raise
     
     def generate_test_data(self, num_records: int = 200) -> List[Dict[str, Any]]:
-        """生成测试数据"""
+        """Generate test data"""
         import random
         
         test_data = []
@@ -61,16 +61,16 @@ class ETLPipelineTester:
         metrics = ['CO2', 'Humidity', 'Temperature', 'Occupancy']
         
         for i in range(num_records):
-            # 每4条记录为一组（同一时间同一空间的4个指标）
+            # Each 4 records as a group (4 metrics for same time and space)
             space_idx = (i // 4) % len(spaces)
             metric_idx = i % 4
-            time_offset = (i // (4 * len(spaces))) * 30  # 每轮增加30分钟
+            time_offset = (i // (4 * len(spaces))) * 30  # Add 30 minutes each round
             
             record_time = base_time + timedelta(minutes=time_offset)
             space = spaces[space_idx]
             metric = metrics[metric_idx]
             
-            # 生成符合实际情况的数值
+            # Generate realistic values
             if metric == 'CO2':
                 value = random.uniform(400, 1200)
             elif metric == 'Humidity':
@@ -94,8 +94,8 @@ class ETLPipelineTester:
         return test_data
     
     def send_test_data(self, test_data: List[Dict[str, Any]]):
-        """发送测试数据到Kafka"""
-        logger.info(f"发送 {len(test_data)} 条测试数据到Kafka...")
+        """Send test data to Kafka"""
+        logger.info(f"Sending {len(test_data)} test records to Kafka...")
         
         for i, record in enumerate(test_data):
             try:
@@ -103,21 +103,21 @@ class ETLPipelineTester:
                 result = future.get(timeout=10)
                 
                 if (i + 1) % 10 == 0:
-                    logger.info(f"已发送 {i + 1}/{len(test_data)} 条记录")
+                    logger.info(f"Sent {i + 1}/{len(test_data)} records")
                     
             except Exception as e:
-                logger.error(f"发送记录 {i} 时出错: {str(e)}")
+                logger.error(f"Error sending record {i}: {str(e)}")
                 continue
         
-        # 确保所有消息都已发送
+        # Ensure all messages are sent
         self.producer.flush()
-        logger.info("测试数据发送完成")
+        logger.info("Test data sending complete")
     
     def run_kafka_consumer_test(self, duration: int = 120):
-        """运行Kafka消费者测试"""
+        """Run Kafka consumer test"""
         import subprocess
         
-        logger.info(f"启动Kafka消费者，运行 {duration} 秒...")
+        logger.info(f"Starting Kafka consumer, running for {duration} seconds...")
         
         try:
             process = subprocess.Popen([
@@ -129,57 +129,57 @@ class ETLPipelineTester:
             process.terminate()
             process.wait(timeout=10)
             
-            logger.info("Kafka消费者测试完成")
+            logger.info("Kafka consumer test complete")
             
         except Exception as e:
-            logger.error(f"Kafka消费者测试时出错: {str(e)}")
+            logger.error(f"Error in Kafka consumer test: {str(e)}")
             raise
     
     def test_fact_to_wide_transform(self):
-        """测试长表到宽表转换"""
-        logger.info("开始测试长表到宽表转换...")
+        """Test fact to wide table transformation"""
+        logger.info("Starting fact to wide table transformation test...")
         
         try:
             transformer = FactToWideTransformer()
             
-            # 转换最近2小时的数据
+            # Transform data from last 2 hours
             end_time = datetime.utcnow()
             start_time = end_time - timedelta(hours=2)
             
             result = transformer.transform_batch(start_time, end_time)
-            logger.info(f"转换测试完成: {result}")
+            logger.info(f"Transformation test complete: {result}")
             
             return result
             
         except Exception as e:
-            logger.error(f"转换测试时出错: {str(e)}")
+            logger.error(f"Error in transformation test: {str(e)}")
             raise
     
     def verify_data_flow(self):
-        """验证数据流完整性"""
-        logger.info("验证数据流完整性...")
+        """Verify data flow integrity"""
+        logger.info("Verifying data flow integrity...")
         
         session = Session()
         try:
-            # 检查长表数据
+            # Check fact table data
             result = session.execute(text("""
                 SELECT COUNT(*) as fact_count 
                 FROM iaq_fact_v2 
                 WHERE timeslot >= NOW() - INTERVAL '2 hours'
             """))
             fact_count = result.fetchone()[0]
-            logger.info(f"长表记录数（最近2小时）: {fact_count}")
+            logger.info(f"Fact table record count (last 2 hours): {fact_count}")
             
-            # 检查宽表数据
+            # Check wide table data
             result = session.execute(text("""
                 SELECT COUNT(*) as wide_count 
                 FROM iaq_wide_v2 
                 WHERE timeslot >= NOW() - INTERVAL '2 hours'
             """))
             wide_count = result.fetchone()[0]
-            logger.info(f"宽表记录数（最近2小时）: {wide_count}")
+            logger.info(f"Wide table record count (last 2 hours): {wide_count}")
             
-            # 检查数据质量
+            # Check data quality
             result = session.execute(text("""
                 SELECT 
                     AVG(co2) as avg_co2,
@@ -193,14 +193,14 @@ class ETLPipelineTester:
             
             row = result.fetchone()
             if row and row[0]:
-                logger.info(f"数据质量检查:")
-                logger.info(f"  平均CO2: {row[0]:.1f} ppm")
-                logger.info(f"  平均湿度: {row[1]:.1f} %")
-                logger.info(f"  平均温度: {row[2]:.1f} °C")
-                logger.info(f"  平均占用: {row[3]:.1f}")
-                logger.info(f"  包含天气数据的记录: {row[4]}")
+                logger.info(f"Data quality check:")
+                logger.info(f"  Average CO2: {row[0]:.1f} ppm")
+                logger.info(f"  Average humidity: {row[1]:.1f} %")
+                logger.info(f"  Average temperature: {row[2]:.1f} °C")
+                logger.info(f"  Average occupancy: {row[3]:.1f}")
+                logger.info(f"  Records with weather data: {row[4]}")
             
-            # 检查扩展信息
+            # Check extended information
             result = session.execute(text("""
                 SELECT 
                     COUNT(CASE WHEN academic_term IS NOT NULL THEN 1 END) as has_academic,
@@ -212,17 +212,17 @@ class ETLPipelineTester:
             
             row = result.fetchone()
             if row:
-                logger.info(f"扩展信息检查:")
-                logger.info(f"  包含学期信息: {row[0]}")
-                logger.info(f"  包含节假日信息: {row[1]}")
-                logger.info(f"  包含时段分类: {row[2]}")
+                logger.info(f"Extended information check:")
+                logger.info(f"  Records with term info: {row[0]}")
+                logger.info(f"  Records with holiday info: {row[1]}")
+                logger.info(f"  Records with time category: {row[2]}")
             
-            # 验证数据一致性
-            expected_wide_count = fact_count // 4  # 每4条长表记录应对应1条宽表记录
+            # Verify data consistency
+            expected_wide_count = fact_count // 4  # Each 4 fact records should correspond to 1 wide record
             if wide_count == expected_wide_count:
-                logger.info("✅ 数据流验证通过：长表和宽表记录数一致")
+                logger.info("✅ Data flow verification passed: fact and wide table record counts match")
             else:
-                logger.warning(f"⚠️  数据不一致：期望宽表记录 {expected_wide_count}，实际 {wide_count}")
+                logger.warning(f"⚠️  Data inconsistency: expected {expected_wide_count} wide records, actual {wide_count}")
             
             return {
                 'fact_count': fact_count,
@@ -232,51 +232,51 @@ class ETLPipelineTester:
             }
             
         except Exception as e:
-            logger.error(f"验证数据流时出错: {str(e)}")
+            logger.error(f"Error verifying data flow: {str(e)}")
             raise
         finally:
             session.close()
     
     def run_full_test(self):
-        """运行完整测试"""
-        logger.info("🚀 开始ETL流程完整测试...")
+        """Run full test"""
+        logger.info("🚀 Starting ETL process full test...")
         
         try:
-            # 1. 生成并发送测试数据
-            test_data = self.generate_test_data(240)  # 20个时间点 * 3个房间 * 4个指标
+            # 1. Generate and send test data
+            test_data = self.generate_test_data(240)  # 20 time points * 3 rooms * 4 metrics
             self.send_test_data(test_data)
             
-            # 2. 等待消息传播
-            logger.info("等待消息传播...")
+            # 2. Wait for message propagation
+            logger.info("Waiting for message propagation...")
             time.sleep(5)
             
-            # 3. 运行Kafka消费者
+            # 3. Run Kafka consumer
             self.run_kafka_consumer_test(90)
             
-            # 4. 等待数据存储
-            logger.info("等待数据存储...")
+            # 4. Wait for data storage
+            logger.info("Waiting for data storage...")
             time.sleep(5)
             
-            # 5. 运行长表到宽表转换
+            # 5. Run fact to wide table transformation
             transform_result = self.test_fact_to_wide_transform()
             
-            # 6. 验证数据流
+            # 6. Verify data flow
             verification_result = self.verify_data_flow()
             
-            # 7. 测试总结
-            logger.info("🎉 ETL流程测试完成!")
-            logger.info(f"转换结果: {transform_result}")
-            logger.info(f"验证结果: {verification_result}")
+            # 7. Test summary
+            logger.info("🎉 ETL process test complete!")
+            logger.info(f"Transformation result: {transform_result}")
+            logger.info(f"Verification result: {verification_result}")
             
             if verification_result['data_consistent']:
-                logger.info("✅ 测试成功：ETL流程正常工作")
+                logger.info("✅ Test successful: ETL process working normally")
                 return True
             else:
-                logger.error("❌ 测试失败：数据不一致")
+                logger.error("❌ Test failed: data inconsistency")
                 return False
                 
         except Exception as e:
-            logger.error(f"❌ 测试失败: {str(e)}")
+            logger.error(f"❌ Test failed: {str(e)}")
             return False
         finally:
             if self.producer:
@@ -284,14 +284,14 @@ class ETLPipelineTester:
 
 
 def main():
-    """主函数"""
+    """Main function"""
     tester = ETLPipelineTester()
     
     try:
         success = tester.run_full_test()
         sys.exit(0 if success else 1)
     except Exception as e:
-        logger.error(f"测试运行失败: {str(e)}")
+        logger.error(f"Test execution failed: {str(e)}")
         sys.exit(1)
 
 

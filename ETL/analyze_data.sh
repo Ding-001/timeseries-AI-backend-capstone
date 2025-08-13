@@ -1,65 +1,65 @@
 #!/bin/bash
 
-# 数据分析脚本
+# Data analysis script
 DATA_FILE="/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/data/data_preprocessing/data_set/C27_2025_IAQ_data_final_long.csv"
 OUTPUT_FILE="/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/data/data_preprocessing/data_set/C27_2025_IAQ_data_cleaned.csv"
 
-echo "=== IAQ数据分析 ==="
-echo "数据文件: $DATA_FILE"
+echo "=== IAQ Data Analysis ==="
+echo "Data file: $DATA_FILE"
 
-# 检查文件是否存在
+# Check if file exists
 if [ ! -f "$DATA_FILE" ]; then
-    echo "错误: 数据文件不存在"
+    echo "Error: Data file does not exist"
     exit 1
 fi
 
-# 基本统计
-echo "总行数: $(wc -l < "$DATA_FILE")"
-echo "文件大小: $(du -h "$DATA_FILE" | cut -f1)"
+# Basic statistics
+echo "Total lines: $(wc -l < "$DATA_FILE")"
+echo "File size: $(du -h "$DATA_FILE" | cut -f1)"
 
-# 查看文件头
-echo -e "\n=== 数据格式 ==="
+# View file header
+echo -e "\n=== Data Format ==="
 head -5 "$DATA_FILE"
 
-# 建筑物统计
-echo -e "\n=== 建筑物统计 ==="
+# Building Statistics
+echo -e "\n=== Building Statistics ==="
 cut -d',' -f1 "$DATA_FILE" | sort | uniq -c | sort -nr
 
-# 指标统计
-echo -e "\n=== 指标统计 ==="
+# Metrics Statistics
+echo -e "\n=== Metrics Statistics ==="
 cut -d',' -f5 "$DATA_FILE" | sort | uniq -c | sort -nr
 
-# 分析C27建筑数据
-echo -e "\n=== C27建筑数据分析 ==="
+# Analyze C27 Building Data
+echo -e "\n=== C27 Building Data Analysis ==="
 C27_DATA=$(mktemp)
 grep "^C27," "$DATA_FILE" > "$C27_DATA"
-echo "C27记录数: $(wc -l < "$C27_DATA")"
+echo "C27 record count: $(wc -l < "$C27_DATA")"
 
-# C27房间统计
-echo -e "\n=== C27房间统计 (前20个) ==="
+# C27 Room Statistics
+echo -e "\n=== C27 Room Statistics (Top 20) ==="
 cut -d',' -f2 "$C27_DATA" | sort | uniq -c | sort -nr | head -20
 
-# C27指标统计
-echo -e "\n=== C27指标统计 ==="
+# C27 Metrics Statistics
+echo -e "\n=== C27 Metrics Statistics ==="
 cut -d',' -f5 "$C27_DATA" | sort | uniq -c | sort -nr
 
-# 时间范围分析
-echo -e "\n=== 时间范围分析 ==="
-echo "最早时间: $(cut -d',' -f4 "$C27_DATA" | sort | head -1)"
-echo "最晚时间: $(cut -d',' -f4 "$C27_DATA" | sort | tail -1)"
+# Time range analysis
+echo -e "\n=== Time range analysis ==="
+echo "Earliest time: $(cut -d',' -f4 "$C27_DATA" | sort | head -1)"
+echo "Latest time: $(cut -d',' -f4 "$C27_DATA" | sort | tail -1)"
 
-# 找到有完整数据的房间
-echo -e "\n=== 寻找完整数据房间 ==="
+# Find rooms with complete data
+echo -e "\n=== Finding Rooms with Complete Data ==="
 TEMP_DIR=$(mktemp -d)
 
-# 获取所有C27房间
+# Get all C27 rooms
 cut -d',' -f2 "$C27_DATA" | sort | uniq > "$TEMP_DIR/spaces.txt"
 
-# 检查每个房间的指标完整性
-echo "房间,CO2,Humidity,Occupancy,Temp1,Temp2,Temp3,总指标数" > "$TEMP_DIR/room_metrics.csv"
+# Check metric completeness for each room
+echo "Room,CO2,Humidity,Occupancy,Temp1,Temp2,Temp3,TotalMetrics" > "$TEMP_DIR/room_metrics.csv"
 
 while IFS= read -r space; do
-    # 统计这个房间的指标
+    # Count metrics for this room
     room_data=$(grep "^C27,$space," "$C27_DATA")
     
     co2_count=$(echo "$room_data" | grep ",CO2," | wc -l)
@@ -69,7 +69,7 @@ while IFS= read -r space; do
     temp2_count=$(echo "$room_data" | grep ",Temp2," | wc -l)
     temp3_count=$(echo "$room_data" | grep ",Temp3," | wc -l)
     
-    # 计算总指标数
+    # Calculate total metrics count
     total_metrics=0
     [ $co2_count -gt 0 ] && total_metrics=$((total_metrics + 1))
     [ $humidity_count -gt 0 ] && total_metrics=$((total_metrics + 1))
@@ -81,54 +81,54 @@ while IFS= read -r space; do
     echo "$space,$co2_count,$humidity_count,$occupancy_count,$temp1_count,$temp2_count,$temp3_count,$total_metrics" >> "$TEMP_DIR/room_metrics.csv"
 done < "$TEMP_DIR/spaces.txt"
 
-# 显示前10个最完整的房间
-echo "前10个数据最完整的房间:"
+# Display top 10 rooms with most complete data
+echo "Top 10 rooms with most complete data:"
 sort -t',' -k8,8nr "$TEMP_DIR/room_metrics.csv" | head -11
 
-# 选择前5个最完整的房间创建清洗数据
-echo -e "\n=== 创建清洗数据集 ==="
+# Select top 5 most complete rooms to create cleaned data
+echo -e "\n=== Create Cleaned Dataset ==="
 SELECTED_ROOMS=$(sort -t',' -k8,8nr "$TEMP_DIR/room_metrics.csv" | head -6 | tail -5 | cut -d',' -f1)
-echo "选择的房间:"
+echo "Selected rooms:"
 echo "$SELECTED_ROOMS"
 
-# 创建清洗后的数据文件
+# Create cleaned data file
 echo "BuildingIdentifier,SpaceIdentifier,Level,Timeslot,Metric,Value" > "$OUTPUT_FILE"
 
-# 提取选择房间的数据，并合并温度指标
+# Extract selected rooms data and merge temperature metrics
 for room in $SELECTED_ROOMS; do
-    echo "处理房间: $room"
+    echo "Processing room: $room"
     
-    # 获取这个房间的所有数据
+    # Get all data for this room
     room_data=$(grep "^C27,$room," "$C27_DATA")
     
-    # 提取非温度指标
+    # Extract non-temperature metrics
     echo "$room_data" | grep -E ",(CO2|Humidity|Occupancy)," >> "$OUTPUT_FILE"
     
-    # 处理温度指标 - 这里简化处理，只取Temp1
+    # Process temperature metrics - simplified, only take Temp1
     echo "$room_data" | grep ",Temp1," | sed 's/,Temp1,/,Temperature,/' >> "$OUTPUT_FILE"
 done
 
-# 按时间排序
+# Sort by time
 TEMP_OUTPUT=$(mktemp)
 head -1 "$OUTPUT_FILE" > "$TEMP_OUTPUT"
 tail -n +2 "$OUTPUT_FILE" | sort -t',' -k4,4 >> "$TEMP_OUTPUT"
 mv "$TEMP_OUTPUT" "$OUTPUT_FILE"
 
-echo -e "\n=== 清洗完成 ==="
-echo "输出文件: $OUTPUT_FILE"
-echo "清洗后数据行数: $(wc -l < "$OUTPUT_FILE")"
+echo -e "\n=== Cleaning Complete ==="
+echo "Output file: $OUTPUT_FILE"
+echo "Cleaned data line count: $(wc -l < "$OUTPUT_FILE")"
 
-# 显示清洗后的数据统计
-echo -e "\n=== 清洗后数据统计 ==="
-echo "房间数: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f2 | sort | uniq | wc -l)"
-echo "指标分布:"
+# Display cleaned data statistics
+echo -e "\n=== Cleaned Data Statistics ==="
+echo "Room count: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f2 | sort | uniq | wc -l)"
+echo "Metrics distribution:"
 tail -n +2 "$OUTPUT_FILE" | cut -d',' -f5 | sort | uniq -c | sort -nr
 
-echo "时间范围:"
-echo "最早: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f4 | sort | head -1)"
-echo "最晚: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f4 | sort | tail -1)"
+echo "Time range:"
+echo "Earliest: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f4 | sort | head -1)"
+echo "Latest: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f4 | sort | tail -1)"
 
-# 显示样本数据
+# Display sample data
 echo -e "\n=== 样本数据 ==="
 head -10 "$OUTPUT_FILE"
 

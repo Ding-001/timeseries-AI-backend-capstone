@@ -145,7 +145,7 @@ class IAQPredictionService:
 
         print(f"processed data shape: {processed_df.shape}")
         print(
-            f"time range: {processed_df['Timeslot'].min()} 到 {processed_df['Timeslot'].max()}")
+            f"time range: {processed_df['Timeslot'].min()} to {processed_df['Timeslot'].max()}")
         print(f"room count: {processed_df['SpaceIdentifier'].nunique()}")
 
         return processed_df
@@ -396,7 +396,7 @@ class IAQPredictionService:
         print(f"prediction record count: {len(results_df)}")
         print(f"involved rooms: {results_df['SpaceIdentifier'].nunique()}")
         print(
-            f"time range: {results_df['Timeslot'].min()} 到 {results_df['Timeslot'].max()}")
+            f"time range: {results_df['Timeslot'].min()} to {results_df['Timeslot'].max()}")
 
         return results_df
 

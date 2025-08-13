@@ -7,7 +7,7 @@
       "size": 11904,
       "modified": "2025-07-18T11:01:37.758596",
       "content_lines": 314,
-      "description": "Kafka消费者 - 将Kafka消息存储到长表",
+      "description": "Kafka consumer - store Kafka messages to fact table",
       "imports": [
         "sys",
         "os",
@@ -53,7 +53,7 @@
       "size": 11893,
       "modified": "2025-07-18T10:28:48.706340",
       "content_lines": 321,
-      "description": "长表到宽表的转换逻辑",
+      "description": "Fact to wide table transformation logic",
       "imports": [
         "sys",
         "os",
@@ -103,7 +103,7 @@
       "size": 8084,
       "modified": "2025-07-18T14:22:27.860628",
       "content_lines": 207,
-      "description": "天气数据API服务",
+      "description": "Weather data API service",
       "imports": [
         "requests",
         "logging",
@@ -141,7 +141,7 @@
       "size": 7202,
       "modified": "2025-07-18T11:43:20.833804",
       "content_lines": 166,
-      "description": "UNSW学术日历服务",
+      "description": "UNSW academic calendar service",
       "imports": [
         "logging",
         "datetime",
@@ -168,7 +168,7 @@
       "size": 5494,
       "modified": "2025-07-18T11:31:01.355070",
       "content_lines": 137,
-      "description": "澳洲节假日数据服务",
+      "description": "Australia public holidays data service",
       "imports": [
         "logging",
         "datetime",
@@ -198,7 +198,7 @@
       "size": 337,
       "modified": "2025-07-17T18:28:24.924859",
       "content_lines": 18,
-      "description": "ETL Module - Extract, Transform, Load 独立的数据处理模块",
+      "description": "ETL Module - Extract, Transform, Load independent data processing module",
       "imports": [
         "config",
         "pipelines",
@@ -221,7 +221,7 @@
       "size": 9006,
       "modified": "2025-07-18T11:02:25.111214",
       "content_lines": 211,
-      "description": "ETL模块数据模型定义",
+      "description": "ETL module data model definitions",
       "imports": [
         "sqlalchemy",
         "sqlalchemy.sql",
@@ -258,7 +258,7 @@
       "size": 258,
       "modified": "2025-07-18T10:35:35.166155",
       "content_lines": 11,
-      "description": "数据提取模块",
+      "description": "Data extraction module",
       "imports": [
         "sensor_data",
         "database",
@@ -281,7 +281,7 @@
       "size": 238,
       "modified": "2025-07-18T10:35:14.632540",
       "content_lines": 11,
-      "description": "数据转换模块",
+      "description": "Data transformation module",
       "imports": [],
       "functions": [],
       "classes": [],
@@ -311,7 +311,7 @@
       "size": 1698,
       "modified": "2025-07-18T10:56:56.430587",
       "content_lines": 53,
-      "description": "ETL模块配置设置",
+      "description": "ETL module configuration settings",
       "imports": [
         "os",
         "pydantic_settings",
@@ -340,7 +340,7 @@
       "size": 141,
       "modified": "2025-07-17T18:29:03.473336",
       "content_lines": 9,
-      "description": "配置模块",
+      "description": "Configuration module",
       "imports": [
         "settings",
         "database"
@@ -358,7 +358,7 @@
       "size": 1533,
       "modified": "2025-07-17T18:34:57.501272",
       "content_lines": 63,
-      "description": "数据库配置和连接管理",
+      "description": "Database configuration and connection management",
       "imports": [
         "sqlalchemy",
         "sqlalchemy.ext.declarative",
@@ -388,7 +388,7 @@
       "size": 164,
       "modified": "2025-07-17T18:28:53.081208",
       "content_lines": 9,
-      "description": "数据加载模块",
+      "description": "Data loading module",
       "imports": [
         "database",
         "file_output"
@@ -420,7 +420,7 @@
       "size": 3415,
       "modified": "2025-07-17T18:35:49.217676",
       "content_lines": 114,
-      "description": "日志配置和工具函数",
+      "description": "Logging configuration and utility functions",
       "imports": [
         "logging",
         "sys",
@@ -455,7 +455,7 @@
       "size": 21222,
       "modified": "2025-07-17T18:47:03.243853",
       "content_lines": 575,
-      "description": "数据清洗工具 分析和清洗IAQ数据，生成连续完整的数据集",
+      "description": "Data cleaning tools\nAnalyze and clean IAQ data, generate continuous complete datasets",
       "imports": [
         "pandas",
         "numpy",
@@ -498,7 +498,7 @@
       "size": 145,
       "modified": "2025-07-17T18:29:09.121406",
       "content_lines": 9,
-      "description": "工具模块",
+      "description": "Tool modules",
       "imports": [
         "logger",
         "validators"
@@ -516,7 +516,7 @@
       "size": 180,
       "modified": "2025-07-17T18:28:58.281272",
       "content_lines": 9,
-      "description": "数据流水线模块",
+      "description": "Data pipeline modules",
       "imports": [
         "iaq_pipeline",
         "electricity_pipeline"
@@ -534,7 +534,7 @@
       "size": 49,
       "modified": "2025-07-17T18:29:14.405471",
       "content_lines": 3,
-      "description": "测试模块",
+      "description": "Test modules",
       "imports": [],
       "functions": [],
       "classes": [],
@@ -549,7 +549,7 @@
       "size": 12819,
       "modified": "2025-07-17T20:01:58.034840",
       "content_lines": 322,
-      "description": "扩展房间分析 - 寻找更多有完整数据的房间 特别关注30分钟和60分钟聚合后的情况",
+      "description": "Extended room analysis - find more rooms with complete data Focusing on 30-minute and 60-minute aggregation scenarios",
       "imports": [
         "pandas",
         "numpy",
@@ -580,7 +580,7 @@
       "size": 12961,
       "modified": "2025-07-18T16:50:24.022564",
       "content_lines": 342,
-      "description": "分析ETL文件夹中的脚本，识别核心脚本和可删除的中间脚本",
+      "description": "Analyze scripts in ETL folder, identify core scripts and deletable intermediate scripts",
       "imports": [
         "os",
         "sys",
@@ -634,7 +634,7 @@
       "size": 10494,
       "modified": "2025-07-17T19:58:40.580709",
       "content_lines": 292,
-      "description": "分析不同时间聚合粒度对数据完整性的影响 从15分钟聚合到30分钟、1小时等",
+      "description": "Analyze the impact of different time aggregation granularities on data completeness\nFrom 15-minute to 30-minute, 1-hour etc.",
       "imports": [
         "pandas",
         "numpy",
@@ -665,7 +665,7 @@
       "size": 12218,
       "modified": "2025-07-17T19:49:22.109047",
       "content_lines": 311,
-      "description": "分析宽表数据完整性 找出最长的无空值时间段和最佳教室-时间平衡",
+      "description": "Analyze wide table data completeness\nFind longest non-null time periods and optimal room-time balance",
       "imports": [
         "pandas",
         "numpy",
@@ -698,7 +698,7 @@
       "size": 11042,
       "modified": "2025-07-18T15:55:43.883198",
       "content_lines": 285,
-      "description": "分析导出的宽表数据与最优数据集的完整性对比",
+      "description": "Analyze completeness comparison between exported wide table data and optimal dataset",
       "imports": [
         "pandas",
         "numpy",
@@ -738,7 +738,7 @@
       "size": 9424,
       "modified": "2025-07-18T16:43:11.857179",
       "content_lines": 254,
-      "description": "模拟传感器数据发送到Kafka 从C27_optimal_9rooms_84days_30min.csv读取数据，模拟实时发送",
+      "description": "Simulate sensor data sending to Kafka\nRead data from C27_optimal_9rooms_84days_30min.csv, simulate real-time sending",
       "imports": [
         "sys",
         "os",
@@ -783,7 +783,7 @@
       "size": 8608,
       "modified": "2025-07-17T20:30:39.735620",
       "content_lines": 214,
-      "description": "根据分析结果过滤出最优数据集并聚合到30分钟 - 9个房间: K-C27-106, K-C27-107, K-C27-108, K-C27-109, K-C27-110, K-C27-G02, K-C27-G03, K-C27-G07, K-C27-G18 - 时间范围: 2025-01-04 13:00:00 到 2025-04-14 13:30:00 - 从统一温度后的长表数据中过滤并聚合到3",
+      "description": "Filter optimal dataset based on analysis results and aggregate to 30 minutes\n- 9rooms: K-C27-106, K-C27-107, K-C27-108, K-C27-109, K-C27-110, K-C27-G02, K-C27-G03, K-C27-G07, K-C27-G18\n- Time range: 2025-01-04 13:00:00 to 2025-04-14 13:30:00\n- Filter and aggregate from unified temperature fact table data",
       "imports": [
         "pandas",
         "numpy",
@@ -809,7 +809,7 @@
       "size": 14522,
       "modified": "2025-07-18T16:05:16.902891",
       "content_lines": 368,
-      "description": "校验外部数据生成逻辑的准确性",
+      "description": "Validate accuracy of external data generation logic",
       "imports": [
         "pandas",
         "requests",
@@ -849,7 +849,7 @@
       "size": 9981,
       "modified": "2025-07-17T20:33:01.524597",
       "content_lines": 254,
-      "description": "验证30分钟聚合数据集的质量",
+      "description": "Verify quality of 30-minute aggregated dataset",
       "imports": [
         "pandas",
         "numpy",
@@ -879,7 +879,7 @@
       "size": 5073,
       "modified": "2025-07-18T16:13:00.898810",
       "content_lines": 108,
-      "description": "检查学术相关列的完整信息",
+      "description": "Check completeness information of academic-related columns",
       "imports": [
         "pandas",
         "numpy"
@@ -904,7 +904,7 @@
       "size": 7278,
       "modified": "2025-07-18T15:56:33.183545",
       "content_lines": 177,
-      "description": "详细对比最优数据集与导出宽表的数据匹配情况",
+      "description": "Detailed comparison of data matching between optimal dataset and exported wide table",
       "imports": [
         "pandas",
         "numpy"
@@ -927,7 +927,7 @@
       "size": 8470,
       "modified": "2025-07-18T16:40:40.490586",
       "content_lines": 237,
-      "description": "ETL管道完整性校验工具 验证从CSV到最终宽表的完整数据流",
+      "description": "ETL pipeline integrity validation tool\nVerify complete data flow from CSV to final wide table",
       "imports": [
         "sys",
         "os",
@@ -977,7 +977,7 @@
       "size": 5575,
       "modified": "2025-07-17T19:51:54.819489",
       "content_lines": 121,
-      "description": "快速分析宽表数据完整性 - 优化版本",
+      "description": "Quick Analyze wide table data completeness - optimized version",
       "imports": [
         "pandas",
         "numpy"
@@ -998,7 +998,7 @@
       "size": 7785,
       "modified": "2025-07-18T16:42:18.612279",
       "content_lines": 163,
-      "description": "初始化基础数据 填充学术日历和节假日表",
+      "description": "Initialize base data\nPopulate academic calendar and public holidays tables",
       "imports": [
         "sys",
         "os",
@@ -1028,7 +1028,7 @@
       "size": 1076,
       "modified": "2025-07-18T02:38:03.533037",
       "content_lines": 38,
-      "description": "创建ETL数据库表结构",
+      "description": "Create ETL database table structure",
       "imports": [
         "sys",
         "os",
@@ -1054,7 +1054,7 @@
       "size": 14255,
       "modified": "2025-07-18T17:41:43.584574",
       "content_lines": 372,
-      "description": "ETL文件分析和清理建议 基于文件创建时间、大小、内容和功能进行分析",
+      "description": "File analysis and cleanup suggestions\nAnalyze based on file creation time, size, content and functionality",
       "imports": [
         "os",
         "sys",
@@ -1079,7 +1079,7 @@
         "_print_report"
       ],
       "classes": [
-        "ETLFileAnalyzer"
+        "FileAnalyzer"
       ],
       "keywords": [
         "kafka",
@@ -1116,7 +1116,7 @@
       "size": 10265,
       "modified": "2025-07-17T19:52:48.956278",
       "content_lines": 274,
-      "description": "详细分析最佳房间的时间连续性",
+      "description": "Detailed analysis of time continuity for optimal rooms",
       "imports": [
         "pandas",
         "numpy",
@@ -1142,7 +1142,7 @@
       "size": 5449,
       "modified": "2025-07-18T16:09:37.380422",
       "content_lines": 118,
-      "description": "分析学术周数缺失的具体原因和时间分布",
+      "description": "Analyze specific reasons and time distribution of missing academic week numbers",
       "imports": [
         "pandas",
         "numpy",
@@ -1172,7 +1172,7 @@
       "size": 7864,
       "modified": "2025-07-17T20:20:23.183866",
       "content_lines": 201,
-      "description": "根据分析结果过滤出最优数据集 - 9个房间: K-C27-106, K-C27-107, K-C27-108, K-C27-109, K-C27-110, K-C27-G02, K-C27-G03, K-C27-G07, K-C27-G18 - 时间范围: 2025-01-04 13:00:00 到 2025-04-14 13:30:00 - 从统一温度后的长表数据中过滤",
+      "description": "Filter optimal dataset based on analysis results\n- 9rooms: K-C27-106, K-C27-107, K-C27-108, K-C27-109, K-C27-110, K-C27-G02, K-C27-G03, K-C27-G07, K-C27-G18\n- Time range: 2025-01-04 13:00:00 to 2025-04-14 13:30:00\n- Filter from unified temperature fact table data ",
       "imports": [
         "pandas",
         "numpy",
@@ -1197,7 +1197,7 @@
       "size": 12143,
       "modified": "2025-07-17T18:36:42.442106",
       "content_lines": 381,
-      "description": "传感器数据提取器 支持从CSV文件读取历史数据并模拟实时发送到Kafka",
+      "description": "Sensor data extractor\nSupport reading historical data from CSV files and simulate real-time sending to Kafka",
       "imports": [
         "pandas",
         "json",
@@ -1247,7 +1247,7 @@
       "size": 1753,
       "modified": "2025-07-18T11:02:44.447463",
       "content_lines": 55,
-      "description": "添加唯一约束到现有表",
+      "description": "Add unique constraints to existing tables",
       "imports": [
         "sys",
         "os",
@@ -1273,7 +1273,7 @@
       "size": 4671,
       "modified": "2025-07-18T10:25:13.847754",
       "content_lines": 153,
-      "description": "创建ETL数据库表结构",
+      "description": "Create ETL database table structure",
       "imports": [
         "sys",
         "os",
@@ -1306,7 +1306,7 @@
       "size": 5982,
       "modified": "2025-07-18T14:22:18.628531",
       "content_lines": 154,
-      "description": "批量更新数据库中的天气数据",
+      "description": "Batch update weather data in database",
       "imports": [
         "sys",
         "logging",
@@ -1337,7 +1337,7 @@
       "size": 9485,
       "modified": "2025-07-18T10:52:32.930052",
       "content_lines": 255,
-      "description": "循环传感器数据模拟器 使用最优数据集循环发送数据到Kafka，模拟真实传感器数据流",
+      "description": "Cyclic sensor data simulator\nUse optimal dataset to cyclically send data to Kafka, simulating real sensor data streams",
       "imports": [
         "pandas",
         "json",
@@ -1384,7 +1384,7 @@
       "size": 10626,
       "modified": "2025-07-18T10:34:53.198793",
       "content_lines": 299,
-      "description": "ETL流程测试脚本",
+      "description": "ETL process test script",
       "imports": [
         "sys",
         "os",
@@ -1440,7 +1440,7 @@
       "size": 9564,
       "modified": "2025-07-17T18:48:37.900801",
       "content_lines": 226,
-      "description": "测试数据清洗器",
+      "description": "Test data cleaner",
       "imports": [
         "sys",
         "os",
@@ -1484,7 +1484,7 @@
       "size": 5223,
       "modified": "2025-07-18T15:47:50.787339",
       "content_lines": 163,
-      "description": "导出PostgreSQL宽表数据到CSV文件",
+      "description": "Export PostgreSQL wide table data to CSV files",
       "imports": [
         "pandas",
         "sqlalchemy",
@@ -1516,7 +1516,7 @@
       "size": 2618,
       "modified": "2025-07-18T15:48:26.755679",
       "content_lines": 84,
-      "description": "自动导出PostgreSQL宽表数据到CSV文件",
+      "description": "Auto export PostgreSQL wide table data to CSV files",
       "imports": [
         "pandas",
         "sqlalchemy",
@@ -1545,7 +1545,7 @@
       "size": 7507,
       "modified": "2025-07-17T19:43:13.621191",
       "content_lines": 211,
-      "description": "将IAQ长表数据转换为宽表格式 输入：统一温度列名后的长表数据 输出：适合TFT训练的宽表数据",
+      "description": "Convert IAQ fact table data to wide table format\nInput: fact table data with unified temperature column names\nOutput: wide table data suitable for TFT training",
       "imports": [
         "pandas",
         "numpy",
@@ -1578,7 +1578,7 @@
       "size": 13613,
       "modified": "2025-07-17T18:38:33.535047",
       "content_lines": 419,
-      "description": "Kafka消费者模块 从Kafka队列消费传感器数据并存储到数据库",
+      "description": "Kafka consumer module\nConsume sensor data from Kafka queue and store to database",
       "imports": [
         "json",
         "time",
@@ -1638,7 +1638,7 @@
           "size": 11904,
           "modified": "2025-07-18T11:01:37.758596",
           "content_lines": 314,
-          "description": "Kafka消费者 - 将Kafka消息存储到长表",
+          "description": "Kafka consumer - store Kafka messages to fact table",
           "imports": [
             "sys",
             "os",
@@ -1684,7 +1684,7 @@
           "size": 13613,
           "modified": "2025-07-17T18:38:33.535047",
           "content_lines": 419,
-          "description": "Kafka消费者模块 从Kafka队列消费传感器数据并存储到数据库",
+          "description": "Kafka consumer module\nConsume sensor data from Kafka queue and store to database",
           "imports": [
             "json",
             "time",
@@ -1732,7 +1732,7 @@
           ]
         }
       ],
-      "recommendation": "保留最新的 kafka_consumer_v2.py，删除其他"
+      "recommendation": ""
     },
     {
       "group": "export",
@@ -1744,7 +1744,7 @@
           "size": 2618,
           "modified": "2025-07-18T15:48:26.755679",
           "content_lines": 84,
-          "description": "自动导出PostgreSQL宽表数据到CSV文件",
+          "description": "Auto export PostgreSQL wide table data to CSV files",
           "imports": [
             "pandas",
             "sqlalchemy",
@@ -1771,7 +1771,7 @@
           "size": 5223,
           "modified": "2025-07-18T15:47:50.787339",
           "content_lines": 163,
-          "description": "导出PostgreSQL宽表数据到CSV文件",
+          "description": "Export PostgreSQL wide table data to CSV files",
           "imports": [
             "pandas",
             "sqlalchemy",
@@ -1797,7 +1797,7 @@
           ]
         }
       ],
-      "recommendation": "保留最新的 export_wide_table_auto.py，删除其他"
+      "recommendation": ""
     },
     {
       "group": "analysis",
@@ -1809,7 +1809,7 @@
           "size": 14255,
           "modified": "2025-07-18T17:41:43.584574",
           "content_lines": 372,
-          "description": "ETL文件分析和清理建议 基于文件创建时间、大小、内容和功能进行分析",
+          "description": "File analysis and cleanup suggestions\nAnalyze based on file creation time, size, content and functionality",
           "imports": [
             "os",
             "sys",
@@ -1834,7 +1834,7 @@
             "_print_report"
           ],
           "classes": [
-            "ETLFileAnalyzer"
+            "FileAnalyzer"
           ],
           "keywords": [
             "kafka",
@@ -1871,7 +1871,7 @@
           "size": 12961,
           "modified": "2025-07-18T16:50:24.022564",
           "content_lines": 342,
-          "description": "分析ETL文件夹中的脚本，识别核心脚本和可删除的中间脚本",
+          "description": "Analyze scripts in ETL folder, identify core scripts and deletable intermediate scripts",
           "imports": [
             "os",
             "sys",
@@ -1925,7 +1925,7 @@
           "size": 5449,
           "modified": "2025-07-18T16:09:37.380422",
           "content_lines": 118,
-          "description": "分析学术周数缺失的具体原因和时间分布",
+          "description": "Analyze specific reasons and time distribution of missing academic week numbers",
           "imports": [
             "pandas",
             "numpy",
@@ -1955,7 +1955,7 @@
           "size": 11042,
           "modified": "2025-07-18T15:55:43.883198",
           "content_lines": 285,
-          "description": "分析导出的宽表数据与最优数据集的完整性对比",
+          "description": "Analyze completeness comparison between exported wide table data and optimal dataset",
           "imports": [
             "pandas",
             "numpy",
@@ -1995,7 +1995,7 @@
           "size": 12819,
           "modified": "2025-07-17T20:01:58.034840",
           "content_lines": 322,
-          "description": "扩展房间分析 - 寻找更多有完整数据的房间 特别关注30分钟和60分钟聚合后的情况",
+          "description": "Extended room analysis - find more rooms with complete data Focusing on 30-minute and 60-minute aggregation scenarios",
           "imports": [
             "pandas",
             "numpy",
@@ -2026,7 +2026,7 @@
           "size": 10494,
           "modified": "2025-07-17T19:58:40.580709",
           "content_lines": 292,
-          "description": "分析不同时间聚合粒度对数据完整性的影响 从15分钟聚合到30分钟、1小时等",
+          "description": "Analyze the impact of different time aggregation granularities on data completeness\nFrom 15-minute to 30-minute, 1-hour etc.",
           "imports": [
             "pandas",
             "numpy",
@@ -2057,7 +2057,7 @@
           "size": 10265,
           "modified": "2025-07-17T19:52:48.956278",
           "content_lines": 274,
-          "description": "详细分析最佳房间的时间连续性",
+          "description": "Detailed analysis of time continuity for optimal rooms",
           "imports": [
             "pandas",
             "numpy",
@@ -2083,7 +2083,7 @@
           "size": 5575,
           "modified": "2025-07-17T19:51:54.819489",
           "content_lines": 121,
-          "description": "快速分析宽表数据完整性 - 优化版本",
+          "description": "Quick Analyze wide table data completeness - optimized version",
           "imports": [
             "pandas",
             "numpy"
@@ -2104,7 +2104,7 @@
           "size": 12218,
           "modified": "2025-07-17T19:49:22.109047",
           "content_lines": 311,
-          "description": "分析宽表数据完整性 找出最长的无空值时间段和最佳教室-时间平衡",
+          "description": "Analyze wide table data completeness\nFind longest non-null time periods and optimal room-time balance",
           "imports": [
             "pandas",
             "numpy",
@@ -2131,7 +2131,7 @@
           ]
         }
       ],
-      "recommendation": "保留最新的 file_analysis_cleanup.py，删除其他"
+      "recommendation": ""
     },
     {
       "group": "test",
@@ -2143,7 +2143,7 @@
           "size": 10626,
           "modified": "2025-07-18T10:34:53.198793",
           "content_lines": 299,
-          "description": "ETL流程测试脚本",
+          "description": "ETL process test script",
           "imports": [
             "sys",
             "os",
@@ -2199,7 +2199,7 @@
           "size": 9564,
           "modified": "2025-07-17T18:48:37.900801",
           "content_lines": 226,
-          "description": "测试数据清洗器",
+          "description": "Test data cleaner",
           "imports": [
             "sys",
             "os",
@@ -2235,7 +2235,7 @@
           ]
         }
       ],
-      "recommendation": "保留最新的 test_etl_pipeline.py，删除其他"
+      "recommendation": ""
     },
     {
       "group": "validate",
@@ -2247,7 +2247,7 @@
           "size": 8470,
           "modified": "2025-07-18T16:40:40.490586",
           "content_lines": 237,
-          "description": "ETL管道完整性校验工具 验证从CSV到最终宽表的完整数据流",
+          "description": "ETL pipeline integrity validation tool\nVerify complete data flow from CSV to final wide table",
           "imports": [
             "sys",
             "os",
@@ -2297,7 +2297,7 @@
           "size": 14522,
           "modified": "2025-07-18T16:05:16.902891",
           "content_lines": 368,
-          "description": "校验外部数据生成逻辑的准确性",
+          "description": "Validate accuracy of external data generation logic",
           "imports": [
             "pandas",
             "requests",
@@ -2331,7 +2331,7 @@
           ]
         }
       ],
-      "recommendation": "保留最新的 validate_etl_pipeline.py，删除其他"
+      "recommendation": ""
     }
   ]
 }

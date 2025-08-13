@@ -1,4 +1,4 @@
-# IAQ LLM Test Document — Full Test Report
+# IAQ LLM Test Document - Full Test Report
 
 ## Project Background and Test Plan
 
@@ -14,31 +14,31 @@ Our IAQ language model is based on GPT-Neo 1.3B and fine-tuned on indoor air qua
 Primary areas to test:
 
 **Functional**
-- API compatibility — must conform to OpenAI standards
-- Knowledge accuracy — verify IAQ domain expertise
-- Integration — backend integration scenarios
+- API compatibility - must conform to OpenAI standards
+- Knowledge accuracy - verify IAQ domain expertise
+- Integration - backend integration scenarios
 
 **Performance**
-- Response time — API latency
-- Inference speed — per-token generation time
-- Resource use — GPU/CPU utilization
-- Concurrency — multi-user access
+- Response time - API latency
+- Inference speed - per-token generation time
+- Resource use - GPU/CPU utilization
+- Concurrency - multi-user access
 
 **Integration**
-- Backend integration — real environment connectivity
-- Deployment flow — end-to-end from training to production
-- Data handling — training data integrity
+- Backend integration - real environment connectivity
+- Deployment flow - end-to-end from training to production
+- Data handling - training data integrity
 
 **Stability**
-- Service availability — uptime
-- Consistency — deterministic/consistent responses
+- Service availability - uptime
+- Consistency - deterministic/consistent responses
 
 ## Test Execution Strategy
 
 ### Principles
-- **Domain focus** — emphasize IAQ knowledge accuracy
-- **Integration first** — simulate real usage paths
-- **Automation** — runnable in CI/CD pipelines
+- **Domain focus** - emphasize IAQ knowledge accuracy
+- **Integration first** - simulate real usage paths
+- **Automation** - runnable in CI/CD pipelines
 
 ### Scope
 **Included**
@@ -66,7 +66,7 @@ Primary areas to test:
 **Target**: IAQ LLM API  
 **Tunnel**: https://semester-nearly-cult-twelve.trycloudflare.com/v1  
 **Overall score**: 100.0%  
-**System status**: **Excellent — Production-ready**
+**System status**: **Excellent - Production-ready**
 
 ### Detailed Results
 
@@ -88,13 +88,13 @@ Primary areas to test:
 
 | Question | Status | Answer quality |
 |---|---|---|
-| “What does CO2 400 ppm mean?” | Pass | Provides relevant air-quality interpretation |
-| “What affects indoor air quality?” | Pass | Correctly mentions CO2, temperature, humidity |
-| “CO2 status of room K-C27-106?” | Pass | Uses training data appropriately |
+| "What does CO2 400 ppm mean?" | Pass | Provides relevant air-quality interpretation |
+| "What affects indoor air quality?" | Pass | Correctly mentions CO2, temperature, humidity |
+| "CO2 status of room K-C27-106?" | Pass | Uses training data appropriately |
 
 **Sample answer**:
 > Q: What is IAQ?  
-> A: IAQ stands for Indoor Air Quality. CO2 (carbon dioxide) is one of the key factors affecting indoor air quality…
+> A: IAQ stands for Indoor Air Quality. CO2 (carbon dioxide) is one of the key factors affecting indoor air quality...
 
 **Analysis**: Strong domain expertise; answers align with the training corpus.
 
@@ -138,10 +138,10 @@ LLM/test/
 ```
 
 ### Coverage
-- **API compliance**: 5 cases — OpenAI standard coverage
-- **IAQ knowledge**: 3 cases — domain validation
-- **Performance**: 4 cases — latency and load
-- **Integration**: 4 cases — backend scenarios
+- **API compliance**: 5 cases - OpenAI standard coverage
+- **IAQ knowledge**: 3 cases - domain validation
+- **Performance**: 4 cases - latency and load
+- **Integration**: 4 cases - backend scenarios
 
 **Total**: 16 test cases, **100% pass rate**
 
