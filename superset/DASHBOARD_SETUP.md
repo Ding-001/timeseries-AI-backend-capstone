@@ -15,24 +15,9 @@ This directory contains scripts to automatically set up IAQ monitoring dashboard
 
 2. Wait for Superset to be fully initialized (about 2-3 minutes after container start)
 
-### Method 1: Simple Setup (Recommended)
+### Full Dashboard Creation (Recommended)
 
-```bash
-# Navigate to superset directory
-cd superset/
-
-# Run setup script
-./setup_dashboards.sh
-```
-
-This will:
-- Check if Superset is running
-- Verify dashboard configuration
-- Provide access information
-
-### Method 2: Full Dashboard Creation
-
-If you need to recreate dashboards from scratch:
+Create complete dashboard setup from scratch:
 
 ```bash
 # Run inside superset container
@@ -76,14 +61,12 @@ docker exec superset_app python /app/superset_home/create_dashboards.py
 
 ```
 superset/
-├── setup_dashboards.sh      # Quick setup script
-├── create_dashboards.py     # Full dashboard creation
+├── create_dashboards.py     # Full dashboard creation with hardcoded configuration
 ├── init_superset.sh         # Superset initialization
 ├── superset_config.py       # Superset configuration
-├── quick_setup.md           # Database connection guide
+├── DASHBOARD_SETUP.md       # This setup guide
 ├── DEPLOYMENT_GUIDE.md      # Docker deployment guide
 └── data/
-    ├── dashboards.zip       # Dashboard export (backup)
     └── superset.log         # Runtime logs
 ```
 

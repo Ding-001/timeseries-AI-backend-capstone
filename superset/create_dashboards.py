@@ -26,6 +26,160 @@ def get_db_connection():
         print(f"Database connection failed: {e}")
         sys.exit(1)
 
+def ensure_databases(conn):
+    """Ensure required database connections exist"""
+    databases = [
+        {
+            'database_name': 'PostgreSQL',
+            'sqlalchemy_uri': 'postgresql+psycopg2://postgres:changethis@db:5432/app',
+            'expose_in_sqllab': True,
+            'allow_run_async': True,
+            'allow_dml': False
+        },
+        {
+            'database_name': 'Apache Hive',
+            'sqlalchemy_uri': 'hive://hive-server:10000/etl_archive',
+            'expose_in_sqllab': True,
+            'allow_run_async': True,
+            'allow_dml': False
+        }
+    ]
+    
+    db_ids = {}
+    for db_config in databases:
+        try:
+            # Check if database exists
+            result = conn.execute(text("SELECT id FROM dbs WHERE database_name = :name"), 
+                                {'name': db_config['database_name']})
+            existing = result.fetchone()
+            
+            if existing:
+                db_ids[db_config['database_name']] = existing[0]
+                print(f"Database '{db_config['database_name']}' already exists (ID: {existing[0]})")
+            else:
+                # Create database connection
+                result = conn.execute(text("""
+                    INSERT INTO dbs (database_name, sqlalchemy_uri, expose_in_sqllab, allow_run_async, allow_dml, created_by_fk, changed_by_fk, created_on, changed_on)
+                    VALUES (:database_name, :sqlalchemy_uri, :expose_in_sqllab, :allow_run_async, :allow_dml, 1, 1, NOW(), NOW())
+                    RETURNING id
+                """), db_config)
+                
+                db_id = result.fetchone()[0]
+                db_ids[db_config['database_name']] = db_id
+                print(f"Database '{db_config['database_name']}' created with ID: {db_id}")
+                
+        except Exception as e:
+            print(f"Error setting up database '{db_config['database_name']}': {e}")
+            continue
+    
+    return db_ids
+
+def ensure_tables(conn, db_ids):
+    """Ensure required data tables/sources exist"""
+    tables = [
+        {
+            'table_name': 'iaq_wide_v2',
+            'database_name': 'PostgreSQL',
+            'schema': 'public',
+            'sql': None
+        },
+        {
+            'table_name': 'iaq_predictions_v2',
+            'database_name': 'PostgreSQL', 
+            'schema': 'public',
+            'sql': None
+        },
+        {
+            'table_name': 'iaq_wide_archive',
+            'database_name': 'Apache Hive',
+            'schema': 'etl_archive',
+            'sql': None
+        },
+        {
+            'table_name': 'iaq_predictions_archive',
+            'database_name': 'Apache Hive',
+            'schema': 'etl_archive', 
+            'sql': None
+        },
+        {
+            'table_name': 'iaq_fact_archive',
+            'database_name': 'Apache Hive',
+            'schema': 'etl_archive',
+            'sql': None
+        },
+        {
+            'table_name': 'australia_public_holidays_archive',
+            'database_name': 'Apache Hive',
+            'schema': 'etl_archive',
+            'sql': None
+        },
+        {
+            'table_name': 'unsw_academic_calendar_archive',
+            'database_name': 'Apache Hive',
+            'schema': 'etl_archive',
+            'sql': None
+        },
+        {
+            'table_name': 'co2_jan_apr_2025_hourly',
+            'database_name': 'Apache Hive',
+            'schema': 'etl_archive',
+            'sql': """SELECT
+  space_identifier,
+  CAST(HOUR(timeslot) AS INT)      AS hour_of_day,
+  AVG(value)                       AS avg_co2
+FROM iaq_fact_archive
+WHERE metric = 'CO2'
+  AND YEAR(timeslot)  = 2025
+  AND MONTH(timeslot) BETWEEN 1 AND 4
+GROUP BY
+  space_identifier,
+  CAST(HOUR(timeslot) AS INT);"""
+        }
+    ]
+    
+    table_ids = {}
+    for table_config in tables:
+        db_name = table_config['database_name']
+        if db_name not in db_ids:
+            print(f"Warning: Database '{db_name}' not found for table '{table_config['table_name']}'")
+            continue
+            
+        try:
+            # Check if table exists
+            result = conn.execute(text("SELECT id FROM tables WHERE table_name = :name AND database_id = :db_id"), 
+                                {'name': table_config['table_name'], 'db_id': db_ids[db_name]})
+            existing = result.fetchone()
+            
+            if existing:
+                table_ids[table_config['table_name']] = existing[0]
+                print(f"Table '{table_config['table_name']}' already exists (ID: {existing[0]})")
+            else:
+                # Create table
+                table_data = {
+                    'table_name': table_config['table_name'],
+                    'database_id': db_ids[db_name],
+                    'schema': table_config.get('schema', 'public'),
+                    'sql': table_config.get('sql'),
+                    'created_by_fk': 1,
+                    'changed_by_fk': 1
+                }
+                
+                result = conn.execute(text("""
+                    INSERT INTO tables (table_name, database_id, schema, sql, created_by_fk, changed_by_fk, created_on, changed_on)
+                    VALUES (:table_name, :database_id, :schema, :sql, :created_by_fk, :changed_by_fk, NOW(), NOW())
+                    RETURNING id
+                """), table_data)
+                
+                table_id = result.fetchone()[0]
+                table_ids[table_config['table_name']] = table_id
+                print(f"Table '{table_config['table_name']}' created with ID: {table_id}")
+                
+        except Exception as e:
+            print(f"Error setting up table '{table_config['table_name']}': {e}")
+            continue
+    
+    return table_ids
+
 def insert_dashboard(conn):
     """Insert main IAQ dashboard"""
     
@@ -174,28 +328,44 @@ def link_dashboard_charts(conn, dashboard_id, chart_ids):
 
 def main():
     """Main execution function"""
-    print("Creating Superset IAQ Dashboard...")
+    print("Creating Complete Superset IAQ Dashboard Setup...")
     
     conn = get_db_connection()
     
     try:
-        # Insert dashboard
+        # Step 1: Ensure database connections exist
+        print("Step 1: Setting up database connections...")
+        db_ids = ensure_databases(conn)
+        
+        # Step 2: Ensure data tables exist
+        print("\nStep 2: Setting up data sources...")
+        table_ids = ensure_tables(conn, db_ids)
+        
+        # Step 3: Create dashboard
+        print("\nStep 3: Creating dashboard...")
         dashboard_id = insert_dashboard(conn)
         
-        # Insert charts
+        # Step 4: Create charts
+        print("\nStep 4: Creating charts...")
         chart_ids = insert_charts(conn)
         
-        # Link charts to dashboard
+        # Step 5: Link charts to dashboard
+        print("\nStep 5: Linking charts to dashboard...")
         link_dashboard_charts(conn, dashboard_id, chart_ids)
         
-        # Commit changes
+        # Commit all changes
         conn.commit()
         
-        print("\nIAQ Dashboard created successfully!")
+        print("\n" + "="*50)
+        print("COMPLETE IAQ Dashboard Setup Successful!")
+        print("="*50)
+        print(f"Database connections: {len(db_ids)}")
+        print(f"Data sources: {len(table_ids)}")
         print(f"Dashboard ID: {dashboard_id}")
-        print(f"Chart IDs: {chart_ids}")
+        print(f"Charts created: {len(chart_ids)}")
         print("\nAccess at: http://localhost:8088")
         print("Username: admin | Password: admin")
+        print("\nYour teammates can now fully replicate this setup!")
         
     except Exception as e:
         print(f"Error: {e}")
