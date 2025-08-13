@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-简单测试MultiNormalizer配置问题
+Simple test for MultiNormalizer configuration issues
 """
 
 import os
@@ -8,7 +8,7 @@ import sys
 import pandas as pd
 import numpy as np
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from data.data_loader import IAQDataLoader
@@ -17,73 +17,73 @@ from pytorch_forecasting.data import GroupNormalizer, MultiNormalizer
 from pytorch_forecasting.data import TimeSeriesDataSet
 import logging
 
-# 设置日志
+# Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def test_multinormalizer():
-    """测试MultiNormalizer配置"""
+    """Test MultiNormalizer configuration"""
     logger.info("Testing MultiNormalizer configuration...")
     
-    # 1. 加载少量数据进行测试
+    # 1. Load small amount of data for testing
     loader = IAQDataLoader()
-    df = loader.load_data(days=7)  # 只用7天数据测试
+    df = loader.load_data(days=7)  # Only use 7 days data for testing
     
-    # 2. 基础预处理
+    # 2. Basic preprocessing
     preprocessor = IAQDataPreprocessor()
     df_processed = preprocessor.fit_transform(df)
     
-    # 3. 添加周期性特征
+    # 3. Add periodic features
     df_processed['hour_sin'] = np.sin(2 * np.pi * df_processed['hour'] / 24)
     df_processed['hour_cos'] = np.cos(2 * np.pi * df_processed['hour'] / 24)
     df_processed['day_of_week_sin'] = np.sin(2 * np.pi * df_processed['day_of_week'] / 7)
     df_processed['day_of_week_cos'] = np.cos(2 * np.pi * df_processed['day_of_week'] / 7)
     
-    # 4. 添加噪声给occupancy
+    # 4. Add noise to occupancy
     np.random.seed(42)
     df_processed['occupancy'] = df_processed['occupancy'] + np.random.normal(0, 0.001, len(df_processed))
     
-    logger.info(f"数据形状: {df_processed.shape}")
-    logger.info(f"目标变量统计:")
+    logger.info(f"Data shape: {df_processed.shape}")
+    logger.info(f"Target variables statistics:")
     targets = ['co2', 'temperature', 'humidity', 'occupancy']
     for target in targets:
         if target in df_processed.columns:
             logger.info(f"  {target}: mean={df_processed[target].mean():.3f}, std={df_processed[target].std():.3f}, min={df_processed[target].min():.3f}, max={df_processed[target].max():.3f}")
     
-    # 5. 检查NaN值
-    logger.info("检查NaN值:")
+    # 5. Check NaN values
+    logger.info("Check NaN values:")
     for col in targets:
         if col in df_processed.columns:
             nan_count = df_processed[col].isnull().sum()
             inf_count = np.isinf(df_processed[col]).sum()
             logger.info(f"  {col}: NaN={nan_count}, Inf={inf_count}")
     
-    # 6. 尝试不同的normalizer配置
+    # 6. Try different normalizer configurations
     test_configs = [
         {
-            'name': '默认GroupNormalizer',
+            'name': 'Default GroupNormalizer',
             'normalizer': MultiNormalizer([
                 GroupNormalizer(groups=["space_identifier"])
                 for _ in targets
             ])
         },
         {
-            'name': '标准化GroupNormalizer',
+            'name': 'Standardized GroupNormalizer',
             'normalizer': MultiNormalizer([
                 GroupNormalizer(groups=["space_identifier"], transformation="standard")
                 for _ in targets
             ])
         },
         {
-            'name': '不使用MultiNormalizer',
+            'name': 'No MultiNormalizer',
             'normalizer': GroupNormalizer(groups=["space_identifier"])
         }
     ]
     
     for config in test_configs:
-        logger.info(f"\n测试配置: {config['name']}")
+        logger.info(f"\nTesting configuration: {config['name']}")
         try:
-            # 创建数据集
+            # Create dataset
             dataset = TimeSeriesDataSet(
                 df_processed,
                 time_idx="time_idx",
@@ -108,22 +108,22 @@ def test_multinormalizer():
             
             logger.info(f"  Successfully created dataset, length: {len(dataset)}")
             
-            # 尝试创建一个dataloader
+            # Try to create a dataloader
             dataloader = dataset.to_dataloader(train=True, batch_size=32, num_workers=0)
             
-            # 尝试获取一个batch
+            # Try to get one batch
             batch = next(iter(dataloader))
             logger.info(f"  Successfully obtained batch, batch size: {len(batch)}")
             
-            break  # 如果成功，退出循环
+            break  # If successful, exit loop
             
         except Exception as e:
             logger.error(f"  Configuration failed: {e}")
             if "NA" in str(e) or "NaN" in str(e):
-                logger.error(f"  发现NaN相关错误，具体信息: {str(e)}")
+                logger.error(f"  Found NaN related error, details: {str(e)}")
             continue
     
-    logger.info("MultiNormalizer测试完成")
+    logger.info("MultiNormalizer test completed")
 
 if __name__ == "__main__":
     test_multinormalizer()

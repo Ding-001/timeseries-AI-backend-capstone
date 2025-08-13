@@ -1,25 +1,25 @@
 #!/bin/bash
 
-# TFT预测系统Shadow部署脚本
-# 用于在生产环境中进行影子部署和测试
+# TFT Prediction System Shadow Deployment Script
+# Used for shadow deployment and testing in production environment
 
 set -euo pipefail
 
-# 配置变量
+# Configuration variables
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 DEPLOY_ENV="${DEPLOY_ENV:-shadow}"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 LOG_FILE="/var/log/tft_shadow_deploy_${TIMESTAMP}.log"
 
-# 颜色定义
+# Color definitions
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# 日志函数
+# Logging functions
 log() {
     echo -e "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
 }
@@ -40,36 +40,36 @@ log_success() {
     log "${GREEN}[SUCCESS]${NC} $1"
 }
 
-# 错误处理
+# Error handling
 error_exit() {
     log_error "$1"
     exit 1
 }
 
-# 检查root权限
+# Check root permissions
 check_root() {
     if [[ $EUID -eq 0 ]]; then
-        error_exit "请不要以root用户运行此脚本"
+        error_exit "Please do not run this script as root"
     fi
 }
 
-# 检查依赖
+# Check dependencies
 check_dependencies() {
-    log_info "检查系统依赖..."
+    log_info "Checking system dependencies..."
     
     local deps=("python3" "pip3" "psql" "git" "rsync")
     for dep in "${deps[@]}"; do
         if ! command -v "$dep" &> /dev/null; then
-            error_exit "依赖 $dep 未找到，请先安装"
+            error_exit "Dependency $dep not found, please install first"
         fi
     done
     
-    log_success "依赖检查通过"
+    log_success "Dependency check passed"
 }
 
-# 检查环境变量
+# Check environment variables
 check_environment() {
-    log_info "检查环境变量..."
+    log_info "Checking environment variables..."
     
     local required_vars=(
         "SHADOW_DB_HOST"
@@ -82,39 +82,39 @@ check_environment() {
     
     for var in "${required_vars[@]}"; do
         if [[ -z "${!var:-}" ]]; then
-            error_exit "环境变量 $var 未设置"
+            error_exit "Environment variable $var is not set"
         fi
     done
     
-    log_success "环境变量检查通过"
+    log_success "Environment variable check passed"
 }
 
-# 创建部署目录
+# Create deployment directory
 setup_deploy_directory() {
-    log_info "设置部署目录..."
+    log_info "Setting up deployment directory..."
     
     local deploy_path="${SHADOW_DEPLOY_PATH}/tft_forecast_shadow_${TIMESTAMP}"
     
-    # 创建目录
+    # Create directories
     mkdir -p "$deploy_path"
     mkdir -p "$deploy_path/logs"
     mkdir -p "$deploy_path/backups"
     mkdir -p "$deploy_path/monitoring_data"
     
-    # 设置权限
+    # Set permissions
     chmod 755 "$deploy_path"
     
-    # 导出部署路径
+    # Export deployment path
     export CURRENT_DEPLOY_PATH="$deploy_path"
     
-    log_success "部署目录创建: $deploy_path"
+    log_success "Deployment directory created: $deploy_path"
 }
 
-# 复制项目文件
+# Copy project files
 deploy_code() {
-    log_info "部署代码..."
+    log_info "Deploying code..."
     
-    # 复制项目文件（排除不必要的文件）
+    # Copy project files (exclude unnecessary files)
     rsync -av --exclude='.git' \
               --exclude='__pycache__' \
               --exclude='*.pyc' \
@@ -124,131 +124,131 @@ deploy_code() {
               --exclude='temp/*' \
               "$PROJECT_ROOT/" "$CURRENT_DEPLOY_PATH/"
     
-    # 设置执行权限
+    # Set execute permissions
     chmod +x "$CURRENT_DEPLOY_PATH/deployment/"*.sh
     find "$CURRENT_DEPLOY_PATH" -name "*.py" -exec chmod 644 {} \;
     
-    log_success "代码部署完成"
+    log_success "Code deployment completed"
 }
 
-# 创建Python虚拟环境
+# Create Python virtual environment
 setup_python_environment() {
-    log_info "设置Python环境..."
+    log_info "Setting up Python environment..."
     
     local venv_path="$CURRENT_DEPLOY_PATH/venv"
     
-    # 创建虚拟环境
+    # Create virtual environment
     python3 -m venv "$venv_path"
     
-    # 激活虚拟环境
+    # Activate virtual environment
     source "$venv_path/bin/activate"
     
-    # 升级pip
+    # Upgrade pip
     pip install --upgrade pip
     
-    # 安装依赖
+    # Install dependencies
     pip install -r "$CURRENT_DEPLOY_PATH/requirements.txt"
     
-    # 验证关键包
-    python -c "import torch; print(f'PyTorch: {torch.__version__}')" || error_exit "PyTorch安装失败"
-    python -c "import pytorch_forecasting; print('PyTorch Forecasting: OK')" || error_exit "PyTorch Forecasting安装失败"
-    python -c "import psycopg2; print('PostgreSQL: OK')" || error_exit "psycopg2安装失败"
+    # Verify key packages
+    python -c "import torch; print(f'PyTorch: {torch.__version__}')" || error_exit "PyTorch installation failed"
+    python -c "import pytorch_forecasting; print('PyTorch Forecasting: OK')" || error_exit "PyTorch Forecasting installation failed"
+    python -c "import psycopg2; print('PostgreSQL: OK')" || error_exit "psycopg2 installation failed"
     
     deactivate
     
-    log_success "Python环境配置完成"
+    log_success "Python environment setup completed"
 }
 
-# 配置Shadow环境
+# Configure shadow environment
 configure_shadow_environment() {
-    log_info "配置Shadow环境..."
+    log_info "Configuring shadow environment..."
     
-    # 创建环境配置文件
+    # Create environment configuration file
     cat > "$CURRENT_DEPLOY_PATH/.env" << EOF
-# Shadow环境配置
+# Shadow environment configuration
 TFT_ENV=shadow
 DEPLOY_TIMESTAMP=${TIMESTAMP}
 
-# 数据库配置
+# Database configuration
 DB_HOST=${SHADOW_DB_HOST}
 DB_PORT=${SHADOW_DB_PORT}
 DB_NAME=${SHADOW_DB_NAME}
 DB_USER=${SHADOW_DB_USER}
 DB_PASSWORD=${SHADOW_DB_PASSWORD}
 
-# 路径配置
+# Path configuration
 MODEL_PATH=${CURRENT_DEPLOY_PATH}/checkpoints/best_model.ckpt
 LOG_PATH=${CURRENT_DEPLOY_PATH}/logs
 
-# 监控配置
+# Monitoring configuration
 ENABLE_MONITORING=true
 MONITORING_DATA_PATH=${CURRENT_DEPLOY_PATH}/monitoring_data
 
-# 预测配置
+# Prediction configuration
 PREDICTION_TABLE_SUFFIX=_shadow
-ENABLE_DB_WRITE=false  # Shadow模式默认不写入数据库
+ENABLE_DB_WRITE=false  # In shadow mode, do not write to DB by default
 EOF
     
-    # 设置安全权限
+    # Set secure permissions
     chmod 600 "$CURRENT_DEPLOY_PATH/.env"
     
-    # 更新配置文件
+    # Update configuration file
     sed -i "s|\"host\": \"localhost\"|\"host\": \"${SHADOW_DB_HOST}\"|g" "$CURRENT_DEPLOY_PATH/config/prediction_pipeline_config.json"
     sed -i "s|\"port\": 5433|\"port\": ${SHADOW_DB_PORT}|g" "$CURRENT_DEPLOY_PATH/config/prediction_pipeline_config.json"
     sed -i "s|\"database\": \"app\"|\"database\": \"${SHADOW_DB_NAME}\"|g" "$CURRENT_DEPLOY_PATH/config/prediction_pipeline_config.json"
     sed -i "s|\"user\": \"postgres\"|\"user\": \"${SHADOW_DB_USER}\"|g" "$CURRENT_DEPLOY_PATH/config/prediction_pipeline_config.json"
     sed -i "s|\"password\": \"changethis\"|\"password\": \"${SHADOW_DB_PASSWORD}\"|g" "$CURRENT_DEPLOY_PATH/config/prediction_pipeline_config.json"
     
-    log_success "Shadow环境配置完成"
+    log_success "Shadow environment configuration completed"
 }
 
-# 验证数据库连接
+# Verify database connection
 test_database_connection() {
-    log_info "测试数据库连接..."
+    log_info "Testing database connection..."
     
-    # 测试连接
-    PGPASSWORD="$SHADOW_DB_PASSWORD" psql -h "$SHADOW_DB_HOST" -p "$SHADOW_DB_PORT" -U "$SHADOW_DB_USER" -d "$SHADOW_DB_NAME" -c "SELECT version();" > /dev/null || error_exit "数据库连接失败"
+    # Test connection
+    PGPASSWORD="$SHADOW_DB_PASSWORD" psql -h "$SHADOW_DB_HOST" -p "$SHADOW_DB_PORT" -U "$SHADOW_DB_USER" -d "$SHADOW_DB_NAME" -c "SELECT version();" > /dev/null || error_exit "Database connection failed"
     
-    # 检查必要的表
+    # Check required tables
     local tables=("iaq_wide_v2")
     for table in "${tables[@]}"; do
         local count=$(PGPASSWORD="$SHADOW_DB_PASSWORD" psql -h "$SHADOW_DB_HOST" -p "$SHADOW_DB_PORT" -U "$SHADOW_DB_USER" -d "$SHADOW_DB_NAME" -t -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_name='$table';")
         if [[ "$count" -eq 0 ]]; then
-            error_exit "表 $table 不存在"
+            error_exit "Table $table does not exist"
         fi
     done
     
-    log_success "数据库连接测试通过"
+    log_success "Database connection test passed"
 }
 
-# 运行预部署测试
+# Run pre-deployment tests
 run_predeploy_tests() {
-    log_info "运行预部署测试..."
+    log_info "Running pre-deployment tests..."
     
     cd "$CURRENT_DEPLOY_PATH"
     source venv/bin/activate
     
-    # 测试数据加载
-    log_info "测试数据加载..."
+    # Test data loading
+    log_info "Testing data loading..."
     python -c "
 from data.data_loader import IAQDataLoader
 loader = IAQDataLoader()
 info = loader.get_data_info()
-print(f'数据记录数: {info[\"total_records\"]}')
-assert info['total_records'] > 0, '数据记录为空'
-print('数据加载测试通过')
-" || error_exit "数据加载测试失败"
+print(f'Data record count: {info[\"total_records\"]}')
+assert info['total_records'] > 0, 'Data records are empty'
+print('Data loading test passed')
+" || error_exit "Data loading test failed"
     
-    # 测试模型加载
-    log_info "测试模型加载..."
+    # Test model loading
+    log_info "Testing model loading..."
     python -c "
 from prediction.predictor import TFTPredictor
 predictor = TFTPredictor()
-print('模型加载测试通过')
-" || error_exit "模型加载测试失败"
+print('Model loading test passed')
+" || error_exit "Model loading test failed"
     
-    # 测试预测功能（不保存到数据库）
-    log_info "测试预测功能..."
+    # Test prediction (without saving to DB)
+    log_info "Testing prediction functionality..."
     python -c "
 import os
 os.environ['ENABLE_DB_WRITE'] = 'false'
@@ -256,24 +256,24 @@ from prediction.predictor import TFTPredictor
 predictor = TFTPredictor()
 data = predictor.prepare_prediction_data()
 predictions = predictor.make_predictions(data)
-print(f'生成预测记录数: {len(predictions)}')
-assert len(predictions) > 0, '预测结果为空'
-print('预测功能测试通过')
-" || error_exit "预测功能测试失败"
+print(f'Generated prediction records: {len(predictions)}')
+assert len(predictions) > 0, 'Empty prediction results'
+print('Prediction test passed')
+" || error_exit "Prediction functionality test failed"
     
     deactivate
     
-    log_success "预部署测试通过"
+    log_success "Pre-deployment tests passed"
 }
 
-# 运行系统监控测试
+# Run system monitoring tests
 test_monitoring() {
-    log_info "测试监控系统..."
+    log_info "Testing monitoring system..."
     
     cd "$CURRENT_DEPLOY_PATH"
     source venv/bin/activate
     
-    # 测试系统监控
+    # Test system monitoring
     python -c "
 from monitoring.system_monitor import SystemMonitor
 db_config = {
@@ -285,110 +285,110 @@ db_config = {
 }
 monitor = SystemMonitor(db_config)
 health = monitor.check_system_health()
-print(f'系统健康状态: {health.overall_healthy}')
-print('监控系统测试通过')
-" || error_exit "监控系统测试失败"
+print(f'System health status: {health.overall_healthy}')
+print('Monitoring system test passed')
+" || error_exit "Monitoring system test failed"
     
     deactivate
     
-    log_success "监控系统测试通过"
+    log_success "Monitoring system test passed"
 }
 
-# 生成部署报告
+# Generate deployment report
 generate_deploy_report() {
-    log_info "生成部署报告..."
+    log_info "Generating deployment report..."
     
     local report_file="$CURRENT_DEPLOY_PATH/deployment_report_${TIMESTAMP}.md"
     
     cat > "$report_file" << EOF
-# TFT Shadow部署报告
+# TFT Shadow Deployment Report
 
-## 部署信息
-- **部署时间**: $(date)
-- **部署环境**: $DEPLOY_ENV
-- **部署路径**: $CURRENT_DEPLOY_PATH
-- **部署版本**: $(cd "$PROJECT_ROOT" && git rev-parse HEAD 2>/dev/null || echo "N/A")
+## Deployment Information
+- **Deployment Time**: $(date)
+- **Deployment Environment**: $DEPLOY_ENV
+- **Deployment Path**: $CURRENT_DEPLOY_PATH
+- **Deployment Version**: $(cd "$PROJECT_ROOT" && git rev-parse HEAD 2>/dev/null || echo "N/A")
 
-## 环境配置
-- **数据库主机**: $SHADOW_DB_HOST:$SHADOW_DB_PORT
-- **数据库名称**: $SHADOW_DB_NAME
-- **Python版本**: $(python3 --version)
+## Environment Configuration
+- **Database Host**: $SHADOW_DB_HOST:$SHADOW_DB_PORT
+- **Database Name**: $SHADOW_DB_NAME
+- **Python Version**: $(python3 --version)
 
-## 测试结果
-- [x] 数据库连接测试
-- [x] 数据加载测试  
-- [x] 模型加载测试
-- [x] 预测功能测试
-- [x] 监控系统测试
+## Test Results
+- [x] Database Connection Test
+- [x] Data Loading Test  
+- [x] Model Loading Test
+- [x] Prediction Functionality Test
+- [x] Monitoring System Test
 
-## 部署文件
+## Deployment Files
 \`\`\`
-$(find "$CURRENT_DEPLOY_PATH" -type f -name "*.py" | wc -l) Python文件
-$(find "$CURRENT_DEPLOY_PATH" -type f -name "*.json" | wc -l) 配置文件
-$(du -sh "$CURRENT_DEPLOY_PATH" | cut -f1) 总大小
+$(find "$CURRENT_DEPLOY_PATH" -type f -name "*.py" | wc -l) Python files
+$(find "$CURRENT_DEPLOY_PATH" -type f -name "*.json" | wc -l) Configuration files
+$(du -sh "$CURRENT_DEPLOY_PATH" | cut -f1) Total size
 \`\`\`
 
-## 启动命令
+## Start Command
 \`\`\`bash
-# 激活环境
+# Activate environment
 cd $CURRENT_DEPLOY_PATH
 source venv/bin/activate
 
-# 运行预测
+# Run prediction
 python -m prediction.predictor
 
-# 运行监控
+# Run monitoring
 python -m monitoring.ops_toolkit report
 \`\`\`
 
-## 验证步骤
-1. 检查部署目录权限
-2. 验证虚拟环境完整性
-3. 测试所有核心功能
-4. 检查日志输出
+## Verification Steps
+1. Check deployment directory permissions
+2. Verify virtual environment integrity
+3. Test all core functionalities
+4. Check log output
 
-## 注意事项
-- 当前为Shadow部署，默认不写入生产数据库
-- 所有预测结果仅用于测试验证
-- 正式切换前需要进行充分的性能测试
+## Notes
+- Current deployment is Shadow, defaulting to not writing to production database
+- All prediction results are for testing purposes only
+- Sufficient performance testing is required before formal switch
 
-部署完成时间: $(date)
+Deployment completed at: $(date)
 EOF
     
-    log_success "部署报告生成: $report_file"
+    log_success "Deployment report generated: $report_file"
 }
 
-# 创建管理脚本
+# Create management scripts
 create_management_scripts() {
-    log_info "创建管理脚本..."
+    log_info "Creating management scripts..."
     
-    # 启动脚本
+    # Start script
     cat > "$CURRENT_DEPLOY_PATH/start_shadow.sh" << 'EOF'
 #!/bin/bash
 cd "$(dirname "$0")"
 source venv/bin/activate
 export $(cat .env | grep -v '^#' | xargs)
-echo "启动TFT Shadow环境..."
+echo "Starting TFT Shadow environment..."
 python -m prediction.predictor
 EOF
     
-    # 停止脚本
+    # Stop script
     cat > "$CURRENT_DEPLOY_PATH/stop_shadow.sh" << 'EOF'
 #!/bin/bash
-echo "停止TFT Shadow环境..."
+echo "Stopping TFT Shadow environment..."
 pkill -f "prediction.predictor" || true
-echo "Shadow环境已停止"
+echo "Shadow environment stopped"
 EOF
     
-    # 测试脚本
+    # Test script
     cat > "$CURRENT_DEPLOY_PATH/test_shadow.sh" << 'EOF'
 #!/bin/bash
 cd "$(dirname "$0")"
 source venv/bin/activate
 export $(cat .env | grep -v '^#' | xargs)
-echo "运行Shadow环境测试..."
+echo "Running Shadow environment tests..."
 
-echo "1. 测试系统健康..."
+echo "1. Testing system health..."
 python -c "
 from monitoring.ops_toolkit import OpsToolkit
 db_config = {
@@ -400,61 +400,61 @@ db_config = {
 }
 ops = OpsToolkit(db_config)
 result = ops.health_check()
-print(f'系统健康: {\"正常\" if result[\"overall_healthy\"] else \"异常\"}')
+print(f'System health: {\"Normal\" if result[\"overall_healthy\"] else \"Abnormal\"}')
 "
 
-echo "2. 运行预测测试..."
+echo "2. Running prediction test..."
 python -c "
 from prediction.predictor import TFTPredictor
 predictor = TFTPredictor()
 data = predictor.prepare_prediction_data()
 predictions = predictor.make_predictions(data)
-print(f'预测记录数: {len(predictions)}')
+print(f'Prediction record count: {len(predictions)}')
 "
 
-echo "Shadow环境测试完成"
+echo "Shadow environment tests completed"
 EOF
     
-    # 设置执行权限
+    # Set execute permissions
     chmod +x "$CURRENT_DEPLOY_PATH"/*.sh
     
-    log_success "管理脚本创建完成"
+    log_success "Management scripts created"
 }
 
-# 创建回滚脚本
+# Create rollback script
 create_rollback_script() {
-    log_info "创建回滚脚本..."
+    log_info "Creating rollback script..."
     
     cat > "$CURRENT_DEPLOY_PATH/rollback.sh" << EOF
 #!/bin/bash
-echo "回滚TFT Shadow部署..."
+echo "Rolling back TFT Shadow deployment..."
 
-# 停止服务
+# Stop services
 ./stop_shadow.sh
 
-# 清理部署目录
-read -p "确认删除Shadow部署目录 $CURRENT_DEPLOY_PATH? (y/N): " -n 1 -r
+# Clean up deployment directory
+read -p "Confirm deletion of Shadow deployment directory $CURRENT_DEPLOY_PATH? (y/N): " -n 1 -r
 echo
 if [[ \$REPLY =~ ^[Yy]$ ]]; then
     rm -rf "$CURRENT_DEPLOY_PATH"
-    echo "Shadow部署已回滚"
+    echo "Shadow deployment rolled back"
 else
-    echo "回滚取消"
+    echo "Rollback cancelled"
 fi
 EOF
     
     chmod +x "$CURRENT_DEPLOY_PATH/rollback.sh"
     
-    log_success "回滚脚本创建完成"
+    log_success "Rollback script created"
 }
 
-# 主部署流程
+# Main deployment process
 main() {
-    log_info "开始TFT Shadow部署..."
-    log_info "部署环境: $DEPLOY_ENV"
-    log_info "时间戳: $TIMESTAMP"
+    log_info "Starting TFT Shadow deployment..."
+    log_info "Deployment environment: $DEPLOY_ENV"
+    log_info "Timestamp: $TIMESTAMP"
     
-    # 执行部署步骤
+    # Execute deployment steps
     check_root
     check_dependencies
     check_environment
@@ -469,19 +469,19 @@ main() {
     create_rollback_script
     generate_deploy_report
     
-    log_success "TFT Shadow部署完成!"
-    log_info "部署路径: $CURRENT_DEPLOY_PATH"
-    log_info "部署日志: $LOG_FILE"
+    log_success "TFT Shadow deployment completed!"
+    log_info "Deployment path: $CURRENT_DEPLOY_PATH"
+    log_info "Deployment log: $LOG_FILE"
     
     echo
-    echo "下一步操作:"
-    echo "1. 查看部署报告: cat $CURRENT_DEPLOY_PATH/deployment_report_${TIMESTAMP}.md"
-    echo "2. 启动Shadow环境: $CURRENT_DEPLOY_PATH/start_shadow.sh"
-    echo "3. 运行测试: $CURRENT_DEPLOY_PATH/test_shadow.sh"
-    echo "4. 如需回滚: $CURRENT_DEPLOY_PATH/rollback.sh"
+    echo "Next steps:"
+    echo "1. View deployment report: cat $CURRENT_DEPLOY_PATH/deployment_report_${TIMESTAMP}.md"
+    echo "2. Start Shadow environment: $CURRENT_DEPLOY_PATH/start_shadow.sh"
+    echo "3. Run tests: $CURRENT_DEPLOY_PATH/test_shadow.sh"
+    echo "4. If rollback needed: $CURRENT_DEPLOY_PATH/rollback.sh"
 }
 
-# 脚本入口
+# Script entry point
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     main "$@"
 fi

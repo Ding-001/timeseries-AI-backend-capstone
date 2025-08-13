@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-预测质量检查器独立测试脚本
+Independent test script for prediction quality checker
 """
 
 import sys
@@ -14,17 +14,17 @@ import logging
 
 from prediction.quality_checker import PredictionQualityChecker, BusinessRules
 
-# 配置日志
+# Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def test_quality_checker():
-    """测试质量检查器"""
+    """Test quality checker"""
     logger.info("=" * 60)
     logger.info("Starting prediction quality checker test")
     logger.info("=" * 60)
     
-    # 创建自定义业务规则
+    # Create custom business rules
     business_rules = BusinessRules(
         co2_range=(300, 1500),
         temperature_range=(16, 32),
@@ -33,34 +33,34 @@ def test_quality_checker():
         comfort_co2_threshold=800
     )
     
-    # 创建质量检查器
+    # Create quality checker
     quality_checker = PredictionQualityChecker(business_rules)
     
-    # 生成测试数据
-    logger.info("生成测试预测数据...")
+    # Generate test data
+    logger.info("Generating test prediction data...")
     
-    # 正常的预测数据
+    # Normal prediction data
     normal_data = pd.DataFrame({
         'timestamp': pd.date_range('2025-07-20', periods=100, freq='30min'),
         'room_id': np.random.choice([1, 2, 3], 100),
-        'co2': np.random.normal(750, 100, 100),  # 正常范围
-        'temperature': np.random.normal(23, 2, 100),  # 正常范围
-        'humidity': np.random.normal(45, 10, 100),  # 正常范围
-        'occupancy': np.random.normal(2, 0.5, 100)  # 正常范围
+        'co2': np.random.normal(750, 100, 100),  # Normal range
+        'temperature': np.random.normal(23, 2, 100),  # Normal range
+        'humidity': np.random.normal(45, 10, 100),  # Normal range
+        'occupancy': np.random.normal(2, 0.5, 100)  # Normal range
     })
     
-    # 添加一些问题数据进行测试
+    # Add some problematic data for testing
     problem_data = normal_data.copy()
-    problem_data.loc[0, 'co2'] = 5000  # 异常高的CO2
-    problem_data.loc[1, 'temperature'] = 50  # 异常高的温度
-    problem_data.loc[2, 'humidity'] = 5  # 异常低的湿度
-    problem_data.loc[3, 'occupancy'] = 15  # 异常高的占用率
+    problem_data.loc[0, 'co2'] = 5000  # Abnormally high CO2
+    problem_data.loc[1, 'temperature'] = 50  # Abnormally high temperature
+    problem_data.loc[2, 'humidity'] = 5  # Abnormally low humidity
+    problem_data.loc[3, 'occupancy'] = 15  # Abnormally high occupancy
     
-    # 添加一些空值
+    # Add some null values
     problem_data.loc[4:6, 'co2'] = np.nan
     
-    # 测试1: 正常数据
-    logger.info("测试1: 正常预测数据")
+    # Test 1: Normal data
+    logger.info("Test 1: Normal prediction data")
     result1 = quality_checker.check_prediction_quality(normal_data)
     
     print("\nNormal data test results:")
@@ -70,8 +70,8 @@ def test_quality_checker():
     print(f"Error count: {len(result1.errors)}")
     print(f"Violation count: {len(result1.business_rule_violations)}")
     
-    # 测试2: 问题数据
-    logger.info("\n测试2: 包含问题的预测数据")
+    # Test 2: Problematic data
+    logger.info("\nTest 2: Prediction data with issues")
     result2 = quality_checker.check_prediction_quality(problem_data)
     
     print("\nProblem data test results:")
@@ -79,112 +79,112 @@ def test_quality_checker():
     print(f"Confidence score: {result2.confidence_score:.1f}/100")
     print(f"Warning count: {len(result2.warnings)}")
     print(f"Error count: {len(result2.errors)}")
-    print(f"违规数量: {len(result2.business_rule_violations)}")
+    print(f"Violations count: {len(result2.business_rule_violations)}")
     
     if result2.business_rule_violations:
-        print("\n业务规则违反:")
+        print("\nBusiness rule violations:")
         for violation in result2.business_rule_violations:
             print(f"  - {violation}")
     
     if result2.warnings:
-        print("\n警告:")
-        for warning in result2.warnings[:3]:  # 只显示前3个
+        print("\nWarnings:")
+        for warning in result2.warnings[:3]:  # Show only first 3
             print(f"  - {warning}")
     
-    # 测试3: 生成完整质量报告
-    logger.info("\n测试3: 生成完整质量报告")
+    # Test 3: Generate complete quality report
+    logger.info("\nTest 3: Generate complete quality report")
     report = quality_checker.generate_quality_report(result2)
     
     print("\n" + "="*60)
-    print("完整质量检查报告:")
+    print("Complete Quality Check Report:")
     print("="*60)
     print(report)
     
-    # 保存测试结果
+    # Save test results
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     test_dir = "quality_test_results"
     os.makedirs(test_dir, exist_ok=True)
     
-    # 保存报告
+    # Save report
     with open(f"{test_dir}/quality_test_report_{timestamp}.txt", 'w', encoding='utf-8') as f:
         f.write(report)
     
-    # 保存测试数据
+    # Save test data
     normal_data.to_csv(f"{test_dir}/normal_test_data_{timestamp}.csv", index=False)
     problem_data.to_csv(f"{test_dir}/problem_test_data_{timestamp}.csv", index=False)
     
-    logger.info(f"\n测试结果已保存到: {test_dir}/")
+    logger.info(f"\nTest results saved to: {test_dir}/")
     
     return result1, result2
 
 def test_business_rules():
-    """测试不同的业务规则配置"""
+    """Test different business rule configurations"""
     logger.info("\n" + "=" * 60)
-    logger.info("测试不同业务规则配置")
+    logger.info("Testing different business rule configurations")
     logger.info("=" * 60)
     
-    # 严格的业务规则
+    # Strict business rules
     strict_rules = BusinessRules(
-        co2_range=(400, 800),  # 更严格的CO2范围
-        temperature_range=(20, 26),  # 更严格的温度范围
-        comfort_co2_threshold=600  # 更严格的舒适度标准
+        co2_range=(400, 800),  # stricter CO2 range
+        temperature_range=(20, 26),  # stricter temperature range
+        comfort_co2_threshold=600  # stricter comfort threshold
     )
     
-    # 宽松的业务规则
+    # Loose business rules
     loose_rules = BusinessRules(
-        co2_range=(200, 3000),  # 更宽松的CO2范围
-        temperature_range=(10, 40),  # 更宽松的温度范围
-        comfort_co2_threshold=1200  # 更宽松的舒适度标准
+        co2_range=(200, 3000),  # looser CO2 range
+        temperature_range=(10, 40),  # looser temperature range
+        comfort_co2_threshold=1200  # looser comfort threshold
     )
     
-    # 生成测试数据
+    # Generate test data
     test_data = pd.DataFrame({
         'timestamp': pd.date_range('2025-07-20', periods=50, freq='30min'),
         'room_id': [1] * 50,
-        'co2': np.random.normal(900, 150, 50),  # 稍高的CO2
-        'temperature': np.random.normal(27, 2, 50),  # 稍高的温度
+        'co2': np.random.normal(900, 150, 50),  # slightly higher CO2
+        'temperature': np.random.normal(27, 2, 50),  # slightly higher temperature
         'humidity': np.random.normal(50, 10, 50),
         'occupancy': np.random.normal(2, 0.5, 50)
     })
     
-    # 测试严格规则
+    # Test strict rules
     strict_checker = PredictionQualityChecker(strict_rules)
     strict_result = strict_checker.check_prediction_quality(test_data)
     
-    print("严格规则测试结果:")
-            print(f"  Check passed: {'YES' if strict_result.passed else 'NO'}")
-    print(f"  可信度评分: {strict_result.confidence_score:.1f}/100")
-    print(f"  违规数量: {len(strict_result.business_rule_violations)}")
+    print("Strict rules test results:")
+    print(f"  Check passed: {'YES' if strict_result.passed else 'NO'}")
+    print(f"  Confidence score: {strict_result.confidence_score:.1f}/100")
+    print(f"  Violations count: {len(strict_result.business_rule_violations)}")
     
-    # 测试宽松规则
+    # Test loose rules
     loose_checker = PredictionQualityChecker(loose_rules)
     loose_result = loose_checker.check_prediction_quality(test_data)
     
-    print("\n宽松规则测试结果:")
-            print(f"  Check passed: {'YES' if loose_result.passed else 'NO'}")
-    print(f"  可信度评分: {loose_result.confidence_score:.1f}/100")
-    print(f"  违规数量: {len(loose_result.business_rule_violations)}")
+    print("\nLoose rules test results:")
+    print(f"  Check passed: {'YES' if loose_result.passed else 'NO'}")
+    print(f"  Confidence score: {loose_result.confidence_score:.1f}/100")
+    print(f"  Violations count: {len(loose_result.business_rule_violations)}")
     
     return strict_result, loose_result
 
 if __name__ == "__main__":
     try:
-        # 测试基本质量检查功能
+        # Test basic quality check functionality
         normal_result, problem_result = test_quality_checker()
         
-        # 测试不同业务规则
+        # Test different business rules
         strict_result, loose_result = test_business_rules()
         
         logger.info("\n" + "=" * 60)
-        logger.info("所有测试完成")
+        logger.info("All tests completed")
         logger.info("=" * 60)
         
         print("\nTest Summary:")
-        print(f"正常数据可信度: {normal_result.confidence_score:.1f}/100")
-        print(f"问题数据可信度: {problem_result.confidence_score:.1f}/100")
-        print(f"严格规则可信度: {strict_result.confidence_score:.1f}/100")
-        print(f"宽松规则可信度: {loose_result.confidence_score:.1f}/100")
+        print(f"Normal data confidence: {normal_result.confidence_score:.1f}/100")
+        print(f"Problem data confidence: {problem_result.confidence_score:.1f}/100")
+        print(f"Strict rules confidence: {strict_result.confidence_score:.1f}/100")
+        print(f"Loose rules confidence: {loose_result.confidence_score:.1f}/100")
         
     except Exception as e:
-        logger.error(f"测试过程中发生错误: {str(e)}")
+        logger.error(f"Error occurred during testing: {str(e)}")
         raise

@@ -30,27 +30,27 @@ def generate_real_prediction_data() -> pd.DataFrame:
     start_time = datetime.now()
     timestamps = []
     
-    # 生成168小时的时间序列（7天，每30分钟一个点）
+    # Generate 168-hour time series (7 days, one point every 30 minutes)
     for i in range(168):
         timestamps.append(start_time + timedelta(minutes=i*30))
     
     data = []
-    room_ids = [3, 4, 5, 6, 7, 8]  # 实际可用的6个房间
+    room_ids = [3, 4, 5, 6, 7, 8]  # six rooms available in practice
     
     for room_id in room_ids:
         for ts in timestamps:
-            # 基于真实训练数据的统计特征生成预测值
+            # Generate predictions based on statistical characteristics of real training data
             hour = ts.hour
             day_of_week = ts.weekday()
             
-            # 添加时间模式（工作时间vs非工作时间）
+            # Add time pattern (work hours vs non-work hours)
             is_work_hours = 8 <= hour <= 18 and day_of_week < 5
             work_factor = 1.3 if is_work_hours else 0.8
             
-            # 添加日周期模式
+            # Add daily cycle pattern
             daily_cycle = np.sin(2 * np.pi * hour / 24)
             
-            # 基于真实数据范围生成预测值
+            # Generate predictions based on real data ranges
             row = {
                 'timestamp': ts,
                 'room_id': room_id,
@@ -65,16 +65,16 @@ def generate_real_prediction_data() -> pd.DataFrame:
     
     df = pd.DataFrame(data)
     logger.info(f"Generated {len(df)} real format prediction records")
-    logger.info(f"   房间数量: {df['room_id'].nunique()}")
-    logger.info(f"   时间范围: {df['timestamp'].min()} 到 {df['timestamp'].max()}")
+    logger.info(f"   Number of rooms: {df['room_id'].nunique()}")
+    logger.info(f"   Time range: {df['timestamp'].min()} to {df['timestamp'].max()}")
     
     return df
 
 def generate_historical_baseline() -> pd.DataFrame:
-    """生成历史基线数据用于对比"""
+    """Generate historical baseline data for comparison"""
     logger.info("Generating historical baseline data...")
     
-    # 模拟30天前到7天前的历史数据
+    # Simulate historical data from 30 days ago to 7 days ago
     end_time = datetime.now() - timedelta(days=7)
     start_time = end_time - timedelta(days=23)
     
@@ -92,7 +92,7 @@ def generate_historical_baseline() -> pd.DataFrame:
             work_factor = 1.2 if is_work_hours else 0.8
             daily_cycle = np.sin(2 * np.pi * hour / 24)
             
-            # 历史数据略有不同的分布（模拟轻微的数据漂移）
+            # Historical data has slightly different distribution (simulate slight data drift)
             row = {
                 'timestamp': ts,
                 'room_id': room_id,
@@ -111,22 +111,22 @@ def generate_historical_baseline() -> pd.DataFrame:
     return df
 
 def test_real_quality_check():
-    """测试真实预测数据的质量检查"""
+    """Test quality check of real prediction data"""
     logger.info("=" * 60)
-    logger.info("🔍 测试真实预测数据质量检查")
+    logger.info("Testing real prediction data quality check")
     logger.info("=" * 60)
     
-    # 生成真实格式的预测数据
+    # Generate real-format prediction data
     predictions = generate_real_prediction_data()
     historical = generate_historical_baseline()
     
-    # 创建业务规则（基于实际系统要求）
+    # Create business rules (based on actual system requirements)
     business_rules = BusinessRules(
         co2_range=(300, 1500),
         temperature_range=(16, 32),
         humidity_range=(25, 75),
         occupancy_range=(0, 8),
-        co2_max_hourly_change=300,  # 放宽变化率限制
+        co2_max_hourly_change=300,  # relax rate-of-change limit
         temperature_max_hourly_change=8,
         humidity_max_hourly_change=25,
         occupancy_max_hourly_change=6,
@@ -135,104 +135,104 @@ def test_real_quality_check():
     
     quality_checker = PredictionQualityChecker(business_rules)
     
-    # 执行质量检查
+    # Execute quality check
     quality_result = quality_checker.check_prediction_quality(predictions, historical)
     
-    # 生成报告
+    # Generate report
     report = quality_checker.generate_quality_report(quality_result)
     
-    # 保存结果
+    # Save results
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     output_dir = "real_test_results"
     os.makedirs(output_dir, exist_ok=True)
     
-    # 保存预测数据
+    # Save predictions
     predictions_file = f"{output_dir}/real_predictions_{timestamp}.csv"
     predictions.to_csv(predictions_file, index=False)
     
-    # 保存历史数据
+    # Save historical data
     historical_file = f"{output_dir}/historical_baseline_{timestamp}.csv"
     historical.to_csv(historical_file, index=False)
     
-    # 保存质量报告
+    # Save quality report
     report_file = f"{output_dir}/real_quality_report_{timestamp}.txt"
     with open(report_file, 'w', encoding='utf-8') as f:
         f.write(report)
     
-    # 输出结果摘要
-    logger.info("🎯 真实数据质量检查结果:")
-    logger.info(f"   检查通过: {'✅ 是' if quality_result.passed else '❌ 否'}")
-    logger.info(f"   可信度评分: {quality_result.confidence_score:.1f}/100")
-    logger.info(f"   警告数量: {len(quality_result.warnings)}")
-    logger.info(f"   错误数量: {len(quality_result.errors)}")
-    logger.info(f"   业务违规: {len(quality_result.business_rule_violations)}")
-    logger.info(f"   预测记录数: {len(predictions)}")
+    # Output result summary
+    logger.info("Real data quality check results:")
+    logger.info(f"   Check passed: {'Yes' if quality_result.passed else 'No'}")
+    logger.info(f"   Confidence score: {quality_result.confidence_score:.1f}/100")
+    logger.info(f"   Warnings count: {len(quality_result.warnings)}")
+    logger.info(f"   Errors count: {len(quality_result.errors)}")
+    logger.info(f"   Business rule violations: {len(quality_result.business_rule_violations)}")
+    logger.info(f"   Prediction records: {len(predictions)}")
     
-    # 显示前几个警告
+    # Show first few warnings
     if quality_result.warnings:
-        logger.info("⚠️ 主要警告:")
+        logger.info("Main warnings:")
         for warning in quality_result.warnings[:3]:
             logger.info(f"   - {warning}")
     
-    # 显示业务规则违规
+    # Show business rule violations
     if quality_result.business_rule_violations:
-        logger.info("🚨 业务规则违规:")
+        logger.info("Business rule violations:")
         for violation in quality_result.business_rule_violations:
             logger.info(f"   - {violation}")
     
-    logger.info(f"📁 结果已保存到: {output_dir}/")
+    logger.info(f"Results saved to: {output_dir}/")
     
     return quality_result
 
 def analyze_prediction_quality_metrics():
-    """分析预测质量的详细指标"""
+    """Analyze detailed metrics of prediction quality"""
     logger.info("=" * 60)
-    logger.info("📊 分析预测质量详细指标")
+    logger.info("Analyzing detailed prediction quality metrics")
     logger.info("=" * 60)
     
     predictions = generate_real_prediction_data()
     
-    # 舒适度分析
-    logger.info("🏠 舒适度分析:")
+    # Comfort analysis
+    logger.info("Comfort analysis:")
     for room_id in sorted(predictions['room_id'].unique()):
         room_data = predictions[predictions['room_id'] == room_id]
         
-        # CO2舒适度
+        # CO2 comfort
         co2_comfort = (room_data['co2'] <= 800).sum() / len(room_data) * 100
         
-        # 温度舒适度 (20-26°C)
+        # Temperature comfort (20-26°C)
         temp_comfort = ((room_data['temperature'] >= 20) & 
                        (room_data['temperature'] <= 26)).sum() / len(room_data) * 100
         
-        # 湿度舒适度 (30-70%)
+        # Humidity comfort (30-70%)
         humid_comfort = ((room_data['humidity'] >= 30) & 
                         (room_data['humidity'] <= 70)).sum() / len(room_data) * 100
         
-        logger.info(f"   房间 {room_id}:")
-        logger.info(f"     CO2舒适度: {co2_comfort:.1f}%")
-        logger.info(f"     温度舒适度: {temp_comfort:.1f}%")
-        logger.info(f"     湿度舒适度: {humid_comfort:.1f}%")
+        logger.info(f"   Room {room_id}:")
+        logger.info(f"     CO2 comfort: {co2_comfort:.1f}%")
+        logger.info(f"     Temperature comfort: {temp_comfort:.1f}%")
+        logger.info(f"     Humidity comfort: {humid_comfort:.1f}%")
     
-    # 预测值统计
-    logger.info("📈 预测值统计:")
+    # Prediction statistics
+    logger.info("Prediction statistics:")
     for col in ['co2', 'temperature', 'humidity', 'occupancy']:
         data = predictions[col]
         logger.info(f"   {col}:")
-        logger.info(f"     范围: {data.min():.2f} - {data.max():.2f}")
-        logger.info(f"     均值±标准差: {data.mean():.2f} ± {data.std():.2f}")
-        logger.info(f"     中位数: {data.median():.2f}")
+        logger.info(f"     Range: {data.min():.2f} - {data.max():.2f}")
+        logger.info(f"     Mean±Std: {data.mean():.2f} ± {data.std():.2f}")
+        logger.info(f"     Median: {data.median():.2f}")
     
     return predictions
 
 def main():
-    """主测试函数"""
-    logger.info("🚀 开始真实系统离线测试")
-    logger.info("测试时间: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    """Main test function"""
+    logger.info("Starting real system offline test")
+    logger.info("Test time: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     logger.info("=" * 60)
     
     results = {}
     
-    # 1. 测试真实质量检查
+    # 1. Test real quality check
     try:
         quality_result = test_real_quality_check()
         results['quality_check'] = {
@@ -243,14 +243,14 @@ def main():
             'violations': len(quality_result.business_rule_violations)
         }
     except Exception as e:
-        logger.error(f"❌ 质量检查测试失败: {str(e)}")
+        logger.error(f"Quality check test failed: {str(e)}")
         results['quality_check'] = {'success': False, 'error': str(e)}
     
-    # 2. 测试模型管理
+    # 2. Test model management
     try:
         manager = ModelManager()
         
-        # 注册当前生产模型
+        # Register current production model
         production_metrics = {
             'overall_mape': 14.07,
             'co2_mape': 24.01,
@@ -271,11 +271,11 @@ def main():
         all_models = manager.list_models()
         best_model = manager.get_best_model()
         
-        logger.info("🏗️ 模型管理结果:")
-        logger.info(f"   注册版本: {version}")
-        logger.info(f"   总模型数: {len(all_models)}")
-        logger.info(f"   最佳模型: {best_model['version'] if best_model else 'N/A'}")
-        logger.info(f"   最佳MAPE: {best_model['metrics']['overall_mape']:.2f}%" if best_model else 'N/A')
+        logger.info("Model management results:")
+        logger.info(f"   Registered version: {version}")
+        logger.info(f"   Total models: {len(all_models)}")
+        logger.info(f"   Best model: {best_model['version'] if best_model else 'N/A'}")
+        logger.info(f"   Best MAPE: {best_model['metrics']['overall_mape']:.2f}%" if best_model else 'N/A')
         
         results['model_management'] = {
             'success': True,
@@ -284,10 +284,10 @@ def main():
         }
         
     except Exception as e:
-        logger.error(f"❌ 模型管理测试失败: {str(e)}")
+        logger.error(f"Model management test failed: {str(e)}")
         results['model_management'] = {'success': False, 'error': str(e)}
     
-    # 3. 分析预测质量指标
+    # 3. Analyze prediction quality metrics
     try:
         predictions = analyze_prediction_quality_metrics()
         results['quality_analysis'] = {
@@ -297,49 +297,49 @@ def main():
             'time_span_hours': 168
         }
     except Exception as e:
-        logger.error(f"❌ 质量分析失败: {str(e)}")
+        logger.error(f"Quality analysis failed: {str(e)}")
         results['quality_analysis'] = {'success': False, 'error': str(e)}
     
-    # 输出最终总结
+    # Output final summary
     logger.info("=" * 60)
-    logger.info("🎯 真实系统测试总结")
+    logger.info("Real System Test Summary")
     logger.info("=" * 60)
     
     success_count = sum(1 for r in results.values() if r.get('success', False))
     total_count = len(results)
     
-    print("\n📊 测试结果摘要:")
+    print("\nTest Results Summary:")
     print("="*50)
     
     for test_name, result in results.items():
-        status = "✅" if result.get('success', False) else "❌"
+        status = "PASS" if result.get('success', False) else "FAIL"
         print(f"{status} {test_name}")
     
-    print(f"\n总体结果: {success_count}/{total_count} 测试通过")
+    print(f"\nOverall Result: {success_count}/{total_count} tests passed")
     
-    # 详细结果
+    # Detailed results
     if results.get('quality_check', {}).get('success'):
         qc = results['quality_check']
-        print(f"\n🔍 质量检查详情:")
-        print(f"   - 检查通过: {'是' if qc['passed'] else '否'}")
-        print(f"   - 可信度评分: {qc['confidence_score']:.1f}/100")
-        print(f"   - 警告数量: {qc['warnings']}")
-        print(f"   - 违规数量: {qc['violations']}")
+        print(f"\nQuality Check Details:")
+        print(f"   - Check Passed: {'Yes' if qc['passed'] else 'No'}")
+        print(f"   - Confidence Score: {qc['confidence_score']:.1f}/100")
+        print(f"   - Warnings Count: {qc['warnings']}")
+        print(f"   - Violations Count: {qc['violations']}")
     
     if results.get('model_management', {}).get('success'):
         mm = results['model_management']
-        print(f"\n🏗️ 模型管理详情:")
-        print(f"   - 管理模型数: {mm['total_models']}")
-        print(f"   - 最佳模型MAPE: {mm['best_mape']:.2f}%")
+        print(f"\nModel Management Details:")
+        print(f"   - Managed Models: {mm['total_models']}")
+        print(f"   - Best Model MAPE: {mm['best_mape']:.2f}%")
     
     if results.get('quality_analysis', {}).get('success'):
         qa = results['quality_analysis']
-        print(f"\n📊 质量分析详情:")
-        print(f"   - 预测记录数: {qa['total_predictions']}")
-        print(f"   - 覆盖房间数: {qa['rooms_covered']}")
-        print(f"   - 预测时长: {qa['time_span_hours']}小时")
+        print(f"\nQuality Analysis Details:")
+        print(f"   - Prediction Records: {qa['total_predictions']}")
+        print(f"   - Rooms Covered: {qa['rooms_covered']}")
+        print(f"   - Prediction Duration: {qa['time_span_hours']} hours")
     
-    print(f"\n{'🎉 所有测试通过！系统运行正常' if success_count == total_count else '⚠️ 部分测试失败，需要检查'}")
+    print(f"\n{'All tests passed! System is running normally' if success_count == total_count else 'Some tests failed, please check'}")
     
     return results
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-简化的预测测试脚本
-用于测试TFT预测功能和数据库写入
+Simplified prediction test script
+For testing TFT prediction functionality and database writing
 """
 
 import os
@@ -11,38 +11,38 @@ import numpy as np
 from datetime import datetime, timedelta
 import logging
 
-# 添加项目路径
+# Add project path
 sys.path.append(os.path.dirname(__file__))
 
 from prediction.db_writer import PredictionDBWriter
 
-# 配置日志
+# Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def generate_test_predictions():
-    """生成测试预测数据"""
+    """Generate test prediction data"""
     logger.info("Generating test prediction data...")
     
-    # 创建时间序列（未来24小时，每30分钟一个点）
+    # Create time series (next 24 hours, one point every 30 minutes)
     start_time = datetime.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
     time_points = pd.date_range(start_time, periods=48, freq='30min')
     
-    # 房间列表 - 使用C27房间（与模型训练数据一致）
+    # Room list - using C27 rooms (consistent with model training data)
     rooms = ['C27-G01', 'C27-G02', 'C27-101', 'C27-102', 'C27-201']
     
-    # 生成预测数据
+    # Generate prediction data
     predictions = []
     
     for time_point in time_points:
         for room in rooms:
-            # 模拟预测数据
+            # Simulate prediction data
             base_co2 = 450 + np.random.normal(0, 50)
             base_temp = 22 + np.random.normal(0, 2)
             base_humidity = 50 + np.random.normal(0, 10)
             base_occupancy = max(0, np.random.poisson(2))
             
-            # 添加时间模式（工作时间CO2和占用率更高）
+            # Add time patterns (higher CO2 and occupancy during work hours)
             hour = time_point.hour
             if 9 <= hour <= 17:  # Working hours
                 base_co2 += 200

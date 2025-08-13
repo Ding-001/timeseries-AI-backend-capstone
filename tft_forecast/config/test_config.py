@@ -56,7 +56,7 @@ QUICK_TEST_AIRFLOW_CONFIG = {
     "lifecycle_timeout_hours": 2,       # Lifecycle timeout
 }
 
-# 用于测试的环境变量
+# Environment variables for testing
 TEST_ENVIRONMENT_VARS = {
     "TFT_TEST_MODE": "true",
     "TFT_QUICK_TRAINING": "true", 
@@ -67,19 +67,19 @@ TEST_ENVIRONMENT_VARS = {
 }
 
 def get_test_model_config():
-    """获取测试用模型配置"""
+    """Get model config for testing"""
     return QUICK_TEST_MODEL_CONFIG.copy()
 
 def get_test_training_config():
-    """获取测试用训练配置"""
+    """Get training config for testing"""
     return QUICK_TEST_TRAINING_CONFIG.copy()
 
 def get_test_data_config():
-    """获取测试用数据配置"""
+    """Get data config for testing"""
     return QUICK_TEST_DATA_CONFIG.copy()
 
 def apply_test_config():
-    """应用测试配置到环境变量"""
+    """Apply test config to environment variables"""
     import os
     for key, value in TEST_ENVIRONMENT_VARS.items():
         os.environ[key] = str(value)
@@ -87,33 +87,33 @@ def apply_test_config():
     print("Quick test configuration applied")
     print("Configuration summary:")
     print(f"- Encoder length: {QUICK_TEST_MODEL_CONFIG['max_encoder_length']} hours")
-    print(f"- 预测长度: {QUICK_TEST_MODEL_CONFIG['max_prediction_length']}小时") 
-    print(f"- 最大轮数: {QUICK_TEST_TRAINING_CONFIG['max_epochs']}")
-    print(f"- 批处理大小: {QUICK_TEST_MODEL_CONFIG['batch_size']}")
-    print(f"- 训练数据: {QUICK_TEST_DATA_CONFIG['train_days']}天")
+    print(f"- Prediction length: {QUICK_TEST_MODEL_CONFIG['max_prediction_length']} hours") 
+    print(f"- Max epochs: {QUICK_TEST_TRAINING_CONFIG['max_epochs']}")
+    print(f"- Batch size: {QUICK_TEST_MODEL_CONFIG['batch_size']}")
+    print(f"- Training data: {QUICK_TEST_DATA_CONFIG['train_days']} days")
 
 def restore_production_config():
-    """恢复生产配置"""
+    """Restore production config"""
     import os
     
-    # 移除测试环境变量
+    # Remove test environment variables
     for key in TEST_ENVIRONMENT_VARS.keys():
         if key in os.environ:
             del os.environ[key]
     
-    print("已恢复生产配置")
+    print("Production config restored")
 
-# 配置对比
+# Configuration comparison
 CONFIG_COMPARISON = {
-    "parameter": ["编码器长度", "预测长度", "最大轮数", "批处理大小", "隐藏层大小", "训练天数"],
+    "parameter": ["Encoder Length", "Prediction Length", "Max Epochs", "Batch Size", "Hidden Size", "Training Days"],
     "production": [336, 168, 50, 64, 128, 90],
     "test": [48, 24, 5, 16, 32, 30],
     "speedup_factor": [7, 7, 10, 4, 4, 3]
 }
 
 def print_config_comparison():
-    """打印配置对比"""
-    print("\n快速测试配置对比:")
+    """Print configuration comparison"""
+    print("\nQuick Test Configuration Comparison:")
     print("=" * 60)
     print(f"{'Parameter':<12} {'Production':<12} {'Test':<12} {'Speedup':<12}")
     print("-" * 60)

@@ -47,8 +47,8 @@ def load_real_predictions() -> pd.DataFrame:
         conn.close()
         
         logger.info(f"Successfully loaded {len(df)} real prediction records")
-        logger.info(f"   时间范围: {df['timestamp'].min()} 到 {df['timestamp'].max()}")
-        logger.info(f"   房间数量: {df['room_id'].nunique()}")
+        logger.info(f"   Time range: {df['timestamp'].min()} to {df['timestamp'].max()}")
+        logger.info(f"   Number of rooms: {df['room_id'].nunique()}")
         
         return df
         
@@ -57,7 +57,7 @@ def load_real_predictions() -> pd.DataFrame:
         return pd.DataFrame()
 
 def load_historical_data() -> pd.DataFrame:
-    """从数据库加载历史数据用于对比"""
+    """Load historical data from database for comparison"""
     logger.info("Loading historical data from database...")
     
     try:
@@ -69,7 +69,7 @@ def load_historical_data() -> pd.DataFrame:
             password="password"
         )
         
-        # 查询最近30天的历史数据
+        # Query historical data from last 30 days
         query = """
         SELECT timeslot as timestamp, space_identifier as room_id, 
                co2, temperature, humidity, occupancy
@@ -82,13 +82,13 @@ def load_historical_data() -> pd.DataFrame:
         df = pd.read_sql(query, conn)
         conn.close()
         
-        # 重命名列以匹配预测数据格式
+        # Rename columns to match prediction data format
         df['timestamp'] = pd.to_datetime(df['timestamp'])
         
         logger.info(f"Successfully loaded {len(df)} historical records")
         if len(df) > 0:
-            logger.info(f"   时间范围: {df['timestamp'].min()} 到 {df['timestamp'].max()}")
-            logger.info(f"   房间数量: {df['room_id'].nunique()}")
+            logger.info(f"   Time range: {df['timestamp'].min()} to {df['timestamp'].max()}")
+            logger.info(f"   Number of rooms: {df['room_id'].nunique()}")
         
         return df
         
@@ -97,21 +97,21 @@ def load_historical_data() -> pd.DataFrame:
         return pd.DataFrame()
 
 def test_real_quality_check():
-    """测试真实预测数据的质量检查"""
+    """Test real prediction data quality check"""
     logger.info("=" * 60)
     logger.info("Testing real prediction data quality check")
     logger.info("=" * 60)
     
-    # 加载真实预测数据
+    # Load real prediction data
     predictions = load_real_predictions()
     if predictions.empty:
         logger.error("Unable to load prediction data, test aborted")
         return False
     
-    # 加载历史数据
+    # Load historical data
     historical = load_historical_data()
     
-    # 创建质量检查器
+    # Create quality checker
     business_rules = BusinessRules(
         co2_range=(300, 1500),
         temperature_range=(16, 32),
@@ -122,32 +122,32 @@ def test_real_quality_check():
     
     quality_checker = PredictionQualityChecker(business_rules)
     
-    # 执行质量检查
+    # Execute quality check
     quality_result = quality_checker.check_prediction_quality(
         predictions, 
         historical if not historical.empty else None
     )
     
-    # 生成报告
+    # Generate report
     report = quality_checker.generate_quality_report(quality_result)
     
-    # 保存结果
+    # Save results
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     
-    # 创建输出目录
+    # Create output directory
     output_dir = "real_test_results"
     os.makedirs(output_dir, exist_ok=True)
     
-    # 保存预测数据
+    # Save prediction data
     predictions_file = f"{output_dir}/real_predictions_{timestamp}.csv"
     predictions.to_csv(predictions_file, index=False)
     
-    # 保存质量报告
+    # Save quality report
     report_file = f"{output_dir}/real_quality_report_{timestamp}.txt"
     with open(report_file, 'w', encoding='utf-8') as f:
         f.write(report)
     
-    # 输出结果摘要
+    # Output result summary
     logger.info("Real data quality check results:")
     logger.info(f"   Check passed: {'Yes' if quality_result.passed else 'No'}")
     logger.info(f"   Confidence score: {quality_result.confidence_score:.1f}/100")
@@ -156,13 +156,13 @@ def test_real_quality_check():
     logger.info(f"   Business rule violations: {len(quality_result.business_rule_violations)}")
     logger.info(f"   Prediction records: {len(predictions)}")
     
-    # 显示前几个警告
+    # Show first few warnings
     if quality_result.warnings:
         logger.info("Main warnings:")
         for warning in quality_result.warnings[:3]:
             logger.info(f"   - {warning}")
     
-    # 显示业务规则违规
+    # Show business rule violations
     if quality_result.business_rule_violations:
         logger.info("Business rule violations:")
         for violation in quality_result.business_rule_violations:
@@ -173,14 +173,14 @@ def test_real_quality_check():
     return quality_result
 
 def test_real_model_management():
-    """测试真实模型管理"""
+    """Test real model management"""
     logger.info("=" * 60)
     logger.info("Testing real model management")
     logger.info("=" * 60)
     
     manager = ModelManager()
     
-    # 注册当前最佳模型
+    # Register current best model
     current_metrics = {
         'overall_mape': 14.07,
         'co2_mape': 24.01,
@@ -197,10 +197,10 @@ def test_real_model_management():
         "production_v1"
     )
     
-    # 获取所有模型
+    # Get all models
     all_models = manager.list_models()
     
-    # 获取最佳模型
+    # Get best model
     best_model = manager.get_best_model()
     
     logger.info("Model management results:")
@@ -212,7 +212,7 @@ def test_real_model_management():
     return best_model
 
 def analyze_prediction_patterns(predictions: pd.DataFrame):
-    """分析预测数据的模式"""
+    """Analyze prediction data patterns"""
     logger.info("=" * 60)
     logger.info("Analyzing prediction data patterns")
     logger.info("=" * 60)
@@ -221,7 +221,7 @@ def analyze_prediction_patterns(predictions: pd.DataFrame):
         logger.warning("No prediction data to analyze")
         return
     
-    # 基本统计
+    # Basic statistics
     logger.info("Basic statistics:")
     for col in ['co2', 'temperature', 'humidity', 'occupancy']:
         if col in predictions.columns:
@@ -231,13 +231,13 @@ def analyze_prediction_patterns(predictions: pd.DataFrame):
             logger.info(f"     Std: {data.std():.2f}")
             logger.info(f"     Range: {data.min():.2f} - {data.max():.2f}")
     
-    # 房间分析
+    # Room analysis
     logger.info("Room analysis:")
     for room_id in sorted(predictions['room_id'].unique()):
         room_data = predictions[predictions['room_id'] == room_id]
         logger.info(f"   Room {room_id}: {len(room_data)} records")
         
-        # 舒适度分析
+        # Comfort analysis
         if 'co2' in room_data.columns and 'temperature' in room_data.columns:
             co2_comfort = (room_data['co2'] <= 800).sum() / len(room_data) * 100
             temp_comfort = ((room_data['temperature'] >= 20) & 
@@ -246,14 +246,14 @@ def analyze_prediction_patterns(predictions: pd.DataFrame):
             logger.info(f"     Temperature comfort: {temp_comfort:.1f}%")
 
 def main():
-    """主测试函数"""
+    """Main test function"""
     logger.info("Starting real system test")
     logger.info("Test time: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     logger.info("=" * 60)
     
     results = {}
     
-    # 1. 测试真实质量检查
+    # 1. Test real quality check
     try:
         quality_result = test_real_quality_check()
         if quality_result:
@@ -268,7 +268,7 @@ def main():
         logger.error(f"Quality check test failed: {str(e)}")
         results['quality_check'] = {'success': False, 'error': str(e)}
     
-    # 2. 测试模型管理
+    # 2. Test model management
     try:
         best_model = test_real_model_management()
         results['model_management'] = {
@@ -279,7 +279,7 @@ def main():
         logger.error(f"Model management test failed: {str(e)}")
         results['model_management'] = {'success': False, 'error': str(e)}
     
-    # 3. 分析预测模式
+    # 3. Analyze prediction patterns
     try:
         predictions = load_real_predictions()
         if not predictions.empty:
@@ -291,7 +291,7 @@ def main():
         logger.error(f"Pattern analysis failed: {str(e)}")
         results['pattern_analysis'] = {'success': False, 'error': str(e)}
     
-    # 输出总结
+    # Output summary
     logger.info("=" * 60)
     logger.info("Real system test summary")
     logger.info("=" * 60)

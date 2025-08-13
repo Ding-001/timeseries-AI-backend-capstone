@@ -228,7 +228,12 @@ def merge_to_long_format(processed_data: dict) -> Optional[pd.DataFrame]:
 
             temp_df = df[available_cols].copy()
             temp_df = temp_df.rename(columns={value_col: "Value"})
-            temp_df["Metric"] = sheet_name
+            
+            # Merge Temp1 and Temp2 into unified Temperature metric
+            if sheet_name in ["Temp1", "Temp2"]:
+                temp_df["Metric"] = "Temperature"
+            else:
+                temp_df["Metric"] = sheet_name
 
             # filter null values
             temp_df = temp_df.dropna(

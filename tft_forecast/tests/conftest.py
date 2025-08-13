@@ -1,6 +1,6 @@
 """
-pytest配置文件
-设置测试环境和共享fixtures
+pytest configuration file
+Setup test environment and shared fixtures
 """
 
 import sys
@@ -10,21 +10,21 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 
-# 添加项目根目录到Python路径
+# Add project root directory to Python path
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, project_root)
 
-# 设置环境变量为测试模式
+# Set environment variable to test mode
 os.environ['TESTING'] = 'true'
 
 @pytest.fixture
 def sample_data():
-    """创建示例数据用于测试"""
+    """Create sample data for testing"""
     np.random.seed(42)
     
-    # 创建30天的测试数据
+    # Create 30 days of test data
     start_date = datetime(2025, 1, 1)
-    dates = pd.date_range(start=start_date, periods=1440, freq='30min')  # 30天的数据
+    dates = pd.date_range(start=start_date, periods=1440, freq='30min')  # 30 days of data
     
     data = pd.DataFrame({
         'timeslot': dates,
@@ -48,7 +48,7 @@ def sample_data():
 
 @pytest.fixture
 def mock_db_config():
-    """模拟数据库配置"""
+    """Mock database configuration"""
     return {
         'host': 'localhost',
         'port': 5432,
@@ -61,11 +61,11 @@ def mock_db_config():
 
 @pytest.fixture
 def sample_predictions():
-    """创建示例预测数据"""
+    """Create sample prediction data"""
     np.random.seed(42)
     
     start_date = datetime.now()
-    dates = pd.date_range(start=start_date, periods=720, freq='H')  # 30天预测
+    dates = pd.date_range(start=start_date, periods=720, freq='H')  # 30 days prediction
     
     predictions = pd.DataFrame({
         'timestamp': dates,

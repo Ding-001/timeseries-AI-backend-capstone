@@ -4,7 +4,7 @@
   "steps": {
     "predictor_init": {
       "success": true,
-      "message": "预测器初始化成功",
+      "message": "Predictor initialization successful",
       "model_info": {
         "encoder_length": 336,
         "prediction_length": 168,

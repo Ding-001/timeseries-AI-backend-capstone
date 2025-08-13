@@ -13,8 +13,36 @@ class AcademicCalendarService:
     """UNSW学术日历服务"""
     
     def __init__(self):
-        # 2025年UNSW学期安排（官方日期）
+        # UNSW学期安排（官方日期）
         self.academic_calendar = {
+            2024: {
+                'term1': {
+                    'start': date(2024, 2, 19),
+                    'end': date(2024, 5, 17),
+                    'flexibility_week': (date(2024, 3, 25), date(2024, 3, 31)),
+                    'study_period': (date(2024, 4, 29), date(2024, 5, 3)),
+                    'exam_period': (date(2024, 5, 6), date(2024, 5, 17))
+                },
+                'term2': {
+                    'start': date(2024, 6, 3),
+                    'end': date(2024, 8, 30),
+                    'flexibility_week': (date(2024, 7, 8), date(2024, 7, 14)),
+                    'study_period': (date(2024, 8, 12), date(2024, 8, 16)),
+                    'exam_period': (date(2024, 8, 19), date(2024, 8, 30))
+                },
+                'term3': {
+                    'start': date(2024, 9, 16),
+                    'end': date(2024, 12, 13),
+                    'flexibility_week': (date(2024, 10, 21), date(2024, 10, 27)),
+                    'study_period': (date(2024, 11, 25), date(2024, 11, 29)),
+                    'exam_period': (date(2024, 12, 2), date(2024, 12, 13))
+                },
+                'summer': {
+                    'start': date(2024, 1, 8),
+                    'end': date(2024, 2, 12),
+                    'exam_period': (date(2024, 2, 10), date(2024, 2, 12))
+                }
+            },
             2025: {
                 'term1': {
                     'start': date(2025, 2, 17),

@@ -3,7 +3,7 @@
 echo "🚀 Starting Full IAQ Data Pipeline..."
 echo "====================================="
 
-# 创建网络（如果不存在）
+# Create network (if not exists)
 docker network create traefik-public 2>/dev/null || true
 
 echo "📦 Building and starting core services..."

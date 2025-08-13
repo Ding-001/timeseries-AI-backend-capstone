@@ -91,17 +91,17 @@ class IAQDataPreprocessor:
         Transform new data using fitted preprocessor
         
         Args:
-            df: 原始数据框
+            df: Raw dataframe
             
         Returns:
-            pd.DataFrame: 预处理后的数据框
+            pd.DataFrame: Preprocessed dataframe
         """
         if not self.is_fitted:
             raise ValueError("Preprocessor not fitted, please call fit_transform first")
         
         logger.info("Transforming new data...")
         
-        # 使用相同的预处理步骤，但不重新拟合
+        # Use same preprocessing steps, but don't refit
         df_cleaned = self._clean_data(df.copy())
         df_engineered = self._engineer_features(df_cleaned)
         df_imputed = self._handle_missing_values(df_engineered, fit=False)
@@ -124,15 +124,15 @@ class IAQDataPreprocessor:
         removed_duplicates = initial_count - len(df)
         
         if removed_duplicates > 0:
-            logger.warning(f"   去除重复记录: {removed_duplicates}")
+            logger.warning(f"   Removed duplicate records: {removed_duplicates}")
         
-        # 2. 处理异常值
+        # 2. Handle outliers
         df = self._handle_outliers(df)
         
-        # 3. 确保时间列为datetime类型
+        # 3. Ensure time columns are datetime type
         df['timeslot'] = pd.to_datetime(df['timeslot'])
         
-        # 4. 排序
+        # 4. Sort
         df = df.sort_values(['space_identifier', 'timeslot']).reset_index(drop=True)
         
         logger.info(f"Data cleaning completed: {df.shape}")
@@ -147,7 +147,7 @@ class IAQDataPreprocessor:
         
         for col in target_columns:
             if col in df.columns:
-                # 使用IQR方法检测异常值
+                # Use IQR method to detect outliers
                 Q1 = df[col].quantile(0.25)
                 Q3 = df[col].quantile(0.75)
                 IQR = Q3 - Q1
@@ -155,16 +155,16 @@ class IAQDataPreprocessor:
                 lower_bound = Q1 - self.config['outlier_threshold'] * IQR
                 upper_bound = Q3 + self.config['outlier_threshold'] * IQR
                 
-                # 标记异常值
+                # Mark outliers
                 outliers = (df[col] < lower_bound) | (df[col] > upper_bound)
                 outlier_count += outliers.sum()
                 
-                # 用边界值替换异常值（而不是删除）
+                # Replace outliers with boundary values (instead of deleting)
                 df.loc[df[col] < lower_bound, col] = lower_bound
                 df.loc[df[col] > upper_bound, col] = upper_bound
         
         if outlier_count > 0:
-            logger.warning(f"   处理异常值: {outlier_count}")
+            logger.warning(f"   Handled outliers: {outlier_count}")
         
         return df
     
@@ -182,7 +182,7 @@ class IAQDataPreprocessor:
         if 'is_weekend' not in df.columns:
             df['is_weekend'] = (df['timeslot'].dt.dayofweek >= 5).astype(int)
         
-        # 2. 衍生特征
+        # 2. Derived features
         derived_features = self.feature_config.get('derived_features', [])
         for feature in derived_features:
             if feature == 'temp_indoor_outdoor_diff':
@@ -239,18 +239,18 @@ class IAQDataPreprocessor:
             self.feature_config['static_features']
         )
         
-        # 处理数值特征缺失值
+        # Handle missing values for numerical features
         for feature in numerical_features:
             if feature in df.columns:
-                # 确保数值类型
+                # Ensure numerical type
                 if df[feature].dtype == 'bool':
                     df[feature] = df[feature].astype(int)
                 elif df[feature].dtype == 'object':
-                    # 尝试转换为数值类型
+                    # Try to convert to numerical type
                     try:
                         df[feature] = pd.to_numeric(df[feature], errors='coerce')
                     except:
-                        logger.warning(f"跳过非数值特征: {feature}")
+                        logger.warning(f"Skipping non-numerical feature: {feature}")
                         continue
                 
                 if fit:
@@ -261,10 +261,10 @@ class IAQDataPreprocessor:
                     if feature in self.imputers:
                         df[feature] = self.imputers[feature].transform(df[[feature]]).flatten()
         
-        # 处理分类特征缺失值
+        # Handle missing values for categorical features
         for feature in categorical_features:
             if feature in df.columns:
-                # 确保分类类型
+                # Ensure categorical type
                 if df[feature].dtype == 'bool':
                     df[feature] = df[feature].astype(str)
                 elif df[feature].dtype in ['int64', 'float64']:
@@ -321,19 +321,19 @@ class IAQDataPreprocessor:
                 if missing_count > 0:
                     logger.info(f"   Processing {missing_count} NaN values for feature {feature}")
                     
-                    # 按房间分组处理
+                    # Process by room grouping
                     for room in df['space_identifier'].unique():
                         room_mask = df['space_identifier'] == room
                         room_data = df[room_mask].copy()
                         
                         if room_data[feature].isnull().any():
-                            # 对于滞后特征和差分特征，使用前向填充
+                            # For lag and difference features, use forward fill
                             if 'lag' in feature or 'diff' in feature or 'pct_change' in feature:
                                 df.loc[room_mask, feature] = room_data[feature].fillna(method='bfill').fillna(0)
                             
-                            # 对于滚动统计特征，使用扩展窗口的统计值
+                            # For rolling statistics features, use expanding window statistics
                             elif 'rolling' in feature:
-                                # 提取基础列名和统计方法
+                                # Extract base column name and statistics method
                                 base_col = feature.split('_rolling_')[0]
                                 if base_col in room_data.columns:
                                     if 'mean' in feature:
@@ -349,35 +349,35 @@ class IAQDataPreprocessor:
                                 else:
                                     df.loc[room_mask, feature] = room_data[feature].fillna(0)
                             
-                            # 对于统计特征，使用0填充
+                            # For statistical features, use 0 fill
                             elif any(stat in feature for stat in ['skew', 'kurt', 'cv']):
                                 df.loc[room_mask, feature] = room_data[feature].fillna(0)
                             
-                            # 其他特征使用前向填充
+                            # Other features use forward fill
                             else:
                                 df.loc[room_mask, feature] = room_data[feature].fillna(method='bfill').fillna(0)
         
-        # 最终检查：确保没有任何NaN值
+        # Final check: ensure no NaN values
         remaining_nan_features = []
         for col in df.columns:
             if df[col].dtype in ['float64', 'int64'] and df[col].isnull().any():
                 remaining_nan_features.append(col)
         
         if remaining_nan_features:
-            logger.warning(f"   仍有{len(remaining_nan_features)}个特征存在NaN值: {remaining_nan_features[:5]}...")
-            # 最后的安全网：用0填充所有剩余的NaN
+            logger.warning(f"   Still have {len(remaining_nan_features)} features with NaN values: {remaining_nan_features[:5]}...")
+            # Final safety net: fill all remaining NaN with 0
             for col in remaining_nan_features:
                 df[col] = df[col].fillna(0)
         
-        # 再次检查是否还有无穷大值
+        # Check again for infinite values
         for col in df.columns:
             if df[col].dtype in ['float64', 'int64']:
-                # 检查无穷大值
+                # Check for infinite values
                 if np.isinf(df[col]).any():
-                    logger.warning(f"   发现无穷大值在列 {col}")
+                    logger.warning(f"   Found infinite values in column {col}")
                     df[col] = df[col].replace([np.inf, -np.inf], 0)
                 
-                # 检查是否还有NaN
+                # Check if there are still NaN values
                 if df[col].isnull().any():
                     logger.warning(f"   Final cleanup of NaN values in column {col}")
                     df[col] = df[col].fillna(0)
@@ -403,14 +403,14 @@ class IAQDataPreprocessor:
                     self.label_encoders[feature] = encoder
                 else:
                     if feature in self.label_encoders:
-                        # 处理新标签
+                        # Handle new labels
                         known_labels = set(self.label_encoders[feature].classes_)
                         df[feature] = df[feature].astype(str)
                         
-                        # 对未知标签使用特殊值
+                        # Use special value for unknown labels
                         unknown_mask = ~df[feature].isin(known_labels)
                         if unknown_mask.any():
-                            # 使用最频繁的标签替换未知标签
+                            # Use most frequent label to replace unknown labels
                             most_frequent = self.label_encoders[feature].classes_[0]
                             df.loc[unknown_mask, feature] = most_frequent
                         
@@ -483,26 +483,26 @@ class IAQDataPreprocessor:
         
         missing_columns = [col for col in required_columns if col not in df.columns]
         if missing_columns:
-            raise ValueError(f"缺少必需列: {missing_columns}")
+            raise ValueError(f"Missing required columns: {missing_columns}")
         
-        # 检查数据类型
+        # Check data types
         for col in self.feature_config['target_columns']:
             if col in df.columns:
                 df[col] = pd.to_numeric(df[col], errors='coerce')
         
-        # 确保时间索引是整数
+        # Ensure time index is integer
         df['time_idx'] = df['time_idx'].astype(int)
         
-        # 确保所有分类特征是字符串
+        # Ensure all categorical features are strings
         df['space_identifier'] = df['space_identifier'].astype(str)
         
-        # 静态分类特征
+        # Static categorical features
         static_categoricals = self.feature_config['static_features']
         for col in static_categoricals:
             if col in df.columns:
                 df[col] = df[col].astype(str)
         
-        # 时间变化的分类特征
+        # Time-varying categorical features
         time_categoricals = (
             self.feature_config['academic_features'] + 
             self.feature_config['holiday_features']
@@ -520,9 +520,9 @@ class IAQDataPreprocessor:
         Create PyTorch Forecasting dataset
         
         Args:
-            df: 预处理后的数据框
-            max_encoder_length: 编码器最大长度
-            max_prediction_length: 预测最大长度
+            df: Preprocessed dataframe
+            max_encoder_length: Maximum encoder length
+            max_prediction_length: Maximum prediction length
             
         Returns:
             TimeSeriesDataSet: PyTorch Forecasting dataset
@@ -601,7 +601,7 @@ class IAQDataPreprocessor:
         logger.info("Preprocessor saved successfully")
     
     def load_preprocessor(self, filepath: str):
-        """加载预处理器"""
+        """Load preprocessor"""
         logger.info(f"Loading preprocessor from: {filepath}")
         
         with open(filepath, 'rb') as f:

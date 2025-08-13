@@ -27,32 +27,32 @@ def check_dag_imports():
         print(f"\nChecking {dag_file}...")
         
         try:
-            # 尝试加载DAG模块
+            # Try to load DAG module
             spec = importlib.util.spec_from_file_location(dag_file[:-3], dag_path)
             module = importlib.util.module_from_spec(spec)
             
-            # 临时修改路径以避免导入问题
+            # Temporarily modify path to avoid import issues
             original_path = sys.path.copy()
             sys.path.insert(0, os.path.dirname(dag_path))
             
-            # 执行模块
+            # Execute module
             spec.loader.exec_module(module)
             
-            # 检查是否有dag对象
+            # Check if dag object exists
             if hasattr(module, 'dag'):
                 dag = module.dag
                 print(f"  DAG loaded successfully: {dag.dag_id}")
-                print(f"  📅 调度: {dag.schedule_interval}")
+                print(f"  Schedule: {dag.schedule_interval}")
                 print(f"  Description: {dag.description}")
                 print(f"  Tags: {dag.tags}")
                 
-                # 检查任务
+                # Check tasks
                 tasks = list(dag.tasks)
-                print(f"  📋 任务数量: {len(tasks)}")
-                for task in tasks[:3]:  # 只显示前3个
+                print(f"  Task count: {len(tasks)}")
+                for task in tasks[:3]:  # show only first 3
                     print(f"    - {task.task_id}")
                 if len(tasks) > 3:
-                    print(f"    ... 还有 {len(tasks) - 3} 个任务")
+                    print(f"    ... {len(tasks) - 3} more tasks")
                 
                 results[dag_file] = {
                     'status': 'success',
@@ -64,15 +64,15 @@ def check_dag_imports():
                 print(f"  DAG object not found")
                 results[dag_file] = {
                     'status': 'error',
-                    'error': '未找到dag对象'
+                    'error': 'dag object not found'
                 }
             
-            # 恢复路径
+            # Restore sys.path
             sys.path = original_path
             
         except Exception as e:
             print(f"  Import failed: {e}")
-            print(f"  📜 详细错误:")
+            print(f"  Detailed error:")
             traceback.print_exc()
             
             results[dag_file] = {
@@ -82,21 +82,21 @@ def check_dag_imports():
             }
     
     print("\n" + "="*60)
-    print("📊 DAG检查结果汇总:")
+    print("DAG check results summary:")
     print("="*60)
     
     success_count = 0
     for dag_file, result in results.items():
-        status_icon = "✅" if result['status'] == 'success' else "❌"
-        print(f"{status_icon} {dag_file}: {result['status']}")
+        status_label = "OK" if result['status'] == 'success' else "ERROR"
+        print(f"{status_label} {dag_file}: {result['status']}")
         if result['status'] == 'success':
             success_count += 1
             print(f"   DAG ID: {result['dag_id']}")
-            print(f"   调度: {result['schedule']}")
+            print(f"   Schedule: {result['schedule']}")
         else:
-            print(f"   错误: {result['error']}")
+            print(f"   Error: {result['error']}")
     
-    print(f"\n成功率: {success_count}/{len(dag_files)} ({success_count/len(dag_files)*100:.1f}%)")
+    print(f"\nSuccess rate: {success_count}/{len(dag_files)} ({success_count/len(dag_files)*100:.1f}%)")
     
     return results
 

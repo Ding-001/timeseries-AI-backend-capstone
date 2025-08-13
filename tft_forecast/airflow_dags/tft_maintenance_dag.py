@@ -1,6 +1,6 @@
 """
-TFT系统每日维护 Airflow DAG
-负责系统的定期维护和健康检查
+TFT system daily maintenance Airflow DAG
+Responsible for regular system maintenance and health checks
 """
 
 from datetime import datetime, timedelta
@@ -13,13 +13,13 @@ import os
 import sys
 import json
 
-# 添加项目路径
+# Add project path
 TFT_PROJECT_PATH = Variable.get("TFT_PROJECT_PATH", default_var="/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/tft_forecast")
 sys.path.append(TFT_PROJECT_PATH)
 
 logger = logging.getLogger(__name__)
 
-# DAG默认参数
+# DAG default parameters
 default_args = {
     'owner': 'tft-ops',
     'depends_on_past': False,
@@ -29,26 +29,26 @@ default_args = {
     'retries': 1,
     'retry_delay': timedelta(minutes=10),
     'execution_timeout': timedelta(hours=1),
-    'email': ['ops@yourcompany.com']  # 配置实际邮箱
+    'email': ['ops@yourcompany.com']  # configure actual email
 }
 
-# 创建DAG
+# Create DAG
 dag = DAG(
     'tft_daily_maintenance',
     default_args=default_args,
-    description='TFT系统每日维护任务',
-    schedule_interval='0 2 * * *',  # 每天凌晨2点运行
+    description='TFT system daily maintenance tasks',
+    schedule_interval='0 2 * * *',  # Run at 2 AM daily
     catchup=False,
     max_active_runs=1,
     tags=['tft', 'maintenance', 'ops']
 )
 
 def daily_health_check(**context):
-    """每日健康检查"""
+    """Daily health check"""
     try:
         from monitoring.ops_toolkit import OpsToolkit
         
-        # 数据库配置
+        # Database configuration
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -59,31 +59,31 @@ def daily_health_check(**context):
         
         ops = OpsToolkit(db_config)
         
-        # 执行健康检查
+        # Execute health check
         health_result = ops.health_check()
         
-        # 检查关键指标
+        # Check key indicators
         if not health_result['overall_healthy']:
-            logger.error(f"系统健康检查失败: {health_result}")
-            # 不抛出异常，允许维护任务继续
+            logger.error(f"System health check failed: {health_result}")
+            # Don't throw exception, allow maintenance tasks to continue
         
-        logger.info(f"每日健康检查完成: 系统状态 {'正常' if health_result['overall_healthy'] else '异常'}")
+        logger.info(f"Daily health check completed: system status {'Normal' if health_result['overall_healthy'] else 'Abnormal'}")
         
-        # 推送结果到XCom
+        # Push result to XCom
         context['task_instance'].xcom_push(key='health_result', value=health_result)
         
         return health_result['overall_healthy']
         
     except Exception as e:
-        logger.error(f"每日健康检查失败: {e}")
+        logger.error(f"Daily health check failed: {e}")
         return False
 
 def backup_system(**context):
-    """系统备份"""
+    """System backup"""
     try:
         from monitoring.ops_toolkit import SystemBackup
         
-        # 数据库配置
+        # Database configuration
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -94,67 +94,67 @@ def backup_system(**context):
         
         backup_tool = SystemBackup()
         
-        # 备份模型文件
+        # Backup model files
         model_backup_path = backup_tool.backup_models()
-        logger.info(f"模型备份完成: {model_backup_path}")
+        logger.info(f"Model backup completed: {model_backup_path}")
         
-        # 备份数据库（仅限工作日）
+        # Backup database (weekdays only)
         weekday = datetime.now().weekday()
-        if weekday < 5:  # 周一到周五
+        if weekday < 5:  # Monday to Friday
             db_backup_path = backup_tool.backup_database(db_config)
-            logger.info(f"数据库备份完成: {db_backup_path}")
+            logger.info(f"Database backup completed: {db_backup_path}")
         else:
-            db_backup_path = "周末跳过数据库备份"
-            logger.info("周末跳过数据库备份")
+            db_backup_path = "Weekend database backup skipped"
+            logger.info("Weekend database backup skipped")
         
-        # 推送备份路径到XCom
+        # Push backup paths to XCom
         context['task_instance'].xcom_push(key='model_backup_path', value=model_backup_path)
         context['task_instance'].xcom_push(key='db_backup_path', value=db_backup_path)
         
         return True
         
     except Exception as e:
-        logger.error(f"系统备份失败: {e}")
+        logger.error(f"System backup failed: {e}")
         return False
 
 def cleanup_system(**context):
-    """系统清理"""
+    """System cleanup"""
     try:
         from monitoring.ops_toolkit import SystemCleaner
         
         cleaner = SystemCleaner()
         cleanup_results = {}
         
-        # 清理旧日志（保留30天）
+        # clean old logs (keep 30 days)
         log_cleanup = cleaner.clean_old_logs(days=30)
         cleanup_results['logs'] = log_cleanup
-        logger.info(f"日志清理: 删除 {log_cleanup['cleaned_files_count']} 个文件，释放 {log_cleanup['total_size_mb']:.2f}MB")
+        logger.info(f"Log cleanup: deleted {log_cleanup['cleaned_files_count']} files, released {log_cleanup['total_size_mb']:.2f}MB")
         
-        # 清理临时文件
+        # clean temp files
         temp_cleanup = cleaner.clean_temp_files()
         cleanup_results['temp_files'] = temp_cleanup
-        logger.info(f"临时文件清理: 删除 {temp_cleanup['cleaned_files_count']} 个文件")
+        logger.info(f"Temp file cleanup: deleted {temp_cleanup['cleaned_files_count']} files")
         
-        # 清理旧备份（保留5个）
+        # clean old backups (keep 5)
         backup_cleanup = cleaner.clean_old_backups(keep_count=5)
         cleanup_results['old_backups'] = backup_cleanup
-        logger.info(f"旧备份清理: 删除 {backup_cleanup.get('removed_count', 0)} 个旧备份")
+        logger.info(f"Old backup cleanup: deleted {backup_cleanup.get('removed_count', 0)} old backups")
         
-        # 推送清理结果到XCom
+        # push cleanup results to XCom
         context['task_instance'].xcom_push(key='cleanup_results', value=cleanup_results)
         
         return True
         
     except Exception as e:
-        logger.error(f"系统清理失败: {e}")
+        logger.error(f"System cleanup failed: {e}")
         return False
 
 def run_system_diagnostics(**context):
-    """运行系统诊断"""
+    """Run system diagnostics"""
     try:
         from monitoring.ops_toolkit import SystemDiagnostics
         
-        # 数据库配置
+        # Database configuration
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -165,45 +165,45 @@ def run_system_diagnostics(**context):
         
         diagnostics = SystemDiagnostics(db_config)
         
-        # 运行综合诊断
+        # run comprehensive diagnosis
         diag_result = diagnostics.run_comprehensive_diagnosis()
         
-        # 检查关键问题
+        # check critical issues
         critical_issues = []
         
-        # 检查Python版本
+        # check python version
         if not diag_result['system_requirements']['python_version']['ok']:
-            critical_issues.append("Python版本不兼容")
+            critical_issues.append("Python version not compatible")
         
-        # 检查模型加载
+        # check model loading
         if not diag_result['model_integrity']['model_loading']['success']:
-            critical_issues.append("模型加载失败")
+            critical_issues.append("Model loading failed")
         
-        # 检查数据库连接
+        # check database connection
         if not diag_result['database_connectivity']['connection']['success']:
-            critical_issues.append("数据库连接失败")
+            critical_issues.append("Database connection failed")
         
         if critical_issues:
-            logger.error(f"系统诊断发现关键问题: {critical_issues}")
+            logger.error(f"System diagnostics found critical issues: {critical_issues}")
         else:
-            logger.info("系统诊断通过，所有组件正常")
+            logger.info("System diagnostics passed, all components are normal")
         
-        # 推送诊断结果到XCom
+        # push diagnostics results to XCom
         context['task_instance'].xcom_push(key='diagnostics_result', value=diag_result)
         context['task_instance'].xcom_push(key='critical_issues', value=critical_issues)
         
         return len(critical_issues) == 0
         
     except Exception as e:
-        logger.error(f"系统诊断失败: {e}")
+        logger.error(f"System diagnostics failed: {e}")
         return False
 
 def generate_maintenance_report(**context):
-    """生成维护报告"""
+    """Generate maintenance report"""
     try:
         from monitoring.ops_toolkit import OpsToolkit
         
-        # 数据库配置
+        # Database configuration
         db_config = {
             'host': Variable.get("DB_HOST", "localhost"),
             'port': int(Variable.get("DB_PORT", "5433")),
@@ -214,56 +214,56 @@ def generate_maintenance_report(**context):
         
         ops = OpsToolkit(db_config)
         
-        # 生成运维报告
+        # generate maintenance report
         report = ops.generate_ops_report()
         
-        logger.info("维护报告生成完成")
-        logger.info("报告内容:")
+        logger.info("Maintenance report generated")
+        logger.info("Report content:")
         logger.info(report)
         
-        # 推送报告到XCom
+        # push report to XCom
         context['task_instance'].xcom_push(key='maintenance_report', value=report)
         
         return True
         
     except Exception as e:
-        logger.error(f"生成维护报告失败: {e}")
+        logger.error(f"Generate maintenance report failed: {e}")
         return False
 
 def check_model_performance(**context):
-    """检查模型性能"""
+    """Check model performance"""
     try:
         from monitoring.model_manager import ModelManager
         
         model_manager = ModelManager()
         
-        # 获取最佳模型性能
+        # get best model performance
         best_model_info = model_manager.get_best_model()
         
         if best_model_info:
             performance = best_model_info.get('performance', {})
-            logger.info(f"当前最佳模型性能: MAPE={performance.get('mape', 'N/A')}")
+            logger.info(f"Current best model performance: MAPE={performance.get('mape', 'N/A')}")
             
-            # 检查性能是否下降
+            # check if performance is down
             mape = performance.get('mape')
-            if mape and mape > 30:  # MAPE > 30% 认为性能下降
-                logger.warning(f"模型性能下降: MAPE {mape}% > 30%")
+            if mape and mape > 30:  # MAPE > 30% is considered performance down
+                logger.warning(f"Model performance down: MAPE {mape}% > 30%")
         else:
-            logger.warning("没有找到模型性能信息")
+            logger.warning("No model performance information found")
         
-        # 推送模型信息到XCom
+        # push model information to XCom
         context['task_instance'].xcom_push(key='model_performance', value=best_model_info)
         
         return True
         
     except Exception as e:
-        logger.error(f"检查模型性能失败: {e}")
+        logger.error(f"Check model performance failed: {e}")
         return False
 
 def send_maintenance_summary(**context):
-    """发送维护摘要"""
+    """Send maintenance summary"""
     try:
-        # 从XCom获取各任务结果
+        # get results from XCom
         ti = context['task_instance']
         
         health_result = ti.xcom_pull(task_ids='daily_health_check', key='health_result')
@@ -274,32 +274,32 @@ def send_maintenance_summary(**context):
         cleanup_results = ti.xcom_pull(task_ids='cleanup_system', key='cleanup_results')
         critical_issues = ti.xcom_pull(task_ids='run_system_diagnostics', key='critical_issues') or []
         
-        # 构建摘要消息
+        # build summary message
         message_lines = [
-            "TFT系统每日维护摘要",
+            "TFT system daily maintenance summary",
             "=" * 40,
-            f"维护时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"Maintenance time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             "",
-            f"系统健康: {'🟢 正常' if health_result and health_result.get('overall_healthy') else '🔴 异常'}",
+            f"System health: {' Normal' if health_result and health_result.get('overall_healthy') else ' Abnormal'}",
             "",
-            "备份状态:",
+            "Backup status:",
             f"  Model backup: {'Completed' if backup_paths.get('model') else 'Failed'}",
             f"  Database backup: {'Completed' if backup_paths.get('database') and 'skipped' not in str(backup_paths.get('database')).lower() else 'Skipped'}",
             "",
-            "清理结果:",
+            "Cleanup results:",
         ]
         
         if cleanup_results:
             log_cleanup = cleanup_results.get('logs', {})
             temp_cleanup = cleanup_results.get('temp_files', {})
             message_lines.extend([
-                f"  日志清理: {log_cleanup.get('cleaned_files_count', 0)} 个文件",
-                f"  临时文件: {temp_cleanup.get('cleaned_files_count', 0)} 个文件"
+                f"  Log cleanup: {log_cleanup.get('cleaned_files_count', 0)} files",
+                f"  Temp file cleanup: {temp_cleanup.get('cleaned_files_count', 0)} files"
             ])
         
         message_lines.extend([
             "",
-            f"关键问题: {len(critical_issues)} 个"
+            f"Critical issues: {len(critical_issues)}"
         ])
         
         if critical_issues:
@@ -308,91 +308,91 @@ def send_maintenance_summary(**context):
         
         message_lines.extend([
             "",
-            "维护任务已完成。"
+            "Maintenance tasks completed."
         ])
         
         message = "\n".join(message_lines)
         
-        logger.info("每日维护摘要:")
+        logger.info("Daily maintenance summary:")
         logger.info(message)
         
-        # 这里可以集成邮件、Slack等通知方式
+        # here can integrate email, Slack, etc.
         
         return True
         
     except Exception as e:
-        logger.error(f"发送维护摘要失败: {e}")
+        logger.error(f"Send maintenance summary failed: {e}")
         return False
 
-# 定义任务
+# define tasks
 
-# 1. 每日健康检查
+# 1. daily health check
 task_health_check = PythonOperator(
     task_id='daily_health_check',
     python_callable=daily_health_check,
     dag=dag
 )
 
-# 2. 系统备份
+# 2. system backup
 task_backup = PythonOperator(
     task_id='backup_system',
     python_callable=backup_system,
     dag=dag
 )
 
-# 3. 系统清理
+# 3. system cleanup
 task_cleanup = PythonOperator(
     task_id='cleanup_system',
     python_callable=cleanup_system,
     dag=dag
 )
 
-# 4. 系统诊断
+# 4. system diagnostics
 task_diagnostics = PythonOperator(
     task_id='run_system_diagnostics',
     python_callable=run_system_diagnostics,
     dag=dag
 )
 
-# 5. 模型性能检查
+# 5. model performance check
 task_model_check = PythonOperator(
     task_id='check_model_performance',
     python_callable=check_model_performance,
     dag=dag
 )
 
-# 6. 生成维护报告
+# 6. generate maintenance report
 task_report = PythonOperator(
     task_id='generate_maintenance_report',
     python_callable=generate_maintenance_report,
     dag=dag
 )
 
-# 7. 发送维护摘要
+# 7. send maintenance summary
 task_summary = PythonOperator(
     task_id='send_maintenance_summary',
     python_callable=send_maintenance_summary,
-    trigger_rule='all_done',  # 即使部分任务失败也要发送摘要
+    trigger_rule='all_done',  # even if some tasks fail, send summary
     dag=dag
 )
 
-# 8. 磁盘空间检查（Bash任务）
+# 8. disk space check (Bash task)
 task_disk_check = BashOperator(
     task_id='check_disk_space',
-    bash_command='df -h && echo "磁盘空间检查完成"',
+    bash_command='df -h && echo "Disk space check completed"',
     dag=dag
 )
 
-# 定义任务依赖关系
+# define task dependencies
 
-# 并行执行主要维护任务
+# run main maintenance tasks in parallel
 task_health_check >> [task_backup, task_cleanup, task_diagnostics, task_model_check]
 
-# 磁盘空间检查可以独立进行
+# disk space check can be done independently
 task_disk_check
 
-# 所有维护任务完成后生成报告
+# after all maintenance tasks are completed, generate report
 [task_backup, task_cleanup, task_diagnostics, task_model_check, task_disk_check] >> task_report
 
-# 最后发送摘要
+# finally send summary
 task_report >> task_summary

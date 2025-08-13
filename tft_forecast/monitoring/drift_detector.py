@@ -1,11 +1,11 @@
 """
-数据漂移检测模块
+Data drift detection module
 
-该模块负责：
-1. 检测输入数据的统计分布变化
-2. 监控预测性能衰减
-3. 触发模型重训练警告
-4. 提供漂移分析报告
+This module is responsible for:
+1. Detecting statistical distribution changes in input data
+2. Monitoring prediction performance degradation
+3. Triggering model retraining alerts
+4. Providing drift analysis reports
 """
 
 import pandas as pd
@@ -19,16 +19,16 @@ import os
 from scipy import stats
 import warnings
 
-# 配置日志
+# Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 @dataclass
 class DriftDetectionResult:
-    """漂移检测结果数据类"""
+    """Drift detection result data class"""
     has_drift: bool
-    drift_score: float  # 0-100，越高说明漂移越严重
-    drift_features: List[str]  # 发生漂移的特征
+    drift_score: float  # 0-100, higher means more severe drift
+    drift_features: List[str]  # Features experiencing drift
     drift_severity: str  # 'low', 'medium', 'high'
     detection_time: datetime
     baseline_period: Tuple[datetime, datetime]
@@ -39,32 +39,32 @@ class DriftDetectionResult:
 
 @dataclass
 class DriftDetectionConfig:
-    """漂移检测配置"""
-    # 统计显著性水平
+    """Drift detection configuration"""
+    # Statistical significance level
     significance_level: float = 0.05
     
-    # 漂移阈值
+    # Drift thresholds
     low_drift_threshold: float = 30.0
     medium_drift_threshold: float = 60.0
     high_drift_threshold: float = 80.0
     
-    # 数据窗口配置
+    # Data window configuration
     baseline_days: int = 30
     comparison_days: int = 7
     min_samples: int = 100
     
-    # 监控的特征
+    # Monitored features
     monitored_features: List[str] = None
     
-    # 性能监控
-    performance_degradation_threshold: float = 0.15  # 15%性能下降
+    # Performance monitoring
+    performance_degradation_threshold: float = 0.15  # 15% performance degradation
     
     def __post_init__(self):
         if self.monitored_features is None:
             self.monitored_features = ['co2', 'temperature', 'humidity', 'occupancy']
 
 class DataDriftDetector:
-    """数据漂移检测器"""
+    """Data drift detector"""
     
     def __init__(self, config: Optional[DriftDetectionConfig] = None):
         self.config = config or DriftDetectionConfig()
@@ -77,20 +77,20 @@ class DataDriftDetector:
                     baseline_data: Optional[pd.DataFrame] = None,
                     reference_stats: Optional[Dict] = None) -> DriftDetectionResult:
         """
-        检测数据漂移
+        detect data drift
         
         Args:
-            current_data: 当前时间窗口的数据
-            baseline_data: 基线数据（可选，如果提供将重新计算基线统计）
-            reference_stats: 预计算的参考统计信息（可选）
+            current_data: current time window data
+            baseline_data: baseline data (optional, if provided, recalculate baseline statistics)
+            reference_stats: pre-calculated reference statistics (optional)
             
         Returns:
-            DriftDetectionResult: 漂移检测结果
+            DriftDetectionResult: drift detection result
         """
         try:
             self.logger.info("Starting data drift detection...")
             
-            # 准备基线统计信息
+            # prepare baseline statistics
             if baseline_data is not None:
                 baseline_stats = self._compute_statistical_features(baseline_data)
                 baseline_period = (baseline_data['timestamp'].min(), baseline_data['timestamp'].max())
@@ -101,21 +101,21 @@ class DataDriftDetector:
                 baseline_stats = self._baseline_stats
                 baseline_period = (None, None)
             else:
-                raise ValueError("需要提供baseline_data、reference_stats或之前设置的基线统计")
+                raise ValueError("Need to provide baseline_data, reference_stats or previous baseline statistics")
             
-            # 计算当前数据统计特征
+            # calculate current data statistical features
             current_stats = self._compute_statistical_features(current_data)
             current_period = (current_data['timestamp'].min(), current_data['timestamp'].max())
             
-            # 执行统计检验
+            # perform statistical tests
             statistical_tests = self._perform_statistical_tests(
                 baseline_stats, current_stats, baseline_data, current_data
             )
             
-            # 计算漂移分数
+            # calculate drift score
             drift_score = self._calculate_drift_score(statistical_tests)
             
-            # 确定漂移特征和严重程度
+            # determine drift features and severity
             drift_features = self._identify_drift_features(statistical_tests)
             drift_severity = self._determine_drift_severity(drift_score)
             
@@ -146,11 +146,11 @@ class DataDriftDetector:
             return result
             
         except Exception as e:
-            self.logger.error(f"漂移检测过程中发生错误: {str(e)}")
+            self.logger.error(f"Error during drift detection: {str(e)}")
             raise
     
     def _compute_statistical_features(self, data: pd.DataFrame) -> Dict[str, Dict]:
-        """计算数据的统计特征"""
+        """calculate statistical features of data"""
         stats_dict = {}
         
         for feature in self.config.monitored_features:
@@ -173,7 +173,7 @@ class DataDriftDetector:
                         'unique_count': col_data.nunique()
                     }
                     
-                    # 计算分位数
+                    # calculate percentiles
                     percentiles = [0.01, 0.05, 0.1, 0.9, 0.95, 0.99]
                     for p in percentiles:
                         stats_dict[feature][f'p{int(p*100)}'] = col_data.quantile(p)
@@ -185,14 +185,14 @@ class DataDriftDetector:
                                  current_stats: Dict,
                                  baseline_data: Optional[pd.DataFrame] = None,
                                  current_data: Optional[pd.DataFrame] = None) -> Dict[str, Dict]:
-        """执行统计检验"""
+        """perform statistical tests"""
         test_results = {}
         
         for feature in self.config.monitored_features:
             if feature in baseline_stats and feature in current_stats:
                 feature_tests = {}
                 
-                # 1. 均值变化检测（标准化差异）
+                # 1. mean change detection (standardized difference)
                 baseline_mean = baseline_stats[feature]['mean']
                 current_mean = current_stats[feature]['mean']
                 baseline_std = baseline_stats[feature]['std']
@@ -201,13 +201,13 @@ class DataDriftDetector:
                     mean_change = abs(current_mean - baseline_mean) / baseline_std
                     feature_tests['mean_change'] = {
                         'statistic': mean_change,
-                        'threshold': 2.0,  # 2个标准差
+                        'threshold': 2.0,  # 2 standard deviations
                         'significant': mean_change > 2.0,
                         'baseline_value': baseline_mean,
                         'current_value': current_mean
                     }
                 
-                # 2. 方差变化检测
+                # 2. variance change detection
                 baseline_var = baseline_stats[feature]['std'] ** 2
                 current_var = current_stats[feature]['std'] ** 2
                 
@@ -215,14 +215,14 @@ class DataDriftDetector:
                     var_ratio = current_var / baseline_var
                     feature_tests['variance_change'] = {
                         'statistic': var_ratio,
-                        'threshold_low': 0.5,  # 方差减少50%以上
-                        'threshold_high': 2.0,  # 方差增加100%以上
+                        'threshold_low': 0.5,  # variance decrease by more than 50%
+                        'threshold_high': 2.0,  # variance increase by more than 100%
                         'significant': var_ratio < 0.5 or var_ratio > 2.0,
                         'baseline_value': baseline_var,
                         'current_value': current_var
                     }
                 
-                # 3. 分布偏度变化
+                # 3. distribution skew change
                 baseline_skew = baseline_stats[feature]['skewness']
                 current_skew = current_stats[feature]['skewness']
                 skew_change = abs(current_skew - baseline_skew)
@@ -235,7 +235,7 @@ class DataDriftDetector:
                     'current_value': current_skew
                 }
                 
-                # 4. 极值检测（基于分位数）
+                # 4. extreme value detection (based on percentiles)
                 baseline_q99 = baseline_stats[feature]['p99']
                 baseline_q1 = baseline_stats[feature]['p1']
                 current_max = current_stats[feature]['max']
@@ -254,7 +254,7 @@ class DataDriftDetector:
                     'baseline_q1': baseline_q1
                 }
                 
-                # 5. 如果有原始数据，执行Kolmogorov-Smirnov检验
+                # 5. if there is original data, perform Kolmogorov-Smirnov test
                 if baseline_data is not None and current_data is not None:
                     if feature in baseline_data.columns and feature in current_data.columns:
                         baseline_sample = baseline_data[feature].dropna()
@@ -277,11 +277,11 @@ class DataDriftDetector:
         return test_results
     
     def _calculate_drift_score(self, statistical_tests: Dict[str, Dict]) -> float:
-        """计算综合漂移分数"""
+        """calculate comprehensive drift score"""
         total_score = 0.0
         total_weight = 0.0
         
-        # 测试权重
+        # test weights
         test_weights = {
             'mean_change': 0.3,
             'variance_change': 0.25,
@@ -298,13 +298,13 @@ class DataDriftDetector:
                 weight = test_weights.get(test_name, 0.1)
                 
                 if test_name == 'mean_change':
-                    # 均值变化转换为0-100分数
+                    # mean change converted to 0-100 score
                     score = min(100, (test_result['statistic'] / 3.0) * 100)
                     if test_result['significant']:
                         score = max(score, 70)
                         
                 elif test_name == 'variance_change':
-                    # 方差变化转换为0-100分数
+                    # variance change converted to 0-100 score
                     ratio = test_result['statistic']
                     if ratio < 1:
                         score = (1 - ratio) * 100
@@ -314,17 +314,17 @@ class DataDriftDetector:
                         score = max(score, 60)
                         
                 elif test_name == 'skewness_change':
-                    # 偏度变化转换为0-100分数
+                    # skew change converted to 0-100 score
                     score = min(100, (test_result['statistic'] / 2.0) * 100)
                     if test_result['significant']:
                         score = max(score, 50)
                         
                 elif test_name == 'extreme_values':
-                    # 极值检测转换为0-100分数
+                    # extreme value detection converted to 0-100 score
                     score = 80 if test_result['has_extreme'] else 10
                     
                 elif test_name == 'ks_test':
-                    # KS检验转换为0-100分数
+                    # KS test converted to 0-100 score
                     p_value = test_result['p_value']
                     if p_value < 0.001:
                         score = 90
@@ -348,7 +348,7 @@ class DataDriftDetector:
         return min(100.0, total_score if total_weight > 0 else 0.0)
     
     def _identify_drift_features(self, statistical_tests: Dict[str, Dict]) -> List[str]:
-        """识别发生漂移的特征"""
+        """identify features with drift"""
         drift_features = []
         
         for feature, feature_tests in statistical_tests.items():
@@ -374,7 +374,7 @@ class DataDriftDetector:
         return drift_features
     
     def _determine_drift_severity(self, drift_score: float) -> str:
-        """确定漂移严重程度"""
+        """determine drift severity"""
         if drift_score >= self.config.high_drift_threshold:
             return 'high'
         elif drift_score >= self.config.medium_drift_threshold:
@@ -389,32 +389,32 @@ class DataDriftDetector:
                                 drift_severity: str,
                                 drift_features: List[str],
                                 statistical_tests: Dict) -> List[str]:
-        """生成建议"""
+        """generate recommendations"""
         recommendations = []
         
         if drift_severity == 'high':
-            recommendations.append("🔴 检测到严重数据漂移，建议立即重新训练模型")
-            recommendations.append("🔴 建议暂停自动预测，启用人工审核")
-            recommendations.append("🔴 检查数据采集系统是否存在问题")
+            recommendations.append("Detected severe data drift, suggest immediately retrain model")
+            recommendations.append("Suggest pausing automatic prediction, enable manual review")
+            recommendations.append("Check if the data collection system has issues")
             
         elif drift_severity == 'medium':
-            recommendations.append("🟡 检测到中等程度数据漂移，建议计划模型重训练")
-            recommendations.append("🟡 增加预测结果的质量监控频率")
-            recommendations.append("🟡 分析数据变化的根本原因")
+            recommendations.append("Detected medium data drift, suggest plan model retraining")
+            recommendations.append("Increase quality monitoring frequency of prediction results")
+            recommendations.append("Analyze the root cause of data changes")
             
         elif drift_severity == 'low':
-            recommendations.append("🟢 检测到轻微数据漂移，继续监控")
-            recommendations.append("🟢 考虑在下次定期维护时重新训练模型")
+            recommendations.append("Detected low data drift, continue monitoring")
+            recommendations.append("Consider retraining model during next scheduled maintenance")
             
-        # 针对特定特征的建议
+        # recommendations for specific features
         if 'co2' in drift_features:
-            recommendations.append("💨 CO2数据发生漂移，检查通风系统或传感器")
+            recommendations.append("CO2 data drift detected, check HVAC system or sensors")
         if 'temperature' in drift_features:
             recommendations.append("Temperature data drift detected, check HVAC system or sensors")
         if 'humidity' in drift_features:
-            recommendations.append("💧 湿度数据发生漂移，检查湿度控制系统或传感器")
+            recommendations.append("Humidity data drift detected, check humidity control system or sensors")
         if 'occupancy' in drift_features:
-            recommendations.append("👥 占用率数据发生漂移，检查人员流动模式变化")
+            recommendations.append("Occupancy data drift detected, check people flow pattern changes")
         
         return recommendations
     
@@ -422,14 +422,14 @@ class DataDriftDetector:
                                   baseline_stats: Dict, 
                                   current_stats: Dict,
                                   statistical_tests: Dict) -> Dict[str, Any]:
-        """生成详细分析"""
+        """generate detailed analysis"""
         analysis = {
             'summary': {},
             'feature_analysis': {},
             'risk_assessment': {}
         }
         
-        # 总体摘要
+        # overall summary
         total_features = len(self.config.monitored_features)
         drift_features = len([f for f in statistical_tests.keys() 
                             if any(test.get('significant', False) for test in statistical_tests[f].values())])
@@ -440,7 +440,7 @@ class DataDriftDetector:
             'drift_ratio': drift_features / total_features if total_features > 0 else 0
         }
         
-        # 特征级分析
+        # feature-level analysis
         for feature in statistical_tests.keys():
             if feature in baseline_stats and feature in current_stats:
                 baseline_stat = baseline_stats[feature]
@@ -457,7 +457,7 @@ class DataDriftDetector:
                     }
                 }
         
-        # 风险评估
+        # risk assessment
         analysis['risk_assessment'] = {
             'immediate_action_required': drift_features > total_features * 0.5,
             'model_performance_at_risk': drift_features > 0,
@@ -467,7 +467,7 @@ class DataDriftDetector:
         return analysis
     
     def save_baseline_stats(self, data: pd.DataFrame, filepath: str = None) -> str:
-        """保存基线统计信息"""
+        """save baseline statistics"""
         baseline_stats = self._compute_statistical_features(data)
         self._baseline_stats = baseline_stats
         
@@ -479,28 +479,28 @@ class DataDriftDetector:
         with open(filepath, 'w', encoding='utf-8') as f:
             json.dump(baseline_stats, f, ensure_ascii=False, indent=2, default=str)
         
-        self.logger.info(f"基线统计信息已保存到: {filepath}")
+        self.logger.info(f"Baseline statistics saved to: {filepath}")
         return filepath
     
     def load_baseline_stats(self, filepath: str) -> Dict:
-        """加载基线统计信息"""
+        """load baseline statistics"""
         with open(filepath, 'r', encoding='utf-8') as f:
             baseline_stats = json.load(f)
         
         self._baseline_stats = baseline_stats
-        self.logger.info(f"基线统计信息已从 {filepath} 加载")
+        self.logger.info(f"Baseline statistics loaded from {filepath}")
         return baseline_stats
     
     def generate_drift_report(self, result: DriftDetectionResult) -> str:
-        """生成漂移检测报告"""
+        """generate drift detection report"""
         report = []
         report.append("="*60)
-        report.append("数据漂移检测报告")
+        report.append("Data drift detection report")
         report.append("="*60)
-        report.append(f"检测时间: {result.detection_time.strftime('%Y-%m-%d %H:%M:%S')}")
-        report.append(f"漂移状态: {'🔴 检测到漂移' if result.has_drift else '🟢 无漂移'}")
-        report.append(f"漂移分数: {result.drift_score:.1f}/100")
-        report.append(f"严重程度: {result.drift_severity.upper()}")
+        report.append(f"Detection time: {result.detection_time.strftime('%Y-%m-%d %H:%M:%S')}")
+        report.append(f"Drift status: {'Detected drift' if result.has_drift else 'No drift'}")
+        report.append(f"Drift score: {result.drift_score:.1f}/100")
+        report.append(f"Severity: {result.drift_severity.upper()}")
         report.append("")
         
         if result.drift_features:
@@ -515,29 +515,29 @@ class DataDriftDetector:
                 report.append(f"  {rec}")
             report.append("")
         
-        # 详细统计测试结果
+        # detailed statistical test results
         report.append("Statistical test details:")
         for feature, tests in result.statistical_tests.items():
             report.append(f"\n{feature.upper()}:")
             for test_name, test_result in tests.items():
                 if test_name == 'mean_change':
-                    status = "⚠️" if test_result['significant'] else "✅"
-                    report.append(f"  {status} 均值变化: {test_result['statistic']:.2f}σ "
+                    status = "WARNING" if test_result['significant'] else "OK"
+                    report.append(f"  {status} Mean change: {test_result['statistic']:.2f}σ "
                                 f"({test_result['baseline_value']:.2f} → {test_result['current_value']:.2f})")
                 elif test_name == 'variance_change':
-                    status = "⚠️" if test_result['significant'] else "✅"
-                    report.append(f"  {status} 方差变化: {test_result['statistic']:.2f}x")
+                    status = "WARNING" if test_result['significant'] else "OK"
+                    report.append(f"  {status} Variance change: {test_result['statistic']:.2f}x")
                 elif test_name == 'ks_test':
-                    status = "⚠️" if test_result['significant'] else "✅"
-                    report.append(f"  {status} 分布检验: p={test_result['p_value']:.4f}")
+                    status = "WARNING" if test_result['significant'] else "OK"
+                    report.append(f"  {status} Distribution test: p={test_result['p_value']:.4f}")
         
         report.append("\n" + "="*60)
         
         return "\n".join(report)
 
-# 使用示例
+# Usage example
 if __name__ == "__main__":
-    # 创建漂移检测器
+    # create drift detector
     config = DriftDetectionConfig(
         significance_level=0.05,
         low_drift_threshold=25.0,
@@ -546,7 +546,7 @@ if __name__ == "__main__":
     )
     detector = DataDriftDetector(config)
     
-    # 生成示例数据
+    # generate example data
     baseline_data = pd.DataFrame({
         'timestamp': pd.date_range('2025-06-01', periods=1000, freq='30min'),
         'room_id': [1] * 1000,
@@ -556,19 +556,19 @@ if __name__ == "__main__":
         'occupancy': np.random.normal(2, 0.5, 1000)
     })
     
-    # 当前数据（模拟漂移）
+    # current data (simulated drift)
     current_data = pd.DataFrame({
         'timestamp': pd.date_range('2025-07-15', periods=200, freq='30min'),
         'room_id': [1] * 200,
-        'co2': np.random.normal(950, 150, 200),  # 均值和方差都增加
-        'temperature': np.random.normal(23, 2, 200),  # 无变化
-        'humidity': np.random.normal(40, 8, 200),  # 均值减少
-        'occupancy': np.random.normal(2, 0.5, 200)  # 无变化
+        'co2': np.random.normal(950, 150, 200),  # mean and variance increase
+        'temperature': np.random.normal(23, 2, 200),  # no change
+        'humidity': np.random.normal(40, 8, 200),  # mean decrease
+        'occupancy': np.random.normal(2, 0.5, 200)  # no change
     })
     
-    # 执行漂移检测
+    # perform drift detection
     result = detector.detect_drift(current_data, baseline_data)
     
-    # 生成报告
+    # generate report
     report = detector.generate_drift_report(result)
     print(report)

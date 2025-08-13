@@ -77,35 +77,35 @@ def analyze_prediction_values(df: pd.DataFrame):
             logger.info(f"   Mean: {data.mean():.3f}")
             logger.info(f"   Standard deviation: {data.std():.3f}")
             
-            # 判断是否为标准化数据
+            # Check if data is normalized
             if abs(data.mean()) < 2 and data.std() < 3:
                 logger.warning(f"   WARNING {col} may still be normalized data (mean close to 0, std close to 1)")
             else:
                 logger.info(f"   SUCCESS {col} appears to be denormalized")
 
 def run_quality_check_on_db_data():
-    """对数据库中的预测数据运行质量检查"""
+    """Run quality check on prediction data in database"""
     logger.info("=" * 60)
     logger.info("Running quality check on database prediction data")
     logger.info("=" * 60)
     
-    # 加载数据库预测数据
+    # Load database prediction data
     predictions = load_predictions_from_database()
     if predictions.empty:
         logger.error("Failed to load database prediction data")
         return None
     
-    # 分析预测值
+    # Analyze prediction values
     analyze_prediction_values(predictions)
     
-    # 如果数据是标准化的，不适合直接做质量检查
+    # If data is normalized, not suitable for direct quality check
     co2_range = predictions['co2'].max() - predictions['co2'].min()
-    if co2_range < 10:  # 如果CO2范围很小，可能是标准化数据
+    if co2_range < 10:  # If CO2 range is small, may be normalized data
         logger.warning("Detected prediction values may be normalized data, skipping quality check")
         logger.info("Need to fix denormalization issue in predictor")
         return predictions
     
-    # 如果数据已反标准化，进行质量检查
+    # If data is denormalized, perform quality check
     business_rules = BusinessRules(
         co2_range=(300, 1500),
         temperature_range=(16, 32),
@@ -117,7 +117,7 @@ def run_quality_check_on_db_data():
     quality_checker = PredictionQualityChecker(business_rules)
     quality_result = quality_checker.check_prediction_quality(predictions)
     
-    # 输出质量检查结果
+    # Output quality check results
     logger.info("Database prediction data quality check results:")
     logger.info(f"   Check passed: {'Yes' if quality_result.passed else 'No'}")
     logger.info(f"   Confidence score: {quality_result.confidence_score:.1f}/100")
@@ -127,7 +127,7 @@ def run_quality_check_on_db_data():
     return predictions
 
 def check_database_status():
-    """检查数据库状态和表结构"""
+    """Check database status and table structure"""
     logger.info("=" * 60)
     logger.info("Checking database status")
     logger.info("=" * 60)
@@ -142,12 +142,12 @@ def check_database_status():
         )
         cur = conn.cursor()
         
-        # 检查预测表记录数
+        # Check prediction table record count
         cur.execute("SELECT COUNT(*) FROM iaq_predictions_v2")
         count = cur.fetchone()[0]
         logger.info(f"Prediction table record count: {count}")
         
-        # 按房间统计
+        # Statistics by room
         cur.execute("""
             SELECT space_identifier, COUNT(*) 
             FROM iaq_predictions_v2 
@@ -158,7 +158,7 @@ def check_database_status():
         for row in cur.fetchall():
             logger.info(f"   Room {row[0]}: {row[1]} records")
         
-        # 检查最新预测
+        # Check latest predictions
         cur.execute("""
             SELECT prediction_date, prediction_horizon_hours, COUNT(*) 
             FROM iaq_predictions_v2 
@@ -167,9 +167,9 @@ def check_database_status():
         """)
         logger.info("Prediction batch information:")
         for row in cur.fetchall():
-            logger.info(f"   {row[0]}: {row[2]}条记录，预测{row[1]}小时")
+            logger.info(f"   {row[0]}: {row[2]} records, predicting {row[1]} hours")
         
-        # 检查数据值范围
+        # Check data value ranges
         cur.execute("""
             SELECT 
                 MIN(co2) as co2_min, MAX(co2) as co2_max,
@@ -193,13 +193,13 @@ def check_database_status():
         return False
 
 def main():
-    """主函数"""
+    """Main function"""
     logger.info("Starting database prediction data validation")
     logger.info("Verification time: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     
     results = {}
     
-    # 1. 检查数据库状态
+    # 1. Check database status
     try:
         db_status = check_database_status()
         results['database_status'] = db_status
@@ -207,7 +207,7 @@ def main():
         logger.error(f"Database status check exception: {str(e)}")
         results['database_status'] = False
     
-    # 2. 运行质量检查
+    # 2. Run quality check
     try:
         predictions = run_quality_check_on_db_data()
         if predictions is not None:
@@ -222,7 +222,7 @@ def main():
         logger.error(f"Quality check exception: {str(e)}")
         results['quality_check'] = {'success': False, 'error': str(e)}
     
-    # 输出总结
+    # Output summary
     logger.info("=" * 60)
     logger.info("Database prediction data validation summary")
     logger.info("=" * 60)
@@ -241,7 +241,7 @@ def main():
     else:
         print("Quality check failed or skipped")
     
-    # 关键发现
+    # Key findings
     print("\nKey findings:")
     print("1. Prediction data successfully saved to database (1008 records)")
     print("2. WARNING Prediction values suspected to still be normalized data, need to fix denormalization")

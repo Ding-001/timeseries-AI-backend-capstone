@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-预测流程完整性验证脚本
-测试从数据加载到预测结果保存的完整工作流程
+Prediction workflow integrity validation script
+Test complete workflow from data loading to prediction result saving
 """
 
 import os
@@ -9,15 +9,15 @@ import sys
 import logging
 from datetime import datetime, timedelta
 
-# 添加项目根目录到路径
+# Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# 配置日志
+# Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 def test_prediction_workflow():
-    """测试完整预测工作流程"""
+    """Test complete prediction workflow"""
     logger.info("Starting prediction workflow validation")
     
     workflow_report = {
@@ -28,15 +28,15 @@ def test_prediction_workflow():
     }
     
     try:
-        # Step 1: 测试预测器初始化
-        logger.info("Step 1: 测试预测器初始化...")
+        # Step 1: Test predictor initialization
+        logger.info("Step 1: Test predictor initialization...")
         try:
             from prediction.predictor import TFTPredictor
             
             predictor = TFTPredictor()
             workflow_report['steps']['predictor_init'] = {
                 'success': True,
-                'message': '预测器初始化成功',
+                'message': 'Predictor initialization successful',
                 'model_info': {
                     'encoder_length': predictor.training_dataset.max_encoder_length,
                     'prediction_length': predictor.training_dataset.max_prediction_length,
@@ -53,8 +53,8 @@ def test_prediction_workflow():
             logger.error(f"   Predictor initialization failed: {e}")
             return workflow_report
         
-        # Step 2: 测试数据准备
-        logger.info("Step 2: 测试预测数据准备...")
+        # Step 2: Test data preparation
+        logger.info("Step 2: Test prediction data preparation...")
         try:
             prediction_data = predictor.prepare_prediction_data()
             
@@ -69,7 +69,7 @@ def test_prediction_workflow():
             }
             
             logger.info(f"   Data preparation successful: {prediction_data.shape}")
-            logger.info(f"   时间范围: {workflow_report['steps']['data_preparation']['time_range']['min']} 到 {workflow_report['steps']['data_preparation']['time_range']['max']}")
+            logger.info(f"   Time range: {workflow_report['steps']['data_preparation']['time_range']['min']} to {workflow_report['steps']['data_preparation']['time_range']['max']}")
             
         except Exception as e:
             workflow_report['steps']['data_preparation'] = {
@@ -79,8 +79,8 @@ def test_prediction_workflow():
             logger.error(f"   Data preparation failed: {e}")
             return workflow_report
         
-        # Step 3: 测试模型预测
-        logger.info("Step 3: 测试模型预测...")
+        # Step 3: Test model prediction
+        logger.info("Step 3: Test model prediction...")
         try:
             predictions = predictor.make_predictions(prediction_data)
             
@@ -96,41 +96,41 @@ def test_prediction_workflow():
             }
             
             logger.info(f"   Model prediction successful: {predictions.shape}")
-            logger.info(f"   预测目标: {workflow_report['steps']['model_prediction']['target_columns']}")
+            logger.info(f"   Prediction targets: {workflow_report['steps']['model_prediction']['target_columns']}")
             
         except Exception as e:
             workflow_report['steps']['model_prediction'] = {
                 'success': False,
                 'error': str(e)
             }
-            logger.error(f"   ❌ 模型预测失败: {e}")
+            logger.error(f"   Error Model prediction failed: {e}")
             return workflow_report
         
-        # Step 4: 测试预测结果验证
-        logger.info("Step 4: 测试预测结果验证...")
+        # Step 4: Test prediction result validation
+        logger.info("Step 4: Test prediction result validation...")
         try:
-            # 检查预测值范围是否合理
+            # Check if prediction value ranges are reasonable
             quality_checks = {
                 'has_nan_values': predictions.isnull().sum().sum() > 0,
                 'has_infinite_values': False,
                 'reasonable_ranges': {}
             }
             
-            # 检查无穷值
+            # Check for infinite values
             import numpy as np
             for col in predictions.select_dtypes(include=[np.number]).columns:
                 if np.isinf(predictions[col]).any():
                     quality_checks['has_infinite_values'] = True
                     break
             
-            # 检查合理范围 (根据目标变量检查)
+            # Check reasonable ranges (check based on target variables)
             if 'co2_prediction' in predictions.columns:
                 co2_values = predictions['co2_prediction']
                 quality_checks['reasonable_ranges']['co2'] = {
                     'min': float(co2_values.min()),
                     'max': float(co2_values.max()),
                     'mean': float(co2_values.mean()),
-                    'reasonable': 200 <= co2_values.mean() <= 2000  # 合理的CO2范围
+                    'reasonable': 200 <= co2_values.mean() <= 2000  # Reasonable CO2 range
                 }
             
             if 'temperature_prediction' in predictions.columns:
@@ -139,7 +139,7 @@ def test_prediction_workflow():
                     'min': float(temp_values.min()),
                     'max': float(temp_values.max()),
                     'mean': float(temp_values.mean()),
-                    'reasonable': 15 <= temp_values.mean() <= 30  # 合理的温度范围
+                    'reasonable': 15 <= temp_values.mean() <= 30  # Reasonable temperature range
                 }
             
             workflow_report['steps']['quality_validation'] = {
@@ -149,21 +149,21 @@ def test_prediction_workflow():
             }
             
             if workflow_report['steps']['quality_validation']['overall_quality']:
-                logger.info("   ✅ 预测结果质量检查通过")
+                logger.info("   Success Prediction result quality check passed")
             else:
-                logger.warning("   ⚠️ 预测结果质量检查发现问题")
+                logger.warning("   Warning Prediction result quality check found issues")
             
         except Exception as e:
             workflow_report['steps']['quality_validation'] = {
                 'success': False,
                 'error': str(e)
             }
-            logger.error(f"   ❌ 预测结果验证失败: {e}")
+            logger.error(f"   Error Prediction result validation failed: {e}")
         
-        # Step 5: 测试预测结果保存（不实际写入数据库）
-        logger.info("Step 5: 测试预测结果保存格式...")
+        # Step 5: Test prediction result saving (without actually writing to database)
+        logger.info("Step 5: Test prediction result save format...")
         try:
-            # 模拟保存过程，检查数据格式
+            # Simulate save process, check data format
             save_ready = True
             required_columns = ['timeslot', 'space_identifier']
             
@@ -180,18 +180,18 @@ def test_prediction_workflow():
             }
             
             if save_ready:
-                logger.info(f"   ✅ 预测结果保存格式检查通过: {len(predictions)} 条记录待保存")
+                logger.info(f"   Success Prediction result save format check passed: {len(predictions)} records pending save")
             else:
-                logger.warning("   ⚠️ 预测结果保存格式检查失败: 缺少必需列")
+                logger.warning("   Warning Prediction result save format check failed: missing required columns")
             
         except Exception as e:
             workflow_report['steps']['save_preparation'] = {
                 'success': False,
                 'error': str(e)
             }
-            logger.error(f"   ❌ 预测结果保存测试失败: {e}")
+            logger.error(f"   Error Prediction result save test failed: {e}")
         
-        # 综合评估
+        # Comprehensive evaluation
         all_steps_success = all(
             step.get('success', False) 
             for step in workflow_report['steps'].values()
@@ -200,43 +200,43 @@ def test_prediction_workflow():
         workflow_report['success'] = all_steps_success
         
         logger.info("=" * 60)
-        logger.info("预测流程完整性验证结果:")
+        logger.info("Prediction workflow integrity verification results:")
         logger.info("=" * 60)
         
         for step_name, step_result in workflow_report['steps'].items():
-            status = "✅ 成功" if step_result.get('success') else "❌ 失败"
+            status = "Success Success" if step_result.get('success') else "Error Failed"
             logger.info(f"  {step_name}: {status}")
             
             if not step_result.get('success') and 'error' in step_result:
-                logger.info(f"    错误: {step_result['error']}")
+                logger.info(f"    Error: {step_result['error']}")
         
         logger.info("=" * 60)
         
         if workflow_report['success']:
-            logger.info("🎉 预测流程完整性验证成功!")
-            logger.info("所有预测组件工作正常，可以投入生产使用。")
+            logger.info("Launch Prediction workflow integrity verification successful!")
+            logger.info("All prediction components are working normally and can be put into production use.")
         else:
-            logger.info("⚠️ 预测流程存在问题，需要修复后再投入使用。")
+            logger.info("Warning Prediction workflow has issues, needs fixing before production use.")
         
         return workflow_report
         
     except Exception as e:
-        logger.error(f"❌ 预测流程验证过程中发生意外错误: {e}")
+        logger.error(f"Error Unexpected error occurred during prediction workflow verification: {e}")
         workflow_report['success'] = False
         workflow_report['fatal_error'] = str(e)
         return workflow_report
 
 def main():
-    """主函数"""
+    """Main function"""
     try:
         result = test_prediction_workflow()
         
-        # 保存测试报告
+        # Save test report
         import json
         import numpy as np
         
         def convert_to_serializable(obj):
-            """转换numpy类型为Python原生类型"""
+            """Convert numpy types to Python native types"""
             if isinstance(obj, np.bool_):
                 return bool(obj)
             elif isinstance(obj, np.integer):
@@ -258,17 +258,17 @@ def main():
         with open(report_file, 'w') as f:
             json.dump(serializable_result, f, indent=2, ensure_ascii=False)
         
-        logger.info(f"📊 测试报告已保存: {report_file}")
+        logger.info(f"Chart Test report saved: {report_file}")
         
         if result.get('success'):
-            print("\n🎉 预测流程完整性验证成功!")
+            print("\nLaunch Prediction workflow integrity verification successful!")
             return 0
         else:
-            print("\n❌ 预测流程完整性验证失败!")
+            print("\nError Prediction workflow integrity verification failed!")
             return 1
             
     except Exception as e:
-        print(f"\n💥 验证程序运行失败: {e}")
+        print(f"\nError Verification program execution failed: {e}")
         return 1
 
 if __name__ == "__main__":

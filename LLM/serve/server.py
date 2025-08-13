@@ -17,13 +17,13 @@ from pydantic import BaseModel, Field
 import uvicorn
 from sse_starlette.sse import EventSourceResponse
 
-# 懒加载模型相关库
+# Lazy load model related libraries
 model = None
 tokenizer = None
 
 app = FastAPI(title="IAQ LLM API", version="1.0.0")
 
-# CORS配置
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -32,7 +32,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 请求/响应模型
+# Request/Response models
 class ChatMessage(BaseModel):
     role: str
     content: str
@@ -76,7 +76,7 @@ class ModelList(BaseModel):
     data: List[Model]
 
 def load_model():
-    """加载模型（懒加载）"""
+    """Load model (lazy loading)"""
     global model, tokenizer
     
     if model is None:
@@ -85,15 +85,15 @@ def load_model():
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from peft import PeftModel
         
-        # 直接加载训练好的完整模型
-        model_path = "../train/latest_model"  # 自动使用最新训练模型
+        # Directly load trained complete model
+        model_path = "../train/latest_model"  # Automatically use latest trained model
         
         print(f"Loading trained GPT-Neo model: {model_path}")
         
-        # 使用基础模型结构但加载训练权重
+        # Use base model structure but load trained weights
         base_model_path = "../train/gpt-neo-1.3B"
         
-        # 首先加载基础模型获取结构
+        # First load base model to get structure
         model = AutoModelForCausalLM.from_pretrained(
             base_model_path,
             torch_dtype=torch.float16,
@@ -101,7 +101,7 @@ def load_model():
             local_files_only=True
         )
         
-        # 加载训练权重
+        # Load trained weights
         try:
             import torch
             state_dict = torch.load(f"{model_path}/pytorch_model.bin", map_location="cpu")
@@ -110,7 +110,7 @@ def load_model():
         except Exception as e:
             print(f"Weight loading failed, using base model: {e}")
         
-        # 加载分词器
+        # Load tokenizer
         tokenizer = AutoTokenizer.from_pretrained(model_path)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
@@ -121,14 +121,14 @@ def load_model():
     return model, tokenizer
 
 def format_messages(messages: List[ChatMessage]) -> str:
-    """为GPT-Neo输入格式化消息"""
+    """Format messages for GPT-Neo input"""
     formatted = ""
     system_prompt = "You are an IAQ (Indoor Air Quality) expert assistant. Answer questions about CO2, Temperature, Humidity, and Occupancy data accurately and concisely."
     
-    # GPT-Neo的简化格式
+    # GPT-Neo simplified format
     formatted += f"System: {system_prompt}\n\n"
     
-    # 添加对话历史
+    # Add conversation history
     for msg in messages:
         if msg.role == "user":
             formatted += f"Question: {msg.content}\nAnswer:"
@@ -144,15 +144,15 @@ async def generate_completion(
     top_p: float,
     stream: bool
 ) -> AsyncGenerator[str, None]:
-    """生成响应"""
+    """Generate response"""
     import torch
     
     model_instance, tokenizer_instance = load_model()
     
-    # 编码输入
+    # Encode input
     inputs = tokenizer_instance(prompt, return_tensors="pt").to(model_instance.device)
     
-    # 生成参数
+    # Generation parameters
     gen_kwargs = {
         "max_new_tokens": max_tokens,
         "temperature": temperature,
@@ -162,7 +162,7 @@ async def generate_completion(
     }
     
     if stream:
-        # 流式生成
+        # Streaming generation
         from transformers import TextIteratorStreamer
         from threading import Thread
         
@@ -173,17 +173,17 @@ async def generate_completion(
         )
         gen_kwargs["streamer"] = streamer
         
-        # 在后台线程中生成
+        # Generate in background thread
         thread = Thread(target=model_instance.generate, args=(inputs.input_ids,), kwargs=gen_kwargs)
         thread.start()
         
-        # 流输出
+        # Stream output
         for text in streamer:
             yield text
         
         thread.join()
     else:
-        # 非流式生成
+        # Non-streaming generation
         with torch.no_grad():
             outputs = model_instance.generate(inputs.input_ids, **gen_kwargs)
         
@@ -192,7 +192,7 @@ async def generate_completion(
 
 @app.get("/")
 async def root():
-    """根路径"""
+    """Root path"""
     return {
         "message": "IAQ LLM API Server",
         "docs": "/docs",
@@ -201,7 +201,7 @@ async def root():
 
 @app.get("/v1/models", response_model=ModelList)
 async def list_models():
-    """列出可用模型"""
+    """List available models"""
     return ModelList(
         data=[
             Model(
@@ -213,20 +213,20 @@ async def list_models():
 
 @app.post("/v1/chat/completions")
 async def chat_completions(request: ChatCompletionRequest):
-    """聊天完成接口（OpenAI兼容）"""
+    """Chat completion interface (OpenAI compatible)"""
     try:
-        # 格式化输入
+        # Format input
         prompt = format_messages(request.messages)
         
         if request.stream:
-            # 流式响应
+            # Streaming response
             async def stream_generator():
                 chunk_id = f"chatcmpl-{uuid.uuid4().hex[:8]}"
                 
-                # 发送初始块
+                # Send initial chunk
                 yield f"data: {json.dumps({'id': chunk_id, 'object': 'chat.completion.chunk', 'created': int(time.time()), 'model': request.model, 'choices': [{'index': 0, 'delta': {'role': 'assistant'}, 'finish_reason': None}]})}\n\n"
                 
-                # 生成内容
+                # Generate content
                 full_response = ""
                 async for text in generate_completion(
                     prompt,
@@ -249,7 +249,7 @@ async def chat_completions(request: ChatCompletionRequest):
                     }
                     yield f"data: {json.dumps(chunk_data)}\n\n"
                 
-                # 发送结束块
+                # Send end chunk
                 end_chunk = {
                     "id": chunk_id,
                     "object": "chat.completion.chunk",
@@ -273,7 +273,7 @@ async def chat_completions(request: ChatCompletionRequest):
                 }
             )
         else:
-            # 非流式响应
+            # Non-streaming response
             full_response = ""
             async for text in generate_completion(
                 prompt,
@@ -284,7 +284,7 @@ async def chat_completions(request: ChatCompletionRequest):
             ):
                 full_response += text
             
-            # 计算令牌数量（简化）
+            # Calculate token count (simplified)
             prompt_tokens = len(prompt.split())
             completion_tokens = len(full_response.split())
             
@@ -311,15 +311,15 @@ async def chat_completions(request: ChatCompletionRequest):
 
 @app.get("/health")
 async def health_check():
-    """健康检查"""
+    """Health check"""
     return {"status": "healthy", "model_loaded": model is not None}
 
 if __name__ == "__main__":
-    # 预加载模型（可选）
+    # Preload model (optional)
     print("Starting API server...")
     load_model()
     
-    # 启动服务
+    # Start service
     uvicorn.run(
         app,
         host="0.0.0.0",

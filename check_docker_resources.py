@@ -102,41 +102,41 @@ def get_docker_desktop_resources():
 def analyze_resource_usage():
     """Analyze resource usage and provide recommendations"""
     print("="*60)
-    print("📊 Docker资源使用情况分析")
+    print("Docker resource usage analysis")
     print("="*60)
     
-    # 获取各种资源信息
+    # Get various resource information
     docker_stats = get_docker_stats()
     system_resources = get_system_resources()
     docker_resources = get_docker_desktop_resources()
     
-    print("\n💡 分析和建议:")
+    print("\nAnalysis and recommendations:")
     
-    # 分析CPU使用情况
+    # Analyze CPU usage
     if system_resources['cpu_percent'] < 30:
-        print("✅ CPU使用率正常，系统资源充足")
+        print("OK CPU usage is normal, system resources are sufficient")
     elif system_resources['cpu_percent'] < 70:
-        print("⚠️  CPU使用率中等，可以考虑优化")
+        print("Warning CPU usage is moderate, consider optimization")
     else:
-        print("🔥 CPU使用率较高，建议检查容器配置")
+        print("High CPU usage, suggest checking container configuration")
     
-    # 分析内存使用情况
+    # Analyze memory usage
     if system_resources['memory_percent'] < 70:
-        print("✅ 内存使用正常")
+        print("OK memory usage is normal")
         if docker_resources.get('memory_gb', 0) < 4:
-            print("💡 建议增加Docker Desktop内存分配到4-8GB")
+            print("Suggest increasing Docker Desktop memory allocation to 4-8GB")
     else:
-        print("⚠️  内存使用率较高，建议优化容器内存限制")
+        print("Warning memory usage is high, consider optimizing container memory limits")
     
-    # Docker容器数量分析
+    # Analyze number of Docker containers
     if len(docker_stats) > 10:
-        print("⚠️  运行的容器较多，建议停止不必要的服务")
+        print("Warning too many running containers, consider stopping unnecessary services")
     
-    print("\n🛠️  优化建议:")
-    print("1. 调整Docker Desktop资源分配 (Settings → Resources)")
-    print("2. 为容器设置合理的资源限制 (memory & cpu limits)")
-    print("3. 使用docker-compose.resource-optimized.yml配置文件")
-    print("4. 定期清理未使用的Docker镜像和容器")
+    print("\nOptimization tips:")
+    print("1. Adjust Docker Desktop resource allocation (Settings → Resources)")
+    print("2. Set reasonable resource limits for containers (memory & CPU limits)")
+    print("3. Use docker-compose.resource-optimized.yml configuration")
+    print("4. Periodically clean unused Docker images and containers")
     
     return {
         'docker_stats': docker_stats,
@@ -146,8 +146,8 @@ def analyze_resource_usage():
     }
 
 def monitor_resources(duration_minutes=5):
-    """持续监控资源使用情况"""
-    print(f"\n⏱️  开始监控 {duration_minutes} 分钟...")
+    """Continuously monitor resource usage"""
+    print(f"\nStart monitoring for {duration_minutes} minutes...")
     
     start_time = time.time()
     end_time = start_time + (duration_minutes * 60)
@@ -155,31 +155,31 @@ def monitor_resources(duration_minutes=5):
     samples = []
     
     while time.time() < end_time:
-        print(f"\n📊 [{datetime.now().strftime('%H:%M:%S')}] 资源快照:")
+        print(f"\n[{datetime.now().strftime('%H:%M:%S')}] Resource snapshot:")
         sample = analyze_resource_usage()
         samples.append(sample)
         
-        time.sleep(30)  # 每30秒采样一次
+        time.sleep(30)  # sample every 30 seconds
     
-    print(f"\n📈 监控完成，共采集 {len(samples)} 个样本")
+    print(f"\nMonitoring finished, collected {len(samples)} samples")
     return samples
 
 if __name__ == "__main__":
     import argparse
     
-    parser = argparse.ArgumentParser(description='Docker资源使用情况检查')
+    parser = argparse.ArgumentParser(description='Docker resource usage check')
     parser.add_argument('--monitor', type=int, metavar='MINUTES', 
-                       help='持续监控指定分钟数')
+                       help='Continuously monitor for given minutes')
     
     args = parser.parse_args()
     
     if args.monitor:
         samples = monitor_resources(args.monitor)
         
-        # 保存监控结果
+        # Save monitoring results
         with open(f'docker_resource_monitor_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json', 'w') as f:
             json.dump(samples, f, indent=2, default=str)
-        print("📄 监控结果已保存到文件")
+        print("Monitoring results saved to file")
     else:
         analyze_resource_usage()
     

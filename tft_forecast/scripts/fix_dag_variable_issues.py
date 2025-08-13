@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-修复DAG文件中Variable.get()在顶层调用的问题
-将Variable.get()替换为os.environ.get()，避免Airflow初始化问题
+Fix issue of Variable.get() being called at module top-level in DAG files.
+Replace Variable.get() with os.environ.get() to avoid Airflow initialization issues.
 """
 
 import os
@@ -9,12 +9,12 @@ import re
 from pathlib import Path
 
 def fix_dag_variable_issues():
-    """修复DAG文件中的Variable.get()问题"""
+    """Fix Variable.get() issues in DAG files"""
     
-    # DAG文件路径
+    # DAG files directory
     dag_dir = Path("/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/airflow/dags")
     
-    # 需要修复的DAG文件
+    # DAG files to fix
     dag_files = [
         "tft_model_lifecycle_dag.py",
         "tft_prediction_dag.py", 
@@ -30,31 +30,31 @@ def fix_dag_variable_issues():
             print(f"File does not exist: {dag_file}")
             continue
             
-        print(f"\n处理文件: {dag_file}")
+        print(f"\nProcessing file: {dag_file}")
         
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
         
-        # 备份原文件
+        # Backup original file
         backup_path = file_path.with_suffix('.py.backup')
         with open(backup_path, 'w', encoding='utf-8') as f:
             f.write(content)
         print(f"  Created backup: {backup_path.name}")
         
-        # 修复方案1: 对于tft_model_lifecycle_dag.py，移除重复的导入和定义
+        # Fix 1: for tft_model_lifecycle_dag.py, remove duplicate imports/definitions
         if dag_file == "tft_model_lifecycle_dag.py":
-            # 移除第一个Variable.get()调用
+            # Remove the first Variable.get() call
             content = re.sub(
-                r'# 添加项目路径\nTFT_PROJECT_PATH = Variable\.get\("TFT_PROJECT_PATH".*?\)\n',
+                r'# Add project path\nTFT_PROJECT_PATH = Variable\.get\("TFT_PROJECT_PATH".*?\)\n',
                 '',
                 content,
                 count=1
             )
             print("  Removed duplicate Variable.get() calls")
         
-        # 修复方案2: 对于其他文件，替换Variable.get()为os.environ.get()
+        # Fix 2: for other files, replace Variable.get() with os.environ.get()
         else:
-            # 替换Variable.get()为os.environ.get()
+            # Replace Variable.get() with os.environ.get()
             pattern = r'TFT_PROJECT_PATH = Variable\.get\("TFT_PROJECT_PATH", default_var="([^"]+)"\)'
             replacement = r'TFT_PROJECT_PATH = os.environ.get("TFT_PROJECT_PATH", "\1")'
             
@@ -62,20 +62,20 @@ def fix_dag_variable_issues():
             
             if new_content != content:
                 content = new_content
-                print("  ✅ 替换Variable.get()为os.environ.get()")
+                print("  [OK] Replaced Variable.get() with os.environ.get()")
             else:
-                print("  ℹ️ 未找到需要替换的Variable.get()")
+                print("  [INFO] No Variable.get() found to replace")
         
-        # 写回修复后的内容
+        # Write back fixed content
         with open(file_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        print(f"  ✅ 保存修复后的文件")
+        print(f"  [OK] Saved fixed file")
     
     print("\n" + "=" * 50)
-    print("修复完成！")
+    print("Fix completed!")
     
-    # 提供设置环境变量的建议
-    print("\n建议在Airflow环境中设置环境变量:")
+    # Provide suggestions for setting environment variables
+    print("\nRecommendation: Set environment variables in Airflow environment:")
     print("export TFT_PROJECT_PATH=/home/jeffery/Documents/project/9900/capstone-project-25t2-9900-f16a-bread2/tft_forecast")
     
     return True

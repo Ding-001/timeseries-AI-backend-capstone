@@ -36,6 +36,8 @@ class FactToWideTransformer:
         self.weather_service = WeatherDataService()
         self.calendar_service = AcademicCalendarService()
         self.holidays_service = HolidaysService()
+        # 存储平均值用于空值填充
+        self.avg_values = {}
     
     def transform_batch(self, start_time: datetime, end_time: datetime) -> Dict[str, Any]:
         """
@@ -45,6 +47,8 @@ class FactToWideTransformer:
         job_log = None
         
         try:
+            # 先计算历史平均值用于空值填充
+            self._calculate_average_values(session)
             # 记录ETL任务开始
             job_log = ETLJobLog(
                 job_name="fact_to_wide_transform",
@@ -135,16 +139,44 @@ class FactToWideTransformer:
         finally:
             session.close()
     
+    def _calculate_average_values(self, session):
+        """计算历史平均值用于空值填充"""
+        try:
+            from sqlalchemy import func
+            
+            # 计算各指标的平均值
+            avg_query = session.query(
+                IAQFactV2.metric,
+                func.avg(IAQFactV2.value).label('avg_value')
+            ).filter(
+                IAQFactV2.value.isnot(None)
+            ).group_by(IAQFactV2.metric).all()
+            
+            for metric, avg_value in avg_query:
+                self.avg_values[metric] = float(avg_value) if avg_value else 0.0
+            
+            logger.info(f"计算得到平均值: {self.avg_values}")
+            
+        except Exception as e:
+            logger.warning(f"计算平均值时出错: {e}")
+            # 设置默认平均值
+            self.avg_values = {
+                'CO2': 450.0,
+                'Temperature': 22.0, 
+                'Humidity': 60.0,
+                'Occupancy': 2.0
+            }
+    
     def _create_wide_record(self, data: Dict[str, Any]) -> IAQWideV2:
         """创建宽表记录"""
         timeslot = data['timeslot']
         metrics = data['metrics']
         
-        # 基础IAQ指标
-        co2 = metrics.get('CO2')
-        humidity = metrics.get('Humidity')
-        temperature = metrics.get('Temperature')
-        occupancy = metrics.get('Occupancy')
+        # 基础IAQ指标 - 使用平均值填充空值
+        co2 = metrics.get('CO2') or self.avg_values.get('CO2')
+        humidity = metrics.get('Humidity') or self.avg_values.get('Humidity')
+        temperature = metrics.get('Temperature') or self.avg_values.get('Temperature')
+        occupancy = metrics.get('Occupancy') or self.avg_values.get('Occupancy')
         
         # 时间维度计算
         year = timeslot.year
@@ -314,8 +346,8 @@ def main():
         logger.info(f"转换完成: {result}")
         
         # 如果转换成功，触发TFT预测
-        if result.get("processed_records", 0) > 0:
-            trigger_tft_prediction()
+        # if result.get("processed_records", 0) > 0:
+        #     trigger_tft_prediction()  # Commented out for debugging
         
     except Exception as e:
         logger.error(f"转换失败: {str(e)}")

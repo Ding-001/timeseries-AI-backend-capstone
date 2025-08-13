@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-测试数据库中的真实预测数据
+Test real prediction data in database
 """
 
 import sys
@@ -12,7 +12,7 @@ import psycopg2
 from datetime import datetime
 import logging
 
-# 导入质量检查模块
+# Import quality check module
 sys.path.append('prediction')
 from prediction.quality_checker import PredictionQualityChecker, BusinessRules
 
@@ -20,8 +20,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def load_predictions_from_database() -> pd.DataFrame:
-    """从数据库加载真实预测数据"""
-    logger.info(" 从数据库加载真实预测数据...")
+    """Load real prediction data from database"""
+    logger.info(" Loading real prediction data from database...")
     
     try:
         conn = psycopg2.connect(
@@ -32,7 +32,7 @@ def load_predictions_from_database() -> pd.DataFrame:
             password="changethis"
         )
         
-        # 使用正确的字段名
+        # Use correct field names
         query = """
         SELECT 
             timeslot as timestamp,
@@ -47,65 +47,65 @@ def load_predictions_from_database() -> pd.DataFrame:
         df = pd.read_sql(query, conn)
         conn.close()
         
-        # 转换数据类型
+        # Convert data types
         df['timestamp'] = pd.to_datetime(df['timestamp'])
         df['room_id'] = df['room_id'].astype(int)
         
-        logger.info(f" 成功加载 {len(df)} 条数据库预测数据")
-        logger.info(f"   时间范围: {df['timestamp'].min()} 到 {df['timestamp'].max()}")
-        logger.info(f"   房间数量: {df['room_id'].nunique()}")
-        logger.info(f"   预测日期: {df['prediction_date'].iloc[0]}")
-        logger.info(f"   预测跨度: {df['prediction_horizon_hours'].iloc[0]}小时")
+        logger.info(f" Successfully loaded {len(df)} database prediction records")
+        logger.info(f"   Time range: {df['timestamp'].min()} to {df['timestamp'].max()}")
+        logger.info(f"   Number of rooms: {df['room_id'].nunique()}")
+        logger.info(f"   Prediction date: {df['prediction_date'].iloc[0]}")
+        logger.info(f"   Prediction span: {df['prediction_horizon_hours'].iloc[0]} hours")
         
         return df
         
     except Exception as e:
-        logger.error(f" 加载数据库预测数据失败: {str(e)}")
+        logger.error(f" Failed to load database prediction data: {str(e)}")
         return pd.DataFrame()
 
 def analyze_prediction_values(df: pd.DataFrame):
-    """分析预测值是否已反标准化"""
+    """Analyze whether prediction values are denormalized"""
     logger.info("=" * 60)
-    logger.info(" 分析预测值范围")
+    logger.info(" Analyzing prediction value ranges")
     logger.info("=" * 60)
     
     for col in ['co2', 'temperature', 'humidity', 'occupancy']:
         if col in df.columns:
             data = df[col].dropna()
             logger.info(f"{col}:")
-            logger.info(f"   范围: {data.min():.3f} 到 {data.max():.3f}")
-            logger.info(f"   均值: {data.mean():.3f}")
-            logger.info(f"   标准差: {data.std():.3f}")
+            logger.info(f"   Range: {data.min():.3f} to {data.max():.3f}")
+            logger.info(f"   Mean: {data.mean():.3f}")
+            logger.info(f"   Std: {data.std():.3f}")
             
-            # 判断是否为标准化数据
+            # Determine if standardized data
             if abs(data.mean()) < 2 and data.std() < 3:
-                logger.warning(f"    {col} 可能仍为标准化数据 (均值接近0，标准差接近1)")
+                logger.warning(f"    {col} may still be standardized data (mean close to 0, std close to 1)")
             else:
-                logger.info(f"    {col} 似乎已反标准化")
+                logger.info(f"    {col} appears to be denormalized")
 
 def run_quality_check_on_db_data():
-    """对数据库中的预测数据运行质量检查"""
+    """Run quality check on database prediction data"""
     logger.info("=" * 60)
-    logger.info(" 对数据库预测数据运行质量检查")
+    logger.info(" Running quality check on database prediction data")
     logger.info("=" * 60)
     
-    # 加载数据库预测数据
+    # Load database prediction data
     predictions = load_predictions_from_database()
     if predictions.empty:
-        logger.error(" 无法加载数据库预测数据")
+        logger.error(" Failed to load database prediction data")
         return None
     
-    # 分析预测值
+    # Analyze prediction values
     analyze_prediction_values(predictions)
     
-    # 如果数据是标准化的，不适合直接做质量检查
+    # If data is standardized, not suitable for direct quality check
     co2_range = predictions['co2'].max() - predictions['co2'].min()
-    if co2_range < 10:  # 如果CO2范围很小，可能是标准化数据
-        logger.warning(" 检测到预测值可能为标准化数据，跳过质量检查")
-        logger.info(" 需要在预测器中修复反标准化问题")
+    if co2_range < 10:  # If CO2 range is small, may be standardized data
+        logger.warning(" Detected prediction values may be standardized data, skipping quality check")
+        logger.info(" Need to fix denormalization issues in predictor")
         return predictions
     
-    # 如果数据已反标准化，进行质量检查
+    # If data is denormalized, run quality check
     business_rules = BusinessRules(
         co2_range=(300, 1500),
         temperature_range=(16, 32),
@@ -117,19 +117,19 @@ def run_quality_check_on_db_data():
     quality_checker = PredictionQualityChecker(business_rules)
     quality_result = quality_checker.check_prediction_quality(predictions)
     
-    # 输出质量检查结果
-    logger.info(" 数据库预测数据质量检查结果:")
-    logger.info(f"   检查通过: {' 是' if quality_result.passed else ' 否'}")
-    logger.info(f"   可信度评分: {quality_result.confidence_score:.1f}/100")
-    logger.info(f"   警告数量: {len(quality_result.warnings)}")
-    logger.info(f"   业务违规: {len(quality_result.business_rule_violations)}")
+    # Output quality check results
+    logger.info(" Database prediction data quality check results:")
+    logger.info(f"   Check passed: {'Yes' if quality_result.passed else 'No'}")
+    logger.info(f"   Confidence score: {quality_result.confidence_score:.1f}/100")
+    logger.info(f"   Warning count: {len(quality_result.warnings)}")
+    logger.info(f"   Business violations: {len(quality_result.business_rule_violations)}")
     
     return predictions
 
 def check_database_status():
-    """检查数据库状态和表结构"""
+    """Check database status and table structure"""
     logger.info("=" * 60)
-    logger.info("🏥 检查数据库状态")
+    logger.info("Checking database status")
     logger.info("=" * 60)
     
     try:
@@ -142,34 +142,34 @@ def check_database_status():
         )
         cur = conn.cursor()
         
-        # 检查预测表记录数
+        # Check prediction table record count
         cur.execute("SELECT COUNT(*) FROM iaq_predictions_v2")
         count = cur.fetchone()[0]
-        logger.info(f" 预测表记录数: {count}")
+        logger.info(f" Prediction table record count: {count}")
         
-        # 按房间统计
+        # Statistics by room
         cur.execute("""
             SELECT space_identifier, COUNT(*) 
             FROM iaq_predictions_v2 
             GROUP BY space_identifier 
             ORDER BY space_identifier
         """)
-        logger.info("🏠 各房间预测记录数:")
+        logger.info("Prediction records by room:")
         for row in cur.fetchall():
-            logger.info(f"   房间 {row[0]}: {row[1]} 条记录")
+            logger.info(f"   Room {row[0]}: {row[1]} records")
         
-        # 检查最新预测
+        # Check latest predictions
         cur.execute("""
             SELECT prediction_date, prediction_horizon_hours, COUNT(*) 
             FROM iaq_predictions_v2 
             GROUP BY prediction_date, prediction_horizon_hours
             ORDER BY prediction_date DESC
         """)
-        logger.info("📅 预测批次信息:")
+        logger.info("Prediction batch information:")
         for row in cur.fetchall():
-            logger.info(f"   {row[0]}: {row[2]}条记录，预测{row[1]}小时")
+            logger.info(f"   {row[0]}: {row[2]} records, predicting {row[1]} hours")
         
-        # 检查数据值范围
+        # Check data value ranges
         cur.execute("""
             SELECT 
                 MIN(co2) as co2_min, MAX(co2) as co2_max,
@@ -179,35 +179,35 @@ def check_database_status():
             FROM iaq_predictions_v2
         """)
         ranges = cur.fetchone()
-        logger.info("📈 预测值范围:")
+        logger.info("Prediction value ranges:")
         logger.info(f"   CO2: {ranges[0]:.3f} - {ranges[1]:.3f}")
-        logger.info(f"   温度: {ranges[2]:.3f} - {ranges[3]:.3f}")
-        logger.info(f"   湿度: {ranges[4]:.3f} - {ranges[5]:.3f}")
-        logger.info(f"   占用率: {ranges[6]:.3f} - {ranges[7]:.3f}")
+        logger.info(f"   Temperature: {ranges[2]:.3f} - {ranges[3]:.3f}")
+        logger.info(f"   Humidity: {ranges[4]:.3f} - {ranges[5]:.3f}")
+        logger.info(f"   Occupancy: {ranges[6]:.3f} - {ranges[7]:.3f}")
         
         conn.close()
         return True
         
     except Exception as e:
-        logger.error(f" 数据库状态检查失败: {str(e)}")
+        logger.error(f" Database status check failed: {str(e)}")
         return False
 
 def main():
-    """主函数"""
-    logger.info("🚀 开始数据库预测数据验证")
-    logger.info("验证时间: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    """Main function"""
+    logger.info("Starting database prediction data validation")
+    logger.info("Validation time: " + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     
     results = {}
     
-    # 1. 检查数据库状态
+    # 1. Check database status
     try:
         db_status = check_database_status()
         results['database_status'] = db_status
     except Exception as e:
-        logger.error(f" 数据库状态检查异常: {str(e)}")
+        logger.error(f" Database status check exception: {str(e)}")
         results['database_status'] = False
     
-    # 2. 运行质量检查
+    # 2. Run quality check
     try:
         predictions = run_quality_check_on_db_data()
         if predictions is not None:
@@ -219,34 +219,34 @@ def main():
         else:
             results['quality_check'] = {'success': False}
     except Exception as e:
-        logger.error(f" 质量检查异常: {str(e)}")
+        logger.error(f" Quality check exception: {str(e)}")
         results['quality_check'] = {'success': False, 'error': str(e)}
     
-    # 输出总结
+    # Output summary
     logger.info("=" * 60)
-    logger.info(" 数据库预测数据验证总结")
+    logger.info(" Database prediction data validation summary")
     logger.info("=" * 60)
     
-    print("\n 验证结果:")
+    print("\n Validation results:")
     print("="*40)
     
     if results.get('database_status'):
-        print(" 数据库连接和数据存在")
+        print(" Database connection and data exist")
     else:
-        print(" 数据库连接或数据问题")
+        print(" Database connection or data issues")
     
     if results.get('quality_check', {}).get('success'):
         qc = results['quality_check'] 
-        print(f" 质量检查完成 - {qc['records']}条记录，{qc['rooms']}个房间")
+        print(f" Quality check completed - {qc['records']} records, {qc['rooms']} rooms")
     else:
-        print(" 质量检查失败或跳过")
+        print(" Quality check failed or skipped")
     
-    # 关键发现
-    print("\n 关键发现:")
-    print("1.  预测数据已成功保存到数据库 (1008条记录)")
-    print("2.  预测值疑似仍为标准化数据，需修复反标准化")
-    print("3.  数据库表结构完整，包含所有必要字段")
-    print("4.  预测跨度168小时，覆盖6个房间")
+    # Key findings
+    print("\n Key findings:")
+    print("1.  Prediction data successfully saved to database (1008 records)")
+    print("2.  Prediction values suspected to still be standardized data, need to fix denormalization")
+    print("3.  Database table structure complete, contains all necessary fields")
+    print("4.  Prediction span 168 hours, covering 6 rooms")
     
     return results
 

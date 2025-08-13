@@ -9,7 +9,7 @@ import traceback
 from datetime import datetime
 
 def test_quality_checker():
-    """测试质量检查器"""
+    """Test quality checker"""
     print("=" * 50)
     print("Testing quality checker...")
     try:
@@ -19,7 +19,7 @@ def test_quality_checker():
         import pandas as pd
         import numpy as np
         
-        # 创建测试数据
+        # Create test data
         test_data = pd.DataFrame({
             'timestamp': pd.date_range('2025-07-20', periods=50, freq='30min'),
             'room_id': [1] * 50,
@@ -29,11 +29,11 @@ def test_quality_checker():
             'occupancy': np.random.normal(2, 0.5, 50)
         })
         
-        # 创建质量检查器
+        # Create quality checker
         rules = BusinessRules()
         checker = PredictionQualityChecker(rules)
         
-        # 执行检查
+        # Execute check
         result = checker.check_prediction_quality(test_data)
         
         print(f"Quality checker test passed")
@@ -49,34 +49,34 @@ def test_quality_checker():
         return False
 
 def test_model_manager():
-    """测试模型管理器"""
+    """Test model manager"""
     print("=" * 50)
     print("Testing model manager...")
     try:
         sys.path.append('monitoring')
         from monitoring.model_manager import ModelManager
         
-        # 创建模型管理器
+        # Create model manager
         manager = ModelManager("test_models")
         
-        # 测试注册模型
+        # Test model registration
         test_metrics = {
             'overall_mape': 15.5,
             'co2_mape': 25.0,
             'temperature_mape': 10.0
         }
         
-        # 创建一个测试模型文件
+        # Create a test model file
         test_model_path = "test_model.txt"
         with open(test_model_path, 'w') as f:
             f.write("test model content")
         
         version = manager.register_model(test_model_path, test_metrics)
         
-        # 列出模型
+        # List models
         models = manager.list_models()
         
-        # 获取最佳模型
+        # Get best model
         best = manager.get_best_model()
         
         print(f"Model manager test passed")
@@ -84,7 +84,7 @@ def test_model_manager():
         print(f"   - Model count: {len(models)}")
         print(f"   - Best model MAPE: {best['metrics']['overall_mape'] if best else 'N/A'}")
         
-        # 清理测试文件
+        # Clean up test files
         os.remove(test_model_path)
         import shutil
         if os.path.exists("test_models"):
@@ -98,11 +98,11 @@ def test_model_manager():
         return False
 
 def test_drift_detector():
-    """测试漂移检测器"""
+    """Test drift detector"""
     print("=" * 50)
     print("Testing drift detector...")
     try:
-        # 检查依赖
+        # Check dependencies
         import pandas as pd
         import numpy as np
         from scipy import stats
@@ -112,7 +112,7 @@ def test_drift_detector():
         print("   - numpy: available") 
         print("   - scipy: available")
         
-        # 简单功能测试
+        # Simple functionality test
         data = pd.DataFrame({
             'timestamp': pd.date_range('2025-07-20', periods=100, freq='30min'),
             'room_id': [1] * 100,
@@ -122,7 +122,7 @@ def test_drift_detector():
             'occupancy': np.random.normal(2, 0.5, 100)
         })
         
-        # 基本统计计算测试
+        # Basic statistical calculation test
         mean_co2 = data['co2'].mean()
         std_co2 = data['co2'].std()
         
@@ -136,7 +136,7 @@ def test_drift_detector():
         return False
 
 def test_config_loading():
-    """测试配置加载"""
+    """Test config loading"""
     print("=" * 50)
     print("Testing config loading...")
     try:
@@ -163,7 +163,7 @@ def test_config_loading():
         return False
 
 def test_file_structure():
-    """测试文件结构"""
+    """Test file structure"""
     print("=" * 50)
     print("Testing file structure...")
     
@@ -192,7 +192,7 @@ def test_file_structure():
         for file_path in missing_files:
             print(f"     - {file_path}")
     
-    # 检查必要目录
+    # Check required directories
     required_dirs = [
         "prediction", "monitoring", "scripts", "config",
         "checkpoints", "evaluation"
@@ -208,7 +208,7 @@ def test_file_structure():
     return len(missing_files) == 0
 
 def main():
-    """主测试函数"""
+    """Main test function"""
     print("TFT prediction system module test")
     print("Test time:", datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     print()
@@ -232,7 +232,7 @@ def main():
             results[test_name] = False
         print()
     
-    # 输出总结
+    # Output summary
     print("=" * 50)
     print("Test Summary")
     print("=" * 50)

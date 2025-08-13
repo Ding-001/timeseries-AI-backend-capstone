@@ -16,10 +16,10 @@ class IAQDataProcessor:
         print(f"Loading data: {len(self.df)} rows")
         
     def generate_qa_pairs(self) -> List[Dict]:
-        """生成问答对"""
+        """Generate Q&A pairs"""
         qa_pairs = []
         
-        # 1. 当前值查询 - 适量，快速训练
+        # 1. Current value queries - moderate amount, quick training
         for _ in range(1000):
             row = self.df.sample(1).iloc[0]
             question = random.choice([
@@ -33,7 +33,7 @@ class IAQDataProcessor:
             answer = f"The {row['Metric']} in room {row['SpaceIdentifier']} at {row['Timeslot']} is {row['Value']:.1f}."
             qa_pairs.append({"instruction": question, "output": answer})
         
-        # 2. 统计分析 - 使用所有房间
+        # 2. Statistical analysis - use all rooms
         rooms = self.df['SpaceIdentifier'].unique()
         metrics = self.df['Metric'].unique()
         
@@ -46,7 +46,7 @@ class IAQDataProcessor:
                     min_val = room_data['Value'].min()
                     std_val = room_data['Value'].std()
                     
-                    # 基础统计
+                    # Basic statistics
                     qa_pairs.append({
                         "instruction": f"What is the average {metric} in room {room}?",
                         "output": f"The average {metric} in room {room} is {avg_val:.1f}."
@@ -55,7 +55,7 @@ class IAQDataProcessor:
                         "instruction": f"What are the max and min {metric} values in {room}?",
                         "output": f"In room {room}, the maximum {metric} is {max_val:.1f} and minimum is {min_val:.1f}."
                     })
-                    # 新的统计问题
+                    # New statistical questions
                     qa_pairs.append({
                         "instruction": f"How variable is the {metric} in {room}?",
                         "output": f"The {metric} in {room} has a standard deviation of {std_val:.1f}, ranging from {min_val:.1f} to {max_val:.1f}."
@@ -65,8 +65,8 @@ class IAQDataProcessor:
                         "output": f"Room {room} {metric} statistics: Average {avg_val:.1f}, Range {min_val:.1f}-{max_val:.1f}, Standard deviation {std_val:.1f}."
                     })
         
-        # 3. 比较分析 - 适量
-        for _ in range(300):  # 控制在300
+        # 3. Comparative analysis - moderate amount
+        for _ in range(300):  # Control to 300
             two_rooms = random.sample(list(rooms), 2)
             metric = random.choice(list(metrics))
             room1_data = self.df[(self.df['SpaceIdentifier'] == two_rooms[0]) & (self.df['Metric'] == metric)]
@@ -80,7 +80,7 @@ class IAQDataProcessor:
                 comparison = "higher" if avg1 > avg2 else "lower"
                 diff = abs(avg1 - avg2)
                 
-                # 多种比较问题
+                # Multiple types of comparison questions
                 question_type = random.choice(['basic', 'detailed', 'which_better', 'difference'])
                 
                 if question_type == 'basic':
@@ -98,14 +98,14 @@ class IAQDataProcessor:
                         "instruction": f"What's the difference in {metric} between {two_rooms[0]} and {two_rooms[1]}?",
                         "output": f"The {metric} difference between {two_rooms[0]} and {two_rooms[1]} is {diff:.1f} units, with {two_rooms[0]} having {avg1:.1f} and {two_rooms[1]} having {avg2:.1f}."
                     })
-                else:  # 差异
+                else:  # Difference
                     qa_pairs.append({
                         "instruction": f"How do {two_rooms[0]} and {two_rooms[1]} compare in terms of {metric}?",
                         "output": f"Comparing {metric}: {two_rooms[0]} averages {avg1:.1f} while {two_rooms[1]} averages {avg2:.1f}, showing {two_rooms[0]} is {comparison} by {diff:.1f} units."
                     })
         
-        # 4. 时间趋势 - 扩展到所有房间
-        for room in rooms:  # 所有房间
+        # 4. Time trends - expand to all rooms
+        for room in rooms:  # All rooms
             for metric in metrics:
                 room_metric_data = self.df[(self.df['SpaceIdentifier'] == room) & (self.df['Metric'] == metric)]
                 if len(room_metric_data) > 10:
@@ -114,7 +114,7 @@ class IAQDataProcessor:
                     trend = "increasing" if recent > older else "decreasing"
                     change = abs(recent - older)
                     
-                    # 多种趋势问题
+                    # Multiple trend questions
                     qa_pairs.append({
                         "instruction": f"What is the trend of {metric} in room {room}?",
                         "output": f"The {metric} in room {room} shows a {trend} trend, from {older:.1f} to {recent:.1f}."
@@ -124,7 +124,7 @@ class IAQDataProcessor:
                         "output": f"Over time, {metric} in {room} has {trend} by {change:.1f} units, from an early average of {older:.1f} to a recent average of {recent:.1f}."
                     })
                     
-                    # 时间段查询
+                    # Time period queries
                     if len(room_metric_data) > 50:
                         mid_data = room_metric_data.iloc[len(room_metric_data)//3:2*len(room_metric_data)//3]
                         mid_avg = mid_data['Value'].mean()
@@ -133,7 +133,7 @@ class IAQDataProcessor:
                             "output": f"{room} {metric} pattern: Started at {older:.1f}, averaged {mid_avg:.1f} in the middle period, and ended at {recent:.1f}."
                         })
         
-        # 5. 异常检测
+        # 5. Anomaly detection
         for metric in metrics:
             metric_data = self.df[self.df['Metric'] == metric]
             if len(metric_data) > 0:
@@ -146,12 +146,12 @@ class IAQDataProcessor:
                         "output": f"Yes, abnormal {metric} readings detected. For example, room {sample.iloc[0]['SpaceIdentifier']} had {sample.iloc[0]['Value']:.1f} at {sample.iloc[0]['Timeslot']}, which exceeds the normal threshold of {threshold:.1f}."
                     })
         
-        # 6. 预测相关问答对
-        for room in rooms[:5]:  # 选择几个房间
+        # 6. Prediction-related Q&A pairs
+        for room in rooms[:5]:  # Select a few rooms
             for metric in metrics:
                 room_data = self.df[(self.df['SpaceIdentifier'] == room) & (self.df['Metric'] == metric)]
-                if len(room_data) > 100:  # 有足够数据进行预测
-                    # 时间模式预测
+                if len(room_data) > 100:  # Have enough data for prediction
+                    # Time pattern prediction
                     hourly_avg = room_data.groupby(room_data['Timeslot'].dt.hour)['Value'].mean()
                     if len(hourly_avg) > 5:
                         peak_hour = hourly_avg.idxmax()
@@ -172,8 +172,8 @@ class IAQDataProcessor:
                             "output": f"During off-peak hours (around {low_hour}:00), {metric} in {room} typically drops to around {low_value:.1f}."
                         })
                     
-                    # 趋势预测
-                    recent_week = room_data.tail(7*24)  # 最近一周数据
+                    # Trend prediction
+                    recent_week = room_data.tail(7*24)  # Last week's data
                     if len(recent_week) > 20:
                         recent_avg = recent_week['Value'].mean()
                         overall_avg = room_data['Value'].mean()
@@ -184,7 +184,7 @@ class IAQDataProcessor:
                             "output": f"Based on recent trends, {metric} in {room} may continue to {trend_direction}. Recent average is {recent_avg:.1f} compared to overall average of {overall_avg:.1f}."
                         })
 
-        # 7. 舒适度评估
+        # 7. Comfort assessment
         comfort_rules = {
             "Temperature": (20, 24),
             "Humidity": (40, 60),
@@ -212,18 +212,18 @@ class IAQDataProcessor:
         return qa_pairs
     
     def save_dataset(self, output_path: str):
-        """保存为训练格式"""
+        """Save in training format"""
         qa_pairs = self.generate_qa_pairs()
         
-        # Alpaca格式
+        # Alpaca format
         with open(output_path, 'w', encoding='utf-8') as f:
             for qa in qa_pairs:
-                qa['input'] = ""  # Alpaca格式需要输入字段
+                qa['input'] = ""  # Alpaca format requires input field
                 f.write(json.dumps(qa, ensure_ascii=False) + '\n')
         
         print(f"Dataset saved to: {output_path}")
         
-        # 分割训练和验证集
+        # Split training and validation sets
         random.shuffle(qa_pairs)
         split_idx = int(len(qa_pairs) * 0.9)
         train_data = qa_pairs[:split_idx]
