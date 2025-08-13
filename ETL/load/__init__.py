@@ -1,4 +1,4 @@
-"""data loading module"""
+"""数据加载模块"""
 
 from .database import DatabaseLoader
 from .file_output import FileOutputLoader

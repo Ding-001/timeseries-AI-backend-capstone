@@ -1,4 +1,4 @@
-"""utility module"""
+"""工具模块"""
 
 from .logger import setup_logger
 from .validators import validate_data

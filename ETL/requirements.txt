@@ -1,4 +1,4 @@
-# ETL module dependencies
+# ETL模块依赖包
 pandas>=1.5.0
 numpy>=1.24.0
 sqlalchemy>=1.4.0

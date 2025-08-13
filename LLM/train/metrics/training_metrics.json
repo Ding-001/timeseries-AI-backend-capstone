@@ -1,0 +1,28 @@
+{
+  "training_info": {
+    "start_time": "2025-08-07T21:44:59.693703",
+    "model_name": "GPT-Neo 1.3B + QLoRA",
+    "training_samples": 1476,
+    "validation_samples": 165,
+    "device": "cuda:0",
+    "total_training_time_minutes": 11.59,
+    "end_time": "2025-08-07T21:56:35.096256"
+  },
+  "training_history": [
+    {
+      "epoch": 2,
+      "train_loss": 0.3195,
+      "timestamp": 692.6563260555267,
+      "gpu_memory_used_gb": 2.83
+    }
+  ],
+  "model_comparison": {},
+  "technical_specs": {
+    "total_parameters": 1331304448,
+    "trainable_parameters": 15728640,
+    "trainable_percentage": 1.18,
+    "model_size_mb": 5078.52,
+    "gpu_memory_gb": 11.77
+  },
+  "generation_examples": []
+}

@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """
-create ETL database tables
+创建ETL数据库表结构
 """
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import logging
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import SQLAlchemyError
+
+from config.database import Base, engine
 from models import (
-    IAQFactV2,
-    IAQWideV2,
+    IAQFactV2, 
+    IAQWideV2, 
     ElectricityFactV2,
     UNSWAcademicCalendar,
     AustraliaPublicHolidays,
     ETLJobLog
 )
-from config.database import Base, engine
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import create_engine, text
-import logging
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-
-# set up logging
+# 设置日志
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -28,16 +29,16 @@ logger = logging.getLogger(__name__)
 
 
 def create_tables():
-    """create all tables"""
+    """创建所有表"""
     try:
-        logger.info("start creating database tables...")
-
-        # create all tables
+        logger.info("开始创建数据库表...")
+        
+        # 创建所有表
         Base.metadata.create_all(bind=engine)
-
-        logger.info("database tables created successfully!")
-
-        # verify if tables are created successfully
+        
+        logger.info("数据库表创建成功！")
+        
+        # 验证表是否创建成功
         with engine.connect() as conn:
             result = conn.execute(text("""
                 SELECT table_name 
@@ -46,55 +47,53 @@ def create_tables():
                 AND table_name LIKE '%_v2' OR table_name LIKE '%calendar%' OR table_name LIKE '%holidays%'
                 ORDER BY table_name;
             """))
-
+            
             tables = [row[0] for row in result]
-            logger.info(f"created tables: {', '.join(tables)}")
-
-            # check if all required tables are created
+            logger.info(f"已创建的表: {', '.join(tables)}")
+            
+            # 检查必需的表是否都已创建
             required_tables = [
-                'iaq_fact_v2',
-                'iaq_wide_v2',
+                'iaq_fact_v2', 
+                'iaq_wide_v2', 
                 'electricity_fact_v2',
                 'unsw_academic_calendar',
                 'australia_public_holidays',
                 'etl_job_log'
             ]
-
+            
             missing_tables = set(required_tables) - set(tables)
             if missing_tables:
-                logger.warning(
-                    f"the following tables are not created: {', '.join(missing_tables)}")
+                logger.warning(f"以下表未创建: {', '.join(missing_tables)}")
                 return False
-
+                
         return True
-
+        
     except SQLAlchemyError as e:
-        logger.error(f"error creating tables: {str(e)}")
+        logger.error(f"创建表时出错: {str(e)}")
         return False
 
 
 def drop_tables():
-    """drop all tables (use with caution)"""
+    """删除所有表（谨慎使用）"""
     try:
-        confirm = input(
-            "are you sure you want to delete all ETL tables? this will delete all data! (yes/no): ")
+        confirm = input("确定要删除所有ETL表吗？这将删除所有数据！(yes/no): ")
         if confirm.lower() != 'yes':
-            logger.info("cancel delete operation")
+            logger.info("取消删除操作")
             return
-
-        logger.info("start deleting database tables...")
+            
+        logger.info("开始删除数据库表...")
         Base.metadata.drop_all(bind=engine)
-        logger.info("database tables deleted successfully!")
-
+        logger.info("数据库表删除成功！")
+        
     except SQLAlchemyError as e:
-        logger.error(f"error deleting tables: {str(e)}")
+        logger.error(f"删除表时出错: {str(e)}")
 
 
 def show_table_info():
-    """show table structure information"""
+    """显示表结构信息"""
     try:
         with engine.connect() as conn:
-            # get iaq_fact_v2 table column information
+            # 获取iaq_fact_v2表的列信息
             result = conn.execute(text("""
                 SELECT 
                     column_name,
@@ -105,13 +104,12 @@ def show_table_info():
                 WHERE table_name = 'iaq_fact_v2'
                 ORDER BY ordinal_position;
             """))
-
-            logger.info("\n=== iaq_fact_v2 table structure ===")
+            
+            logger.info("\n=== iaq_fact_v2 表结构 ===")
             for row in result:
-                logger.info(
-                    f"{row[0]:<25} {row[1]:<20} {'NULL' if row[2] == 'YES' else 'NOT NULL':<10} {row[3] or ''}")
-
-            # get iaq_wide_v2 table column information
+                logger.info(f"{row[0]:<25} {row[1]:<20} {'NULL' if row[2] == 'YES' else 'NOT NULL':<10} {row[3] or ''}")
+            
+            # 获取iaq_wide_v2表的列信息
             result = conn.execute(text("""
                 SELECT 
                     column_name,
@@ -122,18 +120,17 @@ def show_table_info():
                 WHERE table_name = 'iaq_wide_v2'
                 ORDER BY ordinal_position;
             """))
-
-            logger.info("\n=== iaq_wide_v2 table structure ===")
+            
+            logger.info("\n=== iaq_wide_v2 表结构 ===")
             for row in result:
-                logger.info(
-                    f"{row[0]:<25} {row[1]:<20} {'NULL' if row[2] == 'YES' else 'NOT NULL':<10} {row[3] or ''}")
-
+                logger.info(f"{row[0]:<25} {row[1]:<20} {'NULL' if row[2] == 'YES' else 'NOT NULL':<10} {row[3] or ''}")
+                
     except SQLAlchemyError as e:
-        logger.error(f"error getting table information: {str(e)}")
+        logger.error(f"获取表信息时出错: {str(e)}")
 
 
 def main():
-    """main function"""
+    """主函数"""
     if len(sys.argv) > 1:
         command = sys.argv[1]
         if command == 'drop':
@@ -141,10 +138,10 @@ def main():
         elif command == 'info':
             show_table_info()
         else:
-            logger.error(f"unknown command: {command}")
-            logger.info("usage: python create_tables.py [drop|info]")
+            logger.error(f"未知命令: {command}")
+            logger.info("用法: python create_tables.py [drop|info]")
     else:
-        # default create tables
+        # 默认创建表
         success = create_tables()
         if success:
             show_table_info()

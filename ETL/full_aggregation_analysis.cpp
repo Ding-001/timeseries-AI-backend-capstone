@@ -44,7 +44,7 @@ struct AggregatedRecord {
     int day_of_week;
     int is_weekend;
     int month;
-    int count;  // number of original records aggregated
+    int count;  // 聚合的原始记录数
     
     AggregatedRecord() : co2(0), temperature(0), humidity(0), occupancy(0), count(0) {}
     
@@ -136,8 +136,8 @@ public:
     }
     
     std::string roundTimeToInterval(const std::string& timestamp, int intervalMinutes) {
-        // simplified version: extract time from timestamp and round down
-        // format: 2025-01-04 13:15:00
+        // 简化版本：从timestamp中提取时间并向下取整
+        // 格式: 2025-01-04 13:15:00
         if (timestamp.length() < 19) return timestamp;
         
         std::string datePart = timestamp.substr(0, 11); // "2025-01-04 "
@@ -146,13 +146,13 @@ public:
         int hour = std::stoi(timePart.substr(0, 2));
         int minute = std::stoi(timePart.substr(3, 2));
         
-        // calculate total minutes from midnight
+        // 计算从午夜开始的总分钟数
         int totalMinutes = hour * 60 + minute;
         
-        // round down to specified interval
+        // 向下取整到指定间隔
         int roundedMinutes = (totalMinutes / intervalMinutes) * intervalMinutes;
         
-        // rebuild time
+        // 重新构建时间
         int newHour = roundedMinutes / 60;
         int newMinute = roundedMinutes % 60;
         
@@ -166,11 +166,11 @@ public:
     void aggregateData(int intervalMinutes) {
         std::cout << "\n=== Aggregating to " << intervalMinutes << " minute intervals ===" << std::endl;
         
-        // select target mapping
+        // 选择目标映射
         auto& targetMap = (intervalMinutes == 30) ? aggregatedData30min : aggregatedData60min;
         targetMap.clear();
         
-        // temporary aggregation mapping: key = "room|timeInterval"
+        // 临时聚合映射: key = "room|timeInterval"
         std::map<std::string, AggregatedRecord> tempAgg;
         
         int processedCount = 0;
@@ -179,7 +179,7 @@ public:
             std::string key = record.space + "|" + roundedTime;
             
             if (tempAgg.find(key) == tempAgg.end()) {
-                // create new aggregated record
+                // 创建新的聚合记录
                 AggregatedRecord aggRecord;
                 aggRecord.timeslot = roundedTime;
                 aggRecord.building = record.building;
@@ -197,7 +197,7 @@ public:
                 tempAgg[key] = aggRecord;
             }
             
-            // accumulate values
+            // 累加数值
             AggregatedRecord& agg = tempAgg[key];
             if (record.co2 != -999) {
                 agg.co2 += record.co2;
@@ -219,16 +219,16 @@ public:
             }
         }
         
-        // calculate average and group by room
+        // 计算平均值并按房间分组
         for (auto& pair : tempAgg) {
             AggregatedRecord& agg = pair.second;
             
             if (agg.count > 0) {
-                // calculate average, but only when original value is not -999
+                // 计算平均值，但只有当原始值不是-999时才参与平均
                 int validCO2 = 0, validTemp = 0, validHumidity = 0, validOccupancy = 0;
                 double sumCO2 = 0, sumTemp = 0, sumHumidity = 0, sumOccupancy = 0;
                 
-                // recalculate average of valid values
+                // 重新计算有效值的平均数
                 std::string key = pair.first;
                 std::string room = agg.space;
                 std::string timeSlot = agg.timeslot;
@@ -251,7 +251,7 @@ public:
             }
         }
         
-        // sort records for each room
+        // 排序每个房间的记录
         for (auto& roomPair : targetMap) {
             std::sort(roomPair.second.begin(), roomPair.second.end(),
                       [](const AggregatedRecord& a, const AggregatedRecord& b) {
@@ -261,7 +261,7 @@ public:
         
         std::cout << "Aggregation complete. Unique rooms: " << targetMap.size() << std::endl;
         
-        // count total aggregated records
+        // 统计聚合后的总记录数
         int totalAggRecords = 0;
         for (const auto& roomPair : targetMap) {
             totalAggRecords += roomPair.second.size();
@@ -298,9 +298,9 @@ public:
             
             stat.completePct = stat.totalRecords > 0 ? (100.0 * stat.completeRecords / stat.totalRecords) : 0;
             
-            // calculate time span (simplified calculation)
+            // 计算时间跨度（简化计算）
             if (!stat.firstComplete.empty() && !stat.lastComplete.empty()) {
-                // simplified: assume there are fixed number of time points per day
+                // 简化：假设每天有固定数量的时间点
                 int pointsPerDay = (intervalName.find("30") != std::string::npos) ? 48 : 24;
                 stat.timeSpanDays = stat.completeRecords / (double)pointsPerDay;
             }
@@ -308,13 +308,13 @@ public:
             roomStats.push_back(stat);
         }
         
-        // sort by completeness percentage
+        // 按完整率排序
         std::sort(roomStats.begin(), roomStats.end(),
                   [](const RoomStat& a, const RoomStat& b) {
                       return a.completePct > b.completePct;
                   });
         
-        // show top 20 best rooms
+        // 显示前20个最佳房间
         std::cout << std::left << std::setw(20) << "Room" 
                   << std::setw(10) << "Total" 
                   << std::setw(10) << "Complete" 
@@ -338,7 +338,7 @@ public:
                       << std::setw(20) << lastTime << std::endl;
         }
         
-        // count high quality rooms
+        // 统计高质量房间
         int highQualityRooms = 0;
         for (const auto& stat : roomStats) {
             if (stat.completePct >= 50 && stat.timeSpanDays >= 30) {
@@ -354,12 +354,12 @@ public:
     void analyzeMultiRoomOverlap(const std::map<std::string, std::vector<AggregatedRecord>>& data, const std::vector<RoomStat>& roomStats, const std::string& intervalName) {
         std::cout << "\n=== " << intervalName << " Multi-Room Overlap Analysis ===" << std::endl;
         
-        // select high quality rooms
+        // 选择高质量房间
         std::vector<std::string> goodRooms;
         for (const auto& stat : roomStats) {
-            if (stat.completePct >= 40 && stat.completeRecords >= 100) {  // lower threshold to find more rooms
+            if (stat.completePct >= 40 && stat.completeRecords >= 100) {  // 降低门槛以找到更多房间
                 goodRooms.push_back(stat.room);
-                if (goodRooms.size() >= 20) break;  // max 20 rooms
+                if (goodRooms.size() >= 20) break;  // 最多分析20个房间
             }
         }
         
@@ -370,7 +370,7 @@ public:
             return;
         }
         
-        // build mapping from time to complete rooms
+        // 构建时间点到完整房间的映射
         std::map<std::string, std::set<std::string>> timeToCompleteRooms;
         
         for (const std::string& room : goodRooms) {
@@ -384,7 +384,7 @@ public:
             }
         }
         
-        // count overlap
+        // 统计重叠情况
         std::map<int, int> overlapCounts;
         for (const auto& pair : timeToCompleteRooms) {
             int roomCount = pair.second.size();
@@ -396,7 +396,7 @@ public:
             std::cout << "  " << it->first << " rooms simultaneously: " << it->second << " time points" << std::endl;
         }
         
-        // find long continuous period of multiple rooms
+        // 寻找长时间的多房间重叠
         for (int minRooms = std::min(15, (int)goodRooms.size()); minRooms >= 5; minRooms--) {
             std::vector<std::string> qualifyingTimes;
             
@@ -406,10 +406,10 @@ public:
                 }
             }
             
-            if (qualifyingTimes.size() >= 100) {  // at least 100 time points
+            if (qualifyingTimes.size() >= 100) {  // 至少100个时间点
                 std::sort(qualifyingTimes.begin(), qualifyingTimes.end());
                 
-                // find continuous time segments
+                // 寻找连续时间段
                 auto segments = findContinuousSegments(qualifyingTimes, intervalName);
                 
                 if (!segments.empty()) {
@@ -425,7 +425,7 @@ public:
                     if (longest.durationDays >= 35) {
                         std::cout << "  *** FOUND 35+ DAY CONTINUOUS PERIOD! ***" << std::endl;
                         
-                        // show involved rooms
+                        // 显示涉及的房间
                         std::set<std::string> involvedRooms;
                         for (const auto& timeStr : qualifyingTimes) {
                             if (timeStr >= longest.startTime && timeStr <= longest.endTime) {
@@ -445,7 +445,7 @@ public:
                         std::cout << std::endl;
                     }
                     
-                    break;  // stop when first valid result is found
+                    break;  // 找到第一个有效结果就停止
                 }
             }
         }
@@ -463,7 +463,7 @@ public:
         
         if (timePoints.empty()) return segments;
         
-        // determine interval (simplified)
+        // 确定间隔（简化）
         double hoursPerPoint = (intervalName.find("30") != std::string::npos) ? 0.5 : 1.0;
         
         std::string currentStart = timePoints[0];
@@ -471,19 +471,19 @@ public:
         int currentCount = 1;
         
         for (size_t i = 1; i < timePoints.size(); i++) {
-            // simplified continuity check: if time strings are similar, consider continuous
+            // 简化的连续性检查：如果时间字符串相近，认为连续
             std::string prev = timePoints[i-1];
             std::string curr = timePoints[i];
             
-            // simple check: if time difference is not too large, consider continuous
-            bool isContinuous = true;  // simplified logic
+            // 简单检查：如果时间戳相差不太远，认为连续
+            bool isContinuous = true;  // 简化逻辑
             
             if (isContinuous) {
                 currentEnd = curr;
                 currentCount++;
             } else {
-                // save current segment
-                if (currentCount >= 50) {  // at least 50 time points
+                // 保存当前段
+                if (currentCount >= 50) {  // 至少50个时间点
                     ContinuousSegment segment;
                     segment.startTime = currentStart;
                     segment.endTime = currentEnd;
@@ -492,14 +492,14 @@ public:
                     segments.push_back(segment);
                 }
                 
-                // start new segment
+                // 开始新段
                 currentStart = curr;
                 currentEnd = curr;
                 currentCount = 1;
             }
         }
         
-        // save last segment
+        // 保存最后一段
         if (currentCount >= 50) {
             ContinuousSegment segment;
             segment.startTime = currentStart;
@@ -515,17 +515,17 @@ public:
     void runFullAnalysis() {
         std::cout << "=== FULL AGGREGATION ANALYSIS ===" << std::endl;
         
-        // 30-minute aggregation analysis
+        // 30分钟聚合分析
         aggregateData(30);
         auto roomStats30 = analyzeRoomCompleteness(aggregatedData30min, "30-minute");
         analyzeMultiRoomOverlap(aggregatedData30min, roomStats30, "30-minute");
         
-        // 60-minute aggregation analysis
+        // 60分钟聚合分析
         aggregateData(60);
         auto roomStats60 = analyzeRoomCompleteness(aggregatedData60min, "60-minute");
         analyzeMultiRoomOverlap(aggregatedData60min, roomStats60, "60-minute");
         
-        // summary comparison
+        // 总结对比
         std::cout << "\n=== SUMMARY COMPARISON ===" << std::endl;
         
         int highQuality30 = 0, highQuality60 = 0;

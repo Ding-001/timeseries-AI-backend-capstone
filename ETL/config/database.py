@@ -1,4 +1,6 @@
-"""database configuration and connection management"""
+"""
+数据库配置和连接管理
+"""
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
@@ -8,7 +10,7 @@ from .settings import settings
 
 logger = logging.getLogger(__name__)
 
-# database engine
+# 数据库引擎
 engine = create_engine(
     settings.DATABASE_URL,
     poolclass=StaticPool,
@@ -17,44 +19,44 @@ engine = create_engine(
     echo=False
 )
 
-# session factory
+# 会话工厂
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# data model base class
+# 数据模型基类
 Base = declarative_base()
 
 
 class DatabaseConfig:
-    """database configuration management"""
-
+    """数据库配置管理"""
+    
     @staticmethod
     def get_db():
-        """get database session"""
+        """获取数据库会话"""
         db = SessionLocal()
         try:
             yield db
         finally:
             db.close()
-
+    
     @staticmethod
     def create_tables():
-        """create database tables"""
+        """创建数据库表"""
         try:
             Base.metadata.create_all(bind=engine)
-            logger.info("database tables created successfully")
+            logger.info("数据库表创建成功")
         except Exception as e:
-            logger.error(f"database tables creation failed: {e}")
+            logger.error(f"数据库表创建失败: {e}")
             raise
-
+    
     @staticmethod
     def test_connection():
-        """test database connection"""
+        """测试数据库连接"""
         try:
             with engine.connect() as conn:
                 result = conn.execute("SELECT 1")
                 return result.fetchone() is not None
         except Exception as e:
-            logger.error(f"database connection test failed: {e}")
+            logger.error(f"数据库连接测试失败: {e}")
             return False
 
 

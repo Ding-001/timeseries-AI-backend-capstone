@@ -106,7 +106,7 @@ public:
         std::string line;
         std::getline(file, line); // Skip header
         
-        // temporary aggregation mapping: key = "room|timeInterval"
+        // 临时聚合映射: key = "room|timeInterval"
         std::unordered_map<std::string, std::vector<double>> tempCO2;
         std::unordered_map<std::string, std::vector<double>> tempTemp;
         std::unordered_map<std::string, std::vector<double>> tempHumidity;
@@ -119,7 +119,7 @@ public:
             std::string roundedTime = roundTimeToInterval(record.timeslot, intervalMinutes);
             std::string key = record.space + "|" + roundedTime;
             
-            // create metadata record
+            // 创建元数据记录
             if (tempMeta.find(key) == tempMeta.end()) {
                 AggregatedRecord meta;
                 meta.timeslot = roundedTime;
@@ -133,7 +133,7 @@ public:
                 tempMeta[key] = meta;
             }
             
-            // collect valid values
+            // 收集有效数值
             if (record.co2 != -999) tempCO2[key].push_back(record.co2);
             if (record.temperature != -999) tempTemp[key].push_back(record.temperature);
             if (record.humidity != -999) tempHumidity[key].push_back(record.humidity);
@@ -147,12 +147,12 @@ public:
         
         std::cout << "Computing averages and organizing by room..." << std::endl;
         
-        // compute averages and organize data
+        // 计算平均值并组织数据
         for (const auto& metaPair : tempMeta) {
             const std::string& key = metaPair.first;
             AggregatedRecord agg = metaPair.second;
             
-            // compute averages
+            // 计算平均值
             agg.co2 = tempCO2[key].empty() ? -999 : 
                      std::accumulate(tempCO2[key].begin(), tempCO2[key].end(), 0.0) / tempCO2[key].size();
             agg.temperature = tempTemp[key].empty() ? -999 : 
@@ -165,7 +165,7 @@ public:
             targetMap[agg.space].push_back(agg);
         }
         
-        // sort records for each room
+        // 排序每个房间的记录
         for (auto& roomPair : targetMap) {
             std::sort(roomPair.second.begin(), roomPair.second.end(),
                       [](const AggregatedRecord& a, const AggregatedRecord& b) {
@@ -248,7 +248,7 @@ public:
             
             stat.completePct = stat.totalRecords > 0 ? (100.0 * stat.completeRecords / stat.totalRecords) : 0;
             
-            // estimate time span
+            // 估算时间跨度
             if (stat.completeRecords > 0) {
                 double hoursPerPoint = (intervalName.find("30") != std::string::npos) ? 0.5 : 1.0;
                 stat.timeSpanDays = stat.completeRecords * hoursPerPoint / 24.0;
@@ -259,13 +259,13 @@ public:
             roomStats.push_back(stat);
         }
         
-        // sort by completeness percentage
+        // 按完整率排序
         std::sort(roomStats.begin(), roomStats.end(),
                   [](const RoomStat& a, const RoomStat& b) {
                       return a.completePct > b.completePct;
                   });
         
-        // display top 30 best rooms
+        // 显示前30个最佳房间
         std::cout << std::left << std::setw(20) << "Room" 
                   << std::setw(10) << "Total" 
                   << std::setw(10) << "Complete" 
@@ -283,7 +283,7 @@ public:
                       << std::setw(15) << std::fixed << std::setprecision(1) << stat.timeSpanDays << std::endl;
         }
         
-        // count high quality rooms
+        // 统计高质量房间
         int highQualityRooms = 0;
         std::cout << "\nHigh quality rooms (≥50% complete & ≥30 days):" << std::endl;
         for (const auto& stat : roomStats) {
@@ -302,12 +302,12 @@ public:
     void analyzeMultiRoomOverlap(const std::unordered_map<std::string, std::vector<AggregatedRecord>>& data, const std::vector<RoomStat>& roomStats, const std::string& intervalName) {
         std::cout << "\n=== " << intervalName << " Multi-Room Overlap Analysis ===" << std::endl;
         
-        // select high quality rooms
+        // 选择高质量房间
         std::vector<std::string> goodRooms;
         for (const auto& stat : roomStats) {
-            if (stat.completePct >= 30 && stat.completeRecords >= 100) {  // lower threshold
+            if (stat.completePct >= 30 && stat.completeRecords >= 100) {  // 降低门槛
                 goodRooms.push_back(stat.room);
-                if (goodRooms.size() >= 25) break;  // analyze top 25 rooms
+                if (goodRooms.size() >= 25) break;  // 分析前25个房间
             }
         }
         
@@ -318,7 +318,7 @@ public:
             return;
         }
         
-        // build time-to-complete-rooms mapping
+        // 构建时间点到完整房间的映射
         std::unordered_map<std::string, std::set<std::string>> timeToCompleteRooms;
         
         for (const std::string& room : goodRooms) {
@@ -334,7 +334,7 @@ public:
         
         std::cout << "Built time-to-rooms mapping with " << timeToCompleteRooms.size() << " time points" << std::endl;
         
-        // count overlap cases
+        // 统计重叠情况
         std::map<int, int> overlapCounts;
         for (const auto& pair : timeToCompleteRooms) {
             int roomCount = pair.second.size();
@@ -343,12 +343,12 @@ public:
         
         std::cout << "\nMulti-room overlap statistics:" << std::endl;
         for (auto it = overlapCounts.rbegin(); it != overlapCounts.rend(); ++it) {
-            if (it->second >= 10) {  // only display cases with enough time points
+            if (it->second >= 10) {  // 只显示有足够时间点的情况
                 std::cout << "  " << it->first << " rooms simultaneously: " << it->second << " time points" << std::endl;
             }
         }
         
-        // find long-term multi-room overlap
+        // 寻找长时间的多房间重叠
         for (int minRooms = std::min(20, (int)goodRooms.size()); minRooms >= 5; minRooms--) {
             std::vector<std::string> qualifyingTimes;
             
@@ -358,10 +358,10 @@ public:
                 }
             }
             
-            if (qualifyingTimes.size() >= 50) {  // at least 50 time points
+            if (qualifyingTimes.size() >= 50) {  // 至少50个时间点
                 std::sort(qualifyingTimes.begin(), qualifyingTimes.end());
                 
-                // estimate longest continuous period
+                // 估算最长连续时间段
                 if (!qualifyingTimes.empty()) {
                     double hoursPerPoint = (intervalName.find("30") != std::string::npos) ? 0.5 : 1.0;
                     double maxDays = qualifyingTimes.size() * hoursPerPoint / 24.0;
@@ -376,7 +376,7 @@ public:
                     if (maxDays >= 35) {
                         std::cout << "  *** FOUND POTENTIAL 35+ DAY PERIOD! ***" << std::endl;
                         
-                        // display involved rooms
+                        // 显示涉及的房间
                         std::set<std::string> involvedRooms;
                         for (const auto& timeStr : qualifyingTimes) {
                             auto timeIt = timeToCompleteRooms.find(timeStr);
@@ -399,7 +399,7 @@ public:
                         std::cout << std::endl;
                     }
                     
-                    break;  // stop when first valid result is found
+                    break;  // 找到第一个有效结果就停止
                 }
             }
         }
@@ -408,17 +408,17 @@ public:
     void runFullAnalysis(const std::string& filename) {
         std::cout << "=== OPTIMIZED FULL AGGREGATION ANALYSIS ===" << std::endl;
         
-        // 30-minute aggregation analysis
+        // 30分钟聚合分析
         aggregateData(filename, 30);
         auto roomStats30 = analyzeRoomCompleteness(aggregatedData30min, "30-minute");
         analyzeMultiRoomOverlap(aggregatedData30min, roomStats30, "30-minute");
         
-        // 60-minute aggregation analysis
+        // 60分钟聚合分析
         aggregateData(filename, 60);
         auto roomStats60 = analyzeRoomCompleteness(aggregatedData60min, "60-minute");
         analyzeMultiRoomOverlap(aggregatedData60min, roomStats60, "60-minute");
         
-        // summary comparison
+        // 总结对比
         std::cout << "\n=== SUMMARY COMPARISON ===" << std::endl;
         
         int highQuality30 = 0, highQuality60 = 0;

@@ -1,3 +1,3 @@
-"""test module"""
+"""测试模块"""
 
-# test configuration and utility functions
+# 测试配置和工具函数

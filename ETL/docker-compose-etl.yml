@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # PostgreSQL
+  # PostgreSQL数据库
   db:
     image: postgres:13-alpine
     restart: always
@@ -19,9 +19,9 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_DB=app
     ports:
-      - "5433:5432"  # use different port to avoid conflict
+      - "5433:5432"  # 使用不同端口避免冲突
 
-  # Zookeeper (Kafka needs)
+  # Zookeeper (Kafka需要)
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.0
     restart: always
@@ -31,7 +31,7 @@ services:
     ports:
       - "2181:2181"
 
-  # Kafka message queue
+  # Kafka消息队列
   kafka:
     image: confluentinc/cp-kafka:7.6.0
     restart: always

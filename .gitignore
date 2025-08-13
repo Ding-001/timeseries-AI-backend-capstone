@@ -235,3 +235,13 @@ data/data_preprocessing/data_set/C27_2025_IAQ_data_long.xlsx
 # data/data_preprocessing/raw_data/Humidity.txt
 # data/data_preprocessing/raw_data/temp.txt
 # data/data_preprocessing/raw_data/F21_C27_K17 Electricity data 2023_2025.xlsx
+
+# Files larger than 2GB - ignored due to GitHub LFS limits
+LLM/train/gpt-neo-1.3B/flax_model.msgpack
+LLM/train/gpt-neo-1.3B/model.safetensors
+LLM/train/gpt-neo-1.3B/rust_model.ot
+LLM/train/gpt-neo-1.3B/pytorch_model.bin
+LLM/train/runs/run_20250807_223108/checkpoints/checkpoint-500/pytorch_model.bin
+LLM/train/iaq_gptneo_model/checkpoint-550/pytorch_model.bin
+LLM/train/iaq_gptneo_model/checkpoint-500/pytorch_model.bin
+LLM/train/iaq_gptneo_model/pytorch_model.bin
