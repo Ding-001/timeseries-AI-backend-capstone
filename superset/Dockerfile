@@ -1,32 +1,32 @@
 FROM apache/superset:3.1.0
 
-# 切换到root用户以创建目录和设置权限
+# switch to root user to create directories and set permissions
 USER root
 
-# 安装预测分析所需的包
+# install packages required for predictive analysis
 RUN pip install prophet
 
-# 创建必要的目录
+# create necessary directories
 RUN mkdir -p /app/pythonpath
 
-# 复制配置文件
+# copy configuration files
 COPY superset_config.py /app/pythonpath/
 COPY init_superset.sh /app/
 
-# 给脚本执行权限
+# give script execution permissions
 RUN chmod +x /app/init_superset.sh
 
-# 切换回superset用户
+# switch back to superset user
 USER superset
 
-# 设置工作目录
+# set working directory
 WORKDIR /app
 
-# 暴露端口
+# expose port
 EXPOSE 8088
 
-# 设置环境变量禁用OpenBLAS多线程
+# set environment variable to disable OpenBLAS multi-threading
 ENV OPENBLAS_NUM_THREADS=1
 
-# 启动命令
+# start command
 CMD ["/bin/bash", "-c", "/app/init_superset.sh && superset run -h 0.0.0.0 -p 8088"]

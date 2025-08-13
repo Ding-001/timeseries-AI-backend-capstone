@@ -1,9 +1,9 @@
-# Superset 持久化数据目录
+# Superset persistent data directory
 # 
-# 此目录用于存储 Superset 的数据，包括：
-# - Dashboard 配置
-# - Chart 配置  
-# - 数据源连接
-# - 用户设置
+# this directory is used to store Superset's data, including:
+# - Dashboard configuration
+# - Chart configuration  
+# - Data source connection
+# - User settings
 #
-# 团队成员可以通过 git 同步这些配置文件
+# can sync these configuration files through git
