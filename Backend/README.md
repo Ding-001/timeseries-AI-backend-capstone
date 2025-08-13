@@ -35,6 +35,14 @@ A FastAPI-based backend system for building sensor data analysis, providing user
 - Timezone handling and formatting
 - Data quality checking and cleaning
 
+### Multi-Agent Conversational AI System
+- Intelligent query processing pipeline with specialized agents for natural language understanding
+- Intent Classification Agent: Routes queries to appropriate processing paths (SQL, prediction, visualization, chat)
+- SQL Generation Agent: Converts natural language questions into optimized PostgreSQL queries
+- RAG Retrieval Agent: Enhances context using vector-based semantic search with Qdrant
+- Prediction Agent: Integrates ML forecasting capabilities with conversational interface
+- Answer Synthesis Agent: Generates comprehensive responses combining data analysis and domain knowledge
+
 ### TFT Prediction and Anomaly Detection
 - TFT (Temporal Fusion Transformer) based indoor air quality prediction
 - Real-time anomaly detection and analysis
@@ -57,10 +65,18 @@ backend/
 │   │   │   ├── data_upload.py   # Data upload API
 │   │   │   ├── login.py         # User authentication API
 │   │   │   ├── users.py         # User management API
+│   │   │   ├── question.py      # Multi-agent conversational AI endpoint
 │   │   │   ├── realtime_forecast.py # TFT prediction and anomaly detection API
 │   │   │   ├── date_info.py     # Date information services API
 │   │   │   └── ...
 │   │   └── main.py              # API routing configuration
+│   ├── chat_core/               # Multi-agent AI system modules
+│   │   ├── classify_intent.py   # Intent classification agent
+│   │   ├── generate_sql.py      # SQL generation agent
+│   │   ├── rag_retrieve.py      # RAG retrieval agent
+│   │   ├── predict_with_data.py # Prediction integration agent
+│   │   ├── get_final_answer.py  # Answer synthesis agent
+│   │   └── ...                  # Supporting utilities
 │   ├── core/
 │   │   ├── config.py            # Configuration management
 │   │   ├── security.py          # Security related
@@ -140,6 +156,10 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ### Data Upload
 - `POST /api/v1/data/upload/sensor-data` - Upload sensor data files
+
+### Conversational AI
+- `POST /api/v1/questions/ask` - Multi-agent natural language query processing
+- `GET /api/v1/questions/history` - Retrieve conversation history
 
 ### Real-time Prediction and Anomaly Detection
 - `GET /api/v1/realtime-forecast/hourly` - Get IAQ prediction data
