@@ -2,13 +2,13 @@
 module.exports = {
   content: [
     "./index.html",
-    "./src/**/*.{js,jsx}", // 移除 ts,tsx，因為你的項目使用 JavaScript
+    "./src/**/*.{js,jsx}", // Remove ts,tsx, because the project uses JavaScript
   ],
-  darkMode: 'class', // 启用class策略的深色模式
+  darkMode: 'class', // Enable class strategy for dark mode
   theme: {
     extend: {
       colors: {
-        // 科技感深藍色調
+        // Tech-inspired deep blue
         'tech-blue': {
           50: '#f0f9ff',
           100: '#e0f2fe',
@@ -22,7 +22,7 @@ module.exports = {
           900: '#0c4a6e',
           950: '#082f49',
         },
-        // 青綠色科技元素
+        // Tech-inspired cyan
         'tech-cyan': {
           50: '#ecfeff',
           100: '#cffafe',
@@ -36,7 +36,7 @@ module.exports = {
           900: '#164e63',
           950: '#083344',
         },
-        // 深色背景
+        // Dark background
         'tech-dark': {
           50: '#f8fafc',
           100: '#f1f5f9',

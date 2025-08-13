@@ -125,7 +125,9 @@ export default function UserSetting() {
         email: updatedUser.email || userInfo.email,
       };
       setUserInfo(newInfo);
-      setEditSuccess(`${type === "name" ? "Name" : "Email"} updated successfully!`);
+      setEditSuccess(
+        `${type === "name" ? "Name" : "Email"} updated successfully!`
+      );
 
       if (type === "name") {
         setIsEditingName(false);
@@ -326,12 +328,16 @@ export default function UserSetting() {
 
                   {loading ? (
                     <div className="text-center py-8">
-                      <div className="text-tech-cyan-400">Loading user information...</div>
+                      <div className="text-tech-cyan-400">
+                        Loading user information...
+                      </div>
                     </div>
                   ) : (
                     <>
                       <div className="mb-[16px]">
-                        <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Name:</label>
+                        <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                          Name:
+                        </label>
                         <div className="flex gap-[8px] items-center">
                           {isEditingName ? (
                             <>
@@ -367,7 +373,10 @@ export default function UserSetting() {
                               />
                               <button
                                 onClick={() => setIsEditingName(true)}
-                                disabled={!currentUser || displayUserInfo.name === "Not logged in"}
+                                disabled={
+                                  !currentUser ||
+                                  displayUserInfo.name === "Not logged in"
+                                }
                                 className="px-[16px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 disabled:bg-gray-400/20 disabled:cursor-not-allowed rounded-lg text-[14px] transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
                               >
                                 Edit
@@ -378,7 +387,9 @@ export default function UserSetting() {
                       </div>
 
                       <div className="mb-[16px]">
-                        <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Email:</label>
+                        <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                          Email:
+                        </label>
                         <div className="flex gap-[8px] items-center">
                           {isEditingEmail ? (
                             <>
@@ -414,7 +425,12 @@ export default function UserSetting() {
                               />
                               <button
                                 onClick={() => setIsEditingEmail(true)}
-                                disabled={!currentUser || displayUserInfo.name === "Not logged in" || displayUserInfo.email === "Email not available"}
+                                disabled={
+                                  !currentUser ||
+                                  displayUserInfo.name === "Not logged in" ||
+                                  displayUserInfo.email ===
+                                    "Email not available"
+                                }
                                 className="px-[16px] py-[8px] tech-glass-card hover:bg-tech-cyan-400/20 disabled:bg-gray-400/20 disabled:cursor-not-allowed rounded-lg text-[14px] transition text-white/90 hover:text-tech-cyan-400 border border-tech-cyan-400/30"
                               >
                                 Edit
@@ -430,7 +446,9 @@ export default function UserSetting() {
                       </div>
 
                       <div className="mb-[16px]">
-                        <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Role:</label>
+                        <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                          Role:
+                        </label>
                         <input
                           type="text"
                           value={displayUserInfo.role}
@@ -438,15 +456,20 @@ export default function UserSetting() {
                           className="w-[96%] tech-input px-[12px] py-[8px] text-[14px] text-white/90 bg-transparent rounded-tech"
                         />
                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-[4px] ml-[4px]">
-                          * Building Manager has admin privileges, Staff and Student have user privileges
+                          * Building Manager has admin privileges, Staff and
+                          Student have user privileges
                         </p>
                       </div>
 
                       {editError && (
-                        <div className="px-[4px] py-[8px] text-red-400 text-[14px]">{editError}</div>
+                        <div className="px-[4px] py-[8px] text-red-400 text-[14px]">
+                          {editError}
+                        </div>
                       )}
                       {editSuccess && (
-                        <div className="px-[4px] py-[8px] text-green-400 text-[14px]">{editSuccess}</div>
+                        <div className="px-[4px] py-[8px] text-green-400 text-[14px]">
+                          {editSuccess}
+                        </div>
                       )}
                     </>
                   )}
@@ -457,12 +480,16 @@ export default function UserSetting() {
                     Password Management
                   </h2>
                   <p className="text-[14px] text-white/70 mb-[16px]">
-                    Manage your password security. You can change your password if you know your current password, or reset it via email if you've forgotten it.
+                    Manage your password security. You can change your password
+                    if you know your current password, or reset it via email if
+                    you've forgotten it.
                   </p>
                   <div className="flex gap-[12px]">
                     <button
                       onClick={() => setShowChangePassword(true)}
-                      disabled={!currentUser || displayUserInfo.name === "Not logged in"}
+                      disabled={
+                        !currentUser || displayUserInfo.name === "Not logged in"
+                      }
                       className="bg-tech-cyan-400 hover:bg-tech-cyan-500 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-black transition tech-glow hover:shadow-tech-cyan-400/50"
                     >
                       Change Password
@@ -471,15 +498,21 @@ export default function UserSetting() {
                 </div>
 
                 <div className="mt-[48px] pt-[32px] border-t border-tech-cyan-400/30 px-[20px] pb-[20px]">
-                  <h2 className="text-[18px] font-semibold mb-[16px]" style={{ color: "#ef4444" }}>
+                  <h2
+                    className="text-[18px] font-semibold mb-[16px]"
+                    style={{ color: "#ef4444" }}
+                  >
                     Dangerous area
                   </h2>
                   <p className="text-[14px] text-white/70 mb-[16px]">
-                    Once you delete your account, all data will be permanently lost and cannot be recovered.
+                    Once you delete your account, all data will be permanently
+                    lost and cannot be recovered.
                   </p>
                   <button
                     onClick={() => setShowDeleteConfirm(true)}
-                    disabled={!currentUser || displayUserInfo.name === "Not logged in"}
+                    disabled={
+                      !currentUser || displayUserInfo.name === "Not logged in"
+                    }
                     className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed px-[24px] py-[8px] rounded-lg text-[14px] font-medium text-white transition tech-glow hover:shadow-red-500/50"
                   >
                     Delete my account
@@ -493,15 +526,20 @@ export default function UserSetting() {
         {showChangePassword && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="tech-glass-card tech-border p-[40px] rounded-xl max-w-[500px] w-[90%] mx-[16px] shadow-tech-card">
-              <h3 className="text-[20px] font-bold mb-[16px] text-tech-cyan-400">Change Password</h3>
+              <h3 className="text-[20px] font-bold mb-[16px] text-tech-cyan-400">
+                Change Password
+              </h3>
 
               <form onSubmit={handleChangePassword}>
                 <p className="text-[14px] text-white/70 mb-[24px]">
-                  Enter your current password and choose a new password. Your new password must be at least 8 characters long.
+                  Enter your current password and choose a new password. Your
+                  new password must be at least 8 characters long.
                 </p>
 
                 <div className="mb-[16px]">
-                  <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Current Password:</label>
+                  <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                    Current Password:
+                  </label>
                   <input
                     type="password"
                     value={currentPassword}
@@ -513,7 +551,9 @@ export default function UserSetting() {
                 </div>
 
                 <div className="mb-[16px]">
-                  <label className="block text-[14px] mb-[8px] text-tech-cyan-400">New Password:</label>
+                  <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                    New Password:
+                  </label>
                   <input
                     type="password"
                     value={changeNewPassword}
@@ -526,7 +566,9 @@ export default function UserSetting() {
                 </div>
 
                 <div className="mb-[16px]">
-                  <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Confirm New Password:</label>
+                  <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                    Confirm New Password:
+                  </label>
                   <input
                     type="password"
                     value={changeConfirmPassword}
@@ -539,11 +581,15 @@ export default function UserSetting() {
                 </div>
 
                 {changePasswordError && (
-                  <div className="text-red-400 text-[14px] mb-[16px]">{changePasswordError}</div>
+                  <div className="text-red-400 text-[14px] mb-[16px]">
+                    {changePasswordError}
+                  </div>
                 )}
 
                 {changePasswordSuccess && (
-                  <div className="text-green-400 text-[14px] mb-[16px]">{changePasswordSuccess}</div>
+                  <div className="text-green-400 text-[14px] mb-[16px]">
+                    {changePasswordSuccess}
+                  </div>
                 )}
 
                 <div className="flex gap-[12px] justify-end">
@@ -578,16 +624,22 @@ export default function UserSetting() {
         {showPasswordReset && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="tech-glass-card tech-border p-[40px] rounded-xl max-w-[500px] w-[90%] mx-[16px] shadow-tech-card">
-              <h3 className="text-[20px] font-bold mb-[16px] text-tech-cyan-400">Reset Password</h3>
+              <h3 className="text-[20px] font-bold mb-[16px] text-tech-cyan-400">
+                Reset Password
+              </h3>
 
               {resetStep === 1 ? (
                 <form onSubmit={handleSendResetEmail}>
                   <p className="text-[14px] text-white/70 mb-[24px]">
-                    Enter your email address and we'll send you a password reset token via email. Please check your inbox (and spam folder) for the reset instructions.
+                    Enter your email address and we'll send you a password reset
+                    token via email. Please check your inbox (and spam folder)
+                    for the reset instructions.
                   </p>
 
                   <div className="mb-[16px]">
-                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Email:</label>
+                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                      Email:
+                    </label>
                     <input
                       type="email"
                       value={resetEmail}
@@ -599,11 +651,15 @@ export default function UserSetting() {
                   </div>
 
                   {resetError && (
-                    <div className="text-red-400 text-[14px] mb-[16px]">{resetError}</div>
+                    <div className="text-red-400 text-[14px] mb-[16px]">
+                      {resetError}
+                    </div>
                   )}
 
                   {resetSuccess && (
-                    <div className="text-green-400 text-[14px] mb-[16px]">{resetSuccess}</div>
+                    <div className="text-green-400 text-[14px] mb-[16px]">
+                      {resetSuccess}
+                    </div>
                   )}
 
                   <div className="flex gap-[12px] justify-end">
@@ -627,11 +683,15 @@ export default function UserSetting() {
               ) : (
                 <form onSubmit={handleResetPassword}>
                   <p className="text-[14px] text-white/70 mb-[24px]">
-                    Enter the reset token from the email we just sent you and set your new password. The token is usually a long string of characters.
+                    Enter the reset token from the email we just sent you and
+                    set your new password. The token is usually a long string of
+                    characters.
                   </p>
 
                   <div className="mb-[16px]">
-                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Reset Token:</label>
+                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                      Reset Token:
+                    </label>
                     <input
                       type="text"
                       value={resetToken}
@@ -643,7 +703,9 @@ export default function UserSetting() {
                   </div>
 
                   <div className="mb-[16px]">
-                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">New Password:</label>
+                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                      New Password:
+                    </label>
                     <input
                       type="password"
                       value={newPassword}
@@ -656,7 +718,9 @@ export default function UserSetting() {
                   </div>
 
                   <div className="mb-[16px]">
-                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">Confirm Password:</label>
+                    <label className="block text-[14px] mb-[8px] text-tech-cyan-400">
+                      Confirm Password:
+                    </label>
                     <input
                       type="password"
                       value={confirmPassword}
@@ -669,11 +733,15 @@ export default function UserSetting() {
                   </div>
 
                   {resetError && (
-                    <div className="text-red-400 text-[14px] mb-[16px]">{resetError}</div>
+                    <div className="text-red-400 text-[14px] mb-[16px]">
+                      {resetError}
+                    </div>
                   )}
 
                   {resetSuccess && (
-                    <div className="text-green-400 text-[14px] mb-[16px]">{resetSuccess}</div>
+                    <div className="text-green-400 text-[14px] mb-[16px]">
+                      {resetSuccess}
+                    </div>
                   )}
 
                   <div className="flex gap-[12px] justify-end">
@@ -710,9 +778,13 @@ export default function UserSetting() {
         {showDeleteConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="tech-glass-card tech-border p-[40px] rounded-xl max-w-[500px] w-[90%] mx-[16px] shadow-tech-card">
-              <h3 className="text-[20px] font-bold mb-[16px] text-red-400">Confirm delete account</h3>
+              <h3 className="text-[20px] font-bold mb-[16px] text-red-400">
+                Confirm delete account
+              </h3>
               <p className="text-[14px] text-white/90 mb-[24px] leading-relaxed">
-                Are you sure you want to delete your account? This operation is <strong>irreversible</strong>, and all related data will be permanently lost.
+                Are you sure you want to delete your account? This operation is{" "}
+                <strong>irreversible</strong>, and all related data will be
+                permanently lost.
               </p>
               <p className="text-[14px] text-white/70 mb-[24px]">
                 This includes:

@@ -97,7 +97,7 @@ describe('UploadData', () => {
     fireEvent.click(uploadBtn);
     await waitFor(() => expect(screen.getByText(/File uploaded successfully!/i)).toBeInTheDocument());
     const askButtons = screen.getAllByText(/Ask Question/i);
-    // 第二个是可点击按钮
+    // Second one is clickable button
     expect(askButtons.length).toBeGreaterThan(0);
   });
 });

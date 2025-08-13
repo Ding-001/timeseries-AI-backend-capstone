@@ -17,29 +17,47 @@ import { useUser } from "./UserContext";
 
 export default function Sidebar() {
   const navigate = useNavigate();
-  const { isDarkMode, toggleTheme, sidebarOpen, toggleSidebar, logout } = useUser();
+  const { isDarkMode, toggleTheme, sidebarOpen, toggleSidebar, logout } =
+    useUser();
   const menuIconRef = useRef(null);
 
-  // 菜單內容
+  // menu content
   const menu = [
-    { label: "User setting", icon: <FiUser />, onClick: () => navigate("/user") },
-    { label: "Upload data", icon: <FiUpload />, onClick: () => navigate("/upload") },
+    {
+      label: "User setting",
+      icon: <FiUser />,
+      onClick: () => navigate("/user"),
+    },
+    {
+      label: "Upload data",
+      icon: <FiUpload />,
+      onClick: () => navigate("/upload"),
+    },
     {
       label: "Ask Question",
       icon: <RiRobot2Line />,
       onClick: () => navigate("/ask"),
     },
-    { label: "Floor Plan", icon: <FiMap />, onClick: () => navigate("/booking") },
-    { label: "History", icon: <FiClock />, onClick: () => navigate("/history") },
+    {
+      label: "Floor Plan",
+      icon: <FiMap />,
+      onClick: () => navigate("/booking"),
+    },
+    {
+      label: "History",
+      icon: <FiClock />,
+      onClick: () => navigate("/history"),
+    },
   ];
 
   return (
     <div
-      className={`transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden tech-glass-card relative sidebar-bg ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'}`}
+      className={`transition-all duration-500 ease-in-out min-h-screen flex flex-col overflow-hidden tech-glass-card relative sidebar-bg ${
+        sidebarOpen ? "sidebar-expanded" : "sidebar-collapsed"
+      }`}
     >
-
       <div className="absolute inset-0 tech-border rounded-none pointer-events-none"></div>
-      
+
       <div
         className={`${
           !sidebarOpen ? "w-[26px]" : ""
@@ -57,67 +75,62 @@ export default function Sidebar() {
           className="rounded-full w-[50px] h-[30px] flex items-center justify-center tech-button transition-all duration-300 hover:scale-110 tech-glow"
           tabIndex={0}
         >
-          <FiMenu 
-            ref={menuIconRef}
-            size={22} 
-            className="icon-rotate"
-          />
+          <FiMenu ref={menuIconRef} size={22} className="icon-rotate" />
         </button>
       </div>
-      
+
       <div className="flex-1 mt-[56px] relative z-10">
         {menu.map((item, index) => (
           <div
             key={item.label}
-            className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group animation-delay-${Math.min(index + 1, 5)}00`}
+            className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group animation-delay-${Math.min(
+              index + 1,
+              5
+            )}00`}
             onClick={item.onClick}
             tabIndex={0}
             style={{
               animationDelay: `${index * 0.1}s`,
             }}
           >
-
             <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
-            
+
             <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
               {item.icon}
             </div>
             <span
               className={`text-lg whitespace-nowrap transition-all duration-300 relative z-10 ${
-                sidebarOpen 
-                  ? 'opacity-100 translate-x-0' 
-                  : 'opacity-0 -translate-x-4 pointer-events-none'
+                sidebarOpen
+                  ? "opacity-100 translate-x-0"
+                  : "opacity-0 -translate-x-4 pointer-events-none"
               }`}
-                          >
+            >
               {item.label}
             </span>
           </div>
         ))}
-        
 
         <div
           className={`flex items-center gap-[12px] px-[16px] py-[20px] cursor-pointer transition-all duration-300 text-tech-cyan-400 hover:text-tech-cyan-300 hover:scale-105 relative group`}
           onClick={toggleTheme}
           tabIndex={0}
         >
-
           <div className="absolute inset-0 bg-tech-cyan-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
-          
+
           <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
             {isDarkMode ? <FiSun /> : <FiMoon />}
           </div>
           <span
             className={`text-lg whitespace-nowrap transition-all duration-300 relative z-10 ${
-              sidebarOpen 
-                ? 'opacity-100 translate-x-0' 
-                : 'opacity-0 -translate-x-4 pointer-events-none'
+              sidebarOpen
+                ? "opacity-100 translate-x-0"
+                : "opacity-0 -translate-x-4 pointer-events-none"
             }`}
-                      >
+          >
             {isDarkMode ? "Light Mode" : "Dark Mode"}
           </span>
         </div>
       </div>
-      
 
       <div className="mt-auto pb-[20px] relative z-10">
         <div
@@ -127,19 +140,18 @@ export default function Sidebar() {
           }}
           tabIndex={0}
         >
-
           <div className="absolute inset-0 bg-red-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 tech-glow"></div>
-          
+
           <div className="min-w-[24px] flex justify-center relative z-10 tech-pulse">
             <FiLogOut />
           </div>
           <span
             className={`text-lg whitespace-nowrap transition-all duration-300 relative z-10 ${
-              sidebarOpen 
-                ? 'opacity-100 translate-x-0' 
-                : 'opacity-0 -translate-x-4 pointer-events-none'
+              sidebarOpen
+                ? "opacity-100 translate-x-0"
+                : "opacity-0 -translate-x-4 pointer-events-none"
             }`}
-                      >
+          >
             Log out
           </span>
         </div>

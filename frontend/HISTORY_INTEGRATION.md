@@ -1,137 +1,137 @@
-# 历史记录功能对接文档
+# History Integration Documentation
 
-## 🎯 功能概述
+## Feature Overview
 
-本次更新完成了前端与后端历史记录API的完整对接，包括：
+This update completes the frontend-backend integration for chat history API, including:
 
-### ✅ 已实现的功能
+### Implemented Features
 
-1. **自动保存聊天历史** - AskQuestion页面现在会自动保存每次AI对话
-2. **查看历史记录** - History页面显示真实的历史数据
-3. **搜索功能** - 支持在问题和答案中搜索关键词
-4. **分页显示** - 支持分页浏览大量历史记录
-5. **删除功能** - 支持单条删除、批量删除和清空所有记录
-6. **实时刷新** - 操作后自动刷新数据
+1. **Auto-save chat history** - AskQuestion page automatically saves AI conversations
+2. **View history** - History page displays real historical data
+3. **Search functionality** - Search keywords in questions and answers
+4. **Pagination** - Browse large amounts of history records with pagination
+5. **Delete functionality** - Support single delete, batch delete and clear all
+6. **Real-time refresh** - Auto refresh data after operations
 
-## 🔧 新增的API接口
+## New API Endpoints
 
-### 在 `frontend/src/api.js` 中新增：
+### Added in `frontend/src/api.js`:
 
 ```javascript
-// 获取聊天历史记录（支持分页和搜索）
+// Get chat history with pagination and search
 getChatHistoryAPI(page, size, search)
 
-// 创建聊天历史记录
+// Create chat history record
 createChatHistoryAPI(question, answer)
 
-// 删除单条历史记录
+// Delete single history record
 deleteChatHistoryAPI(historyId)
 
-// 批量删除历史记录
+// Batch delete history records
 batchDeleteChatHistoryAPI(historyIds)
 
-// 清空所有历史记录
+// Clear all history records
 clearAllChatHistoryAPI()
 ```
 
-## 📝 使用说明
+## Usage Guide
 
-### 1. 自动保存功能
+### 1. Auto-save Feature
 
-当用户在AskQuestion页面提问并获得AI回答后，系统会自动保存到历史记录中。无需手动操作。
+When users ask questions and receive AI responses on AskQuestion page, the system automatically saves to history. No manual action required.
 
-**代码位置**: `AskQuestion.jsx` 的 `addNewConversation` 函数
+**Code location**: `addNewConversation` function in `AskQuestion.jsx`
 
-### 2. 查看历史记录
+### 2. View History
 
-访问History页面即可查看所有历史记录：
-- 显示问题、答案（截断显示）和创建时间
-- 支持实时搜索
-- 支持分页浏览
+Visit History page to view all historical records:
+- Display questions, answers (truncated) and creation time
+- Support real-time search
+- Support pagination browsing
 
-### 3. 搜索功能
+### 3. Search Feature
 
-在History页面的搜索框中输入关键词：
-- 搜索范围：问题内容和答案内容
-- 实时搜索（500ms防抖）
-- 后端处理搜索逻辑
+Enter keywords in History page search box:
+- Search scope: question content and answer content
+- Real-time search (500ms debounce)
+- Backend handles search logic
 
-### 4. 删除功能
+### 4. Delete Feature
 
-**单条删除**：
-1. 勾选要删除的记录
-2. 点击"Delete Selected"按钮
+**Single delete**:
+1. Check records to delete
+2. Click "Delete Selected" button
 
-**批量删除**：
-1. 勾选多条记录
-2. 点击"Delete Selected"按钮
+**Batch delete**:
+1. Check multiple records
+2. Click "Delete Selected" button
 
-**清空所有**：
-1. 点击"Clear All"按钮
-2. 确认操作
+**Clear all**:
+1. Click "Clear All" button
+2. Confirm operation
 
-## 🧪 测试说明
+## Testing
 
-提供了测试脚本 `test-history-api.js`：
+Test script provided in `test-history-api.js`:
 
 ```javascript
-// 在浏览器控制台中运行
-testHistoryAPI()           // 测试所有基本功能
-testSearchAPI('keyword')   // 测试搜索功能
-testBatchDeleteAPI([1,2])  // 测试批量删除
+// Run in browser console
+testHistoryAPI()           // Test all basic functions
+testSearchAPI('keyword')   // Test search function
+testBatchDeleteAPI([1,2])  // Test batch delete
 ```
 
-## 🔗 后端API端点
+## Backend API Endpoints
 
-所有API都使用 `/api/v1/history` 前缀：
+All APIs use `/api/v1/history` prefix:
 
-- `GET /api/v1/history/` - 获取历史记录（支持分页和搜索）
-- `POST /api/v1/history/` - 创建历史记录
-- `DELETE /api/v1/history/{id}` - 删除单条记录
-- `DELETE /api/v1/history/batch` - 批量删除
-- `DELETE /api/v1/history/clear-all?confirm=true` - 清空所有
+- `GET /api/v1/history/` - Get history records (with pagination and search)
+- `POST /api/v1/history/` - Create history record
+- `DELETE /api/v1/history/{id}` - Delete single record
+- `DELETE /api/v1/history/batch` - Batch delete
+- `DELETE /api/v1/history/clear-all?confirm=true` - Clear all
 
-## 🛡️ 权限说明
+## Permission Notes
 
-- 所有历史记录API都需要用户登录
-- 用户只能访问自己的历史记录
-- 删除操作会验证记录所有权
+- All history APIs require user login
+- Users can only access their own history records
+- Delete operations verify record ownership
 
-## 📊 数据结构
+## Data Structure
 
-### 历史记录项：
+### History record item:
 ```javascript
 {
   id: 1,
-  question: "用户提出的问题",
-  answer: "AI的回答",
-  short_answer: "简短回答（可选）",
+  question: "User question",
+  answer: "AI response",
+  short_answer: "Short answer (optional)",
   created_at: "2024-01-15T10:30:00Z"
 }
 ```
 
-### 分页响应：
+### Pagination response:
 ```javascript
 {
-  items: [...], // 历史记录数组
-  total: 100,   // 总记录数
-  page: 1,      // 当前页
-  size: 20,     // 每页大小
-  total_pages: 5 // 总页数
+  items: [...], // History records array
+  total: 100,   // Total record count
+  page: 1,      // Current page
+  size: 20,     // Page size
+  total_pages: 5 // Total pages
 }
 ```
 
-## ⚠️ 注意事项
+## Important Notes
 
-1. **上传文件历史** - 目前后端缺少获取用户上传文件列表的API，Upload history部分仍使用模拟数据
-2. **性能考虑** - 大量历史记录时建议使用分页功能
-3. **错误处理** - 所有API调用都包含错误处理和用户友好的错误提示
-4. **数据一致性** - 删除操作后会自动刷新列表确保数据一致性
+1. **Upload file history** - Backend lacks API for user upload file list, Upload history section still uses mock data
+2. **Performance considerations** - Use pagination for large amounts of history records
+3. **Error handling** - All API calls include error handling and user-friendly error messages
+4. **Data consistency** - Auto refresh list after delete operations to ensure data consistency
 
-## 🔄 未来改进
+## Future Improvements
 
-1. 添加上传文件历史的后端API
-2. 支持导出历史记录
-3. 支持历史记录的高级过滤（按日期、模型等）
-4. 添加历史记录的详细查看功能
-5. 支持收藏重要的对话记录
+1. Add backend API for upload file history
+2. Support export history records
+3. Support advanced filtering for history (by date, model, etc.)
+4. Add detailed view for history records
+5. Support bookmarking important conversations

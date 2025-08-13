@@ -1,57 +1,56 @@
-
 FROM node:18-alpine AS development
 
-# 设置工作目录
+# Set working directory
 WORKDIR /app
 
-# 复制package文件
+# Copy package files
 COPY package*.json ./
 
-# 安装依赖
+# Install dependencies
 RUN npm ci
 
-# 复制源代码
+# Copy source code
 COPY . .
 
-# 暴露开发服务器端口
+# Expose development server port
 EXPOSE 5173
 
-# 开发命令
+# Development command
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 # ========================
-# 构建阶段
+# Build stage
 # ========================
 FROM node:18-alpine AS build
 
-# 设置工作目录
+# Set working directory
 WORKDIR /app
 
-# 复制package文件
+# Copy package files
 COPY package*.json ./
 
-# 安装依赖
+# Install dependencies
 RUN npm ci
 
-# 复制源代码
+# Copy source code
 COPY . .
 
-# 构建应用
+# Build application
 RUN npm run build
 
 # ========================
-# 生产阶段
+# Production stage
 # ========================
 FROM nginx:alpine AS production
 
-# 复制构建结果到nginx
+# Copy build results to nginx
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# 复制nginx配置
+# Copy nginx configuration
 COPY nginx.conf /etc/nginx/nginx.conf
 
-# 暴露端口
+# Expose port
 EXPOSE 80
 
-# 启动nginx
+# Start nginx
 CMD ["nginx", "-g", "daemon off;"] 

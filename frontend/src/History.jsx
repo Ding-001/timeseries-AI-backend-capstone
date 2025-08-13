@@ -17,7 +17,7 @@ export default function History() {
   const [totalRecords, setTotalRecords] = useState(0);
   const pageSize = 20;
 
-  // 加载聊天历史记录
+  // Load chat history records
   const loadChatHistory = async (page = 1) => {
     setLoading(true);
     setError("");
@@ -29,7 +29,7 @@ export default function History() {
 
       console.log("Raw API response:", response);
 
-      // 转换API响应数据格式以匹配UI组件的期望格式
+      // Convert API response format to match UI component expectations
       const formattedHistory = response.items.map((item) => ({
         id: item.id,
         question: item.question,
@@ -77,7 +77,7 @@ export default function History() {
     }
   };
 
-  // 组件加载时获取历史记录
+  // Load history records on component mount
   useEffect(() => {
     loadChatHistory(1);
   }, []);
@@ -90,7 +90,7 @@ export default function History() {
     );
   };
 
-  // 删除选中的聊天历史记录
+  // Delete selected chat history records
   const deleteResults = async () => {
     const selectedIds = resultHistory
       .filter((item) => item.selected)
@@ -112,7 +112,7 @@ export default function History() {
 
       console.log("Delete response:", response);
 
-      // 重新加载当前页面的数据
+      // Reload current page data
       await loadChatHistory(currentPage);
     } catch (err) {
       console.error("Failed to delete chat history:", {
@@ -136,7 +136,7 @@ export default function History() {
     }
   };
 
-  // 清空所有聊天历史记录
+  // Clear all chat history records
   const clearAllResults = async () => {
     if (
       !window.confirm(
@@ -155,7 +155,7 @@ export default function History() {
       const response = await clearAllChatHistoryAPI();
       console.log("Clear all response:", response);
 
-      // 重新加载数据
+      // Reload data
       await loadChatHistory(1);
     } catch (err) {
       console.error("Failed to clear all chat history:", {
@@ -181,31 +181,31 @@ export default function History() {
     }
   };
 
-  // 分页处理
+  // Handle pagination
   const handlePageChange = async (newPage) => {
     if (newPage >= 1 && newPage <= totalPages) {
       await loadChatHistory(newPage);
     }
   };
 
-  // 对于结果历史，我们使用API已经过滤的数据，不需要前端再次过滤
+  // For result history, we use API-filtered data, no need for frontend filtering
   const filteredResult = resultHistory;
 
   return (
     <div className="flex h-screen w-screen relative app-background overflow-hidden">
-      {/* 科技感背景覆蓋層 */}
+      {/* background layer */}
       <div className="absolute inset-0 tech-bg-blur"></div>
 
       <Sidebar />
       <div className="flex-1 flex flex-col relative z-10">
-        {/* 科技感標題欄 - 固定在顶部 */}
+        {/* title bar - fixed at the top */}
         <div className="w-full text-center py-[20px] border-b border-tech-cyan-400/30 shadow-lg tech-glass-card flex-shrink-0">
           <span className="tech-title font-bold tracking-widest text-[22px] tech-float tracking-[0.12em]">
             Building Sensor Data Analysis System
           </span>
         </div>
 
-        {/* 内容区域 - 充分利用空间 */}
+        {/* content area - utilize space efficiently */}
         <div className="flex-1 flex items-center justify-center p-[24px]">
           <div className="max-w-[1300px] w-full h-full tech-glass-card tech-border rounded-3xl p-8 shadow-tech-card flex flex-col">
             {/* Result history section */}
@@ -231,7 +231,7 @@ export default function History() {
                 )}
               </div>
 
-              {/* 错误提示 */}
+              {/* error message */}
               {error && (
                 <div className="mb-[8px] p-[8px] bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 rounded-lg text-red-700 dark:text-red-300 text-[14px]">
                   {error}
@@ -283,7 +283,7 @@ export default function History() {
                 )}
               </div>
 
-              {/* 分页控件 */}
+              {/* pagination controls */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-between mt-[12px] text-[14px]">
                   <div className="text-gray-500 dark:text-gray-400">
