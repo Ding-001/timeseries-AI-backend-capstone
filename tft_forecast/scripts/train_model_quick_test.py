@@ -50,7 +50,7 @@ def quick_test_training():
     training_config = get_test_training_config()
     data_config = get_test_data_config()
     
-    logger.info("📋 Quick test configuration:")
+    logger.info("Quick test configuration:")
     logger.info(f"   Encoder length: {model_config['max_encoder_length']} hours")
     logger.info(f"   Prediction length: {model_config['max_prediction_length']} hours")
     logger.info(f"   Max epochs: {training_config['max_epochs']}")
@@ -168,7 +168,7 @@ def quick_test_training():
         )
         
         # 7. Start training
-        logger.info("🚀 Starting quick training...")
+        logger.info("Starting quick training...")
         start_time = datetime.now()
         
         trainer.fit(

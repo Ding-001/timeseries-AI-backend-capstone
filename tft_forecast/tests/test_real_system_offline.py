@@ -193,7 +193,7 @@ def analyze_prediction_quality_metrics():
     predictions = generate_real_prediction_data()
     
     # comfort analysis
-    logger.info("🏠 Comfort analysis:")
+    logger.info("Comfort analysis:")
     for room_id in sorted(predictions['room_id'].unique()):
         room_data = predictions[predictions['room_id'] == room_id]
         

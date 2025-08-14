@@ -448,7 +448,7 @@ standard = ["email-validator (>=2.0.0)", "fastapi-cli[standard] (>=0.0.5)", "htt
 [[package]]
 name = "fastapi-cli"
 version = "0.0.7"
-description = "Run and manage FastAPI apps from the command line with FastAPI CLI. 🚀"
+description = "Run and manage FastAPI apps from the command line with FastAPI CLI. "
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]

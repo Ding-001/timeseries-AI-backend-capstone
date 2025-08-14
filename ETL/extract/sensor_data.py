@@ -158,7 +158,7 @@ class SensorDataExtractor:
             'metric': row['metric'],
             'value': float(row['value']) if pd.notna(row['value']) else None,
             'unit': row.get('unit', ''),
-            'timestamp': int(row['ts'].timestamp() * 1000),  # 毫秒时间戳
+            'timestamp': int(row['ts'].timestamp() * 1000),  # milliseconds timestamp
             'source': 'sensor_simulator_v2'
         }
         

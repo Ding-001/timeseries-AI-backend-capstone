@@ -80,7 +80,7 @@ The application will be available at:
 - **Frontend**: http://localhost:5173 (Development with hot reload)
 - **Backend API**: http://localhost:8000
 - **API Documentation**: http://localhost:8000/docs
-- **Database Admin**: http://localhost:8080 (Adminer)
+- **Database Admin**: http://localhost:8082 (Adminer)
 - **Email Debug**: http://localhost:1080 (MailCatcher)
 - **Kafka UI**: http://localhost:8081 (Kafka management interface)
 - **Qdrant**: http://localhost:6333 (Vector database)
@@ -284,7 +284,7 @@ capstone-project-25t2-9900-f16a-bread2/
 
 - **PostgreSQL 17**: Main database with persistent data volumes
 - **Qdrant**: Vector database for semantic search and RAG
-- **Adminer**: Web interface for database management (port 8080)
+- **Adminer**: Web interface for database management (port 8082)
 
 ### Streaming & Processing
 

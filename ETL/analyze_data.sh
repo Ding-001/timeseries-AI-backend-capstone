@@ -129,11 +129,11 @@ echo "Earliest: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f4 | sort | head -1)"
 echo "Latest: $(tail -n +2 "$OUTPUT_FILE" | cut -d',' -f4 | sort | tail -1)"
 
 # Display sample data
-echo -e "\n=== 样本数据 ==="
+echo -e "\n=== Sample Data ==="
 head -10 "$OUTPUT_FILE"
 
-# 清理临时文件
+# Clean up temporary files
 rm -f "$C27_DATA"
 rm -rf "$TEMP_DIR"
 
-echo -e "\n数据清洗完成！"
+echo -e "\nData cleaning complete!"

@@ -148,7 +148,7 @@ def filter_and_aggregate_dataset():
     print(f"\nroom data amount check:")
     room_counts = aggregated['SpaceIdentifier'].value_counts()
     for room, count in room_counts.items():
-        print(f"  {room}: {count:,} 条")
+        print(f"  {room}: {count:,} rows")
     
     # check the data completeness of each room at each time point
     print(f"\ncheck the data completeness of each room at each time point:")
@@ -156,7 +156,7 @@ def filter_and_aggregate_dataset():
         room_data = aggregated[aggregated['SpaceIdentifier'] == room]
         room_metrics = room_data['Metric'].value_counts()
         
-        print(f"  {room}: {len(room_data):,} 条")
+        print(f"  {room}: {len(room_data):,} rows")
         for metric in ['CO2', 'Temperature', 'Humidity', 'Occupancy']:
             count = room_metrics.get(metric, 0)
             print(f"    {metric}: {count}")

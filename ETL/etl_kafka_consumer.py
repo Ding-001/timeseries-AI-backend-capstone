@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ETL Kafka消费者 - 监听ETL触发消息并执行转换
+ETL Kafka consumer - listen to ETL trigger messages and execute transformation
 """
 import json
 import logging
@@ -10,12 +10,12 @@ from datetime import datetime
 from kafka import KafkaConsumer
 from kafka.errors import KafkaError
 
-# 添加ETL模块到路径
+# Add ETL module to path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from transform.fact_to_wide import FactToWideTransformer
 
-# 设置日志
+# Set up logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -23,24 +23,24 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def process_etl_message(message):
-    """处理ETL触发消息"""
+    """Process ETL trigger message"""
     try:
-        # 解析消息
+        # Parse message
         data = json.loads(message.value.decode('utf-8'))
         logger.info(f"Received ETL trigger: {data}")
         
-        # 检查任务类型
+        # Check task type
         if data.get('task') != 'transform_fact_to_wide':
             logger.warning(f"Unknown task type: {data.get('task')}")
             return
         
-        # 获取时间范围
+        # Get time range
         start_time = datetime.fromisoformat(data['start_time'])
         end_time = datetime.fromisoformat(data['end_time'])
         
         logger.info(f"Starting ETL transformation: {start_time} to {end_time}")
         
-        # 执行转换
+        # Execute transformation
         transformer = FactToWideTransformer()
         result = transformer.transform_batch(start_time, end_time)
         
@@ -52,10 +52,10 @@ def process_etl_message(message):
         logger.error(traceback.format_exc())
 
 def main():
-    """主消费循环"""
+    """Main consumer loop"""
     logger.info("Starting ETL Kafka consumer...")
     
-    # 创建Kafka消费者
+    # Create Kafka consumer
     consumer = KafkaConsumer(
         'etl_triggers',
         bootstrap_servers=['kafka:29092'],
@@ -68,7 +68,7 @@ def main():
     logger.info("Connected to Kafka, listening for ETL triggers on topic 'etl_triggers'...")
     
     try:
-        # 消费消息
+        # Consume messages
         for message in consumer:
             logger.info(f"Received message from partition {message.partition} at offset {message.offset}")
             process_etl_message(message)

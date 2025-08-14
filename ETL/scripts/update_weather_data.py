@@ -47,7 +47,7 @@ def update_weather_batch(start_date: datetime, end_date: datetime):
         })
         
         dates_to_update = [row[0] for row in result]
-        logger.info(f"找到 {len(dates_to_update)} 天需要更新天气数据")
+        logger.info(f"Found {len(dates_to_update)} days need to update weather data")
         
         updated_count = 0
         for date in dates_to_update:
@@ -89,18 +89,18 @@ def update_weather_batch(start_date: datetime, end_date: datetime):
                     })
                     
                     updated_count += 1
-                    logger.info(f"更新了 {date} 的天气数据")
+                    logger.info(f"Updated weather data for {date}")
                     
                     # commit every 10 days
                     if updated_count % 10 == 0:
                         session.commit()
-                        logger.info(f"已提交 {updated_count} 天的更新")
+                        logger.info(f"Submitted {updated_count} days update")
                     
                     # avoid API request overload
                     time.sleep(0.5)
                 
             except Exception as e:
-                logger.error(f"更新 {date} 的天气数据失败: {str(e)}")
+                logger.error(f"Update weather data for {date} failed: {str(e)}")
                 continue
         
         # final commit

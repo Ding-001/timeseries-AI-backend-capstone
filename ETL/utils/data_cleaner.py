@@ -346,7 +346,7 @@ class IAQDataCleaner:
                 if info['avg_coverage'] >= min_coverage:
                     complete_spaces.append(space)
             
-            # 按覆盖率排序
+            # Sort by coverage rate
             complete_spaces.sort(
                 key=lambda x: space_completeness[x]['avg_coverage'], 
                 reverse=True

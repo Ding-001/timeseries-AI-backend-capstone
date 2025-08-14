@@ -105,7 +105,7 @@ def show_table_info():
                 ORDER BY ordinal_position;
             """))
             
-            logger.info("\n=== iaq_fact_v2 表结构 ===")
+            logger.info("\n=== iaq_fact_v2 table structure ===")
             for row in result:
                 logger.info(f"{row[0]:<25} {row[1]:<20} {'NULL' if row[2] == 'YES' else 'NOT NULL':<10} {row[3] or ''}")
             

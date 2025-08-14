@@ -21,7 +21,7 @@ docker-compose up -d db backend frontend kafka zookeeper kafka-ui
 | frontend    | 5173 | http://localhost:5173 | React dev server    |
 | backend API | 8000 | http://localhost:8000 | FastAPI service     |
 | PostgreSQL  | 5432 | localhost:5432        | database            |
-| Adminer     | 8080 | http://localhost:8080 | database management |
+| Adminer     | 8082 | http://localhost:8082 | database management |
 | Kafka       | 9092 | localhost:9092        | message queue       |
 | Kafka UI    | 8081 | http://localhost:8081 | Kafka management UI |
 | MailCatcher | 1080 | http://localhost:1080 | email capture       |

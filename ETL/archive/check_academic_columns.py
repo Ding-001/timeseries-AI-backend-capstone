@@ -47,7 +47,7 @@ def main():
         if len(subset) > 0:
             print(f"\n  {term_type}:")
             print(f"    record count: {len(subset):,}")
-            print(f"    time range: {subset['timeslot'].min()} 到 {subset['timeslot'].max()}")
+            print(f"    time range: {subset['timeslot'].min()} to {subset['timeslot'].max()}")
             print(f"    academic_week missing: {subset['academic_week'].isna().sum():,} / {len(subset):,}")
             print(f"    academic_event values: {subset['academic_event'].unique()}")
             print(f"    is_study_break values: {subset['is_study_break'].unique()}")
@@ -84,7 +84,7 @@ def main():
     print(f"    is_exam_period: identify if it is an exam period")
     print(f"    academic_event: identify special academic events")
     
-    # 检查特殊情况：SUMMER 学期（1月的暑期学期）
+    # check special case: SUMMER term (summer semester in January)
     summer_term = df[df['academic_term'] == 'SUMMER']
     if len(summer_term) > 0:
         print(f"\nSUMMER term analysis:")

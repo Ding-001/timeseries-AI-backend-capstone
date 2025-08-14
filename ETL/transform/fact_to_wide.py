@@ -114,7 +114,7 @@ class FactToWideTransformer:
                     processed_count += 1
                     
                 except Exception as e:
-                    logger.error(f"处理记录 {key} 时出错: {str(e)}")
+                    logger.error(f"Error processing record {key}: {str(e)}")
                     continue
             
             session.commit()
@@ -125,7 +125,7 @@ class FactToWideTransformer:
             job_log.processed_records = processed_count
             session.commit()
             
-            logger.info(f"转换完成，处理了 {processed_count} 条记录")
+            logger.info(f"Transform completed, processed {processed_count} records")
             return {"processed_records": processed_count}
             
         except Exception as e:
@@ -144,7 +144,7 @@ class FactToWideTransformer:
         try:
             from sqlalchemy import func
             
-            # 计算各指标的平均值
+            # Calculate average values for each metric
             avg_query = session.query(
                 IAQFactV2.metric,
                 func.avg(IAQFactV2.value).label('avg_value')
@@ -184,7 +184,7 @@ class FactToWideTransformer:
         day = timeslot.day
         hour = timeslot.hour
         minute = timeslot.minute
-        day_of_week = timeslot.weekday() + 1  # 1-7，周一为1
+        day_of_week = timeslot.weekday() + 1  # 1-7, Monday is 1
         is_weekend = day_of_week in [6, 7]
         
         # time of day category
@@ -224,7 +224,7 @@ class FactToWideTransformer:
             temperature=temperature,
             occupancy=occupancy,
             
-            # 时间维度
+            # Time dimensions
             year=year,
             month=month,
             day=day,

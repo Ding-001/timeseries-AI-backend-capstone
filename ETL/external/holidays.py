@@ -18,7 +18,7 @@ class HolidaysService:
             2025: [
                 # national holidays
                 (date(2025, 1, 1), "New Year's Day", "National"),
-                (date(2025, 1, 26), "Australia Day", "National"),  # corrected: 1月26日，不是27日
+                (date(2025, 1, 26), "Australia Day", "National"),  
                 (date(2025, 4, 18), "Good Friday", "National"),
                 (date(2025, 4, 19), "Easter Saturday", "National"),
                 (date(2025, 4, 20), "Easter Sunday", "National"),
@@ -72,8 +72,8 @@ class HolidaysService:
                 for holiday_date, holiday_name, holiday_type in self.public_holidays[year]:
                     if holiday_date == target_date:
                         holiday_data['is_holiday'] = True
-                        holiday_data['holiday_name'] = holiday_name  # 覆盖默认值
-                        holiday_data['holiday_type'] = holiday_type
+                        holiday_data['holiday_name'] = holiday_name  
+                        holiday_data['holiday_type'] = holiday_type 
                         break
             
             # check school holidays

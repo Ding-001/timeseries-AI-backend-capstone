@@ -1,6 +1,6 @@
 """
 ETL Module - Extract, Transform, Load
-独立的数据处理模块
+Independent data processing module
 """
 
 __version__ = "1.0.0"
