@@ -52,7 +52,7 @@ docker-compose up -d --build db kafka zookeeper backend
 | ----------- | --------------------- | ------------------------------ |
 | backend API | http://localhost:8000 | FastAPI interface and docs     |
 | Kafka UI    | http://localhost:8081 | Kafka cluster management UI    |
-| Adminer     | http://localhost:8080 | database management interface  |
+| Adminer     | http://localhost:8082 | database management interface  |
 | MailCatcher | http://localhost:1080 | development email testing tool |
 
 ## data flow monitoring
