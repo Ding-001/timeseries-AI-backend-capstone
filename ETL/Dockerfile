@@ -27,7 +27,7 @@ RUN mkdir -p /app/logs
 COPY etl_crontab /etc/cron.d/etl-cron
 
 # set cron permissions
-RUN echo "# ETL定时任务配置" > /etc/cron.d/etl-cron && \
+RUN echo "# ETL scheduled task configuration" > /etc/cron.d/etl-cron && \
     echo "0 * * * * root /usr/bin/python3 /app/transform/fact_to_wide.py >> /app/logs/etl_cron.log 2>&1" >> /etc/cron.d/etl-cron && \
     echo "0 2 * * * root /usr/bin/python3 /app/initialize_base_data.py >> /app/logs/etl_stats.log 2>&1" >> /etc/cron.d/etl-cron && \
     echo "0 3 * * * root /usr/bin/python3 /app/export_wide_table_auto.py >> /app/logs/etl_stats.log 2>&1" >> /etc/cron.d/etl-cron && \
