@@ -3,7 +3,7 @@ kafka:
   topic: "iaq_stream"
   
 simulation:
-  data_path: "./data/data_preprocessing/data_set/C27_2025_IAQ_data_final_long.csv"
+  data_path: "data/building.xlsx"
   # support multiple worksheets of sensor data
   worksheets:
     - name: "CO2"

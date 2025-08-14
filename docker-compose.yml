@@ -329,7 +329,7 @@ services:
       kafka:
         condition: service_healthy
     volumes:
-      - ./data:/app/data  # mount data files
+      - ./sensor_sim/data:/app/data  # mount sensor sim data files
       - ./sensor_sim:/app  # mount code in development mode
     environment:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092

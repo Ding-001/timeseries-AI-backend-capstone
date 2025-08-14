@@ -3,7 +3,6 @@
 sensor simulator entry point
 """
 
-from sensor_sim.main import main
 import sys
 import os
 from pathlib import Path
@@ -12,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # import main program
+from sensor_sim.main import main
 
 if __name__ == '__main__':
     main()

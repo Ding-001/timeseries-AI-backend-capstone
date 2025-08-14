@@ -393,6 +393,8 @@ docker-compose ps --format "table {{.Service}}\t{{.Status}}"
 
 ### Sensor Simulator & ETL
 
+**Note**: Before starting the sensor simulator, ensure you have placed a properly formatted `building.xlsx` file in the `sensor_sim/data/` directory. The file must be named exactly `building.xlsx` and contain the required worksheet structure. See `sensor_sim/README.md` for detailed format requirements.
+
 ```bash
 # Start sensor simulator
 docker-compose --profile sensor up -d
