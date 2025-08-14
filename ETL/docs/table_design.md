@@ -163,5 +163,5 @@ FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');
 ### Error Handling
 - Transaction rollback on validation failures
 - Default value handling for missing external data
-- Comprehensive logging for troubleshooting
+- Logging for troubleshooting
 - Data quality metrics and monitoring

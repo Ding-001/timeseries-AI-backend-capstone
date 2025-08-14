@@ -150,7 +150,7 @@ def evaluate_shadow_performance():
         return "EXTEND_MONITORING"
 ```
 
-### 4. Seamless Model Switching
+### 4. Model Switching
 ```python
 def promote_shadow_to_current():
     """Atomic model version switch"""

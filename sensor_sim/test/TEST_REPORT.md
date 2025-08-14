@@ -115,5 +115,5 @@ All test data files contain:
 - No memory leaks detected
 
 ## Conclusion
-The sensor_sim module passes all functional tests successfully. The system demonstrates good data handling, error management, and Kafka integration capabilities. All core features work as designed with proper error handling and data validation.
+The sensor_sim module passes all functional tests successfully. The system shows good data handling, error management, and Kafka integration capabilities. All core features work as designed with proper error handling and data validation.
 

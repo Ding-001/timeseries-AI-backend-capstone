@@ -148,7 +148,7 @@ After each DAG run, you can:
 
 | MAPE Range | Rating | Recommended Action |
 |------------|--------|-------------------|
-| < 5% | Excellent | Deploy immediately |
+| < 5% | Good | Deploy immediately |
 | 5-10% | Good | Can deploy, continue monitoring |
 | 10-20% | Fair | Need optimization before deployment |
 | > 20% | Needs Improvement | Retrain or adjust parameters |

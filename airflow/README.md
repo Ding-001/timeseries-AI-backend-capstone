@@ -55,7 +55,7 @@ docker exec airflow-standalone airflow dags test simple_test 2023-01-01
 
 - Tasks: Python test → ETL validation → database check → bash test
 - Dependencies: ETL project structure, database connection
-- Usage: Comprehensive environment validation
+- Usage: Environment validation
 
 ```bash
 # Test ETL integration
@@ -160,7 +160,7 @@ docker volume rm airflow-data
 - **Web-based Monitoring**: Rich UI for workflow visualization and management
 - **Automated Scheduling**: Cron-based task scheduling with dependency management
 - **Error Handling**: Retry mechanisms and failure notifications
-- **Scalable Architecture**: Ready for production with minimal configuration
+- **Architecture**: Ready for production with minimal configuration
 
 ## Development
 

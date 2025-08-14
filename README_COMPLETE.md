@@ -2,19 +2,19 @@
 
 [![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=19724772&assignment_repo_type=AssignmentRepo)
 
-> **A complete IoT data analytics platform** that transforms building sensor data into actionable insights through AI-powered analysis, real-time monitoring, and intelligent forecasting.
+An IoT data analytics platform for building sensor data analysis, real-time monitoring, and forecasting.
 
-Built for building managers and facility operators to democratize access to advanced building analytics without requiring deep technical expertise.
+Built for building managers and facility operators to access building analytics through a web interface.
 
 ---
 
 ## What This System Does
 
-- **Upload & Analyze**: Simple CSV/Excel upload with intelligent data processing
-- **AI-Powered Insights**: Multi-agent system with specialized agents for intent classification, SQL generation, and intelligent response synthesis  
-- **Smart Forecasting**: 7-day ahead predictions using advanced time-series models
+- **Upload & Analyze**: CSV/Excel upload with data processing
+- **Query Interface**: Multi-agent system for intent classification, SQL generation, and response synthesis  
+- **Forecasting**: 7-day ahead predictions using time-series models
 - **Real-Time Monitoring**: Live sensor data streaming and dashboard visualization
-- **Multi-Building Support**: Scalable architecture for enterprise deployments
+- **Multi-Building Support**: Architecture supports multiple buildings
 
 ## Quick Start
 
@@ -189,7 +189,7 @@ graph TB
 
 ### **Backend & APIs**  
 - **FastAPI** with SQLAlchemy, Alembic, Uvicorn, Pydantic validation
-- **Database**: PostgreSQL 17 with comprehensive migrations
+- **Database**: PostgreSQL 17 with migrations
 - **Authentication**: JWT-based with role management
 
 ### **Data Infrastructure**
@@ -206,7 +206,7 @@ graph TB
   - SQL Generation Agent (database query synthesis from natural language)
   - RAG Retrieval Agent (vector-based context enhancement)
   - Prediction Agent (ML-powered forecasting integration)
-  - Answer Synthesis Agent (comprehensive response generation)
+  - Answer Synthesis Agent (response generation)
 - **Custom LLM Integration**: IAQ-specialized GPT-Neo 1.3B with QLoRA fine-tuning
   - 1,641 Q&A training pairs, OpenAI-compatible API, 100% test pass rate
 - **Supporting**: scikit-learn, Vector search with Qdrant
@@ -228,7 +228,7 @@ graph TB
 - **User Authentication** - JWT-based login/registration with role management
 - **File Upload System** - CSV/Excel support with intelligent validation
 - **Data Processing** - Multi-process parallel processing with floor/room splitting
-- **RESTful API** - FastAPI backend with comprehensive endpoints
+- **RESTful API** - FastAPI backend with endpoints
 - **Modern UI** - React frontend with responsive design and dark/light modes
 - **Database Management** - PostgreSQL with migrations and admin interface
 - **Containerised Deployment** - Docker setup with development/production profiles
@@ -239,7 +239,7 @@ graph TB
 
 ### **Final Deliverables Summary**
 - Production-ready Docker setup (dev, prod, and optional Airflow profile)
-- Robust testing for frontend with coverage gates and documented strategy
+- Frontend testing with coverage gates and documented strategy
 - End-to-end data flow: ingestion → storage → processing → forecasting → query interface
 - Clear operational docs and defaults for quick start
 
@@ -286,7 +286,7 @@ docker-compose restart [service-name]
 
 ## Testing & Quality Assurance
 
-### **Comprehensive Test Coverage**
+### **Test Coverage**
 - **Tests**: 63+ test files covering frontend, backend, and ML components (TFT: 33 tests with coverage)
 - **Frontend**: Vitest + React Testing Library with coverage thresholds
 - **Backend**: FastAPI endpoints, authentication, and business logic tests

@@ -147,7 +147,7 @@ python utils/data_cleaner.py --validate
 - Batch processing with transaction rollback
 
 ### Error Handling
-- Comprehensive logging
+- Logging
 - Automatic fallback mechanisms
 - Transaction-based operations
 

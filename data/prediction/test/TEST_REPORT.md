@@ -88,7 +88,7 @@ Tests for prediction outputs and evaluation metrics.
 
 ### Service Architecture
 - IAQ Prediction Service for real-time inference
-- Evaluation framework for model performance assessment
+- Evaluation framework for model performance evaluation
 - Integration with Airflow data pipeline
 
 ## File Structure Validation
@@ -114,4 +114,4 @@ Based on available evaluation files:
 - Service ready for production deployment
 
 ## Conclusion
-The data/prediction module passes all functional tests with 100% success rate. All critical components including model files, data processing, and service interfaces are working correctly. The module demonstrates good integration with the Airflow pipeline and maintains compatibility with both legacy and current data formats.
+The data/prediction module passes all functional tests with 100% success rate. All critical components including model files, data processing, and service interfaces are working correctly. The module shows good integration with the Airflow pipeline and maintains compatibility with both legacy and current data formats.

@@ -1,6 +1,6 @@
 # Backend Tests
 
-This directory contains comprehensive test suites for the backend application, covering API endpoints, business logic, data models, and integrations.
+This directory contains test suites for the backend application, covering API endpoints, business logic, data models, and integrations.
 
 ## Test Structure
 
