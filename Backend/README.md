@@ -39,9 +39,9 @@ A FastAPI-based backend system for building sensor data analysis, providing user
 - Intelligent query processing pipeline with specialized agents for natural language understanding
 - Intent Classification Agent: Routes queries to appropriate processing paths (SQL, prediction, visualization, chat)
 - SQL Generation Agent: Converts natural language questions into optimized PostgreSQL queries
-- RAG Retrieval Agent: Enhances context using vector-based semantic search with Qdrant
+- RAG Retrieval Agent: Adds context using vector-based semantic search with Qdrant
 - Prediction Agent: Integrates ML forecasting capabilities with conversational interface
-- Answer Synthesis Agent: Generates comprehensive responses combining data analysis and domain knowledge
+- Answer Synthesis Agent: Generates responses combining data analysis and domain knowledge
 
 ### TFT Prediction and Anomaly Detection
 - TFT (Temporal Fusion Transformer) based indoor air quality prediction
@@ -53,7 +53,7 @@ A FastAPI-based backend system for building sensor data analysis, providing user
 - Weather data retrieval and historical queries
 - Holiday information queries (public holidays, school holidays)
 - Academic calendar management (teaching cycles, semester information)
-- Comprehensive date information one-stop query
+- Date information query
 
 ## Project Structure
 
@@ -169,7 +169,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 - `GET /api/v1/date-info/weather` - Get weather data for specific date
 - `GET /api/v1/date-info/holiday` - Get holiday information
 - `GET /api/v1/date-info/academic` - Get academic calendar information
-- `GET /api/v1/date-info/comprehensive` - Get comprehensive date information
+- `GET /api/v1/date-info/comprehensive` - Get date information
 
 ### User Management
 - `GET /api/v1/users/me` - Get current user information

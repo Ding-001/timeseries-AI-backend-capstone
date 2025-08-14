@@ -7,7 +7,7 @@ This directory contains documentation for the Apache Superset component used in 
 **Apache Superset is a mature open-source software that does not require custom testing.**
 
 ## Why No Custom Tests?
-- **Official Testing**: Apache Superset has comprehensive test coverage in its official repository
+- **Official Testing**: Apache Superset has test coverage in its official repository
 - **Community Validated**: Used by thousands of organizations worldwide
 - **Continuous Integration**: All releases are thoroughly tested by the Apache Foundation
 - **Configuration Only**: Our superset directory only contains configuration files and dashboards, not core Superset code

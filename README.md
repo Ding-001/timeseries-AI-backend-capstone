@@ -2,7 +2,7 @@
 
 [![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=19724772&assignment_repo_type=AssignmentRepo)
 
-A modern web application that democratises building sensor data analytics through conversational AI, enabling building managers to upload sensor data (CO2, temperature, humidity) and receive data-driven insights through natural language queries. The system includes real-time data streaming, machine learning predictions, and intelligent data processing pipelines.
+A web application for building sensor data analytics using conversational AI. Building managers can upload sensor data (CO2, temperature, humidity) and query it using natural language. Features include real-time data streaming, machine learning predictions, and data processing pipelines.
 
 ## Quick Start
 
@@ -137,7 +137,7 @@ docker-compose restart [service-name]
 
 ## Project Overview
 
-This full-stack application enables building managers to upload time-series sensor data and obtain forecasting insights through natural language queries. The system provides comprehensive data preprocessing, intelligent validation, and planned LLM integration for conversational analytics.
+This full-stack application enables building managers to upload time-series sensor data and obtain forecasting insights through natural language queries. The system provides data preprocessing, validation, and LLM integration for conversational analytics.
 
 ### Client
 
@@ -164,7 +164,7 @@ This full-stack application enables building managers to upload time-series sens
 - **User Authentication** - JWT-based login/registration with role management
 - **File Upload System** - CSV/Excel support with intelligent validation
 - **Data Processing** - Multi-process parallel processing with floor/room splitting
-- **RESTful API** - FastAPI backend with comprehensive endpoints
+- **RESTful API** - FastAPI backend with endpoints
 - **Modern UI** - React frontend with responsive design and dark/light modes
 - **Database Management** - PostgreSQL with migrations and admin interface
 - **Containerised Deployment** - Docker setup with development/production profiles
@@ -180,7 +180,7 @@ This full-stack application enables building managers to upload time-series sens
 ### Final Deliverables Summary
 
 - Production-ready Docker setup (dev, prod, and optional Airflow profile)
-- Robust testing for frontend with coverage gates and documented strategy
+- Frontend testing with coverage gates and documented strategy
 - End-to-end data flow: ingestion → storage → processing → forecasting → query interface
 - Clear operational docs (this README) and defaults for quick start
 
@@ -568,7 +568,7 @@ ports:
 - Real-time data streaming via Kafka with batch processing optimization
 - ETL pipeline for wide table conversion with incremental and full sync modes
 - TFT prediction models with training, validation, and serving capabilities
-- Comprehensive monitoring and statistics for all data processing components
+- Monitoring and statistics for all data processing components
 
 ### Known Limitations
 

@@ -249,7 +249,7 @@ LLM/
    - Q: "Are there any abnormal temperature readings?"
    - A: "Yes, abnormal temperature readings detected. Room K-C27-101 had 28.5°C, exceeding the normal threshold of 26°C."
 
-6. **Comfort Assessment**
+6. **Comfort Status**
    - Q: "Is room K-C27-110 comfortable?"
    - A: "Room K-C27-110 comfort analysis: Temperature is comfortable (22.8°C), Humidity is comfortable (55%), CO2 is comfortable (410)."
 
@@ -277,7 +277,7 @@ LLM/
 cd test
 python quick_test.py
 
-# Run comprehensive test suite
+# Run test suite
 python test_runner.py
 
 # Run specific test category
@@ -285,9 +285,9 @@ python test_runner.py --category api
 ```
 
 ### Test Reports
-- **Test Plan**: `test/LLM_TEST_PLAN.md` - Comprehensive testing strategy
+- **Test Plan**: `test/LLM_TEST_PLAN.md` - Testing strategy
 - **Test Results**: `test/LLM_TEST_RESULTS_REPORT.md` - Detailed results and analysis
-- **Quality Grade**: Outstanding - Ready for production deployment
+- **Quality Grade**: Good - Ready for production deployment
 
 ---
 

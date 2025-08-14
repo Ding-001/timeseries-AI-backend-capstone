@@ -43,7 +43,7 @@ UNSW Indoor Air Quality (IAQ) monitoring system ETL pipeline - complete transfor
 - File cleanup: removed 14 duplicate/obsolete files
 - 31 core files + 6 archive files structure
 - Development/production environment separation
-- Comprehensive documentation
+- Documentation
 
 ## Current Status
 
