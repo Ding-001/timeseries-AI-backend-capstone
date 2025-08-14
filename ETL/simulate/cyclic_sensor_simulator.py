@@ -49,7 +49,7 @@ class CyclicSensorSimulator:
             
             logger.info(f"data loaded successfully:")
             logger.info(f"  total records: {len(self.data):,}")
-            logger.info(f"  time range: {self.data['Timeslot'].min()} 到 {self.data['Timeslot'].max()}")
+            logger.info(f"  time range: {self.data['Timeslot'].min()} to {self.data['Timeslot'].max()}")
             logger.info(f"  number of rooms: {self.data['SpaceIdentifier'].nunique()}")
             logger.info(f"  number of metrics: {self.data['Metric'].nunique()}")
             
@@ -168,7 +168,7 @@ class CyclicSensorSimulator:
                 # show progress
                 if self.current_index % 10000 == 0 or self.current_index == 0:
                     progress = (self.current_index / len(self.data)) * 100
-                    logger.info(f"循环第 {self.cycle_count + 1} 轮进度: {progress:.1f}% "
+                    logger.info(f"Cycle {self.cycle_count + 1} progress: {progress:.1f}% "
                               f"({self.current_index}/{len(self.data)})")
                 
         except KeyboardInterrupt:

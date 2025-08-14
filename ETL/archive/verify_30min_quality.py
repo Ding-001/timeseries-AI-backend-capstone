@@ -44,9 +44,9 @@ def check_time_consistency(df):
     for i, time_point in enumerate(unique_times[:10]):
         print(f"  {i+1}: {time_point}")
     
-    # 验证时间间隔
+    # Check time intervals
     time_diffs = []
-    for i in range(1, min(100, len(unique_times))):  # 检查前100个间隔
+    for i in range(1, min(100, len(unique_times))):  # Check first 100 intervals
         diff = (unique_times[i] - unique_times[i-1]).total_seconds() / 60
         time_diffs.append(diff)
     
@@ -195,7 +195,7 @@ def check_cross_room_consistency(df):
         print(f"  first 5 incomplete time points:")
         for time_point, room_count in incomplete_times.head().items():
             missing_rooms = 9 - room_count
-            print(f"    {time_point}: {room_count} 个房间 (缺失 {missing_rooms})")
+            print(f"    {time_point}: {room_count} rooms (missing {missing_rooms})")
 
 def sample_data_inspection(df):
     """sample data inspection"""

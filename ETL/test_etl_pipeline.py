@@ -220,9 +220,9 @@ class ETLPipelineTester:
             # Verify data consistency
             expected_wide_count = fact_count // 4  # Each 4 fact records should correspond to 1 wide record
             if wide_count == expected_wide_count:
-                logger.info("✅ Data flow verification passed: fact and wide table record counts match")
+                logger.info("Data flow verification passed: fact and wide table record counts match")
             else:
-                logger.warning(f"⚠️  Data inconsistency: expected {expected_wide_count} wide records, actual {wide_count}")
+                logger.warning(f"Data inconsistency: expected {expected_wide_count} wide records, actual {wide_count}")
             
             return {
                 'fact_count': fact_count,
@@ -239,7 +239,7 @@ class ETLPipelineTester:
     
     def run_full_test(self):
         """Run full test"""
-        logger.info("🚀 Starting ETL process full test...")
+        logger.info("Starting ETL process full test...")
         
         try:
             # 1. Generate and send test data
@@ -264,19 +264,19 @@ class ETLPipelineTester:
             verification_result = self.verify_data_flow()
             
             # 7. Test summary
-            logger.info("🎉 ETL process test complete!")
+            logger.info("ETL process test complete!")
             logger.info(f"Transformation result: {transform_result}")
             logger.info(f"Verification result: {verification_result}")
             
             if verification_result['data_consistent']:
-                logger.info("✅ Test successful: ETL process working normally")
+                logger.info("Test successful: ETL process working normally")
                 return True
             else:
-                logger.error("❌ Test failed: data inconsistency")
+                logger.error("Test failed: data inconsistency")
                 return False
                 
         except Exception as e:
-            logger.error(f"❌ Test failed: {str(e)}")
+            logger.error(f"Test failed: {str(e)}")
             return False
         finally:
             if self.producer:

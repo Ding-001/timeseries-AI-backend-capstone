@@ -92,7 +92,7 @@ class AcademicCalendarService:
             year = target_date.year
             
             if year not in self.academic_calendar:
-                logger.warning(f"年份 {year} 的学术日历数据不可用")
+                logger.warning(f"Academic calendar data for year {year} is not available")
                 return None
             
             calendar_data = {

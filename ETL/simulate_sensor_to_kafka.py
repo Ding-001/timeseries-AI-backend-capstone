@@ -39,16 +39,16 @@ class SensorDataSimulator:
                 retries=3,
                 acks='all'
             )
-            logger.info("✅ Kafka生产者初始化成功")
+            logger.info("Kafka producer initialized successfully")
             return producer
         except Exception as e:
-            logger.error(f"❌ Kafka生产者初始化失败: {e}")
+            logger.error(f"Kafka producer initialization failed: {e}")
             raise
     
     def load_source_data(self):
         """Load source data"""
         try:
-            logger.info(f"🔄 加载源数据: {self.csv_file}")
+            logger.info(f"Load source data: {self.csv_file}")
             df = pd.read_csv(self.csv_file)
             
             # Convert time format
@@ -57,15 +57,15 @@ class SensorDataSimulator:
             # Sort by time
             df = df.sort_values('Timeslot')
             
-            logger.info(f"✅ 数据加载完成: {len(df):,} 条记录")
-            logger.info(f"   时间范围: {df['Timeslot'].min()} 到 {df['Timeslot'].max()}")
-            logger.info(f"   房间数: {df['SpaceIdentifier'].nunique()}")
-            logger.info(f"   指标类型: {df['Metric'].unique()}")
+            logger.info(f"Data loaded successfully: {len(df):,} records")
+            logger.info(f"Time range: {df['Timeslot'].min()} to {df['Timeslot'].max()}")
+            logger.info(f"Number of rooms: {df['SpaceIdentifier'].nunique()}")
+            logger.info(f"Metric types: {df['Metric'].unique()}")
             
             return df
             
         except Exception as e:
-            logger.error(f"❌ 数据加载失败: {e}")
+            logger.error(f"Data loading failed: {e}")
             raise
     
     def create_kafka_message(self, row):
@@ -99,22 +99,22 @@ class SensorDataSimulator:
             return True
             
         except KafkaError as e:
-            logger.error(f"❌ Kafka发送失败: {e}")
+            logger.error(f"Kafka sending failed: {e}")
             return False
         except Exception as e:
-            logger.error(f"❌ 消息发送异常: {e}")
+            logger.error(f"Message sending exception: {e}")
             return False
     
     def simulate_batch_data(self, batch_size=100, max_records=None):
         """Batch simulate data (suitable for testing)"""
-        logger.info("🚀 开始批量数据模拟...")
+        logger.info("Start batch data simulation...")
         
         try:
             df = self.load_source_data()
             
             if max_records:
                 df = df.head(max_records)
-                logger.info(f"限制记录数为: {max_records}")
+                logger.info(f"Limit records to: {max_records}")
             
             sent_count = 0
             failed_count = 0
@@ -132,7 +132,7 @@ class SensorDataSimulator:
                 
                 # Record progress
                 if (i // batch_size + 1) % 10 == 0:
-                    logger.info(f"已处理 {i + len(batch_df):,} / {len(df):,} 条记录")
+                    logger.info(f"Processed {i + len(batch_df):,} / {len(df):,} records")
                 
                 # Brief rest to avoid overload
                 time.sleep(0.01)
@@ -140,14 +140,14 @@ class SensorDataSimulator:
             # Ensure all messages are sent
             self.producer.flush()
             
-            logger.info(f"✅ 批量模拟完成")
-            logger.info(f"   成功发送: {sent_count:,} 条")
-            logger.info(f"   发送失败: {failed_count:,} 条")
+            logger.info(f"Batch simulation completed")
+            logger.info(f"Successfully sent: {sent_count:,} records")
+            logger.info(f"Failed to send: {failed_count:,} records")
             
             return sent_count, failed_count
             
         except Exception as e:
-            logger.error(f"❌ 批量模拟失败: {e}")
+            logger.error(f"Batch simulation failed: {e}")
             raise
         finally:
             if self.producer:
@@ -155,7 +155,7 @@ class SensorDataSimulator:
     
     def simulate_realtime_data(self, speed_factor=1.0, max_duration_minutes=5):
         """Real-time data simulation (send at actual time intervals)"""
-        logger.info(f"🚀 开始实时数据模拟（速度倍数: {speed_factor}x，最大时长: {max_duration_minutes}分钟）...")
+        logger.info(f"Start real-time data simulation (speed factor: {speed_factor}x, max duration: {max_duration_minutes} minutes)...")
         
         try:
             df = self.load_source_data()
@@ -169,7 +169,7 @@ class SensorDataSimulator:
                 
                 # Check if timeout
                 if time.time() - start_time > max_duration_minutes * 60:
-                    logger.info(f"⏰ 达到最大时长 {max_duration_minutes} 分钟，停止模拟")
+                    logger.info(f"Reach max duration {max_duration_minutes} minutes, stop simulation")
                     break
                 
                 # Calculate time interval
@@ -177,8 +177,8 @@ class SensorDataSimulator:
                     time_diff = (current_timeslot - last_timeslot).total_seconds()
                     if time_diff > 0:
                         sleep_time = time_diff / speed_factor
-                        if sleep_time > 0.001:  # 最小间隔1ms
-                            time.sleep(min(sleep_time, 1))  # 最大间隔1秒
+                        if sleep_time > 0.001:  # Minimum interval 1ms
+                            time.sleep(min(sleep_time, 1))  # Maximum interval 1 second
                 
                 # Send message
                 message = self.create_kafka_message(row)
@@ -189,7 +189,7 @@ class SensorDataSimulator:
                     # Record progress periodically
                     if sent_count % 100 == 0:
                         elapsed = time.time() - start_time
-                        logger.info(f"已发送 {sent_count} 条消息，运行时间: {elapsed:.1f}秒")
+                        logger.info(f"Sent {sent_count} messages, running time: {elapsed:.1f} seconds")
                 
                 last_timeslot = current_timeslot
             
@@ -197,14 +197,14 @@ class SensorDataSimulator:
             self.producer.flush()
             
             total_time = time.time() - start_time
-            logger.info(f"✅ 实时模拟完成")
-            logger.info(f"   发送消息: {sent_count:,} 条")
-            logger.info(f"   运行时间: {total_time:.1f} 秒")
+            logger.info(f"Real-time simulation completed")
+            logger.info(f"Sent messages: {sent_count:,}")
+            logger.info(f"Running time: {total_time:.1f} seconds")
             
             return sent_count
             
         except Exception as e:
-            logger.error(f"❌ 实时模拟失败: {e}")
+            logger.error(f"Real-time simulation failed: {e}")
             raise
         finally:
             if self.producer:
@@ -236,18 +236,18 @@ def main():
                 batch_size=args.batch_size,
                 max_records=args.max_records
             )
-            logger.info(f"批量模拟结果: 成功 {sent}, 失败 {failed}")
+            logger.info(f"Batch simulation result: Success {sent}, Failed {failed}")
         else:
             sent = simulator.simulate_realtime_data(
                 speed_factor=args.speed_factor,
                 max_duration_minutes=args.max_duration
             )
-            logger.info(f"实时模拟结果: 发送 {sent} 条消息")
+            logger.info(f"Real-time simulation result: Sent {sent} messages")
             
     except KeyboardInterrupt:
-        logger.info("🛑 接收到停止信号，正在关闭...")
+        logger.info("Received stop signal, closing...")
     except Exception as e:
-        logger.error(f"❌ 模拟失败: {e}")
+        logger.error(f"Simulation failed: {e}")
         sys.exit(1)
 
 if __name__ == "__main__":

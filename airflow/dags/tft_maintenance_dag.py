@@ -340,7 +340,7 @@ def send_maintenance_summary(**context):
 
         if critical_issues:
             for issue in critical_issues:
-                message_lines.append(f"  ⚠️ {issue}")
+                message_lines.append(f"  Warning: {issue}")
 
         message_lines.extend([
             "",

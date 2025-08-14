@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-初始化基础数据
-填充学术日历和节假日表
+Initialize base data
+Fill academic calendar and public holidays
 """
 import sys
 import os
@@ -19,15 +19,15 @@ logger = logging.getLogger(__name__)
 Session = sessionmaker(bind=engine)
 
 def populate_academic_calendar():
-    """填充学术日历数据"""
-    logger.info("填充UNSW学术日历数据...")
+    """Fill academic calendar data"""
+    logger.info("Fill UNSW academic calendar data...")
     
     session = Session()
     try:
-        # 清空现有数据
+        # Clear existing data
         session.query(UNSWAcademicCalendar).delete()
         
-        # 2025年学术日历数据
+        # 2025 academic calendar data
         calendar_data = [
             # Term 1
             (date(2025, 2, 17), 2025, "TERM1", 1, False, False, "Term 1 Week 1", "teaching"),
@@ -90,25 +90,25 @@ def populate_academic_calendar():
         
         session.commit()
         count = session.query(UNSWAcademicCalendar).count()
-        logger.info(f"✅ 学术日历数据填充完成，共 {count} 条记录")
+        logger.info(f"Academic calendar data filled, {count} records")
         
     except Exception as e:
-        logger.error(f"❌ 学术日历数据填充失败: {e}")
+        logger.error(f"Academic calendar data fill failed: {e}")
         session.rollback()
         raise
     finally:
         session.close()
 
 def populate_public_holidays():
-    """填充公共假期数据"""
-    logger.info("填充澳洲公共假期数据...")
+    """Fill public holidays data"""
+    logger.info("Fill Australia public holidays data...")
     
     session = Session()
     try:
-        # 清空现有数据
+        # Clear existing data
         session.query(AustraliaPublicHolidays).delete()
         
-        # 2025年澳洲公共假期
+        # 2025 Australia public holidays
         holidays_data = [
             (date(2025, 1, 1), "New Year's Day", "National", True),
             (date(2025, 1, 26), "Australia Day", "National", True),
@@ -136,26 +136,26 @@ def populate_public_holidays():
         
         session.commit()
         count = session.query(AustraliaPublicHolidays).count()
-        logger.info(f"✅ 公共假期数据填充完成，共 {count} 条记录")
+        logger.info(f"Public holidays data filled, {count} records")
         
     except Exception as e:
-        logger.error(f"❌ 公共假期数据填充失败: {e}")
+        logger.error(f"Public holidays data fill failed: {e}")
         session.rollback()
         raise
     finally:
         session.close()
 
 def main():
-    """主函数"""
-    logger.info("🚀 开始初始化基础数据")
+    """Main function"""
+    logger.info("Start initializing base data")
     
     try:
         populate_academic_calendar()
         populate_public_holidays()
-        logger.info("🎉 基础数据初始化完成")
+        logger.info("Base data initialization completed")
         return True
     except Exception as e:
-        logger.error(f"❌ 基础数据初始化失败: {e}")
+        logger.error(f"Base data initialization failed: {e}")
         return False
 
 if __name__ == "__main__":

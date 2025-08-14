@@ -86,13 +86,13 @@ def filter_optimal_dataset():
     print(f"metric distribution:")
     metric_counts = final_data['Metric'].value_counts()
     for metric, count in metric_counts.items():
-        print(f"  {metric}: {count:,} 条")
+        print(f"  {metric}: {count:,} rows")
     
     # check the room data amount
     print(f"\ncheck the room data amount:")
     room_counts = final_data['SpaceIdentifier'].value_counts()
     for room, count in room_counts.items():
-        print(f"  {room}: {count:,} 条")
+        print(f"  {room}: {count:,} rows")
     
     # check the time completeness
     print(f"\ncheck the time completeness:")
@@ -120,7 +120,7 @@ def filter_optimal_dataset():
         metric_data = final_data[final_data['Metric'] == metric]['Value']
         numeric_metric = pd.to_numeric(metric_data, errors='coerce').dropna()
         if len(numeric_metric) > 0:
-            print(f"  {metric}: {numeric_metric.min():.2f} ~ {numeric_metric.max():.2f} (均值: {numeric_metric.mean():.2f})")
+            print(f"  {metric}: {numeric_metric.min():.2f} ~ {numeric_metric.max():.2f} (mean: {numeric_metric.mean():.2f})")
     
     # save the filtered data
     print(f"\nsave the filtered data to: {OUTPUT_FILE}")
@@ -163,7 +163,7 @@ def verify_completeness():
         
         for metric in expected_metrics:
             metric_count = len(room_data[room_data['Metric'] == metric])
-            print(f"  {metric}: {metric_count:,} 条")
+            print(f"  {metric}: {metric_count:,} rows")
         
         # time range
         if len(room_data) > 0:
