@@ -346,34 +346,60 @@ def main():
         logger.info(f"transform completed: {result}")
         
         # if transform is successful, trigger TFT prediction
-        # if result.get("processed_records", 0) > 0:
-        #     trigger_tft_prediction()  # Commented out for debugging
+        if result.get("processed_records", 0) > 0:
+            trigger_tft_prediction(start_time, end_time)
         
     except Exception as e:
         logger.error(f"transform failed: {str(e)}")
         sys.exit(1)
 
 
-def trigger_tft_prediction():
-    """trigger TFT prediction task"""
+def trigger_tft_prediction(start_time: datetime, end_time: datetime):
+    """trigger TFT prediction task via Kafka message"""
     try:
-        logger.info("trigger TFT prediction task...")
+        logger.info("ETL transformation completed successfully, triggering TFT prediction...")
         
-        # call TFT prediction script
-        import subprocess
-        
-        tft_cmd = [
-            "python3", "/Users/dingshengyi/9900/tft_forecast/simple_prediction_test.py"
-        ]
-        
-        # since TFT runs on the host machine, we need to call the host machine command through docker exec
-        # here we create a flag file, let the external monitoring program handle TFT triggering
-        trigger_file = "/app/logs/tft_trigger.flag"
-        
-        with open(trigger_file, "w") as f:
-            f.write(f"TFT_TRIGGER:{datetime.utcnow().isoformat()}\n")
-        
-        logger.info(f"TFT trigger flag created: {trigger_file}")
+        # send prediction trigger message via Kafka
+        try:
+            from kafka import KafkaProducer
+            import json
+            
+            # Create Kafka producer
+            producer = KafkaProducer(
+                bootstrap_servers=['kafka:29092'],
+                value_serializer=lambda v: json.dumps(v).encode('utf-8'),
+                request_timeout_ms=5000
+            )
+            
+            # Create prediction trigger message
+            prediction_message = {
+                "trigger_type": "wide_table_updated",
+                "timestamp": datetime.utcnow().isoformat(),
+                "etl_time_range": {
+                    "start_time": start_time.strftime('%Y-%m-%d %H:%M:%S'),
+                    "end_time": end_time.strftime('%Y-%m-%d %H:%M:%S')
+                },
+                "trigger_source": "etl_transform_completion",
+                "processed_records": "completed"  # ETL已完成标志
+            }
+            
+            # Send message to TFT prediction topic
+            future = producer.send('tft_prediction_requests', prediction_message)
+            record_metadata = future.get(timeout=10)
+            
+            logger.info(f"TFT prediction trigger sent to Kafka successfully")
+            logger.info(f"Topic: tft_prediction_requests, Partition: {record_metadata.partition}, Offset: {record_metadata.offset}")
+            logger.info(f"Message: {prediction_message}")
+            
+            producer.close()
+            
+        except Exception as kafka_error:
+            logger.error(f"Failed to send TFT prediction trigger via Kafka: {kafka_error}")
+            # Fallback: create trigger file
+            trigger_file = "/app/logs/tft_trigger.flag"
+            with open(trigger_file, "w") as f:
+                f.write(f"TFT_TRIGGER:{datetime.utcnow().isoformat()}\n")
+            logger.info(f"Fallback: TFT trigger file created: {trigger_file}")
         
     except Exception as e:
         logger.error(f"TFT prediction trigger failed: {str(e)}")

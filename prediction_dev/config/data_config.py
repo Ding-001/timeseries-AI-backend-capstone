@@ -48,7 +48,7 @@ FEATURE_CONFIG = {
 
 # database configuration
 DATABASE_CONFIG = {
-    "host": os.getenv("POSTGRES_SERVER", "localhost"),
+    "host": os.getenv("POSTGRES_SERVER", "9900-db-1"),
     "port": int(os.getenv("POSTGRES_PORT", 5432)),
     "database": os.getenv("POSTGRES_DB", "app"), 
     "user": os.getenv("POSTGRES_USER", "postgres"),

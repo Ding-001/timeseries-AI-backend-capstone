@@ -57,7 +57,7 @@ database:
   use_env_config: true
   
   # manually specify database configuration (only valid when use_env_config is false)
-  host: "host.docker.internal"
+  host: "9900-db-1"
   port: 5432
   database: "app"
   user: "postgres"

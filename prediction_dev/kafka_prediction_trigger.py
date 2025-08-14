@@ -65,7 +65,7 @@ class PredictionTriggerConsumer:
                 auto_offset_reset='latest',  # Start consuming from latest messages
                 enable_auto_commit=True,
                 auto_commit_interval_ms=1000,
-                consumer_timeout_ms=10000  # 10 second timeout
+                consumer_timeout_ms=-1  # No timeout, keep listening indefinitely
             )
             
             # Test connection
@@ -246,7 +246,7 @@ def main():
     logger.info("TFT prediction trigger service starting")
     
     # Get configuration from environment variables
-    kafka_servers = os.getenv('KAFKA_SERVERS', 'host.docker.internal:9092')
+    kafka_servers = os.getenv('KAFKA_SERVERS', 'kafka:29092')
     topic = os.getenv('PREDICTION_TRIGGER_TOPIC', 'tft_prediction_requests')
     group_id = os.getenv('CONSUMER_GROUP_ID', 'prediction_dev_consumer')
     

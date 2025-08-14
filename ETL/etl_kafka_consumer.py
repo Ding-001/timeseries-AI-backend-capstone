@@ -46,6 +46,11 @@ def process_etl_message(message):
         
         logger.info(f"ETL transformation completed: {result}")
         
+        # Trigger TFT prediction if transformation was successful
+        if result.get("processed_records", 0) > 0:
+            from transform.fact_to_wide import trigger_tft_prediction
+            trigger_tft_prediction(start_time, end_time)
+        
     except Exception as e:
         logger.error(f"Error processing ETL message: {e}")
         import traceback
