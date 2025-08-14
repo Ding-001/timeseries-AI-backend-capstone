@@ -19,9 +19,12 @@ services:
       - POSTGRES_DB=app
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=changethis
+      - KAFKA_SERVERS=localhost:9092
+      - PREDICTION_TRIGGER_TOPIC=tft_prediction_requests
+      - CONSUMER_GROUP_ID=prediction_dev_consumer
     network_mode: host
     stdin_open: true
     tty: true
-    # Keep container running, run predictions manually when needed
-    # Example: docker exec tft_prediction_dev python3 main.py
-    command: ["tail", "-f", "/dev/null"]
+    # Start Kafka consumer to listen for prediction triggers
+    # Manual prediction: docker exec tft_prediction_dev python3 main.py
+    command: ["python3", "kafka_prediction_trigger.py"]

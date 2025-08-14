@@ -16,3 +16,6 @@ python-dotenv
 pyyaml
 python-dateutil
 matplotlib==3.5.3
+
+# kafka support
+kafka-python==2.0.2

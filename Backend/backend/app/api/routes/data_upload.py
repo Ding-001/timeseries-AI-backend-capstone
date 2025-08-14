@@ -331,8 +331,8 @@ async def upload_sensor_data(
             "is_new_upload": False
         }
 
-    # file size limit (50MB)
-    MAX_FILE_SIZE = 50 * 1024 * 1024
+    # file size limit (100MB)
+    MAX_FILE_SIZE = 100 * 1024 * 1024
     if file_size > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
@@ -383,7 +383,7 @@ async def upload_sensor_data(
     logger.info(f"Preprocessing completed, total {record_count} records")
 
     # large file processing limit
-    MAX_RECORDS = 100000  # 100,000 records limit
+    MAX_RECORDS = 200000  # 200,000 records limit
     if record_count > MAX_RECORDS:
         raise HTTPException(
             status_code=413,
@@ -601,6 +601,38 @@ def trigger_etl_pipeline(min_timeslot: datetime, max_timeslot: datetime) -> Dict
             
             producer.close()
             etl_success = True
+            
+            # Trigger TFT prediction after successful ETL
+            try:
+                logger.info("ETL successful, triggering TFT prediction...")
+                prediction_message = {
+                    "trigger_type": "wide_table_updated",
+                    "timestamp": datetime.now().isoformat(),
+                    "etl_time_range": {
+                        "start_time": start_time,
+                        "end_time": end_time
+                    },
+                    "trigger_source": "data_upload_etl"
+                }
+                
+                # Send prediction trigger message
+                producer = KafkaProducer(
+                    bootstrap_servers=['kafka:29092'],
+                    value_serializer=lambda v: json.dumps(v).encode('utf-8'),
+                    request_timeout_ms=5000
+                )
+                
+                prediction_future = producer.send('tft_prediction_requests', prediction_message)
+                prediction_metadata = prediction_future.get(timeout=10)
+                
+                logger.info(f"TFT prediction trigger sent to Kafka topic 'tft_prediction_requests': {prediction_message}")
+                logger.info(f"Prediction message sent to partition {prediction_metadata.partition} at offset {prediction_metadata.offset}")
+                
+                producer.close()
+                
+            except Exception as pred_error:
+                logger.error(f"Failed to trigger TFT prediction: {pred_error}")
+                # Don't fail the whole process if prediction trigger fails
             
         except Exception as e:
             logger.error(f"Failed to send ETL trigger to Kafka: {e}")

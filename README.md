@@ -10,6 +10,48 @@ A modern web application that democratises building sensor data analytics throug
 
 - [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
 - [Git](https://git-scm.com/)
+- [Git LFS](https://git-lfs.github.io/) (required for model files)
+
+### Git LFS Setup (Required)
+
+This project uses Git LFS (Large File Storage) to manage machine learning model files. Without proper Git LFS setup, you will only download pointer files instead of the actual model files, causing prediction functionality to fail.
+
+#### Install Git LFS
+
+```bash
+# macOS
+brew install git-lfs
+
+# Ubuntu/Debian
+sudo apt install git-lfs
+
+# CentOS/RHEL
+sudo yum install git-lfs
+
+# Windows - Download installer from https://git-lfs.github.io/
+```
+
+#### Initialize and Pull LFS Files
+
+```bash
+# Initialize Git LFS (run once after installation)
+git lfs install
+
+# Pull all LFS files including model files
+git lfs pull
+```
+
+#### Verify Model Files
+
+```bash
+# Check model file sizes - should be several MB, not just a few hundred bytes
+ls -lh prediction_dev/models/production_v1/best_model.ckpt
+ls -lh TFT/models/*/best_model.ckpt
+```
+
+If model files show only 132 bytes, they are LFS pointer files and you need to run `git lfs pull`.
+
+**Important**: Skip this step at your own risk - the machine learning prediction features will not work without proper model files.
 
 ### One-Command Setup
 

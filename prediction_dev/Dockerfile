@@ -25,16 +25,14 @@ RUN pip install --upgrade pip && \
     pip install psycopg2-binary==2.9.7 && \
     pip install python-dotenv pyyaml python-dateutil && \
     pip install sqlalchemy==1.4.48 && \
-    pip install matplotlib==3.5.3
+    pip install matplotlib==3.5.3 && \
+    pip install kafka-python==2.0.2
 
 # Copy the rest of the application
 COPY . .
 
-# Copy room mapping configuration
-COPY config/room_mapping.csv /app/config/room_mapping.csv
-
 # Create directories
-RUN mkdir -p checkpoints models/production_v1 models/production_v2 logs
+RUN mkdir -p checkpoints models/production_v1 models/production_v2 logs config
 
 # Default command - keep container running
 CMD ["tail", "-f", "/dev/null"]
